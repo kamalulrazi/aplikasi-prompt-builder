@@ -323,6 +323,85 @@ const VB_MODE4_PROMPT_TEXT='Now we will create a motion control video. First, fo
 // Generate → 2 prompt. Teks prompt SENGAJA bahasa Inggris (dikirim ke AI video).
 // Revisi 23 Okt 2026: step Nama Produk & 2 prompt lama DIHAPUS. Prompt sekarang bahasa
 // Indonesia (ditulis apa adanya dari permintaan user) = KEPALA + isi step terpilih + EKOR.
+// ── Teks Hook Fashion Editorial (Nov 2026) ───────────────────────────────────
+// Tombol "Isi Teks Hook" di semua storyboard Fashion Editorial (8 detik, 10 detik Mirror Selfie & Faceless).
+// Mati secara bawaan. Kalau dinyalakan, kalimat di bawah ditempel PALING AKHIR prompt, dan teksnya tampil di dalam tanda kutip.
+// Pilihan: teks siap pakai (VB_FE_HOOK_PRESETS, tambah {k,l,text} di sini untuk preset baru) atau "Isi sendiri" (wajib diisi).
+const VB_FE_HOOK_LEAD='pada detik 1-3 muncul tulisan yang estetik ala fashion style, tulisan yang muncul: ';
+const VB_FE_HOOK_PRESETS=[
+  {k:'p1',l:'Rekomendasi one set kondangan',text:'rekomendasi one set kondangan.'}
+];
+let VB_FE_HOOK={mode:'off',k:'',own:''}; // mode: 'off' | 'preset' | 'own'
+let VB_FE_HOOKED=false; // true = layar isi sendiri di bottom sheet sedang terbuka
+function vbFeHookClean(t){return String(t||'').replace(/[\r\n"“”„‟«»`]+/g,' ').replace(/\s+/g,' ').trim();}
+function vbFeHookText(){
+  if(VB_FE_HOOK.mode==='preset'){let p=VB_FE_HOOK_PRESETS.filter(function(x){return x.k===VB_FE_HOOK.k;})[0];return p?p.text:'';}
+  if(VB_FE_HOOK.mode==='own')return vbFeHookClean(VB_FE_HOOK.own);
+  return '';
+}
+function vbFeHookSentence(){let t=vbFeHookText();return t?VB_FE_HOOK_LEAD+'"'+t+'"':'';}
+function vbFeHookSync(){
+  let t=vbFeHookText();
+  ['vb-fe-hook-btn','vb-fe10-hook-btn'].forEach(function(id){
+    let b=document.getElementById(id);
+    if(!b)return;
+    b.setAttribute('aria-pressed',t?'true':'false');
+    b.innerHTML=t?'<span>Teks Hook: “'+esc(t)+'”</span><small>Ubah</small>':'<span>Isi Teks Hook</span><small>Opsional</small>';
+  });
+}
+function vbFeHookOpen(btnId){
+  vbFeEnsureSheet();
+  VB_FE_SHEET_N=98;VB_FE_SHEET_OPENER=document.getElementById(btnId);VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
+  vbFeHookDraw();
+  document.getElementById('vb-fe-bk').hidden=false;
+  document.getElementById('vb-fe-sheet').hidden=false;
+  let sh=document.getElementById('vb-fe-sheet');
+  let f=sh.querySelector('.vb-fe-row[aria-pressed="true"]')||sh.querySelector('.vb-fe-row');
+  if(f){try{f.focus({preventScroll:true});}catch(e){}}
+}
+function vbFeHookDraw(){
+  let sh=document.getElementById('vb-fe-sheet');
+  if(!sh)return;
+  VB_FE_HOOKED=false;
+  sh.setAttribute('aria-label','Teks Hook');
+  let m=VB_FE_HOOK.mode;
+  sh.innerHTML='<h3>Teks Hook · detik 1-3</h3>'+
+    '<p class="vb-fe-note">Tulisan estetik ala fashion style yang muncul di video pada detik 1-3. Tulisannya tampil di dalam tanda kutip di prompt.</p>'+
+    '<button type="button" class="vb-fe-row" aria-pressed="'+(m==='off')+'" onclick="vbFeHookPick(\'off\')"><span class="vb-fe-rd"></span>Tanpa teks hook</button>'+
+    VB_FE_HOOK_PRESETS.map(function(p){
+      return '<button type="button" class="vb-fe-row" aria-pressed="'+(m==='preset'&&VB_FE_HOOK.k===p.k)+'" onclick="vbFeHookPick(\'preset\',\''+p.k+'\')"><span class="vb-fe-rd"></span>'+esc(p.l)+'</button>';
+    }).join('')+
+    '<button type="button" class="vb-fe-row vb-fe-add" aria-pressed="'+(m==='own')+'" onclick="vbFeHookOwnOpen()"><span class="vb-fe-rd"></span>Isi sendiri'+(m==='own'&&vbFeHookText()?' · “'+esc(vbFeHookText())+'”':'')+'</button>';
+}
+function vbFeHookPick(mode,k){
+  VB_FE_HOOK.mode=mode;VB_FE_HOOK.k=k||'';
+  vbFeHookSync();
+  vbFeCloseSheet();
+}
+function vbFeHookOwnOpen(){
+  let sh=document.getElementById('vb-fe-sheet');
+  if(!sh)return;
+  VB_FE_HOOKED=true;
+  sh.innerHTML='<h3>Teks Hook · Isi sendiri</h3>'+
+    '<label class="vb-fe-lb" for="vb-fe-hk">Tulisan yang muncul di detik 1-3 <small>(wajib diisi)</small></label>'+
+    '<input id="vb-fe-hk" class="inp" maxlength="80" placeholder="Contoh: rekomendasi one set kondangan." value="'+esc(VB_FE_HOOK.own||'')+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();vbFeHookOwnSubmit();}" />'+
+    '<p class="vb-fe-note">Tulisanmu akan tampil di dalam tanda kutip pada prompt.</p>'+
+    '<div class="vb-fe-ed-act"><button type="button" class="copy-btn" onclick="vbFeHookDraw()">← Kembali</button><button type="button" class="btn sm" onclick="vbFeHookOwnSubmit()" style="width:auto;padding:8px 18px;">Pakai</button></div>';
+  let i=document.getElementById('vb-fe-hk');
+  if(i){try{i.focus({preventScroll:true});i.select();}catch(x){}}
+}
+function vbFeHookOwnSubmit(){
+  let i=document.getElementById('vb-fe-hk');
+  let t=i?vbFeHookClean(i.value):'';
+  if(!t){
+    showToast('Isi dulu tulisan hook-nya ya','error');
+    if(i){try{i.focus({preventScroll:true});}catch(x){}}
+    return;
+  }
+  VB_FE_HOOK={mode:'own',k:'',own:t};
+  vbFeHookSync();
+  vbFeCloseSheet();
+}
 const VB_FE_PROMPT_HEAD='vidio rekaman natural biasa bukan rekaman shooting profesional studio. jadi bikin dengan natural aja.';
 const VB_FE_PROMPT_STEP={
   1:[
@@ -499,6 +578,8 @@ function vbFeResetFlow(){
   if(pt)pt.textContent='';
   vbFeClearPreview();
   VB_FASHION_DURASI=null;
+  VB_FE_HOOK={mode:'off',k:'',own:''}; // Teks Hook kembali mati
+  vbFeHookSync();
   vbFe10Reset();
   VB_FE_PICK={1:false,2:false,3:false};
   VB_FE_VAR={1:'buka',2:'pose',3:'penutup'};
@@ -684,7 +765,7 @@ function vbFeEnsureSheet(){
   if(document.getElementById('vb-fe-sheet'))return;
   let bk=document.createElement('div');
   bk.id='vb-fe-bk';bk.className='vb-fe-bk';bk.hidden=true;
-  bk.addEventListener('click',function(){if(VB_FE_EDIT&&String(VB_FE_EDIT.text||'').trim())return;if(VB_FE_NAMING){let i=document.getElementById('vb-fe-ofn');if(i&&i.value.trim())return;}vbFeCloseSheet();}); // editor berisi teks: jangan hilang karena salah tap
+  bk.addEventListener('click',function(){if(VB_FE_EDIT&&String(VB_FE_EDIT.text||'').trim())return;if(VB_FE_NAMING){let i=document.getElementById('vb-fe-ofn');if(i&&i.value.trim())return;}if(VB_FE_HOOKED){let i=document.getElementById('vb-fe-hk');if(i&&i.value.trim())return;}vbFeCloseSheet();}); // editor berisi teks: jangan hilang karena salah tap
   let sh=document.createElement('div');
   sh.id='vb-fe-sheet';sh.className='vb-fe-sheet';sh.hidden=true;
   sh.setAttribute('role','dialog');sh.setAttribute('aria-modal','true');
@@ -859,7 +940,7 @@ function vbFeOpenSheet(n){
   let t=VB_FE_SLOT[n],bk=document.getElementById('vb-fe-bk'),sh=document.getElementById('vb-fe-sheet');
   let cus=!!(VB_FE_PICK[n]&&VB_FE_CUS[n]);
   let cur=(VB_FE_PICK[n]&&!cus)?vbFeOptOf(n).k:null;
-  VB_FE_SHEET_N=n;VB_FE_SHEET_OPENER=vbFeFrameEl(n);VB_FE_EDIT=null;VB_FE_NAMING=null;
+  VB_FE_SHEET_N=n;VB_FE_SHEET_OPENER=vbFeFrameEl(n);VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
   sh.setAttribute('aria-label',t.q);
   if(t.c)VB_FE_SHEET_CAT=cus?(VB_FE_CUS[n].cat||t.c[0].v):(VB_FE_PICK[n]?(vbFeOptOf(n).cat||vbFeOptOf(n).v):t.c[0].v);
   vbFeWarm(t.o.map(function(o){return o.k;}));
@@ -873,7 +954,7 @@ function vbFeCloseSheet(noFocus){
   if(bk)bk.hidden=true;
   if(sh)sh.hidden=true;
   let op=VB_FE_SHEET_OPENER;
-  VB_FE_SHEET_N=0;VB_FE_SHEET_OPENER=null;VB_FE_EDIT=null;VB_FE_NAMING=null;
+  VB_FE_SHEET_N=0;VB_FE_SHEET_OPENER=null;VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
   if(op&&noFocus!==true){try{op.focus({preventScroll:true});}catch(e){}}
 }
 // Pratinjau VERSI LENGKAP: video opsi step 1 → 2 → 3 berurutan, lalu ulang dari awal.
@@ -996,7 +1077,7 @@ function vbFePilihStep(n,k){
 }
 function vbFeBuildPrompt(){
   let goyang=!VB_FE_CUS[1]&&vbFeKey(1)==='1goyang'; // kamera goyang hanya untuk opsi bawaan Goyang
-  return VB_FE_PROMPT_HEAD+'\n\n'+vbFeStepText(1)+'\n'+vbFeStepText(2)+'\n'+vbFeStepText(3)+'\n\n'+(goyang?VB_FE_PROMPT_TAIL.split('\n').map(function(l){return l===VB_FE_PROMPT_CAM_DIAM?VB_FE_PROMPT_CAM_GOYANG:l;}).join('\n'):VB_FE_PROMPT_TAIL);
+  return VB_FE_PROMPT_HEAD+'\n\n'+vbFeStepText(1)+'\n'+vbFeStepText(2)+'\n'+vbFeStepText(3)+'\n\n'+(goyang?VB_FE_PROMPT_TAIL.split('\n').map(function(l){return l===VB_FE_PROMPT_CAM_DIAM?VB_FE_PROMPT_CAM_GOYANG:l;}).join('\n'):VB_FE_PROMPT_TAIL)+(vbFeHookSentence()?'\n\n'+vbFeHookSentence():'');
 }
 function vbFeGenerate(){
   if(!VB_FASHION_DURASI)return;
@@ -1041,8 +1122,10 @@ function vbCopyFePrompt(){
 }
 // ── Fashion Editorial DURASI 10 DETIK (25 Nov 2026) ──────────────────────────
 // 4 bingkai (0–2,5 / 2,5–5 / 5–7,5 / 7,5–10 dtk). Tanpa video pratinjau, tanpa tab Pembukaan/Isi/Penutup:
-// tiap bingkai punya opsi sendiri (sekarang 1 opsi per bingkai). Teks di bawah ditempel APA ADANYA dari user.
-// Mau tambah opsi baru di sebuah bingkai: tambah satu {k,l,text} di daftar o bingkai itu.
+// tiap bingkai punya opsi sendiri (Mirror Selfie: 2 opsi per bingkai, Faceless: 1). Teks di bawah ditempel APA ADANYA dari user.
+// Mau tambah opsi baru di sebuah bingkai: tambah satu {k,s,l,text} di daftar o bingkai itu.
+// s = id set. Opsi dengan s sama di 4 bingkai = satu set utuh; tombol "Satu Set" (vbFe10SetOpen) mengisi 4 bingkai sekaligus.
+// Mau tambah set baru: beri s baru (mis. '3') ke 1 opsi di SETIAP bingkai. Nama opsi (l) boleh sampai 2 baris di bingkai (CSS `.vb-fe-strip4 .vb-fe-fr b`), tapi tiap KATA jangan lebih dari ±9 huruf (bingkai HP 320 px cuma ±62 px lebar).
 const VB_FE10_HEAD=[
   'Video rekaman natural biasa, bukan rekaman shooting profesional studio. Bikin dengan natural aja.',
   '',
@@ -1054,10 +1137,18 @@ const VB_FE10_TAIL=[
   'Tidak ada musik. Karakter tidak berbicara dan tidak mengeluarkan suara apapun.'
 ].join('\n');
 const VB_FE10_SLOT=[null,
-  {t:'Awal',r:'0–2,5 dtk',q:'Bagaimana video dibuka?',o:[{k:'a1',l:'Pembukaan',text:'Detik 0-2,5: satu tangan memegang hp menutupi wajah. Tangan satunya merapikan sesuatu di dekat bahu, lalu turun. Karakter melangkah sedikit mendekat ke cermin, badan miring sedikit.'}]},
-  {t:'Tengah 1',r:'2,5–5 dtk',q:'Pose apa di bingkai kedua?',o:[{k:'b1',l:'Pose',text:'Detik 2,5-5: Karakter berdiri menghadap cermin, tangan bebas menyentuh pinggang atau perut, lalu turun ke samping. Badan sedikit miring sambil memperlihatkan outfit dari depan.'}]},
-  {t:'Tengah 2',r:'5–7,5 dtk',q:'Pose apa di bingkai ketiga?',o:[{k:'c1',l:'Samping',text:'Detik 5-7,5: Karakter memutar badan ke samping dan bersandar sedikit ke dinding, memperlihatkan outfit dari samping, hp tetap menutupi wajah.'}]},
-  {t:'Akhir',r:'7,5–10 dtk',q:'Bagaimana video ditutup?',o:[{k:'d1',l:'Penutup',text:'Detik 7,5-10: Karakter berbalik menghadap cermin lagi, tangan bebas mengayun pelan lalu turun dan diam.'}]}
+  {t:'Awal',r:'0–2,5 dtk',q:'Bagaimana video dibuka?',o:[
+    {k:'a1',s:'1',l:'Rapikan bahu',text:'Detik 0-2,5: satu tangan memegang hp menutupi wajah. Tangan satunya merapikan sesuatu di dekat bahu, lalu turun. Karakter melangkah sedikit mendekat ke cermin, badan miring sedikit.'},
+    {k:'a2',s:'2',l:'Mundur dulu',text:'Detik 0-2,5: Karakter berdiri dekat cermin, satu tangan memegang hp menutupi wajah, tangan satunya turun di samping. Karakter mundur sedikit supaya outfit bagian bawah kelihatan lebih penuh.'}]},
+  {t:'Tengah 1',r:'2,5–5 dtk',q:'Pose apa di bingkai kedua?',o:[
+    {k:'b1',s:'1',l:'Sentuh pinggang',text:'Detik 2,5-5: Karakter berdiri menghadap cermin, tangan bebas menyentuh pinggang atau perut, lalu turun ke samping. Badan sedikit miring sambil memperlihatkan outfit dari depan.'},
+    {k:'b2',s:'2',l:'Kaki terbuka',text:'Detik 2,5-5: Karakter berdiri menghadap cermin dengan kaki sedikit terbuka. Tangan bebas di samping dan badan sedikit miring, memperlihatkan outfit dari atas sampai bawah.'}]},
+  {t:'Tengah 2',r:'5–7,5 dtk',q:'Pose apa di bingkai ketiga?',o:[
+    {k:'c1',s:'1',l:'Bersandar',text:'Detik 5-7,5: Karakter memutar badan ke samping dan bersandar sedikit ke dinding, memperlihatkan outfit dari samping, hp tetap menutupi wajah.'},
+    {k:'c2',s:'2',l:'Melangkah',text:'Detik 5-7,5: Karakter melangkah mendekat ke cermin. Tangan bebas menyentuh pinggang atau outfit bawah.'}]},
+  {t:'Akhir',r:'7,5–10 dtk',q:'Bagaimana video ditutup?',o:[
+    {k:'d1',s:'1',l:'Ayun tangan',text:'Detik 7,5-10: Karakter berbalik menghadap cermin lagi, tangan bebas mengayun pelan lalu turun dan diam.'},
+    {k:'d2',s:'2',l:'Dekati cermin',text:'Detik 7,5-10: Tangan bebas menyentuh ujung bawah outfit dan pinggang outfit. Badan sedikit miring memperlihatkan potongan outfit dan Karakter mendekat ke cermin dan kedua tangan memegang hp dekat wajah. Wajah tetap tertutup hp sampai video berakhir.'}]}
 ];
 // ── Versi FACELESS (26 Nov 2026) ──────────────────────────────────────────────
 // Dua versi di durasi 10 detik: 'mirror' (HEAD/TAIL/SLOT di atas, tidak diubah) dan 'faceless' (di bawah, teks dari user ditempel APA ADANYA).
@@ -1073,15 +1164,58 @@ const VB_FE10_FL_TAIL=[
   'Tidak ada musik. Karakter tidak berbicara dan tidak mengeluarkan suara apapun.'
 ].join('\n');
 const VB_FE10_FL_SLOT=[null,
-  {t:'Awal',r:'0–2,5 dtk',q:'Bagaimana video dibuka?',o:[{k:'fa1',l:'Pembukaan',text:'Detik 0-2,5: Karakter berdiri kedua tangan di samping dan sedikit di depan bawahan outfit. Badan bergoyang pelan sambil memperlihatkan outfit dari depan.'}]},
-  {t:'Tengah 1',r:'2,5–5 dtk',q:'Pose apa di bingkai kedua?',o:[{k:'fb1',l:'Pose',text:'Detik 2,5-5: Kedua tangan naik menyentuh bahu atasan, lalu turun. Tangan mengayun pelan dan menyentuh outfit bawah, badan sedikit miring.'}]},
-  {t:'Tengah 2',r:'5–7,5 dtk',q:'Pose apa di bingkai ketiga?',o:[{k:'fc1',l:'Samping',text:'Detik 5-7,5: Karakter mulai berputar perlahan ke samping kanan dan memperlihatkan outfit dari samping, satu tangan di belakang menyentuh bawahan outfit.'}]},
-  {t:'Akhir',r:'7,5–10 dtk',q:'Bagaimana video ditutup?',o:[{k:'fd1',l:'Penutup',text:'Detik 7,5-10: Karakter tetap menyamping sebentar, lalu berbalik menghadap kamera lagi dan kedua tangan turun di samping.'}]}
+  {t:'Awal',r:'0–2,5 dtk',q:'Bagaimana video dibuka?',o:[
+    {k:'fa1',s:'1',l:'Goyang pelan',text:'Detik 0-2,5: Karakter berdiri kedua tangan di samping dan sedikit di depan bawahan outfit. Badan bergoyang pelan sambil memperlihatkan outfit dari depan.'}]},
+  {t:'Tengah 1',r:'2,5–5 dtk',q:'Pose apa di bingkai kedua?',o:[
+    {k:'fb1',s:'1',l:'Sentuh bahu',text:'Detik 2,5-5: Kedua tangan naik menyentuh bahu atasan, lalu turun. Tangan mengayun pelan dan menyentuh outfit bawah, badan sedikit miring.'}]},
+  {t:'Tengah 2',r:'5–7,5 dtk',q:'Pose apa di bingkai ketiga?',o:[
+    {k:'fc1',s:'1',l:'Putar samping',text:'Detik 5-7,5: Karakter mulai berputar perlahan ke samping kanan dan memperlihatkan outfit dari samping, satu tangan di belakang menyentuh bawahan outfit.'}]},
+  {t:'Akhir',r:'7,5–10 dtk',q:'Bagaimana video ditutup?',o:[
+    {k:'fd1',s:'1',l:'Berbalik',text:'Detik 7,5-10: Karakter tetap menyamping sebentar, lalu berbalik menghadap kamera lagi dan kedua tangan turun di samping.'}]}
 ];
 let VB_FE10_VER='mirror'; // 'mirror' | 'faceless'
 function vbFe10Slot(){return VB_FE10_VER==='faceless'?VB_FE10_FL_SLOT:VB_FE10_SLOT;}
 function vbFe10Head(){return VB_FE10_VER==='faceless'?VB_FE10_FL_HEAD:VB_FE10_HEAD;}
 function vbFe10Tail(){return VB_FE10_VER==='faceless'?VB_FE10_FL_TAIL:VB_FE10_TAIL;}
+// ── Satu Set (Nov 2026): isi 4 bingkai sekaligus dengan 1 set opsi, berlaku di kedua versi ──
+function vbFe10SetIds(){
+  let ids=[];
+  vbFe10Slot().forEach(function(t){if(!t)return;t.o.forEach(function(o){if(ids.indexOf(o.s)<0)ids.push(o.s);});});
+  return ids;
+}
+function vbFe10SetOpts(id){
+  return [1,2,3,4].map(function(n){return vbFe10Slot()[n].o.filter(function(x){return x.s===id;})[0]||null;});
+}
+function vbFe10SetIsCurrent(id){
+  let l=vbFe10SetOpts(id);
+  return l.every(function(o,i){return !!o&&VB_FE10_SEL[i+1]===o.k;});
+}
+function vbFe10SetOpen(){
+  let ids=vbFe10SetIds();
+  if(!ids.length)return;
+  if(ids.length===1){vbFe10PickSet(ids[0]);return;} // cuma 1 set: langsung dipakai
+  vbFeEnsureSheet();
+  let bk=document.getElementById('vb-fe-bk'),sh=document.getElementById('vb-fe-sheet');
+  VB_FE_SHEET_N=99;VB_FE_SHEET_OPENER=document.getElementById('vb-fe10-set-btn');VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
+  sh.setAttribute('aria-label','Pilih satu set');
+  sh.innerHTML='<h3>Satu set · '+(VB_FE10_VER==='faceless'?'Faceless':'Mirror Selfie')+'</h3>'+
+    '<p class="vb-fe-note">Semua 4 bingkai langsung terisi. Kalau mau pilih satu-satu, tutup ini lalu ketuk tiap bingkai.</p>'+
+    ids.map(function(id){
+      let seq=vbFe10SetOpts(id).map(function(o){return o?esc(o.l):'…';}).join(' → ');
+      return '<button type="button" class="vb-fe-row" aria-pressed="'+vbFe10SetIsCurrent(id)+'" onclick="vbFe10PickSet(\''+id+'\')"><span class="vb-fe-rd"></span><span class="vb-fe-rowtx">Set '+esc(id)+'<small>'+seq+'</small></span></button>';
+    }).join('');
+  bk.hidden=sh.hidden=false;
+  let f=sh.querySelector('.vb-fe-row[aria-pressed="true"]')||sh.querySelector('.vb-fe-row');
+  if(f){try{f.focus({preventScroll:true});}catch(e){}}
+}
+function vbFe10PickSet(id){
+  let l=vbFe10SetOpts(id);
+  if(l.some(function(o){return !o;}))return;
+  l.forEach(function(o,i){VB_FE10_SEL[i+1]=o.k;});
+  vbFeCloseSheet(true);
+  vbFe10Render();
+  showToast('Set '+id+' terpilih','success');
+}
 function vbFe10SyncVerChips(){
   ['mirror','faceless'].forEach(function(v){let c=document.getElementById('vb-fe10-ver-'+v);if(c)c.classList.toggle('sel',v===VB_FE10_VER);});
 }
@@ -1146,7 +1280,7 @@ function vbFe10OpenSheet(n){
   if(!vbFe10Slot()[n])return;
   vbFeEnsureSheet();
   let t=vbFe10Slot()[n],bk=document.getElementById('vb-fe-bk'),sh=document.getElementById('vb-fe-sheet');
-  VB_FE_SHEET_N=n;VB_FE_SHEET_OPENER=document.getElementById('vb-fe10-fr-'+n);VB_FE_EDIT=null;VB_FE_NAMING=null;
+  VB_FE_SHEET_N=n;VB_FE_SHEET_OPENER=document.getElementById('vb-fe10-fr-'+n);VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
   sh.setAttribute('aria-label',t.q);
   sh.innerHTML='<h3>'+t.t+' · '+t.r+'</h3>'+t.o.map(function(o){
     return '<button type="button" class="vb-fe-row" aria-pressed="'+(VB_FE10_SEL[n]===o.k)+'" onclick="vbFe10Pick('+n+',\''+o.k+'\')"><span class="vb-fe-rd"></span>'+o.l+'</button>';
@@ -1164,7 +1298,8 @@ function vbFe10Pick(n,k){
 }
 function vbFe10BuildPrompt(){
   let lines=[1,2,3,4].map(function(n){let o=vbFe10Opt(n,VB_FE10_SEL[n]);return o?o.text.trim():'';});
-  return vbFe10Head()+'\n\n'+lines.join('\n')+'\n\n'+vbFe10Tail();
+  let hk=vbFeHookSentence();
+  return vbFe10Head()+'\n\n'+lines.join('\n')+'\n\n'+vbFe10Tail()+(hk?'\n\n'+hk:'');
 }
 function vbFe10Generate(){
   if(VB_FASHION_DURASI!==10||!vbFe10AllPicked())return;
