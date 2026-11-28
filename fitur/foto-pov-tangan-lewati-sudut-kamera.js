@@ -16,6 +16,9 @@
    Step Pose, Lokasi, Pencahayaan, Sudut Kamera, dan Mood & Tone otomatis terisi "Ikut foto pose (template)" dan disembunyikan; setelah Foto Referensi
    dikonfirmasi alur langsung ke area Generate. Teks prompt-nya dibuat di foto-susun-prompt.js (_fBuildPoseTemplateJSON). Ditambah foto Lokasi / Produk,
    atau foto pose dilepas -> mode mati dan step-step tadi dikembalikan seperti biasa (tplRelease). */
+/* v18.49 (28 Nov 2026, permintaan user) — (1) mode Template Pose sekarang MENERIMA foto Lokasi: tempat diganti dari foto lokasi (di prompt cukup "location"),
+   pose/sudut/cahaya/mood tetap ikut foto pose. (2) ADA foto Lokasi TAPI TIDAK ADA foto Pose (semua mode, bukan impor): step Mood & Tone otomatis
+   "Ikut foto lokasi (otomatis)" dan mood & tone prompt ikut foto lokasi (lokOn / lokSet / lokFinish / lokRelease). Detail lain tidak berubah. */
 (function(){
 'use strict';
 var LBL='POV (otomatis)';
@@ -56,8 +59,8 @@ function tplOn(){
       if(t==='wajah')w=true;
       else if(t==='pose')p=true;
       else if(t==='outfit'||t==='atasan'||t==='bawahan')o=true;
-      else if(t==='aksesori'){/* boleh menyertai outfit, tidak menggantikannya */}
-      else return false; /* lokasi / produk / objek / outfit_random -> mode lain */
+      else if(t==='aksesori'||t==='lokasi'){/* boleh menyertai: aksesori melengkapi outfit, foto lokasi mengganti tempat foto pose */}
+      else return false; /* produk / objek / outfit_random -> mode lain */
     }
     return w&&o&&p;
   }catch(e){return false;}
@@ -67,22 +70,26 @@ window.fIsPoseTemplate=tplOn;
 function tplSet(){
   var N=1;try{N=_scPoseNo();}catch(e){}
   var first=(FS.moodLabel!==LBL_TPL);
-  FS.lokasi=LBL_TPL;FS.lokasiLabel=LBL_TPL;FS.lokasiDesc='the same location as in reference photo '+N;
+  var hasLok=false,LN=1;
+  try{hasLok=(typeof fHasLokasiRef==='function'&&fHasLokasiRef());}catch(e){}
+  if(hasLok){try{LN=_scLokasiNo();}catch(e){}}
+  var lokLbl=hasLok?'Dari foto lokasi':LBL_TPL;
+  if(hasLok){FS.lokasi=lokLbl;FS.lokasiLabel=lokLbl;FS.lokasiDesc='the location of reference photo '+LN;}
+  else{FS.lokasi=LBL_TPL;FS.lokasiLabel=LBL_TPL;FS.lokasiDesc='the same location as in reference photo '+N;}
   FS.cahaya=LBL_TPL;FS.cahayaLabel=LBL_TPL;FS.cahayaDesc='the same lighting as in reference photo '+N;
   try{_fCahaya={val:FS.cahayaDesc,label:LBL_TPL};}catch(e){}
   FS.mood='the same mood and tone as reference photo '+N;FS.moodLabel=LBL_TPL;
   lock('pose');
-  [['f5','fa5'],['f7','fa7'],['f9','fa9']].forEach(function(q){
-    try{doneCard(q[0],q[1],LBL_TPL);}catch(e){}
+  [['f5','fa5',lokLbl],['f7','fa7',LBL_TPL],['f9','fa9',LBL_TPL]].forEach(function(q){
+    try{doneCard(q[0],q[1],q[2]);}catch(e){}
     var c=document.getElementById(q[0]);
     if(c){c.classList.add('done','hidden');c.classList.remove('pending');}
   });
   sync();
   return first;
 }
-/* selesai: langsung buka area Generate (sama seperti setelah memilih Mood & Tone) */
-function tplFinish(){
-  var first=tplSet();
+/* buka area Generate (sama seperti setelah memilih Mood & Tone) */
+function showGen(){
   try{fUpdateProgress(9,'<svg class="icon"><use href="#ic-check"></use></svg> Selesai!');}catch(e){}
   var ga=document.getElementById('f-gen-area');
   if(ga){
@@ -90,7 +97,49 @@ function tplFinish(){
     try{if(typeof fRunAIConflictCheck==='function')fRunAIConflictCheck(typeof _aiConflictCache!=='undefined'&&_aiConflictCache!==null);}catch(e){}
     setTimeout(function(){try{ga.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}},150);
   }
+}
+/* selesai: langsung ke area Generate */
+function tplFinish(){
+  var first=tplSet();
+  showGen();
   if(first){try{showToast('Mode Template Pose: pose, lokasi, cahaya, sudut kamera, dan mood otomatis ikut foto pose. Hanya wajah dan outfit yang diganti.','info');}catch(e){}}
+}
+/* ── v18.49: ADA foto Lokasi TAPI TIDAK ADA foto Pose -> mood & tone ikut foto lokasi ── */
+var LBL_LOKMOOD=(typeof _F_LOKMOOD_LBL!=='undefined')?_F_LOKMOOD_LBL:'Ikut foto lokasi (otomatis)';
+function lokOn(){
+  try{
+    if(!FS||FS.importActive||!FS.refs)return false;
+    if(typeof fHasLokasiRef!=='function'||!fHasLokasiRef())return false;
+    if(typeof fHasPoseRef==='function'&&fHasPoseRef())return false;
+    return true;
+  }catch(e){return false;}
+}
+window.fIsLokasiMood=lokOn;
+/* isi mood otomatis + sembunyikan card Mood & Tone. Return true kalau baru pertama kali diterapkan. */
+function lokSet(){
+  var N=1;try{N=_scLokasiNo();}catch(e){}
+  var first=(FS.moodLabel!==LBL_LOKMOOD);
+  FS.mood='the same mood and tone as reference photo '+N;FS.moodLabel=LBL_LOKMOOD;
+  try{doneCard('f9','fa9',LBL_LOKMOOD);}catch(e){}
+  var c=document.getElementById('f9');
+  if(c){c.classList.add('done','hidden');c.classList.remove('pending');}
+  sync();
+  return first;
+}
+function lokFinish(){
+  var first=lokSet();
+  showGen();
+  if(first){try{showToast('Mood & tone otomatis ikut foto lokasi.','info');}catch(e){}}
+}
+/* foto lokasi dilepas / foto pose ditambah: kembalikan step Mood & Tone */
+function lokRelease(){
+  if(lokOn()||FS.moodLabel!==LBL_LOKMOOD)return;
+  FS.mood='';FS.moodLabel='';
+  var card=document.getElementById('f9');
+  if(card){card.classList.remove('done','hidden');card.classList.add('pending');}
+  var a=document.getElementById('fa9');if(a)a.textContent='';
+  var ga=document.getElementById('f-gen-area');if(ga)ga.classList.add('hidden');
+  sync();
 }
 /* mode mati (foto pose dilepas / foto Lokasi atau Produk ditambah): kembalikan step Lokasi, Pencahayaan, Mood seperti semula */
 function tplRelease(){
@@ -154,13 +203,20 @@ var _fas=window.fActiveSteps;
 if(typeof _fas==='function')window.fActiveSteps=function(){
   var b=_fas.apply(this,arguments);
   if(tplOn())return b.filter(function(id){return id==='f0'||id==='f1'||id==='f3';}); /* mode template: hanya Subjek + Foto Referensi */
-  return on()?b.filter(function(id){return id!=='f8';}):b;
+  var r=on()?b.filter(function(id){return id!=='f8';}):b;
+  if(lokOn())r=r.filter(function(id){return id!=='f9';}); /* mood otomatis ikut foto lokasi */
+  return r;
 };
 /* alur maju: kunci / buka kunci Sudut Kamera */
 var _sc=window.showCard;
 if(typeof _sc==='function')window.showCard=function(id){
   /* mode template pose: Lokasi / Pencahayaan / Sudut Kamera / Mood otomatis, langsung ke Generate */
   if((id==='f5'||id==='f7'||id==='f8'||id==='f9')&&tplOn()){tplFinish();return;}
+  /* ada foto lokasi tanpa foto pose: mood otomatis. f9 -> langsung Generate; f5/f7/f8 -> isi mood dulu, alur lain tetap */
+  if((id==='f5'||id==='f7'||id==='f8'||id==='f9')&&lokOn()){
+    if(id==='f9'){lokFinish();return;}
+    lokSet();
+  }
   if(id==='f5'||id==='f7'||id==='f8'){
     var m=mode();
     if(m){
@@ -181,6 +237,10 @@ var _se=window.fSummaryEdit;
 if(typeof _se==='function')window.fSummaryEdit=function(n){
   if(tplOn()&&TPL_CARDS.indexOf(Number(n))>=0){
     try{showToast('Mode Template Pose: pose, lokasi, cahaya, sudut kamera, dan mood otomatis ikut foto pose. Hapus foto pose kalau mau memilihnya sendiri.','info');}catch(e){}
+    return;
+  }
+  if(lokOn()&&Number(n)===9){
+    try{showToast('Mood & tone otomatis ikut foto lokasi. Hapus foto lokasi kalau mau memilih mood sendiri.','info');}catch(e){}
     return;
   }
   if(Number(n)===8&&on()){
@@ -222,13 +282,13 @@ if(typeof _kr==='function')window.fKonfirmRef=function(){
 var _rs=window.fRenderSummary;
 if(typeof _rs==='function')window.fRenderSummary=function(){
   try{applyLock(false);}catch(e){}
-  try{if(tplOn())tplSet();}catch(e){}
+  try{if(tplOn())tplSet();else if(lokOn())lokSet();}catch(e){}
   return _rs.apply(this,arguments);
 };
 var _gen=window.fGenerate;
 if(typeof _gen==='function')window.fGenerate=function(){
   try{applyLock(false);}catch(e){}
-  try{if(tplOn())tplSet();}catch(e){}
+  try{if(tplOn())tplSet();else if(lokOn())lokSet();}catch(e){}
   return _gen.apply(this,arguments);
 };
 /* foto referensi berubah (tambah / lepas): kalau mode template mati, kembalikan step Lokasi / Pencahayaan / Mood */
@@ -236,6 +296,7 @@ var _uc=window.fUpdateCounters;
 if(typeof _uc==='function')window.fUpdateCounters=function(){
   var r=_uc.apply(this,arguments);
   try{tplRelease();}catch(e){}
+  try{lokRelease();}catch(e){}
   return r;
 };
 })();
