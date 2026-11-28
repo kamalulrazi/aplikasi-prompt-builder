@@ -1332,6 +1332,8 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
             </div>
             <div class="vb-fe-strip" id="vb-fe-strip"></div>
             <p class="vb-fe-seq" id="vb-fe-seq" aria-live="polite">Belum ada yang dipilih</p>
+            <!-- Nov 2026: Teks Hook (tulisan estetik detik 1-3), opsional, berlaku di semua Fashion Editorial. Lihat vbFeHookOpen() -->
+            <button type="button" class="vb-fe-hookbtn" id="vb-fe-hook-btn" aria-pressed="false" onclick="vbFeHookOpen('vb-fe-hook-btn')"><span>Isi Teks Hook</span><small>Opsional</small></button>
             <button class="btn" id="vb-fe-generate-btn" onclick="vbFeGenerate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
           </div>
           <div class="vb-fe-layout hidden" id="vb-fe-resultview">
@@ -1370,9 +1372,13 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
           <div id="vb-fe10-board">
             <!-- 26 Nov 2026: dua versi durasi 10 detik. Mirror Selfie = bawaan; Faceless = framing dari bawah dagu sampai paha. Lihat vbFe10PickVer() -->
             <label class="inplabel" style="font-size:var(--fs-2xs);">Pilih Versi</label>
-            <div class="chips" id="vb-fe10-ver" style="margin:6px 0 10px;">
-              <div class="chip sel" id="vb-fe10-ver-mirror" onclick="vbFe10PickVer('mirror')">Mirror Selfie</div>
-              <div class="chip" id="vb-fe10-ver-faceless" onclick="vbFe10PickVer('faceless')">Faceless</div>
+            <!-- Nov 2026: tombol kecil "Satu Set" di kanan atas = isi 4 bingkai sekaligus dengan satu set opsi (berlaku di kedua versi). Lihat vbFe10SetOpen() -->
+            <div class="vb-fe10-verrow">
+              <div class="chips" id="vb-fe10-ver" style="margin:0;">
+                <div class="chip sel" id="vb-fe10-ver-mirror" onclick="vbFe10PickVer('mirror')">Mirror Selfie</div>
+                <div class="chip" id="vb-fe10-ver-faceless" onclick="vbFe10PickVer('faceless')">Faceless</div>
+              </div>
+              <button type="button" class="copy-btn vb-fe10-setbtn" id="vb-fe10-set-btn" onclick="vbFe10SetOpen()">Satu Set</button>
             </div>
             <div class="vb-fe-board-hd">
               <p class="vb-fe-hint">Ketuk tiap bingkai untuk memilih gerakan video.</p>
@@ -1380,6 +1386,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
             </div>
             <div class="vb-fe-strip vb-fe-strip4" id="vb-fe10-strip"></div>
             <p class="vb-fe-seq" id="vb-fe10-seq" aria-live="polite">Belum ada yang dipilih</p>
+            <button type="button" class="vb-fe-hookbtn" id="vb-fe10-hook-btn" aria-pressed="false" onclick="vbFeHookOpen('vb-fe10-hook-btn')"><span>Isi Teks Hook</span><small>Opsional</small></button>
             <button class="btn" id="vb-fe10-generate-btn" onclick="vbFe10Generate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
           </div>
           <div id="vb-fe10-loading" class="hidden" style="text-align:center;padding:18px 0;color:var(--muted2);font-size:var(--fs-xs2);">⏳ Membuat prompt…</div>
