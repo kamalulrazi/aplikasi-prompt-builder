@@ -100,22 +100,30 @@ function _fFacelessCompositionText(){
   var c=_fFacelessComposition();
   return 'Composition: ' + c.frame + ' ' + c.top_edge + ' ' + c.bottom_edge + ' Camera: ' + c.camera_position + '; ' + c.style + '.';
 }
+/* v18.50 (28 Nov 2026, permintaan user) — ATURAN SATU ORANG: karakter utama HANYA dari foto Karakter Sheet. Manusia di foto lain
+   (orang di foto Pose, orang yang memakai Outfit, dan siapa pun di foto Lokasi atau latarnya) diabaikan total: wajah/rambut/kulit/bentuk tubuh/
+   identitasnya tidak boleh ditiru DAN orangnya tidak boleh muncul di hasil. Dari foto-foto itu hanya diambil elemen yang ditugaskan
+   (pose / pakaian / tempat). Disuntik otomatis lewat identity_rule, intro prompt, dan face_rule per foto (entri foto lokasi minimal tidak
+   kena face_rule, jadi aturan ini ada di identity_rule tingkat atas). */
+function _fSinglePersonRule(charNo){
+  return 'SINGLE PERSON RULE: the final image shows exactly ONE person, the character from reference photo ' + charNo + '. Every other human in any other reference photo (the person in the pose photo, the person wearing the outfit, and any person or bystander in the location photo or its background) must be completely ignored: do not copy their face, hair, skin tone, body shape, or identity, and do not place them anywhere in the scene. From those photos use only the element assigned to each (the pose, the clothes, the place).';
+}
 function _fIdentityRuleText(charNo){
-  return 'FACE & IDENTITY LOCK: The face, facial features, skin tone, and hair of the person in the final image come ONLY from reference photo ' + charNo + ' (character sheet). Any human face visible in any other reference photo (outfit, location, product, pose, accessories) must be completely ignored \u2014 never copy, blend, average, or let it influence the character\u2019s face in any way. If there is any conflict, photo ' + charNo + ' always wins for the face.';
+  return 'FACE & IDENTITY LOCK: The face, facial features, skin tone, and hair of the person in the final image come ONLY from reference photo ' + charNo + ' (character sheet). Any human face visible in any other reference photo (outfit, location, product, pose, accessories) must be completely ignored \u2014 never copy, blend, average, or let it influence the character\u2019s face in any way. If there is any conflict, photo ' + charNo + ' always wins for the face. ' + _fSinglePersonRule(charNo);
 }
 function _fIdentityIntro(charNo){
-  return 'The character\u2019s face comes ONLY from reference photo ' + charNo + '; ignore every face in all other reference photos. ';
+  return 'The character\u2019s face comes ONLY from reference photo ' + charNo + '; ignore every face in all other reference photos. The final image shows only this one person: no other person from any reference photo appears in it. ';
 }
 // Tambah face_rule (foto non-wajah) / identity_priority (foto wajah) ke satu entri reference_photos.
 function _fApplyFaceRule(obj, r, list){
   try{
     var charNo = _fRefNoOf(list, 'wajah');
     if(r.type === 'wajah'){
-      if(list.length > 1) obj.identity_priority = 'This photo is the ONLY source of the character\u2019s face and identity (facial features, skin tone, hair). No other reference photo may influence the face. Any face that appears in other reference photos must NOT appear in the result.';
+      if(list.length > 1) obj.identity_priority = 'This photo is the ONLY source of the character\u2019s face and identity (facial features, skin tone, hair). No other reference photo may influence the face. Any face that appears in other reference photos must NOT appear in the result. This is the only person in the final image.';
       return;
     }
     obj.face_rule = charNo
-      ? 'This photo may contain a real person. Completely ignore that person\u2019s face, hair, skin tone, and identity \u2014 never copy or blend them into the result. The face in the final image comes ONLY from reference photo ' + charNo + ' (character sheet).'
+      ? 'This photo may contain a real person. Completely ignore that person\u2019s face, hair, skin tone, body shape, and identity \u2014 never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo ' + charNo + ' (character sheet).'
       : 'This photo may contain a real person. Completely ignore that person\u2019s face, hair, skin tone, and identity \u2014 never copy them into the result.';
   }catch(e){}
 }
@@ -985,6 +993,7 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
     + 'If something in photo ' + P + ' (such as a cap brim) shades or covers part of the face, it still does so exactly as in photo ' + P + ', and only the visible part of the face uses the face from photo ' + C + '. '
     + 'The ' + whoShort + ' wears every garment and accessory visible in ' + oTxt + ' (' + headTxt + ', top, bottom, footwear, watch, jewelry) instead of the clothes in photo ' + P + ', with the same colors, patterns, fabrics, cuts, and details. '
     + 'Any bag or carried item from ' + oTxt + ' is carried, held, or placed naturally beside ' + obj + ', without covering ' + poss + ' body or changing ' + poss + ' pose or the framing. '
+    + 'The final image contains only one person: the character from reference photo ' + C + '. No other person from any reference photo appears in it. '
     + 'Output a single photograph only, without any app interface, username, buttons, like counts, captions, or black bars.';
 
   var refPhotos = realRefs.map(function(r, i){
@@ -997,7 +1006,7 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
     } else if(r.type === 'pose'){
       obj2.type = 'Pose Referensi (templat dasar)';
       ex = 'EVERYTHING except the person\u2019s face, clothes' + (three ? ', and location' : '') + ': camera angle, framing and crop, exact body pose, ' + (three ? '' : 'location and background, ') + 'lighting and shadows, color grading, mood, and any hat, cap, sunglasses, or hand-held prop';
-      ig = 'the person\u2019s face, skin, and identity; the person\u2019s original clothes and fashion accessories; ' + (three ? 'the location and background of this photo; ' : '') + 'any app interface, username, buttons, like counts, or captions';
+      ig = 'the person\u2019s face, skin, and identity; any other person in this photo; the person\u2019s original clothes and fashion accessories; ' + (three ? 'the location and background of this photo; ' : '') + 'any app interface, username, buttons, like counts, or captions';
       detail = 'Use this photo as the base template: copy it exactly, then apply only the ' + (three ? 'three' : 'two') + ' substitutions (face from photo ' + C + ', outfit from ' + oTxt + (three ? ', location from photo ' + L : '') + ').';
     } else if(r.type === 'lokasi'){
       ex = 'location';  // permintaan user: foto lokasi cukup "location", tanpa detail apa pun
@@ -1024,7 +1033,7 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
     subject: subjekDesc,
     mood_and_tone: moodTxt,
     critical_rule: 'Reference photo ' + P + ' is the base template. Copy it exactly and apply only ' + (three ? 'three substitutions: the face from photo ' + C + ', the outfit from ' + oTxt + ', and the location from photo ' + L + '. From each photo take ONLY the element named in its extract_only and ignore everything else. ' : 'two substitutions: the face from photo ' + C + ' and the outfit from ' + oTxt + '. ') + 'Do not blend any other element between photos. Every extract_only and ignore_completely directive is ABSOLUTE.',
-    identity_rule: 'FACE & IDENTITY LOCK: the ' + idParts + ' of the ' + whoShort + ' in the final image come ONLY from reference photo ' + C + ' (character sheet). The person in photo ' + P + (three ? ', the person in ' + oTxt + ' and any person in photo ' + L : ' and the person in ' + oTxt) + ' must not influence the face in any way. If there is any conflict, photo ' + C + ' always wins for the face.',
+    identity_rule: 'FACE & IDENTITY LOCK: the ' + idParts + ' of the ' + whoShort + ' in the final image come ONLY from reference photo ' + C + ' (character sheet). The person in photo ' + P + (three ? ', the person in ' + oTxt + ' and any person in photo ' + L : ' and the person in ' + oTxt) + ' must not influence the face in any way. If there is any conflict, photo ' + C + ' always wins for the face. ' + _fSinglePersonRule(C),
     reference_photos: refPhotos,
     scene: {
       location: three ? 'the location of reference photo ' + L : 'the same location as in reference photo ' + P,
