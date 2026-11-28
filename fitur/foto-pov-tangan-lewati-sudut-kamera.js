@@ -11,6 +11,11 @@
 /* v18.41 (Nov 2026, permintaan user) — MODE FACELESS: kalau Foto Referensi cuma Outfit atau Outfit + Lokasi (fIsOutfitOnly()),
    step Sudut Kamera DISEMBUNYIKAN dan sudut kamera dikunci ke framing faceless potongan rapat (sejak 28 Nov 2026; label "Faceless · Potongan rapat (otomatis)",
    teks di foto-susun-prompt.js: _F_FACELESS_ANGLE_DESC). Prioritas mode kunci: pov > pose > faceless. Alur lompat/kembali sama dengan mode foto pose. */
+/* v18.48 (28 Nov 2026, permintaan user) — MODE TEMPLATE POSE (turunan mode foto pose): kalau Foto Referensi = Karakter Sheet + Outfit + Pose
+   (tanpa Lokasi / Produk / Objek / Outfit Random; fIsPoseTemplate()), foto pose jadi templat dasar yang ditiru 100% dan hanya wajah + outfit yang diganti.
+   Step Pose, Lokasi, Pencahayaan, Sudut Kamera, dan Mood & Tone otomatis terisi "Ikut foto pose (template)" dan disembunyikan; setelah Foto Referensi
+   dikonfirmasi alur langsung ke area Generate. Teks prompt-nya dibuat di foto-susun-prompt.js (_fBuildPoseTemplateJSON). Ditambah foto Lokasi / Produk,
+   atau foto pose dilepas -> mode mati dan step-step tadi dikembalikan seperti biasa (tplRelease). */
 (function(){
 'use strict';
 var LBL='POV (otomatis)';
@@ -38,6 +43,72 @@ function poseOn(){
 /* mode kunci aktif: 'pov' | 'pose' | 'faceless' | '' */
 function mode(){return povOn()?'pov':(poseOn()?'pose':(facelessOn()?'faceless':''));}
 function on(){return mode()!=='';}
+/* ── MODE TEMPLATE POSE ─────────────────────────────────────────────── */
+var LBL_TPL=(typeof _F_TPL_LBL!=='undefined')?_F_TPL_LBL:'Ikut foto pose (template)';
+var TPL_CARDS=[4,5,7,8,9]; /* nomor card yang diatur otomatis di mode ini */
+function tplOn(){
+  try{
+    if(!FS||FS.importActive||FS.subjek==='produk'||!FS.refs)return false;
+    if(!poseOn())return false;
+    var w=false,o=false,p=false;
+    for(var i=0;i<FS.refs.length;i++){
+      var t=FS.refs[i].type;
+      if(t==='wajah')w=true;
+      else if(t==='pose')p=true;
+      else if(t==='outfit'||t==='atasan'||t==='bawahan')o=true;
+      else if(t==='aksesori'){/* boleh menyertai outfit, tidak menggantikannya */}
+      else return false; /* lokasi / produk / objek / outfit_random -> mode lain */
+    }
+    return w&&o&&p;
+  }catch(e){return false;}
+}
+window.fIsPoseTemplate=tplOn;
+/* isi state Lokasi / Cahaya / Sudut Kamera / Mood otomatis dan sembunyikan card-nya. Return true kalau baru pertama kali diterapkan. */
+function tplSet(){
+  var N=1;try{N=_scPoseNo();}catch(e){}
+  var first=(FS.moodLabel!==LBL_TPL);
+  FS.lokasi=LBL_TPL;FS.lokasiLabel=LBL_TPL;FS.lokasiDesc='the same location as in reference photo '+N;
+  FS.cahaya=LBL_TPL;FS.cahayaLabel=LBL_TPL;FS.cahayaDesc='the same lighting as in reference photo '+N;
+  try{_fCahaya={val:FS.cahayaDesc,label:LBL_TPL};}catch(e){}
+  FS.mood='the same mood and tone as reference photo '+N;FS.moodLabel=LBL_TPL;
+  lock('pose');
+  [['f5','fa5'],['f7','fa7'],['f9','fa9']].forEach(function(q){
+    try{doneCard(q[0],q[1],LBL_TPL);}catch(e){}
+    var c=document.getElementById(q[0]);
+    if(c){c.classList.add('done','hidden');c.classList.remove('pending');}
+  });
+  sync();
+  return first;
+}
+/* selesai: langsung buka area Generate (sama seperti setelah memilih Mood & Tone) */
+function tplFinish(){
+  var first=tplSet();
+  try{fUpdateProgress(9,'<svg class="icon"><use href="#ic-check"></use></svg> Selesai!');}catch(e){}
+  var ga=document.getElementById('f-gen-area');
+  if(ga){
+    ga.classList.remove('hidden');
+    try{if(typeof fRunAIConflictCheck==='function')fRunAIConflictCheck(typeof _aiConflictCache!=='undefined'&&_aiConflictCache!==null);}catch(e){}
+    setTimeout(function(){try{ga.scrollIntoView({behavior:'smooth',block:'nearest'});}catch(e){}},150);
+  }
+  if(first){try{showToast('Mode Template Pose: pose, lokasi, cahaya, sudut kamera, dan mood otomatis ikut foto pose. Hanya wajah dan outfit yang diganti.','info');}catch(e){}}
+}
+/* mode mati (foto pose dilepas / foto Lokasi atau Produk ditambah): kembalikan step Lokasi, Pencahayaan, Mood seperti semula */
+function tplRelease(){
+  if(tplOn())return;
+  var l=(FS.lokasiLabel===LBL_TPL),c=(FS.cahayaLabel===LBL_TPL),m=(FS.moodLabel===LBL_TPL);
+  if(!l&&!c&&!m)return;
+  var ids=[];
+  if(l){FS.lokasi='';FS.lokasiLabel='';FS.lokasiDesc='';ids.push('5');}
+  if(c){FS.cahaya='';FS.cahayaLabel='';FS.cahayaDesc='';try{_fCahaya=null;}catch(e){}ids.push('7');}
+  if(m){FS.mood='';FS.moodLabel='';ids.push('9');}
+  ids.forEach(function(n){
+    var card=document.getElementById('f'+n);
+    if(card){card.classList.remove('done','hidden');card.classList.add('pending');}
+    var a=document.getElementById('fa'+n);if(a)a.textContent='';
+  });
+  var ga=document.getElementById('f-gen-area');if(ga)ga.classList.add('hidden');
+  sync();
+}
 function isAuto(){try{return FS.angleLabel===LBL||FS.angleLabel===LBL_POSE||FS.angleLabel===LBL_FACELESS||FS.angleLabel===LBL_FACELESS_OLD;}catch(e){return false;}}
 function sync(){try{fSyncStepNums();}catch(e){}}
 function poseDesc(){
@@ -82,11 +153,14 @@ function applyLock(allowUnlock){
 var _fas=window.fActiveSteps;
 if(typeof _fas==='function')window.fActiveSteps=function(){
   var b=_fas.apply(this,arguments);
+  if(tplOn())return b.filter(function(id){return id==='f0'||id==='f1'||id==='f3';}); /* mode template: hanya Subjek + Foto Referensi */
   return on()?b.filter(function(id){return id!=='f8';}):b;
 };
 /* alur maju: kunci / buka kunci Sudut Kamera */
 var _sc=window.showCard;
 if(typeof _sc==='function')window.showCard=function(id){
+  /* mode template pose: Lokasi / Pencahayaan / Sudut Kamera / Mood otomatis, langsung ke Generate */
+  if((id==='f5'||id==='f7'||id==='f8'||id==='f9')&&tplOn()){tplFinish();return;}
   if(id==='f5'||id==='f7'||id==='f8'){
     var m=mode();
     if(m){
@@ -105,6 +179,10 @@ if(typeof _sc==='function')window.showCard=function(id){
 /* jaring pengaman: Sudut Kamera tidak boleh dibuka lewat Ringkasan / Lompat ke step saat dikunci */
 var _se=window.fSummaryEdit;
 if(typeof _se==='function')window.fSummaryEdit=function(n){
+  if(tplOn()&&TPL_CARDS.indexOf(Number(n))>=0){
+    try{showToast('Mode Template Pose: pose, lokasi, cahaya, sudut kamera, dan mood otomatis ikut foto pose. Hapus foto pose kalau mau memilihnya sendiri.','info');}catch(e){}
+    return;
+  }
   if(Number(n)===8&&on()){
     try{var _m=mode();showToast(_m==='pose'?'Sudut kamera otomatis mengikuti foto pose. Hapus foto pose kalau mau pilih sudut lain.':(_m==='faceless'?'Sudut kamera otomatis faceless (kepala di luar frame). Tambah foto Karakter Sheet kalau mau pilih sudut lain.':'Sudut kamera otomatis POV. Ganti Cara Tampil kalau mau pilih sudut lain.'),'info');}catch(e){}
     return;
@@ -144,11 +222,20 @@ if(typeof _kr==='function')window.fKonfirmRef=function(){
 var _rs=window.fRenderSummary;
 if(typeof _rs==='function')window.fRenderSummary=function(){
   try{applyLock(false);}catch(e){}
+  try{if(tplOn())tplSet();}catch(e){}
   return _rs.apply(this,arguments);
 };
 var _gen=window.fGenerate;
 if(typeof _gen==='function')window.fGenerate=function(){
   try{applyLock(false);}catch(e){}
+  try{if(tplOn())tplSet();}catch(e){}
   return _gen.apply(this,arguments);
+};
+/* foto referensi berubah (tambah / lepas): kalau mode template mati, kembalikan step Lokasi / Pencahayaan / Mood */
+var _uc=window.fUpdateCounters;
+if(typeof _uc==='function')window.fUpdateCounters=function(){
+  var r=_uc.apply(this,arguments);
+  try{tplRelease();}catch(e){}
+  return r;
 };
 })();

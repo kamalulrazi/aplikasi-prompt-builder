@@ -944,6 +944,96 @@ function fCancelImport(){
 // untuk fitur multi-shot: {label, poseOverride, placementOverride,
 // kameraNote, forceProdukSaja, introExtra} — dipanggil tanpa argumen
 // untuk generate normal (hasilnya identik seperti sebelumnya). ──────
+/* ════════════════════════════════════════════════════════════════════════
+   v18.48 (28 Nov 2026, permintaan user) — MODE TEMPLATE POSE
+   Syarat (fIsPoseTemplate, di foto-pov-tangan-lewati-sudut-kamera.js): Foto Referensi = Karakter Sheet + Outfit + Pose,
+   TANPA foto Lokasi / Produk / Objek / Outfit Random.
+   Foto Pose jadi TEMPLATE DASAR: hasil harus persis foto pose (sudut kamera, framing, pose, lokasi, cahaya, mood, serta
+   topi/kacamata/benda yang dipegang atau dipakai di foto itu). Yang diganti HANYA dua hal: wajah (dari Karakter Sheet) dan
+   outfit (dari foto Outfit). Step Pose, Lokasi, Pencahayaan, Sudut Kamera, dan Mood & Tone otomatis dilewati.
+   Teks sengaja generik (tidak menyebut isi foto) dan lokasi cukup "lokasi yang sama", tanpa detail.
+   Prompt hasil IMPOR ulang belum mengenali mode ini (jalur impor memakai susunan lama). */
+var _F_TPL_LBL = 'Ikut foto pose (template)';
+function _fJoinNos(a){
+  if(!a || !a.length) return '';
+  if(a.length === 1) return String(a[0]);
+  return a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
+}
+function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
+  var P = _fRefNoOf(realRefs, 'pose'), C = _fRefNoOf(realRefs, 'wajah');
+  var O = [];
+  realRefs.forEach(function(r, i){ if(r.type==='outfit' || r.type==='atasan' || r.type==='bawahan' || r.type==='aksesori') O.push(i + 1); });
+  var man = (FS.subjek === 'pria');
+  var whoShort = man ? 'man' : 'woman', poss = man ? 'his' : 'her', obj = man ? 'him' : 'her';
+  var subjekDesc = 'a ' + whoShort;
+  var oTxt = (O.length > 1 ? 'photos ' : 'photo ') + _fJoinNos(O);
+  var oShow = O.length > 1 ? 'show' : 'shows';
+  var oOwn = O.length > 1 ? 'their' : 'its';
+  var headTxt = man ? 'head covering' : 'head covering or hijab';
+  var idParts = man ? 'facial features, skin tone, and hair' : 'facial features and skin tone';
+  var moodTxt = 'exactly the mood and tone of reference photo ' + P + ': the same atmosphere, color palette, color grading, and styling feel';
+
+  var intro = 'Recreate reference photo ' + P + ' as an exact copy, changing ONLY two things: (1) the ' + whoShort + '\u2019s face and identity, which come from reference photo ' + C + ', and (2) ' + poss + ' clothing and fashion accessories, which come from reference ' + oTxt + '. '
+    + 'Everything else must stay identical to photo ' + P + ': the camera angle, the framing and crop, the position and size of the ' + whoShort + ' in the frame, ' + poss + ' exact body pose (head tilt, gaze direction, hand and finger positions, arm and leg positions, posture, body lean, facing direction), the location and background, the lighting and shadow behavior, the color grading, the sharpness and grain, and the overall mood and tone. '
+    + 'Any hat, cap, sunglasses, or hand-held prop that the person has in photo ' + P + ' stays exactly as in photo ' + P + ', unless ' + oTxt + ' ' + oShow + ' ' + oOwn + ' own version of that item, in which case use the item from ' + oTxt + '. '
+    + 'If something in photo ' + P + ' (such as a cap brim) shades or covers part of the face, it still does so exactly as in photo ' + P + ', and only the visible part of the face uses the face from photo ' + C + '. '
+    + 'The ' + whoShort + ' wears every garment and accessory visible in ' + oTxt + ' (' + headTxt + ', top, bottom, footwear, watch, jewelry) instead of the clothes in photo ' + P + ', with the same colors, patterns, fabrics, cuts, and details. '
+    + 'Any bag or carried item from ' + oTxt + ' is carried, held, or placed naturally beside ' + obj + ', without covering ' + poss + ' body or changing ' + poss + ' pose or the framing. '
+    + 'Output a single photograph only, without any app interface, username, buttons, like counts, captions, or black bars.';
+
+  var refPhotos = realRefs.map(function(r, i){
+    var def = FTYPE[r.type] || {label: r.type, extract: '', ignore: ''};
+    var obj2 = {photo_number: i + 1, type: def.label};
+    var ex = '', ig = '', detail = '';
+    if(r.type === 'wajah'){
+      ex = 'face only: ' + idParts;
+      ig = 'the clothing and any head covering worn in this photo, the background, any collage layout, and every pose, head angle, and expression in this photo (head angle and expression follow photo ' + P + ')';
+    } else if(r.type === 'pose'){
+      obj2.type = 'Pose Referensi (templat dasar)';
+      ex = 'EVERYTHING except the person\u2019s face and clothes: camera angle, framing and crop, exact body pose, location and background, lighting and shadows, color grading, mood, and any hat, cap, sunglasses, or hand-held prop';
+      ig = 'the person\u2019s face, skin, and identity; the person\u2019s original clothes and fashion accessories; any app interface, username, buttons, like counts, or captions';
+      detail = 'Use this photo as the base template: copy it exactly, then apply only the two substitutions (face from photo ' + C + ', outfit from ' + oTxt + ').';
+    } else if(r.type === 'outfit'){
+      ex = 'all clothing and accessories worn or carried by the person (' + headTxt + ', top, bottom, footwear, bag, watch, jewelry), exactly as shown, with the same colors, patterns, fabrics, cuts, and details';
+      ig = 'the person\u2019s face, hair, skin tone, body shape, and pose; the background and everything around the person; the lighting, camera angle, and framing of this photo';
+    } else {
+      ex = def.extract;
+      ig = String(def.ignore || '').replace(/[.\s]+$/, '') + '; also ignore the background, lighting, camera angle, and framing of this photo';
+    }
+    if(r.extractCustom !== undefined) ex = String(r.extractCustom).trim();
+    if(r.ignoreCustom !== undefined) ig = String(r.ignoreCustom).trim();
+    if(ex) obj2.extract_only = ex;
+    if(ig) obj2.ignore_completely = ig;
+    _fApplyFaceRule(obj2, r, realRefs);
+    if(r.type === 'pose') detail += (r.focus ? ' Pose notes: ' + r.focus : '');
+    else if(r.focus) detail = r.focus;
+    if(detail) obj2.detail = detail;
+    return obj2;
+  });
+
+  var fullJson = {
+    prompt: intro,
+    subject: subjekDesc,
+    mood_and_tone: moodTxt,
+    critical_rule: 'Reference photo ' + P + ' is the base template. Copy it exactly and apply only two substitutions: the face from photo ' + C + ' and the outfit from ' + oTxt + '. Do not blend any other element between photos. Every extract_only and ignore_completely directive is ABSOLUTE.',
+    identity_rule: 'FACE & IDENTITY LOCK: the ' + idParts + ' of the ' + whoShort + ' in the final image come ONLY from reference photo ' + C + ' (character sheet). The person in photo ' + P + ' and the person in ' + oTxt + ' must not influence the face in any way. If there is any conflict, photo ' + C + ' always wins for the face.',
+    reference_photos: refPhotos,
+    scene: {
+      location: 'the same location as in reference photo ' + P,
+      pose: 'identical to photo ' + P + ': the exact body pose, head tilt, gaze direction, hand and finger positions, arm and leg positions, posture, body lean, and facing direction',
+      camera_angle: 'identical to photo ' + P + ': same camera height, shooting direction, tilt, distance, lens perspective, framing, and crop',
+      lighting: 'identical to photo ' + P + ': same light direction, color temperature, softness, contrast, and shadow behavior, applied to the new outfit',
+      mood_and_tone: 'identical to photo ' + P
+    },
+    output_quality: {
+      camera: 'Match the image quality of photo ' + P + ': same sharpness, grain, contrast, and color grading. Natural and realistic, not over-polished, no added bokeh, no added studio light, no extra objects besides the outfit items from ' + oTxt + ', no text or watermark.',
+      lighting: 'Follow the lighting of photo ' + P + ' exactly across the whole frame, on the ' + whoShort + ', the new outfit, and the background.'
+    }
+  };
+  var subjekLabel = ov.label || (FS.subjek === 'hijab' ? 'Hijab' : FS.subjek === 'pria' ? 'Pria' : 'Produk');
+  return {fullJson: fullJson, realRefs: realRefs, randomRefs: randomRefs, subjekLabel: subjekLabel};
+}
+
 function _fBuildPromptJSON(ov){
   ov = ov || {};
   if(FS.importActive) return _fBuildImportedPromptJSON(ov);
@@ -964,6 +1054,12 @@ function _fBuildPromptJSON(ov){
   // ikut benar karena dipanggil dengan realRefs yang sudah diurutkan ulang
   // ini (lihat _fDoGenerate).
   realRefs = fSortRefsForOrder(realRefs);
+
+  // v18.48: MODE TEMPLATE POSE (Karakter Sheet + Outfit + Pose, tanpa Lokasi/Produk/Objek) — foto pose jadi templat dasar.
+  // Multi-shot dengan override per-variasi tetap memakai susunan normal di bawah.
+  if(typeof fIsPoseTemplate==='function' && fIsPoseTemplate() && !(ov.poseOverride||ov.lokasiOverride||ov.cahayaOverride||ov.moodOverride||ov.angleOverride||ov.kameraNote||ov.forceProdukSaja||ov.placementOverride)){
+    return _fBuildPoseTemplateJSON(ov, realRefs, randomRefs);
+  }
 
   // Build reference_photos — HANYA dari foto nyata, renumber 1..N
   let _noCharPS = !!(ov.forceProdukSaja || FS.subjek==='produk' || fIsNoChar());

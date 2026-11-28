@@ -3191,6 +3191,8 @@ function fOpenStepJump(pageId){
     if(pageId==='foto' && c.id==='f4' && typeof fIsNoChar==='function' && fIsNoChar()) return false;
     if(pageId==='foto' && c.id==='f8' && ((typeof _fIsPovHandNoChar==='function' && _fIsPovHandNoChar()) || (typeof fHasPoseRef==='function' && fHasPoseRef() && !(typeof fIsNoChar==='function' && fIsNoChar())))) return false;
     if(pageId==='foto' && c.id==='f4' && typeof fHasPoseRef==='function' && fHasPoseRef()) return false;
+    // v18.48: Mode Template Pose — Lokasi, Pencahayaan, dan Mood & Tone terisi otomatis (ikut foto pose), jangan tampil di daftar.
+    if(pageId==='foto' && (c.id==='f5' || c.id==='f7' || c.id==='f9') && typeof fIsPoseTemplate==='function' && fIsPoseTemplate()) return false;
     return true;
   });
   let list=document.getElementById('step-jump-list');
