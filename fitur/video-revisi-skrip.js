@@ -1951,7 +1951,9 @@ function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverrid
     // Okt 2026 (permintaan user): larangan ini kini juga dipasang di Start Frame (satu), Frame Asset (aset) & Percobaan,
     // bukan cuma Raw Asset (kp), dan diperluas: tidak ada keranjang fisik + tidak ada ikon/elemen tampilan belanja.
     // Awal kalimat "Make sure no icon" JANGAN diubah (dipakai regex tombol Salin per kartu).
-    flowText+='. Make sure no icon of any kind appears during the CTA. The keranjang bawah mentioned in the narration is only a checkout button on the shopping platform, so do not show any physical basket, shopping cart, shopping bag, or basket-like object, and '+(VB.refMode==='aset'?'a hand':'the character')+' must not hold, point at, or reach for one. Also do not show any shopping cart icon, basket icon, shopping bag icon, buy button, or any e-commerce interface element anywhere in the frame, as an overlay, sticker, graphic, or animation.';
+    // 28 Nov 2026 (permintaan user): kalau tombol Visual Emoticon nyala, larangan ikon di CTA dilonggarkan khusus untuk emoticon lucu (kalimat emotikonnya ada di akhir prompt). Awal kalimat "Make sure no icon" tetap sama (regex Riwayat). Larangan keranjang/ikon belanja di kalimat berikutnya tidak berubah.
+    let _ctaVis=(typeof idx==='number'&&VB.refMode!=='dua'&&typeof _vbCharVal==='function'&&_vbCharVal(idx,'vis'));
+    flowText+='. Make sure no icon '+(_ctaVis?'appears during the CTA, except the cute emoticons described at the end of this prompt':'of any kind appears during the CTA')+'. The keranjang bawah mentioned in the narration is only a checkout button on the shopping platform, so do not show any physical basket, shopping cart, shopping bag, or basket-like object, and '+(VB.refMode==='aset'?'a hand':'the character')+' must not hold, point at, or reach for one. Also do not show any shopping cart icon, basket icon, shopping bag icon, buy button, or any e-commerce interface element anywhere in the frame, as an overlay, sticker, graphic, or animation.';
   }
   // PERMINTAAN USER (19 Nov 2026): "Tulisan Estetik" (ikon pensil, grup Visual). Kalau dinyalakan, kalimat VB_AESTHETIC_TEXT (versi panjang) ditempel di kartu Hook, VB_AESTHETIC_TEXT_SHORT di kartu Cerita/CTA produk itu, plus VB_AESTHETIC_ID di Hook & CTA,
   // sebelum ambient (ambient & kalimat POV Produk tetap paling akhir). Default mati: tanpa klik di pensil, tidak ada teks otomatis.
@@ -1974,6 +1976,14 @@ function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverrid
   // PERMINTAAN USER (18 Nov 2026): khusus POV Produk · Pakai Skrip (refMode 'aset'), kalimat ini ditempel PALING AKHIR prompt (setelah ambient), semua kartu Hook/Story/CTA.
   if(VB.refMode==='aset'){
     flowText=flowText.replace(/\s+$/,'')+' Do not change scenes. Only gently shake the product according to the script, but never show the back of the product if its front is visible, and vice versa.';
+  }
+  // PERMINTAAN USER (28 Nov 2026): "Sound Effect" dan "Visual Emoticon" (ikon pensil, grup Visual). Kalau dinyalakan, VB_SFX_TEXT dan/atau VB_VISUAL_TEXT (video-edit-karakter.js) ditempel PALING AKHIR prompt (setelah ambient & kalimat POV Produk), di SEMUA kartu Hook/Cerita/CTA produk itu. Urutan: sound dulu, lalu visual. Default mati. Tidak berlaku di mode 2 suara (dua), sama seperti Tulisan Estetik.
+  if(typeof idx==='number'&&VB.refMode!=='dua'){
+    [['sfx',typeof VB_SFX_TEXT!=='undefined'?VB_SFX_TEXT:''],['vis',typeof VB_VISUAL_TEXT!=='undefined'?VB_VISUAL_TEXT:'']].forEach(function(x){
+      if(!x[1]||!_vbCharVal(idx,x[0]))return;
+      let _t=flowText.replace(/\s+$/,'');
+      flowText=_t+(/[.!?]$/.test(_t)?' ':'. ')+x[1];
+    });
   }
   return flowText;
 }

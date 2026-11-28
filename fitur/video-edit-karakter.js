@@ -40,6 +40,9 @@ function _vbCharFields(){
   }
   // TULISAN ESTETIK (19 Nov 2026, permintaan user): tombol nyala/mati satu klik di grup Visual. Nyala = kalimat estetik masuk ke prompt produk ini, BEDA per kartu (dipilih di _vbBuildFlowText, video-revisi-skrip.js): Hook = VB_AESTHETIC_TEXT + VB_AESTHETIC_ID; Cerita = VB_AESTHETIC_TEXT_SHORT; CTA = VB_AESTHETIC_TEXT_SHORT + VB_AESTHETIC_ID.
   fl.push({key:'aesthetic',title:'Tulisan Estetik',none:'Tidak dipakai',chips:[['1','Aktif']]});
+  // SOUND EFFECT & VISUAL EMOTICON (28 Nov 2026, permintaan user): dua tombol nyala/mati satu klik, sama seperti Tulisan Estetik. Nyala = VB_SFX_TEXT / VB_VISUAL_TEXT ditempel di AKHIR prompt semua kartu (Hook, Cerita, CTA) produk ini (lihat akhir _vbBuildFlowText, video-revisi-skrip.js).
+  fl.push({key:'sfx',title:'Sound Effect',none:'Tidak dipakai',chips:[['1','Aktif']]});
+  fl.push({key:'vis',title:'Visual Emoticon',none:'Tidak dipakai',chips:[['1','Aktif']]});
   if(VB.refMode==='aset')fl=fl.filter(function(f){return f.key!=='motion';}); // Frame Asset tanpa karakter
   if(VB.refMode==='dua')fl=fl.filter(function(f){return f.key==='gender'||f.key==='age';}); // Percakapan 2 Suara: prompt video JSON hanya memakai jenis kelamin & usia (suara off-screen otomatis kebalikan)
   return fl;
@@ -97,10 +100,13 @@ mic:'M12 3a3 3 0 013 3v5a3 3 0 01-6 0V6a3 3 0 013-3zM5 11a7 7 0 0014 0M12 18v3',
 globe:'M12 3a9 9 0 100 18 9 9 0 000-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',
 cam:'M4 8h3l2-3h6l2 3h3v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',
 bolt:'M13 3L5 14h6l-1 7 8-11h-6z',type:'M5 6V4h14v2M12 4v16M9 20h6',
-sparkle:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4'};
-var VBC_META={motion:['smile',0],gender:['user',0],age:['cal',0],pitch:['mic',1],accent:['globe',1],camMove:['cam',2],camHook:['bolt',2],ov:['type',2],aesthetic:['sparkle',2]}; // [ikon, grup]
+sparkle:'M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9zM19 16v4M17 18h4',
+sound:'M4 9v6h4l5 4V5L8 9zM16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11',
+emoji:'M12 3a9 9 0 100 18 9 9 0 000-18zM8.5 10h.01M15.5 10h.01M8 14.5c1 1.6 2.4 2.5 4 2.5s3-.9 4-2.5'};
+var VBC_META={motion:['smile',0],gender:['user',0],age:['cal',0],pitch:['mic',1],accent:['globe',1],camMove:['cam',2],camHook:['bolt',2],ov:['type',2],aesthetic:['sparkle',2],sfx:['sound',2],vis:['emoji',2]}; // [ikon, grup]
 var VBC_GROUPS=['Karakter','Suara','Visual'];
-var VBC_NAMES={motion:'Pembawaan',gender:'Jenis Kelamin',age:'Usia',pitch:'Gaya Bicara',accent:'Aksen',camMove:'Gerakan Kamera',camHook:'Visual Hook',ov:'Teks Hook',aesthetic:'Tulisan Estetik'};
+var VBC_TOGGLES={aesthetic:1,sfx:1,vis:1}; // tile satu klik nyala/mati (tanpa pane pilihan)
+var VBC_NAMES={motion:'Pembawaan',gender:'Jenis Kelamin',age:'Usia',pitch:'Gaya Bicara',accent:'Aksen',camMove:'Gerakan Kamera',camHook:'Visual Hook',ov:'Teks Hook',aesthetic:'Tulisan Estetik',sfx:'Sound Effect',vis:'Emoticon Lucu'};
 function _vbcIc(n){return '<svg class="vbc-i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+VBC_IC[n]+'"/></svg>';}
 // Isi satu opsi kamera/visual hook: nama + penjelasan singkat (VB_CAM_UI, sama dengan yang tampil di wizard) kalau ada.
 function _vbcOpt(o){var u=(typeof VB_CAM_UI!=='undefined')&&VB_CAM_UI[String(o[0]).replace(/^[a-z]+_/,'')];return u?'<span><b>'+esc(o[1])+'</b><small>'+esc(u[0])+'</small></span>':esc(o[1]);}
@@ -115,12 +121,12 @@ function vbCharTab(prodIdx,i){
 }
 function _vbCharBuildPanel(prodIdx,panel){
   var fs=_vbCharFields(); // 20 Nov 2026 (permintaan user): opsi "Teks Hook" (ov) dihapus dari panel pensil
-  var nn=fs.filter(function(f){return f.key!=='camHook'&&f.key!=='ov'&&f.key!=='aesthetic';}).length; // kartu biasa; kalau ganjil, yang terakhir dilebarkan supaya tidak ada lubang
+  var nn=fs.filter(function(f){return f.key!=='camHook'&&f.key!=='ov'&&!VBC_TOGGLES[f.key];}).length; // kartu biasa; kalau ganjil, yang terakhir dilebarkan supaya tidak ada lubang
   var tiles='',panes='';
   fs.forEach(function(f,i){
     var m=VBC_META[f.key]||['smile',0],nm=VBC_NAMES[f.key]||f.title,wide=f.key==='camHook'||f.key==='ov'||f.key==='aesthetic'||(nn%2===1&&i===nn-1);
-    tiles+='<button type="button" class="vbc-tile'+(wide?' w':'')+'" onclick="'+(f.key==='aesthetic'?'vbCharToggleAesthetic('+prodIdx+')':'vbCharTab('+prodIdx+','+i+')')+'"'+(f.key==='aesthetic'?' aria-pressed="false"':'')+'><span class="vbc-ic">'+_vbcIc(m[0])+'</span><span><small>'+esc(nm)+'</small><strong data-cvs="'+f.key+'"></strong></span><i data-cvd="'+f.key+'"></i></button>';
-    if(f.key==='aesthetic')return; // satu klik langsung nyala/mati — tidak punya pane pilihan
+    tiles+='<button type="button" class="vbc-tile'+(wide?' w':'')+'" onclick="'+(VBC_TOGGLES[f.key]?'vbCharToggleKey('+prodIdx+',\''+f.key+'\')':'vbCharTab('+prodIdx+','+i+')')+'"'+(VBC_TOGGLES[f.key]?' aria-pressed="false"':'')+'><span class="vbc-ic">'+_vbcIc(m[0])+'</span><span><small>'+esc(nm)+'</small><strong data-cvs="'+f.key+'"></strong></span><i data-cvd="'+f.key+'"></i></button>';
+    if(VBC_TOGGLES[f.key])return; // satu klik langsung nyala/mati — tidak punya pane pilihan
     var p='<div class="vbc-pane hidden" data-cp="'+i+'"><div class="vbc-ttl">'+esc(nm)+'</div>';
     if(f.key==='ov'){
       p+='<div data-ovhost></div>';
@@ -216,11 +222,11 @@ function _vbCharSync(prodIdx){
       var v=_vbCharVal(idx0,f.key),chg=String(v)!==String(VB[f.key]||''),lab=_vbCharLabel(f,v),g=(VBC_META[f.key]||[0,0])[1];
       var sp=panel.querySelector('[data-cvs="'+f.key+'"]');
       if(sp){sp.textContent=lab;sp.style.color=chg?'var(--accent-text-on-dark)':'';}
-      if(f.key==='aesthetic'&&sp&&sp.closest('button'))sp.closest('button').setAttribute('aria-pressed',v?'true':'false');
+      if(VBC_TOGGLES[f.key]&&sp&&sp.closest('button'))sp.closest('button').setAttribute('aria-pressed',v?'true':'false');
       var d=panel.querySelector('[data-cvd="'+f.key+'"]');
       if(d){d.style.display=chg?'block':'none';d.parentNode.classList.toggle('d',chg);}
       if(chg)nch++;
-      (gl[g]=gl[g]||[]);if(v)gl[g].push(f.key==='aesthetic'?'Tulisan Estetik':lab);
+      (gl[g]=gl[g]||[]);if(v)gl[g].push(VBC_TOGGLES[f.key]?VBC_NAMES[f.key]:lab);
     });
     var bg=panel.querySelector('[data-cvbadge]');
     if(bg){bg.textContent=nch+' diubah';bg.classList.toggle('hidden',!nch);}
@@ -273,8 +279,19 @@ const VB_AESTHETIC_TEXT="Muncul beberapa tulisan estetik yang bikin visual vidio
 const VB_AESTHETIC_TEXT_SHORT="Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik. Pastikan tulisannya jangan menutupi produk dan karakter.";
 // 25 Nov 2026 (permintaan user): kalimat ini ditambahkan di belakang kalimat estetik HANYA untuk kartu Hook dan CTA (bukan Cerita).
 const VB_AESTHETIC_ID="Tulisannya dalam bahasa Indonesia.";
+// 28 Nov 2026 (permintaan user): Sound Effect ikut nyala saat Tulisan Estetik dinyalakan, dan ikut mati saat Tulisan Estetik dimatikan (kalimat sound effect mengacu ke tulisan estetik). Setelah itu Sound Effect tetap bisa diubah sendiri lewat tilenya.
 function vbCharToggleAesthetic(prodIdx){
-  vbCharSet(prodIdx,'aesthetic',_vbCharVal(prodIdx*3,'aesthetic')?null:'1');
+  var on=!_vbCharVal(prodIdx*3,'aesthetic');
+  vbCharSet(prodIdx,'sfx',on?'1':null);
+  vbCharSet(prodIdx,'aesthetic',on?'1':null);
+  _vbCharSnap();
+}
+// SOUND EFFECT & VISUAL EMOTICON (28 Nov 2026, permintaan user): teks dari user, huruf kecil. Typo dibenahi 28 Nov 2026 (malam): "sound efek:" -> "sound effect:", "visual :" -> "visual:", "momen_momen" -> "momen-momen". Ditempel di akhir prompt SEMUA kartu bila tombolnya nyala. Riwayat (_scriptRe) masih mengenali penanda lama "sound efek:" dan "visual :".
+const VB_SFX_TEXT="sound effect: muncul sound effect ketika tulisan estetik muncul";
+const VB_VISUAL_TEXT="visual: muncul beberapa emoticon lucu pada momen-momen tertentu";
+function vbCharToggleKey(prodIdx,key){
+  if(key==='aesthetic'){vbCharToggleAesthetic(prodIdx);return;} // Tulisan Estetik membawa Sound Effect bersamanya
+  vbCharSet(prodIdx,key,_vbCharVal(prodIdx*3,key)?null:'1');
   _vbCharSnap();
 }
 function vbCharCustom(prodIdx,inp){

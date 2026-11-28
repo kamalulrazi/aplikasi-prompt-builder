@@ -798,7 +798,7 @@ function _pbInjectPerCardCopyButtons(root){
         // teks lama yang sempat tersimpan dengan kutip di dalam script tidak
         // terpotong di kutip pertama & terduplikasi.
         let _safeTa=String(ta.value).replace(/"/g,"'");
-        let _scriptRe=/(script:\s*")[\s\S]*?"(?=$| visual_hook:| camera_movement:| ambient:|\. (?:A very small text overlay|Make sure no icon|Several aesthetic text overlays|Muncul beberapa tulisan estetik|Muncul tulisan|Pastikan tidak ada icon))/;
+        let _scriptRe=/(script:\s*")[\s\S]*?"(?=$| visual_hook:| camera_movement:| ambient:|\. (?:A very small text overlay|Make sure no icon|Several aesthetic text overlays|Muncul beberapa tulisan estetik|Muncul tulisan|Pastikan tidak ada icon|sound effect:|sound efek:|visual:|visual :))/;
         if(!_scriptRe.test(txt))_scriptRe=/(script:\s*")[\s\S]*?"/;
         liveTxt=txt.replace(_scriptRe,function(m,pre){return pre+_safeTa+'"';});
       }
