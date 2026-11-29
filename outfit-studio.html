@@ -130,7 +130,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 #kl .kb span{font-weight:600;font-size:var(--fs-md)}
 #kl .ks{flex:1;overflow-y:auto;padding:0 14px 24px;-webkit-overflow-scrolling:touch}
 #kl .kv{position:sticky;top:0;z-index:3;display:flex;justify-content:center;padding:10px 0 8px;background:linear-gradient(var(--bg) 90%,transparent)}
-#kl canvas{display:block;width:auto;height:min(44dvh,calc((min(100vw,430px) - 28px)*1.3333));border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.5);background:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
+#kl canvas{display:block;width:auto;height:min(44dvh,calc((min(100vw,430px) - 28px)*1.25));border-radius:var(--radius-sm);box-shadow:0 8px 28px rgba(0,0,0,.5);background:#fff;touch-action:none;-webkit-user-select:none;user-select:none}
 #kl .hint{margin:4px 0 0;text-align:center}
 #kl .kup{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 #kl .kup label{position:relative;display:flex;align-items:center;justify-content:center;height:96px;text-align:center;border:1.5px dashed var(--border-hi);border-radius:var(--radius);background:var(--surface2);color:var(--muted);font-size:var(--fs-xs2);cursor:pointer;overflow:hidden}
@@ -167,7 +167,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 
 /* v17.8: tampilan edit Kolase Outfit baru — pratinjau tetap, 3 tab, slider hanya bisa digeser lewat bulatannya */
 #kl .kv{position:static;flex:1;min-height:0;display:grid;place-items:center;container-type:size;padding:12px 14px;background:radial-gradient(60% 50% at 50% 45%,rgba(217,184,118,.09),transparent 70%)}
-#kl canvas{width:min(100cqw,75cqh);height:auto;aspect-ratio:3/4}
+#kl canvas{width:min(100cqw,80cqh);height:auto;aspect-ratio:4/5}
 #kl .ktabs{flex:none;position:relative;display:grid;grid-template-columns:repeat(3,1fr);margin:0 14px;padding:3px;background:var(--surface);border:1px solid var(--border);border-radius:14px}
 #kl .ktabs i{position:absolute;top:3px;bottom:3px;left:3px;width:calc((100% - 6px)/3);border-radius:11px;background:var(--accent-dim-bg);box-shadow:inset 0 0 0 1px rgba(217,184,118,.42);transform:translateX(calc(var(--ti,0)*100%));transition:transform .28s cubic-bezier(.3,.8,.3,1)}
 #kl .ktabs button{position:relative;height:38px;border:0;background:none;color:var(--muted);font-weight:600;cursor:pointer}
@@ -425,10 +425,10 @@ const REG={t1:V(()=>S.d.t1),t2:V(()=>S.d.t2),pf:V(()=>S.d.pf),pc:V(()=>S.d.pc),k
  sk:{get checked(){return !!S.d.sk}},mv:{get checked(){return !!S.d.mv}},fl:{checked:true},
  out:{set value(v){S.d.prompt=v},set src(v){S.d.url=v;paintOI()}},cv:RC};
 const AD=id=>REG[id]||NOP;
-/* HASIL 9:16 HD (Panah & harga, Inspirasi, Ganti model): tata letak dihitung di 1080x1920, lalu digambar 2x (2160x3840) saat Unduh/Simpan. */
-const HD_SC=[2,4/3,1]; /* kalau memori HP tidak cukup, turun bertahap: 2160x3840 -> 1440x2560 -> 1080x1920 */
+/* HASIL 4:5 HD (rasio aman feed Instagram; Panah & harga, Inspirasi, Ganti model): tata letak dihitung di 1080x1350, lalu digambar 2x (2160x2700) saat Unduh/Simpan. */
+const HD_SC=[2,4/3,1]; /* kalau memori HP tidak cukup, turun bertahap: 2160x2700 -> 1440x1800 -> 1080x1350 */
 const HD_Q=.97,EDGE=new WeakMap();
-/* warna rata-rata tepi foto, untuk mengisi sisa ruang 9:16 (warna polos, tanpa efek blur) */
+/* warna rata-rata tepi foto, untuk mengisi sisa ruang 4:5 (warna polos, tanpa efek blur) */
 function edgeCol(im){let e=EDGE.get(im);if(e)return e;
  const one=(sx,sy,sw,sh)=>{try{const c=document.createElement('canvas');c.width=16;c.height=1;const g=c.getContext('2d',{willReadFrequently:true});g.fillStyle='#fff';g.fillRect(0,0,16,1);g.drawImage(im,sx,sy,sw,sh,0,0,16,1);const d=g.getImageData(0,0,16,1).data,m=k=>{const a=[];for(let i=k;i<d.length;i+=4)a.push(d[i]);a.sort((p,q)=>p-q);return a[8]};return 'rgb('+m(0)+','+m(1)+','+m(2)+')'}catch(x){return '#fff'}};
  const w=im.width,h=im.height,bw=Math.max(1,Math.round(w*.012)),bh=Math.max(1,Math.round(h*.012));
@@ -472,7 +472,7 @@ for(let j=0;j<c.height;j++)for(let i=0;i<c.width;i++){const n=(j*c.width+i)*4;if
 if(r<=a||t<=b)return c;const m=24;a=Math.max(0,a-m);b=Math.max(0,b-m);r=Math.min(c.width-1,r+m);t=Math.min(c.height-1,t+m);const q=document.createElement('canvas');q.width=r-a+1;q.height=t-b+1;q.getContext('2d').drawImage(c,-a,-b);return q}
 function ft(x,t,mx,px,wt){let f=px;x.font=wt+' '+f+'px Arial,Helvetica,sans-serif';while(x.measureText(t).width>mx&&f>14){f-=2;x.font=wt+' '+f+'px Arial,Helvetica,sans-serif'}}
 function paint(sc){const im=img||ph0();
-const H=1920,W=1080,lw=480,pw=W-lw,k0=panelScale(im,pw,H),dw=im.width*k0,dh=im.height*k0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+const H=1350,W=1080,lw=480,pw=W-lw,k0=panelScale(im,pw,H),dw=im.width*k0,dh=im.height*k0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
 const x=c.getContext('2d'),col='#6b4a3a';x.scale(sc,sc);x.imageSmoothingQuality='high';
 x.fillStyle='#fff';x.fillRect(0,0,lw,H);x.save();x.beginPath();x.rect(lw,0,pw,H);x.clip();{const px=lw-(dw-pw)*ox,py=(H-dh)/2;edgeFill(x,im,lw,pw,H,px,py,dw,dh);x.drawImage(im,px,py,dw,dh)}x.restore();
 /* kolom kiri diletakkan di tengah tinggi kanvas */
@@ -993,10 +993,10 @@ document.addEventListener('keydown',e=>{const vs=$('dv').classList.contains('sho
  st.addEventListener('pointercancel',()=>{s=null})})();
 app.addEventListener('change',e=>{const t=e.target,f=t.dataset.f;if(!f||!t.files.length)return;const fl=[...t.files];t.value='';if(f==='addpic')addPics(fl);else setImg(f,fl[0])});
 window.osEnter=()=>{if(S.v==='home')loadView()};
-/* v17.4: KOLASE OUTFIT — gabung foto outfit (kiri) + foto model (kanan) jadi 1 gambar 1080x1440, TANPA prompt. Judul & nomor bisa digeser/diubah; teks judul & teks depan nomor bisa disimpan (localStorage 'pb_kol_v1'). Unduh lewat dlBlob() (di APK tersimpan ke galeri). Kartu pembuka ada di home() -> ACT2.kolo. */
+/* v17.4: KOLASE OUTFIT — gabung foto outfit (kiri) + foto model (kanan) jadi 1 gambar 1080x1350, TANPA prompt. Judul & nomor bisa digeser/diubah; teks judul & teks depan nomor bisa disimpan (localStorage 'pb_kol_v1'). Unduh lewat dlBlob() (di APK tersimpan ke galeri). Kartu pembuka ada di home() -> ACT2.kolo. */
 const albSync=sync;/* sync() album Outfit Studio; KL punya sync() sendiri */
 const KL=(()=>{
-let H=1440;const W=1080,K='pb_kol_v1',FN={s:'Arial,Helvetica,sans-serif',r:'Newsreader,Georgia,serif',h:'Caveat,cursive',e:'"Playfair Display",Georgia,serif',k:'"Cormorant Garamond",Georgia,serif',g:'"Great Vibes","Snell Roundhand",cursive',d:'"Dancing Script",cursive',m:'"Special Elite","Courier New",monospace',a:'Anton,Impact,"Arial Narrow",sans-serif'},kl=$('kl'),last={},box={},img={L:null,R:null},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+let H=1350;const W=1080,K='pb_kol_v1',FN={s:'Arial,Helvetica,sans-serif',r:'Newsreader,Georgia,serif',h:'Caveat,cursive',e:'"Playfair Display",Georgia,serif',k:'"Cormorant Garamond",Georgia,serif',g:'"Great Vibes","Snell Roundhand",cursive',d:'"Dancing Script",cursive',m:'"Special Elite","Courier New",monospace',a:'Anton,Impact,"Arial Narrow",sans-serif'},kl=$('kl'),last={},box={},img={L:null,R:null},cl=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tdef=()=>({t:{x:13.6,y:7.6,s:26,c:'#111111',bg:false,bc:'#ffffff',f:'s',b:false},n:{x:18,y:86.3,s:32,c:'#ffffff',bg:true,bc:'#000000',f:'s',b:true},p:{x:18,y:92,s:28,c:'#ffffff',bg:true,bc:'#000000',f:'s',b:true}});
 const def=()=>({ai:true,lw:36,zl:100,zr:100,xl:.5,yl:.5,xr:.5,yr:.5,title:'Outfit.Ideas',pre:'No.',num:'1225',pr:'',ainum:true,...tdef()});
 let s=def(),st={t:['Outfit.Ideas'],p:['No.']},cv,cx,built=false,raf=0,dr=null,svT=0;
@@ -1010,7 +1010,7 @@ function pic(x,im,rx,rw,z,px,py,cover){const sc=(cover?Math.max:Math.min)(rw/im.
 /* Foto outfit hasil "Pisahkan otomatis" / "Rapikan AI" selalu membawa properti bg (warna latar, atau null kalau latarnya putih) = sudah punya latar sendiri, jadi dimuat utuh (contain). Foto upload manual tidak punya bg -> isi penuh panel (cover), sama seperti foto model. */
 const own=o=>!!o&&'bg' in o;
 function txt(x,o,t){t=t.trim();if(!t)return null;x.font=(o.b?700:500)+' '+o.s+'px '+FN[o.f];x.textAlign='center';x.textBaseline='middle';const w=x.measureText(t).width,mx=W*o.x/100,my=H*o.y/100,p=o.s*.5,bx=mx-w/2-p,by=my-o.s/2-p*.45,bw=w+p*2,bh=o.s+p*.9;if(o.bg){x.fillStyle=o.bc;x.beginPath();(x.roundRect||x.rect).call(x,bx,by,bw,bh,bh/2);x.fill()}x.fillStyle=o.c;x.fillText(t,mx,my+o.s*.04);return{x:bx,y:by,w:bw,h:bh}}
-function draw(){raf=0;if(!cx)return;{const wh=pon||zon?1920:1440;if(H!==wh)setH(wh)}cx.imageSmoothingQuality='high';if(pon){drawP();return}if(zon){drawZ();return}const x=cx,lw=Math.round(W*s.lw/100);x.fillStyle='#fff';x.fillRect(0,0,W,H);if(img.L&&img.L.bg){x.fillStyle=img.L.bg;x.fillRect(0,0,lw,H)}
+function draw(){raf=0;if(!cx)return;{const wh=1350;if(H!==wh)setH(wh)}cx.imageSmoothingQuality='high';if(pon){drawP();return}if(zon){drawZ();return}const x=cx,lw=Math.round(W*s.lw/100);x.fillStyle='#fff';x.fillRect(0,0,W,H);if(img.L&&img.L.bg){x.fillStyle=img.L.bg;x.fillRect(0,0,lw,H)}
  if(img.L)last.L=pic(x,img.L,0,lw,s.zl,s.xl,s.yl,!own(img.L));else ph(x,0,lw,'Foto outfit','#f4f2ee');
  if(img.R)last.R=pic(x,img.R,lw,W-lw,s.zr,s.xr,s.yr,true);else ph(x,lw,W-lw,'Foto model','#e6e0d8');
  box.t=txt(x,s.t,s.title);box.n=txt(x,s.n,ntxt());box.p=txt(x,s.p,s.pr)}
@@ -1973,10 +1973,11 @@ cvE.oncontextmenu=e=>e.preventDefault();
  window.addEventListener('resize',fit);ov.classList.add('on');fit();upd()}
 kl.addEventListener('click',e=>{const el=e.target.closest('[data-zc]');if(!el)return;if(el.dataset.zc==='edit')zedit();else if(el.dataset.zc==='ai'&&zimg){z.cut=true;fillZ();zcutout(true)}});
 
-/* 28 Nov 2026: NAMA & HARGA OUTFIT (pengganti panah). Foto utuh 9:16; di ATAS 1 tulisan "link di bio" (bisa diedit), di BAWAH kotak nama item + harga. pa.a = daftar item {t:nama, pr:harga}. Id & nama fungsi lama (pon, pnGo, pui) dipertahankan supaya Album, Keranjang & Simpan tetap jalan. */
+/* 28 Nov 2026: NAMA & HARGA OUTFIT (pengganti panah). Foto utuh 4:5; di ATAS 1 tulisan "link di bio" (bisa diedit), di BAWAH kotak nama item + harga. pa.a = daftar item {t:nama, pr:harga}. Id & nama fungsi lama (pon, pnGo, pui) dipertahankan supaya Album, Keranjang & Simpan tetap jalan. */
 const FI={e:'italic ',k:'italic '},FX={g:1,m:1,a:1};
 const TOPK='os_ptop_v1',PBK='os_pbar_v1',TOPD='🔗link di bio no {no}',PMAX=8;
-const pbDef=()=>({auto:true,sz:100,gt:70,gb:90,bc:'#fff3e6',tc:'#5c4636'});
+const pbDef=()=>({auto:true,sz:100,gt:70,gb:90,bc:'#fff3e6',tc:'#5c4636',ff:'serif',fb:0,bw:100,bh:100,gp:22,rd:58,bo:100,ln:1,sh:1,ts:100,tsame:0,tdx:0,grp:0,lay:{}}); /* 29 Nov 2026: gaya & posisi kotak ikut tersimpan (lay = geseran kotak per jumlah item, tdx = geseran tulisan atas) */
+const psave=()=>{try{localStorage.setItem('os_pbar_v1',JSON.stringify(pst))}catch(x){}};
 let pst=pbDef();try{const o=JSON.parse(localStorage.getItem(PBK)||'null');if(o&&typeof o==='object')pst={...pst,...o}}catch(e){}
 let pon=false,pexp=0,pimg=null,pa={a:[],s:-1},pbx=[],ptop=null,ptbx=null; /* ptop = tulisan atas khusus foto ini; null = ikut pola tersimpan */
 const pcur=()=>pa.a[pa.s]||null;
@@ -1996,22 +1997,30 @@ const pui=()=>'<label class="kauto" data-kp="2" style="margin-top:8px"><input ty
 '<div class="kzb"><button type="button" class="btn sm" data-pc="add">+ Tambah item</button><button type="button" class="btn ghost sm" data-pc="del">Hapus item ini</button></div>'+
 '<label class="kf">Nama item (contoh: Baju)<input class="inp" maxlength="24" data-pa="t" placeholder="Baju"></label>'+
 '<label class="kf">Harga (contoh: 69.000)<input class="inp" maxlength="20" data-pa="pr" placeholder="Rp. 69.000"></label>'+
-prg('Ukuran tulisan','sz',70,140)+prg('Jarak tulisan atas','gt',20,400)+prg('Jarak kotak bawah','gb',20,500)+
+prg('Ukuran tulisan','sz',70,140)+prg('Jarak tulisan atas','gt',6,1000)+prg('Jarak kotak bawah','gb',20,500)+
+'<div class="lb" style="margin-top:16px">Atur semua kotak sekaligus (senada)</div><p class="hint" style="text-align:left;margin:4px 0 0">Berlaku untuk semua kotak nama &amp; harga di foto ini dan foto berikutnya. Semua pengaturan dan posisi tersimpan otomatis.</p>'+
+'<label class="kf">Gaya huruf<select class="inp" data-pb="ff"><option value="serif">Serif</option><option value="sans">Polos</option><option value="ital">Italic elegan</option><option value="hand">Tulisan tangan</option></select></label>'+
+'<div class="kr"><label class="kck"><input type="checkbox" data-pb="fb">Huruf tebal</label><label class="kck"><input type="checkbox" data-pb="tsame">Tulisan atas ikut gaya huruf</label></div>'+
+prg('Lebar kotak','bw',60,140)+prg('Tinggi kotak','bh',70,160)+prg('Jarak antar kotak','gp',6,60)+prg('Lengkung sudut','rd',0,100)+prg('Transparan kotak','bo',30,100)+prg('Ukuran tulisan atas','ts',60,150)+
+'<div class="kr"><label class="kck"><input type="checkbox" data-pb="ln">Garis tepi</label><label class="kck"><input type="checkbox" data-pb="sh">Bayangan</label></div>'+
+'<div class="lb" style="margin-top:16px">Geser posisi</div><p class="hint" style="text-align:left;margin:4px 0 0">Tahan lalu seret kotak nama &amp; harga atau tulisan di atas langsung di gambar. Ketuk tulisan atas untuk mengubah isinya.</p>'+
+'<label class="kck"><input type="checkbox" data-pb="grp">Geser semua kotak bersamaan</label>'+
+'<div class="kzb"><button type="button" class="btn ghost sm" data-pc="rpos">Kembalikan posisi awal</button></div>'+
 '<label class="kck" style="margin-top:12px"><input type="checkbox" data-pauto="1">Warna ikut tema outfit</label><p class="hint" style="text-align:left;margin:4px 0 0">Kalau warnanya kurang cocok, pilih sendiri di bawah.</p>'+
 '<div class="kr"><label class="kf">Warna kotak<input type="color" data-pb="bc"></label><label class="kf">Warna huruf<input type="color" data-pb="tc"></label></div>'+
 '<div class="kzb"><label class="btn ghost sm"><input type="file" accept="image/*" hidden data-pf="1">Ganti foto</label><button type="button" class="btn ghost sm" data-pc="back">Kembali ke kolase</button></div><div class="kzb"><button type="button" class="btn ghost sm" data-pk="open">Album Panah</button><button type="button" class="btn sm" data-pk="sav">Simpan ke Album Panah</button></div></div>';
 function pchips(){const e=$('kch-pa');if(!e)return;e.innerHTML=pa.a.length?pa.a.map((a,i)=>'<span class="chip" data-pc="sel" data-i="'+i+'" style="'+(i===pa.s?'border-color:var(--accent);color:var(--accent-2);background:var(--accent-dim-bg)':'')+'">'+(i+1)+(String(a.t||'').trim()?' · '+esc(a.t.trim().slice(0,14)):'')+'</span>').join(''):'<span class="hint" style="margin:0">Belum ada item. Tekan Isi otomatis atau Tambah item.</span>'}
 function fillP(){const pn=kl.querySelector('.kpa');if(!pn)return;const a=pcur();
  pn.querySelectorAll('[data-pa]').forEach(el=>{el.value=a?(a[el.dataset.pa]||''):'';el.disabled=!a});
- const T=pCol();pn.querySelectorAll('[data-pb]').forEach(el=>{const k=el.dataset.pb;el.value=k==='bc'?T.bg:k==='tc'?T.tx:pst[k]});
+ const T=pCol();pn.querySelectorAll('[data-pb]').forEach(el=>{const k=el.dataset.pb;if(el.type==='checkbox')el.checked=!!pst[k];else el.value=k==='bc'?T.bg:k==='tc'?T.tx:pst[k]});
  const au=pn.querySelector('[data-pauto]');if(au)au.checked=!!pst.auto;
  const t=pn.querySelector('[data-ptop]');if(t&&document.activeElement!==t)t.value=ptxt();KP();pchips()}
 function padd(){if(pa.a.length>=PMAX){toast('Maksimal '+PMAX+' item');return}pa.a.push({au:0,t:'Item '+(pa.a.length+1),pr:''});pa.s=pa.a.length-1;fillP();sched()}
-function pexit(){pon=false;kl.classList.remove('pm');setH(1440);sched()}
+function pexit(){pon=false;kl.classList.remove('pm');setH(1350);sched()}
 function pfmt(s){s=String(s==null?'':s).trim();if(!/\d/.test(s)||!/^(?:rp\.?\s*)?[\d.,]+\s*(?:rb|ribu|k|jt|juta)?$/i.test(s))return s;return lnRp(lnMoney(/^rp/i.test(s)?s:'Rp '+s))||s}
 const pRp=v=>pfmt(v).replace(/^Rp\.?\s*/i,'Rp. ');
 const PF_UI='"Hanken Grotesk",Arial,Helvetica,sans-serif',PF_SERIF='Newsreader,Georgia,serif';
-function pbox(x,bx,by,bw,bh,r,fill,line){x.save();x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=16*ek;x.shadowOffsetY=4*ek;x.fillStyle=fill;x.beginPath();(x.roundRect||x.rect).call(x,bx,by,bw,bh,r);x.fill();x.restore();if(line){x.strokeStyle=line;x.lineWidth=3;x.beginPath();(x.roundRect||x.rect).call(x,bx,by,bw,bh,r);x.stroke()}}
+function pbox(x,bx,by,bw,bh,r,fill,line,op,sh){x.save();x.globalAlpha=op==null?1:op;if(sh!==0){x.shadowColor='rgba(0,0,0,.22)';x.shadowBlur=16*ek;x.shadowOffsetY=4*ek}x.fillStyle=fill;x.beginPath();(x.roundRect||x.rect).call(x,bx,by,bw,bh,r);x.fill();x.restore();if(line){x.save();x.globalAlpha=op==null?1:op;x.strokeStyle=line;x.lineWidth=3;x.beginPath();(x.roundRect||x.rect).call(x,bx,by,bw,bh,r);x.stroke();x.restore()}}
 function pfit(x,t,mx,px,wt,F){let f=px;x.font=wt+' '+f+'px '+F;while(x.measureText(t).width>mx&&f>14){f-=1;x.font=wt+' '+f+'px '+F}return f}
 /* TEMA IKUT OUTFIT: warna dominan diambil dari bagian tengah foto (tempat model). Putih/hitam/abu, warna mirip kulit, dan warna yang sama dengan tepi foto (latar) diabaikan. Outfit tanpa warna jelas -> tema netral. */
 const PTH=new WeakMap();
@@ -2026,27 +2035,55 @@ function pOutfit(im){const w=72,h=128,c=document.createElement('canvas');c.width
 function pTheme(im){let t=PTH.get(im);if(t)return t;const o=pOutfit(im),h=o?o.h:30,sa=o?Math.max(.22,Math.min(.5,o.s)):.08;
  t={bg:om2Hex(h,o?.55:.2,.945),tx:om2Hex(h,sa*.9,.22),line:om2Hex(h,sa,.74),topBg:om2Hex(h,sa,.36),topTx:'#ffffff'};PTH.set(im,t);return t}
 const pCol=()=>pst.auto&&pimg?pTheme(pimg):{bg:pst.bc,tx:pst.tc,line:'rgba(92,70,54,.28)',topBg:pst.bc,topTx:pst.tc};
-function drawTop(x){const t=ptxt().trim();ptbx=null;if(!t)return;const k=pst.sz/100,f=pfit(x,t,W-150,Math.round(44*k),'700',PF_UI),bw=Math.min(W-60,x.measureText(t).width+f*1.5),bh=f*2,bx=(W-bw)/2,by=+pst.gt;
- const T=pCol();pbox(x,bx,by,bw,bh,bh/2,T.topBg,null);x.fillStyle=T.topTx;x.fillText(t,W/2,by+bh/2+f*.05,bw-f);ptbx={x:bx,y:by,w:bw,h:bh}}
+const PFS={serif:{F:PF_SERIF,i:'',a:500,b:600,m:1},sans:{F:PF_UI,i:'',a:500,b:700,m:.94},ital:{F:'"Cormorant Garamond",Georgia,serif',i:'italic ',a:700,b:700,m:1.12},hand:{F:'Caveat,"Segoe Print",cursive',i:'',a:600,b:600,m:1.25}};
+const pfs=()=>PFS[pst.ff]||PFS.serif;
+function pofs(n){if(!pst.lay||typeof pst.lay!=='object')pst.lay={};let a=pst.lay[n];if(!Array.isArray(a))a=pst.lay[n]=[];while(a.length<n)a.push([0,0]);return a}
+function drawTop(x){const t=ptxt().trim();ptbx=null;if(!t)return;const k=pst.sz/100*pst.ts/100,fs=pst.tsame?pfs():null,F=fs?fs.F:PF_UI,wt=fs?fs.i+(pst.fb?700:fs.b):'700',f=pfit(x,t,W-150,Math.round(44*k*(fs?fs.m:1)),wt,F),bw=Math.min(W-60,x.measureText(t).width+f*1.5),bh=f*2,bx=cl((W-bw)/2+(+pst.tdx||0),6,W-bw-6),by=cl(+pst.gt,6,H-bh-6);
+ const T=pCol();pbox(x,bx,by,bw,bh,bh/2,T.topBg,null,1,1);x.fillStyle=T.topTx;x.fillText(t,bx+bw/2,by+bh/2+f*.05,bw-f);ptbx={x:bx,y:by,w:bw,h:bh}}
 function drawItems(x){pbx=pa.a.map(()=>null);const L=pa.a.map((a,i)=>({i,n:String(a.t||'').trim(),p:pRp(a.pr)})).filter(o=>o.n||o.p),n=L.length;if(!n)return;
- const k=pst.sz/100,per=n<=3?n:n===4?2:3,rows=Math.ceil(n/per),m=36,gap=22,bh=Math.round(138*k),bw=Math.min(470,(W-m*2-gap*(per-1))/per),y0=H-pst.gb-rows*bh-(rows-1)*gap;
- for(let r=0;r<rows;r++){const row=L.slice(r*per,r*per+per),x0=(W-row.length*bw-(row.length-1)*gap)/2,by=y0+r*(bh+gap);
-  row.forEach((o,j)=>{const bx=x0+j*(bw+gap),cx0=bx+bw/2,two=o.n&&o.p,t1=two?o.n+' :':(o.n||o.p);
-   const T=pCol();pbox(x,bx,by,bw,bh,Math.round(40*k),T.bg,T.line);x.fillStyle=T.tx;
-   pfit(x,t1,bw-30,Math.round(44*k),'500',PF_SERIF);x.fillText(t1,cx0,by+bh*(two?.33:.52),bw-24);
-   if(two){pfit(x,o.p,bw-30,Math.round(44*k),'600',PF_SERIF);x.fillText(o.p,cx0,by+bh*.7,bw-24)}
-   pbx[o.i]={x:bx,y:by,w:bw,h:bh}})}}
+ const k=pst.sz/100,fs=pfs(),F=fs.F,wa=fs.i+(pst.fb?700:fs.a),wb=fs.i+(pst.fb?700:fs.b),base=Math.round(44*k*fs.m),per=n<=3?n:n===4?2:3,rows=Math.ceil(n/per),m=36,gap=+pst.gp,bh=Math.round(138*k*pst.bh/100),
+  bw=Math.min((W-12-gap*(per-1))/per,Math.min(470,(W-m*2-gap*(per-1))/per)*pst.bw/100),y0=H-pst.gb-rows*bh-(rows-1)*gap,rad=Math.min(bh/2,Math.round(bh*pst.rd/200)),T=pCol(),off=pofs(n),op=pst.bo/100;
+ /* satu ukuran huruf untuk SEMUA kotak supaya senada: dipakai ukuran terkecil yang masih muat */
+ let fz=base;L.forEach(o=>{const two=o.n&&o.p,t1=two?o.n+' :':(o.n||o.p);fz=Math.min(fz,pfit(x,t1,bw-30,base,wa,F));if(two)fz=Math.min(fz,pfit(x,o.p,bw-30,base,wb,F))});
+ for(let r=0;r<rows;r++){const row=L.slice(r*per,r*per+per),x0=(W-row.length*bw-(row.length-1)*gap)/2,by0=y0+r*(bh+gap);
+  row.forEach((o,j)=>{const idx=r*per+j,d=off[idx]||[0,0],bx=cl(x0+j*(bw+gap)+d[0],6,W-bw-6),by=cl(by0+d[1],6,H-bh-6),cx0=bx+bw/2,two=o.n&&o.p,t1=two?o.n+' :':(o.n||o.p);
+   pbox(x,bx,by,bw,bh,rad,T.bg,pst.ln?T.line:null,op,pst.sh?1:0);x.fillStyle=T.tx;
+   x.font=wa+' '+fz+'px '+F;x.fillText(t1,cx0,by+bh*(two?.33:.52),bw-24);
+   if(two){x.font=wb+' '+fz+'px '+F;x.fillText(o.p,cx0,by+bh*.7,bw-24)}
+   pbx[o.i]={x:bx,y:by,w:bw,h:bh,k:idx}})}}
 function drawP(){const x=cx;x.fillStyle='#fff';x.fillRect(0,0,W,H);
  if(!pimg){pbx=[];ph(x,0,W,'Foto outfit','#f4f2ee');return}
- const sc=Math.min(W/pimg.width,H/pimg.height),dw=pimg.width*sc,dh=pimg.height*sc;edgeFill(x,pimg,0,W,H,(W-dw)/2,(H-dh)/2,dw,dh);x.drawImage(pimg,(W-dw)/2,(H-dh)/2,dw,dh);
+ const s1=Math.min(W/pimg.width,H/pimg.height),s2=Math.max(W/pimg.width,H/pimg.height),sc=s2/s1<1.08?s2:s1,dw=pimg.width*sc,dh=pimg.height*sc;edgeFill(x,pimg,0,W,H,(W-dw)/2,(H-dh)/2,dw,dh);x.drawImage(pimg,(W-dw)/2,(H-dh)/2,dw,dh);
  x.save();x.textAlign='center';x.textBaseline='middle';drawItems(x);drawTop(x);x.restore();
  const o=!pexp&&pbx[pa.s];if(o){x.save();x.strokeStyle='#D9B876';x.lineWidth=4;x.setLineDash([12,9]);x.beginPath();(x.roundRect||x.rect).call(x,o.x-8,o.y-8,o.w+16,o.h+16,44);x.stroke();x.restore()}}
 /* ketuk kotak item di gambar = pilih item itu; ketuk tulisan atas = edit tulisannya */
-function pwire(){const hb=(b,p)=>b&&p.x>=b.x-10&&p.x<=b.x+b.w+10&&p.y>=b.y-10&&p.y<=b.y+b.h+10;
- cv.addEventListener('pointerdown',e=>{if(!pon)return;e.stopImmediatePropagation();const p=pt(e);
-  if(hb(ptbx,p)){const t=kl.querySelector('[data-ptop]');if(t){e.preventDefault();t.scrollIntoView({block:'center'});t.focus()}return}
-  const i=pbx.findIndex(b=>hb(b,p));if(i>=0&&i!==pa.s){pa.s=i;fillP();sched()}})}
-function ponSet(c,cb){pimg=c;zon=false;kl.classList.remove('zm');pon=true;kl.classList.add('pm');setH(1920);kl.querySelector('.ks').scrollTop=0;if(pa.a.length&&pa.s<0)pa.s=0;fillP();sched();if(cb)cb()}
+function pwire(){const hb=(b,p)=>b&&p.x>=b.x-10&&p.x<=b.x+b.w+10&&p.y>=b.y-10&&p.y<=b.y+b.h+10;let d=null;
+ /* tahan lalu seret kotak nama & harga atau tulisan atas; ketuk tulisan atas tanpa menggeser = edit tulisannya. Posisi disimpan otomatis. */
+ cv.addEventListener('pointerdown',e=>{if(!pon)return;e.stopImmediatePropagation();const p=pt(e);let k=null,i=-1;
+  for(let j=pbx.length-1;j>=0;j--)if(hb(pbx[j],p)){i=j;break}
+  if(i>=0){k='i';if(i!==pa.s){pa.s=i;fillP()}}else if(hb(ptbx,p))k='t';
+  if(!k)return;d={k,i,x:p.x,y:p.y,sx:p.x,sy:p.y,id:e.pointerId,mv:0,g:!!pst.grp};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault();sched()});
+ cv.addEventListener('pointermove',e=>{if(!pon||!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();const p=pt(e);
+  if(!d.mv&&Math.hypot(p.x-d.sx,p.y-d.sy)<8)return;d.mv=1;let dx=p.x-d.x,dy=p.y-d.y;d.x=p.x;d.y=p.y;
+  if(d.k==='t'){const b=ptbx;if(!b)return;dx=cl(b.x+dx,6,W-b.w-6)-b.x;dy=cl(b.y+dy,6,H-b.h-6)-b.y;pst.tdx=+((+pst.tdx||0)+dx).toFixed(1);pst.gt=Math.round(b.y+dy)}
+  else{const all=pbx.filter(Boolean),bs=d.g?all:[pbx[d.i]].filter(Boolean);if(!bs.length)return;
+   dx=cl(dx,Math.max(...bs.map(b=>6-b.x)),Math.min(...bs.map(b=>W-b.w-6-b.x)));dy=cl(dy,Math.max(...bs.map(b=>6-b.y)),Math.min(...bs.map(b=>H-b.h-6-b.y)));
+   const off=pofs(all.length);bs.forEach(b=>{const o=off[b.k];o[0]=+(o[0]+dx).toFixed(1);o[1]=+(o[1]+dy).toFixed(1)})}
+  sched()});
+ const fin=(e,tap)=>{if(!pon||!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();const o=d;d=null;
+  if(o.mv){psave();fillP();sched()}
+  else if(tap&&o.k==='t'){const t=kl.querySelector('[data-ptop]');if(t){t.scrollIntoView({block:'center'});t.focus()}}};
+ cv.addEventListener('pointerup',e=>fin(e,1));cv.addEventListener('pointercancel',e=>fin(e,0))}
+/* 29 Nov 2026: garis putih tipis di tepi foto (sisa bingkai/screenshot) dibuang otomatis, maksimal 2% tiap sisi */
+function trimEdge(c){try{const w=c.width,h=c.height,g=c.getContext('2d',{willReadFrequently:true}),mx=Math.max(2,Math.round(Math.min(w,h)*.02));
+ const wt=(d,n)=>{let s=0,s2=0;for(let i=0;i<d.length;i+=4){const v=(d[i]+d[i+1]+d[i+2])/3;s+=v;s2+=v*v}const m=s/n;return m>236&&Math.sqrt(Math.max(0,s2/n-m*m))<14},
+  V=(x,y)=>wt(g.getImageData(x,y,1,h).data,h),Hh=(x,y)=>wt(g.getImageData(x,y,w,1).data,w);
+ let l=0,r=0,t=0,b=0;while(l<mx&&V(l,0))l++;while(r<mx&&V(w-1-r,0))r++;while(t<mx&&Hh(0,t))t++;while(b<mx&&Hh(0,h-1-b))b++;
+ /* strip putih selebar batas = latar foto memang putih, jangan dipotong */
+ if(l>=mx)l=0;if(r>=mx)r=0;if(t>=mx)t=0;if(b>=mx)b=0;
+ if(!(l||r||t||b))return c;const p=v=>v?v+2:0;l=p(l);r=p(r);t=p(t);b=p(b);
+ const nw=w-l-r,nh=h-t-b;if(nw<w*.8||nh<h*.8)return c;const o=document.createElement('canvas');o.width=nw;o.height=nh;o.getContext('2d').drawImage(c,l,t,nw,nh,0,0,nw,nh);return o}catch(e){return c}}
+function ponSet(c,cb){pimg=trimEdge(c);zon=false;kl.classList.remove('zm');pon=true;kl.classList.add('pm');setH(1350);kl.querySelector('.ks').scrollTop=0;if(pa.a.length&&pa.s<0)pa.s=0;fillP();sched();if(cb)cb()}
 function ponLoad(f,cb){const u=URL.createObjectURL(f),o=new Image();o.onload=()=>{const m=Math.min(1,3840/Math.max(o.naturalWidth,o.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(o.naturalWidth*m);c.height=Math.round(o.naturalHeight*m);{const g=c.getContext('2d');g.imageSmoothingQuality='high';g.fillStyle='#fff';g.fillRect(0,0,c.width,c.height);g.drawImage(o,0,0,c.width,c.height)}URL.revokeObjectURL(u);
   ponSet(c,cb)};
  o.onerror=()=>{URL.revokeObjectURL(u);toast('Foto tidak bisa dibuka, coba foto lain')};o.src=u}
@@ -2056,7 +2093,7 @@ kl.addEventListener('input',e=>{const el=e.target,D=el.dataset||{};
  if(D.pa){const a=pcur();if(!a)return;a[D.pa]=el.value;if(D.pa==='t')pchips();sched()}
  else if(D.ptop){ptop=el.value;sched()}
  else if(D.pb||D.pauto){
-  if(D.pauto)pst.auto=el.checked;else{if((D.pb==='bc'||D.pb==='tc')&&pst.auto){const T=pCol();pst.bc=T.bg;pst.tc=T.tx;pst.auto=false;const au=kl.querySelector('[data-pauto]');if(au)au.checked=false}pst[D.pb]=el.type==='range'?+el.value:el.value}
+  if(D.pauto)pst.auto=el.checked;else{if((D.pb==='bc'||D.pb==='tc')&&pst.auto){const T=pCol();pst.bc=T.bg;pst.tc=T.tx;pst.auto=false;const au=kl.querySelector('[data-pauto]');if(au)au.checked=false}pst[D.pb]=el.type==='checkbox'?(el.checked?1:0):el.type==='range'?+el.value:el.value}
   if(D.pauto){const T=pCol();[['bc',T.bg],['tc',T.tx]].forEach(([k,v])=>{const i=kl.querySelector('[data-pb="'+k+'"]');if(i)i.value=v})}
   try{localStorage.setItem(PBK,JSON.stringify(pst))}catch(x){}sched()}});
 kl.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ptop){ptopSave();sched()}});
@@ -2129,11 +2166,12 @@ function pnIds(t){const m=String(t||'').match(/\/product\/(\d{4,})\/(\d{4,})|-i\
 function pnPriceFrom(t,loose){t=String(t||'');
  const nm=n=>{n=parseFloat(n);if(!isFinite(n)||n<=0)return 0;if(n>=1e8)n/=1e5;n=Math.round(n);return n>=1000&&n<=1e8?n:0};let m,p;
  if((m=t.match(/product:(?:sale_)?price:amount["'][^>]*?content=["']([\d.,]+)/i)||t.match(/content=["']([\d.,]+)["'][^>]*?product:(?:sale_)?price:amount/i)))if(p=nm(m[1].replace(/,/g,'')))return p;
- const re=/"(?:lowPrice|price|price_min)"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?/g;while((m=re.exec(t)))if(p=nm(m[1]))return p;
+ const re=/"(lowPrice|price|price_min)"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?/g,fv={};while((m=re.exec(t)))if(!fv[m[1]]&&(p=nm(m[2])))fv[m[1]]=p; /* harga terendah dari nilai pertama tiap kunci */
+ {const v=Object.values(fv);if(v.length)return Math.min(...v)}
  return loose?lnMoney(t):0}
 async function pnHdr(u,ms,h){const r=await lnTo(fetch(u,{headers:h}),ms);if(!r.ok)throw new Error('HTTP '+r.status);return r}
 /* v18.34: HARGA TERISI OTOMATIS TANPA AI. Urutan per produk: (1) harga di data produk dari koleksi (itemCard), (2) harga yang diingat (6 jam), (3) halaman produk Shopee lewat pembaca halaman (beberapa jalur). Kalau tetap tidak terbaca, dikosongkan (isi manual) dan laporan singkat disiapkan. Tidak ada panggilan AI. */
-const PRK='os_pr_cache_v1',prLog=[];
+const PRK='os_pr_cache_v2',prLog=[];
 const prNorm=v=>{if(v==null||v==='')return 0;let n;
  if(typeof v==='number')n=v;
  else{const t=String(v).trim();if(!t)return 0;if(/rp|idr|\brb\b|ribu|\bjt\b|juta/i.test(t))return lnMoney(t);if(!/^\d+(?:[.,]\d+)*$/.test(t))return 0;n=parseFloat(t.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'))}
@@ -2143,11 +2181,12 @@ function prCard(card){let o=card;
  if(typeof o==='string'){const t=o.trim();if(!t)return null;try{o=JSON.parse(t)}catch(e){o=null;const m=t.match(/\{[\s\S]*\}/);if(m){try{o=JSON.parse(m[0])}catch(e2){}}if(o==null){const p=lnMoney(t);return p?{p,k:'teks'}:null}}}
  if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){}}
  if(!o||typeof o!=='object')return null;
- const bad=/before|origin|strike|max|rate|percent|ship|fee|commission|cashback|voucher|coin|sold|rating|star|stock|tax|ongkir|time|date|expire|period|version|stamp|weight|size|length|quantity|qty|view|like|follow/i,bad2=/Count|_count|(?:^|[^A-Za-z])count|(?:^|[._])id$|Id$|ID$|_id$|At$|_at$|Ts$|_ts$/,good=/final|sale|current|promo|display|show|after|real|selling|now|discount/i,c=[];
+ const bad=/before|origin|strike|max|rate|percent|ship|fee|commission|cashback|voucher|coin|sold|rating|star|stock|tax|ongkir|time|date|expire|period|version|stamp|weight|size|length|quantity|qty|view|like|follow|saving|save|diff|reduc|installment|cicil|unitprice|per_?unit/i,bad2=/Count|_count|(?:^|[^A-Za-z])count|(?:^|[._])id$|Id$|ID$|_id$|At$|_at$|Ts$|_ts$/,good=/final|sale|current|promo|display|show|after|real|selling|now|discount/i,c=[];
  (function walk(x,k,d){if(d>8||x==null)return;if(Array.isArray(x)){x.slice(0,6).forEach(y=>walk(y,k,d+1));return}
   if(typeof x==='object'){for(const q of Object.keys(x))walk(x[q],k?k+'.'+q:q,d+1);return}
   if(!/price|harga/i.test(k))return;const p=prNorm(x);if(p)c.push({k,p,w:(bad.test(k)||bad2.test(k))?0:good.test(k)?3:/min/i.test(k)?2:1})})(o,'',0);
- const g=c.filter(x=>x.w>0).sort((a,b)=>b.w-a.w||a.p-b.p)[0];return g?{p:g.p,k:g.k}:null}
+ /* 29 Nov 2026: pakai harga TERENDAH (promo/termurah) dari semua kunci harga jual yang sah, bukan yang 'paling dipercaya' */
+ const ok=c.filter(x=>x.w>0),top=Math.max(0,...ok.map(x=>x.p)),g=ok.filter(x=>x.p>=top*.25).sort((a,b)=>a.p-b.p||b.w-a.w)[0];return g?{p:g.p,k:g.k}:null}
 /* harga dari halaman produk Shopee (lewat pembaca halaman), beberapa jalur, tiap langkah dicatat di log */
 async function pnPriceX(link,log,it){const J='https://r.jina.ai/',L=m=>{if(log)log.push(m)};let ids=pnIds(link)||(it&&it.sid&&it.iid?[String(it.sid),String(it.iid)]:null),html='',p=0;
  const info=h=>{h=String(h);const t=(h.match(/<title[^>]*>([^<]{0,90})/i)||[])[1]||'',b=/log ?in|masuk|verifikasi|verify|captcha|robot|denied|forbidden/i.test(h.slice(0,6000));return(t?'judul "'+t.replace(/\s+/g,' ').trim()+'"':'tanpa judul')+(b?', mungkin diblokir/minta login':'')};
@@ -2506,6 +2545,7 @@ kl.addEventListener('click',e=>{const el=e.target.closest('[data-pc]');if(!el)re
  else if(c==='dx')dxGo(el);
  else if(c==='add')padd();
  else if(c==='del'){if(!pcur()){toast('Belum ada item');return}pa.a.splice(pa.s,1);pa.s=Math.min(pa.s,pa.a.length-1);fillP();sched()}
+ else if(c==='rpos'){pst.lay={};pst.tdx=0;pst.gt=70;pst.gb=90;psave();fillP();sched();toast('Posisi dikembalikan')}
  else if(c==='back')pexit()});
 /* v18.23: ALBUM PANAH — album terpisah untuk Panah & harga outfit. Foto disimpan di perangkat (IndexedDB 'pb_panah_alb_v1') dan disinkronkan ke akun Gmail yang login lewat parent.osCloud (lihat fitur/outfit-studio-album-awan.js). Hapus di satu perangkat ikut terhapus di perangkat lain. */
 const PKK='pb_panah_alb_v1',PKD='pb_panah_del_v1';let pkdb=null,pkU=[],pkSt='';
@@ -2883,6 +2923,10 @@ render();loadView();
    Nomor di pil atas, nama + harga di pil bawah, warna pil ikut warna dominan outfit. Unduh & Simpan ke album memakai resBlob/resName.
    Catatan: modul ini di skrip utama, jadi TIDAK boleh memakai fungsi ln* (hanya ada di dalam modul kolase). */
 const OM2={on:0,tk:0,gtk:0,pid:'',no:'',akun:'',tc:'',auto:'#8aa0c0',photo:null,items:[],flat:null,busy:0,tm:0,aiBusy:0,pm:'',pEdit:0,q:null,qErr:'',qBusy:0,qTm:0,qNext:0,made:[],kst:{}};
+/* 29 Nov 2026: ATUR TAMPILAN INSPIRASI OTOMATIS. OM2.st = pengaturan senada untuk semua kotak nama & harga, nomor, dan gambar item; st.lay = geseran tiap benda (no, ak, fl, p0..p7) dalam piksel kanvas 1080x1350. Tersimpan otomatis ('os_om2_st_v1') dan dipakai lagi di foto berikutnya. */
+const OM2_SK='os_om2_st_v1',om2Def=()=>({ts:100,pw:100,ph:100,rd:100,bc:'',tc:'',ns:100,nc:'',nd:1,fs:100,lay:{}});
+OM2.st=om2Def();try{const j=JSON.parse(localStorage.getItem(OM2_SK)||'null');if(j&&typeof j==='object')OM2.st={...OM2.st,...j,lay:{...(j.lay||{})}}}catch(e){}
+const om2StSave=()=>{try{localStorage.setItem(OM2_SK,JSON.stringify(OM2.st))}catch(e){}};
 const OM2_KEEP=new Map(); /* gambar item per foto album (5 terakhir, hemat memori HP), selama aplikasi terbuka */
 const om2To=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('waktu habis')),ms)})]).finally(()=>clearTimeout(t))};
 const om2Json=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)throw new Error('balasan AI tidak terbaca');return JSON.parse(m[0])};
@@ -2915,30 +2959,33 @@ function om2Flat(src){const k=Math.min(1,2000/Math.max(src.width,src.height)),w=
 function om2Rr(x,px,py,w,h,r){r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 function om2Heart(x,cx,cy,s,col,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.strokeStyle=col;x.lineWidth=Math.max(3,s*.1);x.lineJoin='round';x.beginPath();x.moveTo(0,s*.45);x.bezierCurveTo(-s*.95,-s*.05,-s*.55,-s*.7,0,-s*.25);x.bezierCurveTo(s*.55,-s*.7,s*.95,-s*.05,0,s*.45);x.stroke();x.restore()}
 function om2Fit(x,t,mx,px,wt,F){let f=px;x.font=wt+' '+f+'px '+F;while(x.measureText(t).width>mx&&f>16){f-=2;x.font=wt+' '+f+'px '+F}return f}
-function om2Paint(sc){const im=OM2.photo,H=1920,W=1080,lw=490,pw=W-lw,k0=im?panelScale(im,pw,H):0,dw=im?im.width*k0:0,dh=im?im.height*k0:0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
- const x=c.getContext('2d'),P=om2Pal(),F='"Hanken Grotesk",Arial,Helvetica,sans-serif',mx=36,gap=14;x.scale(sc,sc);x.imageSmoothingQuality='high';
+function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=490,pw=W-lw,k0=im?panelScale(im,pw,H):0,dw=im?im.width*k0:0,dh=im?im.height*k0:0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+ const x=c.getContext('2d'),P=om2Pal(),F='"Hanken Grotesk",Arial,Helvetica,sans-serif',mx=36,gap=14,Z=OM2.st,t=Z.ts/100,q=Z.ns/100,NC=Z.nc||P.mid,hit=[];x.scale(sc,sc);x.imageSmoothingQuality='high';
+ /* lo = geseran benda; on = mulai menggeser; box = catat kotak sentuh (dipakai untuk geser di pratinjau) */
+ const lo=k=>Z.lay[k]||[0,0],on=k=>{const o=lo(k);x.save();x.translate(o[0],o[1])},box=(k,a,b,w,h)=>{const o=lo(k);hit.push({k,x:a+o[0],y:b+o[1],w,h})};
  x.fillStyle='#fff';x.fillRect(0,0,lw,H);
  x.save();x.beginPath();x.rect(lw,0,pw,H);x.clip();x.fillStyle='#ebe7e1';x.fillRect(lw,0,pw,H);if(im){const px=lw-(dw-pw)*.5,py=(H-dh)/2;edgeFill(x,im,lw,pw,H,px,py,dw,dh);x.drawImage(im,px,py,dw,dh)}x.restore();
- /* pil nomor + hiasan */
  x.textAlign='center';x.textBaseline='middle';
- const tx=String(OM2.no||'').trim()||'—';om2Fit(x,tx,lw*.5,66,'800',F);const tw=x.measureText(tx).width,nw=Math.min(lw*.72,tw+130),nh=104,nx=(lw-nw)/2,ny=54;
- x.fillStyle=P.mid;om2Rr(x,nx,ny,nw,nh,nh/2);x.fill();x.fillStyle='#fff';x.fillText(tx,lw/2,ny+nh/2+3);
- om2Heart(x,nx+nw+52,ny+6,46,P.mid,-.28);om2Heart(x,nx+nw+22,ny+74,34,P.mid,.22);
- x.strokeStyle=P.mid;x.lineWidth=5;x.lineCap='round';[[-16,16,-50,0],[-14,46,-54,46],[-30,-10,-46,-34]].forEach(q=>{x.beginPath();x.moveTo(nx+q[0],ny+q[1]);x.lineTo(nx+q[2],ny+q[3]);x.stroke()});
- /* bagian bawah: akun + pil nama/harga */
- const L0=OM2.items.map((it,i)=>({it,i})).sort((p,q)=>p.it.rk-q.it.rk||p.i-q.i).map(o=>o.it),n=L0.length,per=n<=1?1:2,rows=n?Math.ceil(n/per):0,ph=106,pg=14,ak=String(OM2.akun||'').trim(),hh=70,hy=H-44-hh;
+ /* ukuran & letak dasar (sama seperti sebelumnya selama pengaturan belum diubah) */
+ const tx=String(OM2.no||'').trim()||'—',nf=om2Fit(x,tx,lw*.5*Math.max(1,q),66*q,'800',F),tw=x.measureText(tx).width,nh=104*q,nw=Math.min(Math.min(lw*.94,lw*.72*Math.max(1,q)),tw+130*q),nx=(lw-nw)/2,ny=54;
+ const L0=OM2.items.map((it,i)=>({it,i})).sort((p,r)=>p.it.rk-r.it.rk||p.i-r.i).map(o=>o.it),n=L0.length,per=n<=1?1:2,rows=n?Math.ceil(n/per):0,ph=106*Z.ph/100,pg=14,ak=String(OM2.akun||'').trim(),hh=70,hy=H-44-hh;
  const pB=ak?hy-22:H-48,pT=pB-(rows?rows*ph+(rows-1)*pg:0),iy0=ny+nh+34,iy1=pT-28;
- if(ak){om2Fit(x,ak,lw*.8-110,34,'700',F);const aw=Math.min(lw-2*mx,x.measureText(ak).width+110);x.fillStyle=P.mid;om2Rr(x,(lw-aw)/2,hy,aw,hh,hh/2);x.fill();x.fillStyle='#fff';x.fillText(ak,lw/2,hy+hh/2+2)}
- /* satu ukuran huruf untuk semua pil: ikut teks yang paling panjang */
- const wMin=Math.min(300,(lw-2*mx-(Math.min(per,n||1)-1)*gap)/Math.min(per,n||1)),fN=Math.min(32,...L0.map(it=>om2Fit(x,it.name,wMin-22,32,'700',F))),fP=Math.min(30,...L0.map(it=>it.pr>0?om2Fit(x,om2Rp(it.pr),wMin-22,30,'600',F):30));
- for(let r=0;r<rows;r++){const row=L0.slice(r*per,r*per+per),k=row.length,w=Math.min(300,(lw-2*mx-(k-1)*gap)/k),x0=(lw-k*w-(k-1)*gap)/2,py=pT+r*(ph+pg);
-  row.forEach((it,j)=>{const px=x0+j*(w+gap);x.fillStyle=P.light;om2Rr(x,px,py,w,ph,28);x.fill();x.strokeStyle=P.line;x.lineWidth=2;x.stroke();x.fillStyle=P.dark;
-   x.font='700 '+fN+'px '+F;x.fillText(it.name,px+w/2,py+ph*(it.pr>0?.34:.5),w-22);if(it.pr>0){x.font='600 '+fP+'px '+F;x.fillText(om2Rp(it.pr),px+w/2,py+ph*.69,w-22)}})}
- /* gambar item di kolom kiri */
+ const wMin=Math.min(300,(lw-2*mx-(Math.min(per,n||1)-1)*gap)/Math.min(per,n||1))*Z.pw/100,fN=Math.min(32*t,...L0.map(it=>om2Fit(x,it.name,wMin-22,32*t,'700',F))),fP=Math.min(30*t,...L0.map(it=>it.pr>0?om2Fit(x,om2Rp(it.pr),wMin-22,30*t,'600',F):30*t));
+ /* gambar item digambar paling dulu, supaya nomor & kotak yang digeser menimpanya */
  const f=OM2.flat,aw=lw-2*mx,ah=iy1-iy0;
- if(f){const k=Math.min(aw/f.width,ah/f.height),w=f.width*k,hg=f.height*k;x.drawImage(f,mx+(aw-w)/2,iy0+(ah-hg)/2,w,hg)}
- else{x.save();x.setLineDash([18,14]);x.strokeStyle=P.line;x.lineWidth=4;om2Rr(x,mx+10,iy0+10,aw-20,ah-20,32);x.stroke();x.restore();x.fillStyle=P.dark;x.globalAlpha=.65;
+ if(f){const k=Math.min(aw/f.width,ah/f.height)*Z.fs/100,w=f.width*k,g=f.height*k,fx=mx+(aw-w)/2,fy=iy0+(ah-g)/2;x.save();x.beginPath();x.rect(0,0,lw,H);x.clip();on('fl');x.drawImage(f,fx,fy,w,g);x.restore();x.restore();box('fl',fx,fy,w,g)}
+ else{x.save();x.lineCap='round';x.setLineDash([18,14]);x.strokeStyle=P.line;x.lineWidth=4;om2Rr(x,mx+10,iy0+10,aw-20,ah-20,32);x.stroke();x.restore();x.fillStyle=P.dark;x.globalAlpha=.65;
   om2Fit(x,'Gambar item belum ada',aw-60,40,'700',F);x.fillText(OM2.aiBusy?'Gambar item sedang dibuat…':'Gambar item belum ada',lw/2,(iy0+iy1)/2-30);om2Fit(x,'Tekan Buat gambar di bawah',aw-60,30,'600',F);x.fillText(OM2.aiBusy?'tunggu sebentar':'Tekan Buat gambar di bawah',lw/2,(iy0+iy1)/2+30);x.globalAlpha=1}
+ /* pil nomor + hiasan */
+ on('no');x.font='800 '+nf+'px '+F;x.fillStyle=NC;om2Rr(x,nx,ny,nw,nh,nh/2);x.fill();x.fillStyle='#fff';x.fillText(tx,lw/2,ny+nh/2+3*q);
+ if(Z.nd){om2Heart(x,nx+nw+52*q,ny+6*q,46*q,NC,-.28);om2Heart(x,nx+nw+22*q,ny+74*q,34*q,NC,.22);x.strokeStyle=NC;x.lineWidth=5;x.lineCap='round';[[-16,16,-50,0],[-14,46,-54,46],[-30,-10,-46,-34]].forEach(a=>{x.beginPath();x.moveTo(nx+a[0]*q,ny+a[1]*q);x.lineTo(nx+a[2]*q,ny+a[3]*q);x.stroke()})}
+ x.restore();box('no',nx,ny,nw,nh);
+ /* pil nama + harga: gaya sama untuk semua, tiap pil bisa digeser sendiri */
+ for(let r=0;r<rows;r++){const row=L0.slice(r*per,r*per+per),k=row.length,w=Math.min(300,(lw-2*mx-(k-1)*gap)/k)*Z.pw/100,x0=(lw-k*w-(k-1)*gap)/2,py=pT+r*(ph+pg);
+  row.forEach((it,j)=>{const px=x0+j*(w+gap),id='p'+(r*per+j);on(id);x.fillStyle=Z.bc||P.light;om2Rr(x,px,py,w,ph,28*Z.rd/100);x.fill();x.strokeStyle=P.line;x.lineWidth=2;x.stroke();x.fillStyle=Z.tc||P.dark;
+   x.font='700 '+fN+'px '+F;x.fillText(it.name,px+w/2,py+ph*(it.pr>0?.34:.5),w-22);if(it.pr>0){x.font='600 '+fP+'px '+F;x.fillText(om2Rp(it.pr),px+w/2,py+ph*.69,w-22)}x.restore();box(id,px,py,w,ph)})}
+ if(ak){om2Fit(x,ak,lw*.8-110,34,'700',F);const w=Math.min(lw-2*mx,x.measureText(ak).width+110),px=(lw-w)/2;on('ak');x.fillStyle=P.mid;om2Rr(x,px,hy,w,hh,hh/2);x.fill();x.fillStyle='#fff';x.fillText(ak,lw/2,hy+hh/2+2);x.restore();box('ak',px,hy,w,hh)}
+ if(pv){OM2.hit=hit;const s=hit.find(a=>a.k===OM2.sel);if(s){x.save();x.setLineDash([12,9]);x.lineWidth=5;x.strokeStyle='#0a84ff';x.strokeRect(s.x-8,s.y-8,s.w+16,s.h+16);x.restore()}}
  return c}
 const om2Blob=()=>hdPaint(om2Paint);
 const om2Name=()=>'inspirasi-'+(String(OM2.no||'').replace(/[^\w-]+/g,'')||'outfit')+'.jpg';
@@ -3204,11 +3251,36 @@ async function om2Ai(auto){
 
 /* ===== layar ===== */
 function om2Say(m){const e=$('om2s');if(e)e.textContent=m}
-function om2Prev(){const e=$('om2i');if(!e)return;try{e.src=om2Paint(.5).toDataURL('image/jpeg',.88)}catch(x){}}
+function om2Prev(){const e=$('om2i');if(!e)return;try{e.src=om2Paint(.5,1).toDataURL('image/jpeg',.88)}catch(x){}}
+/* ===== Atur tampilan: panel senada + geser langsung di pratinjau ===== */
+const om2Sl=(k,l,a,b)=>`<label class="o2sl">${l}<output></output><input type="range" min="${a}" max="${b}" value="${OM2.st[k]}" data-ok="st" data-sk="${k}"></label>`,
+ om2Co=(k,l)=>`<div class="o2sr"><span>${l}</span><input type="color" data-ok="st" data-sk="${k}"><button type="button" class="btn ghost sm fit" data-o="stclr" data-sk="${k}">Ikut tema</button></div>`;
+const om2CtlHtml=()=>`<div class="card" style="margin-top:4px"><div class="lb">Atur tampilan (semua kotak sekaligus, senada)</div><p class="hint" style="text-align:left;margin:4px 0 0">Tahan lalu seret nomor, kotak nama &amp; harga, gambar item, atau akun langsung di pratinjau. Ketuk untuk memilih. Posisi dan pengaturan tersimpan otomatis dan dipakai lagi di foto berikutnya.</p>
+<div class="lb" style="margin-top:12px">Nama &amp; harga</div>${om2Sl('ts','Ukuran teks',60,140)}${om2Sl('pw','Lebar kotak',60,115)}${om2Sl('ph','Tinggi kotak',70,150)}${om2Sl('rd','Kebulatan sudut',0,160)}${om2Co('bc','Warna kotak')}${om2Co('tc','Warna teks')}
+<div class="lb" style="margin-top:14px">Nomor</div>${om2Sl('ns','Ukuran nomor',60,170)}${om2Co('nc','Warna nomor')}<label class="o2sr"><span>Hiasan hati &amp; garis</span><input type="checkbox" data-ok="st" data-sk="nd"></label>
+<div class="lb" style="margin-top:14px">Gambar item</div>${om2Sl('fs','Ukuran gambar',50,130)}
+<div class="or"><button type="button" class="btn ghost sm" data-o="rpos">Reset posisi</button><button type="button" class="btn ghost sm" data-o="rst">Reset tampilan</button></div></div>`;
+function om2CtlFill(){const o=$('om2');if(!o)return;const Z=OM2.st,P=om2Pal();o.querySelectorAll('[data-ok="st"]').forEach(e=>{if(document.activeElement===e)return;const k=e.dataset.sk,v=Z[k];if(e.type==='checkbox')e.checked=!!v;else if(e.type==='color')e.value=v||(k==='bc'?P.light:k==='tc'?P.dark:P.mid);else{e.value=v;const l=e.parentNode.querySelector('output');if(l)l.textContent=v+'%'}})}
+function om2Drag(g){if(!g)return;let d=null,tm=0;
+ const pt=e=>{const r=g.getBoundingClientRect();return[(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*1350/r.height]},
+ pick=(a,b)=>{const h=OM2.hit||[];for(let i=h.length-1;i>=0;i--){const z=h[i];if(a>=z.x&&a<=z.x+z.w&&b>=z.y&&b<=z.y+z.h)return z.k}return''},
+ sel=k=>{OM2.sel=k;om2Prev()},stop=()=>{clearTimeout(tm);if(d&&d.on)om2StSave();d=null};
+ g.addEventListener('pointerdown',e=>{if(d||e.button>0)return;const[a,b]=pt(e),k=pick(a,b);if(!k){if(OM2.sel){OM2.sel='';om2Prev()}return}
+  const o=OM2.st.lay[k]||[0,0];d={k,a,b,o:[o[0],o[1]],id:e.pointerId,cx:e.clientX,cy:e.clientY,on:0};
+  const go=()=>{if(!d)return;d.on=1;try{g.setPointerCapture(d.id)}catch(x){}if(navigator.vibrate)navigator.vibrate(12);sel(k)};
+  if(e.pointerType==='mouse'){e.preventDefault();go()}else tm=setTimeout(go,230)});
+ g.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;
+  if(!d.on){if(Math.hypot(e.clientX-d.cx,e.clientY-d.cy)>9){clearTimeout(tm);d=null}return}
+  const[a,b]=pt(e),M=1400;OM2.st.lay[d.k]=[Math.max(-M,Math.min(M,Math.round(d.o[0]+a-d.a))),Math.max(-M,Math.min(M,Math.round(d.o[1]+b-d.b)))];
+  if(!OM2.rf)OM2.rf=requestAnimationFrame(()=>{OM2.rf=0;om2Prev()})});
+ g.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const tap=!d.on,k=d.k;stop();if(tap)sel(k)});
+ g.addEventListener('pointercancel',e=>{if(d&&e.pointerId===d.id)stop()});
+ g.addEventListener('touchmove',e=>{if(d&&d.on)e.preventDefault()},{passive:false});
+ g.addEventListener('dragstart',e=>e.preventDefault());g.addEventListener('contextmenu',e=>e.preventDefault())}
 function om2Sched(){clearTimeout(OM2.tm);OM2.tm=setTimeout(om2Prev,140)}
 function om2Btn(){const o=$('om2');if(!o)return;o.querySelectorAll('[data-o="go"],[data-o="dl"],[data-o="save"]').forEach(b=>{b.disabled=!!OM2.busy})}
 function om2List(){const e=$('om2li');if(!e)return;e.innerHTML=OM2.items.length?OM2.items.map((it,i)=>`<div class="oit"><input class="inp" data-ok="nm" data-i="${i}" value="${esc(it.name)}" maxlength="22" aria-label="Nama item"><input class="inp" data-ok="pr" data-i="${i}" inputmode="numeric" value="${it.pr||''}" placeholder="Harga" aria-label="Harga"><button type="button" class="btn ghost sm fit" data-o="del" data-i="${i}" aria-label="Hapus item">✕</button></div>`).join(''):'<p class="hint" style="text-align:left">Belum ada item.</p>'}
-function om2Fill(){const set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v};let u='';try{u=localStorage.getItem('pb_kol_link_v1')||''}catch(x){}set('om2l',u);set('om2n',OM2.no);set('om2a',OM2.akun);set('om2c',OM2.tc||OM2.auto);const t=$('om2t');if(t)t.textContent='Inspirasi Otomatis'+(OM2.no?' · '+OM2.no:'');om2List();set('om2ca',om2Ls('os_cf_acc'));set('om2ct',om2Ls('os_cf_tok'));set('om2cw',om2Ls('os_cf_proxy'));om2KList();om2KSay(OM2K.st);om2KSync();set('om2m',om2Model());const au=$('om2au');if(au)au.checked=om2Ls('os_cf_auto')!=='0';om2QPaint();om2PFill();om2AiBtn()}
+function om2Fill(){const set=(id,v)=>{const e=$(id);if(e&&document.activeElement!==e)e.value=v};let u='';try{u=localStorage.getItem('pb_kol_link_v1')||''}catch(x){}set('om2l',u);set('om2n',OM2.no);set('om2a',OM2.akun);set('om2c',OM2.tc||OM2.auto);const t=$('om2t');if(t)t.textContent='Inspirasi Otomatis'+(OM2.no?' · '+OM2.no:'');om2List();set('om2ca',om2Ls('os_cf_acc'));set('om2ct',om2Ls('os_cf_tok'));set('om2cw',om2Ls('os_cf_proxy'));om2KList();om2KSay(OM2K.st);om2KSync();set('om2m',om2Model());const au=$('om2au');if(au)au.checked=om2Ls('os_cf_auto')!=='0';om2QPaint();om2PFill();om2AiBtn();om2CtlFill()}
 /* daftar API key cadangan (dirender ulang hanya saat tambah/hapus, supaya ketikan tidak hilang) */
 function om2KList(){const e=$('om2kl');if(!e)return;const a=om2Keys();
  e.innerHTML=a.map((k,i)=>`<div class="okr"><div class="okh"><b>API key ${i+2}</b><span class="oks" data-ks="${i+1}"></span></div><input class="inp" data-ok="ka" data-i="${i}" value="${esc(k.acc)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Account ID"><div class="or" style="margin-top:8px"><input class="inp" data-ok="kt" data-i="${i}" type="password" value="${esc(k.tok)}" autocomplete="off" placeholder="API Token" style="margin-top:0;flex:1"><button type="button" class="btn ghost sm fit" data-o="kdel" data-i="${i}" aria-label="Hapus API key">✕</button></div></div>`).join('');
@@ -3228,9 +3300,9 @@ async function om2KTest(b){const L=om2All().filter(c=>c.ok);if(!L.length)return 
  finally{b.disabled=false;b.textContent=lbl}
  OM2.q=null;await om2Quota();toast(net?net:ok+' dari '+L.length+' API key siap dipakai')}
 function om2Ui(){let o=$('om2');if(o)o.remove();o=document.createElement('div');o.id='om2';
- o.innerHTML=`<style>#om2{position:absolute;inset:0;z-index:22;background:var(--bg);display:flex;flex-direction:column}#om2 .oh{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border)}#om2 .oh b{flex:1;font-size:16px}#om2 .ob{flex:1;overflow:auto;padding:12px 14px 18px;-webkit-overflow-scrolling:touch}#om2 .of{display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}#om2 .opv{display:flex;justify-content:center;margin:4px 0 12px}#om2 .opv img{max-width:100%;max-height:52vh;border-radius:12px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#om2 .oit{display:grid;grid-template-columns:1fr 104px auto;gap:8px;align-items:center;margin-top:8px}#om2 .oit .inp{margin-top:0}#om2 .oc{display:flex;gap:8px;align-items:center;margin-top:6px}#om2 input[type=color]{width:56px;height:44px;padding:2px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);flex:none}#om2 .ow{width:100%;flex:none;margin-top:10px}#om2 label.ow{cursor:pointer}#om2 .or{display:flex;gap:8px;margin-top:10px}#om2 details{margin-top:12px}#om2 summary{cursor:pointer;font-size:var(--fs-sm);padding:6px 0;color:var(--accent)}#om2 .btn:disabled{opacity:.5}#om2 .oq p{margin:6px 0 0;font-size:var(--fs-xs2)}#om2 .oq .oqs{color:var(--muted)}#om2 .oqb{font-size:22px;font-weight:700}#om2 .oqb small{font-size:var(--fs-xs2);font-weight:400;color:var(--muted)}#om2 .oqt{height:10px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:8px}#om2 .oqt i{display:block;height:100%}#om2 .ock{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:var(--fs-xs2)}#om2 .okh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:12px;font-size:var(--fs-sm)}#om2 .oks{font-size:var(--fs-xs2);color:var(--muted);text-align:right}#om2 .oks.on{color:#8FD1A1}#om2 .oks.bad{color:#E0776B}#om2 .okr{border-top:1px solid var(--border);margin-top:12px}#om2 .ost{margin:12px 0 0;padding-left:18px;font-size:var(--fs-xs2);line-height:1.6;color:var(--muted);user-select:text}</style>
+ o.innerHTML=`<style>#om2{position:absolute;inset:0;z-index:22;background:var(--bg);display:flex;flex-direction:column}#om2 .oh{display:flex;align-items:center;gap:10px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;border-bottom:1px solid var(--border)}#om2 .oh b{flex:1;font-size:16px}#om2 .ob{flex:1;overflow:auto;padding:12px 14px 18px;-webkit-overflow-scrolling:touch}#om2 .of{display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:var(--surface)}#om2 .opv{display:flex;justify-content:center;margin:4px 0 12px}#om2 .opv img{max-width:100%;max-height:52vh;border-radius:12px;background:#fff;box-shadow:0 6px 24px rgba(0,0,0,.4)}#om2 .opv{position:sticky;top:0;z-index:3;background:var(--bg);padding:6px 0 8px;margin:0 0 6px}#om2 .opv img{max-height:40vh;touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-user-drag:none}#om2 .o2sl{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-top:10px;font-size:var(--fs-sm)}#om2 .o2sl output{color:var(--muted)}#om2 .o2sl input{grid-column:1/-1;width:100%;margin:0}#om2 .o2sr{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:var(--fs-sm)}#om2 .o2sr span{flex:1}#om2.typ .opv{position:static}#om2 .oit{display:grid;grid-template-columns:1fr 104px auto;gap:8px;align-items:center;margin-top:8px}#om2 .oit .inp{margin-top:0}#om2 .oc{display:flex;gap:8px;align-items:center;margin-top:6px}#om2 input[type=color]{width:56px;height:44px;padding:2px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);flex:none}#om2 .ow{width:100%;flex:none;margin-top:10px}#om2 label.ow{cursor:pointer}#om2 .or{display:flex;gap:8px;margin-top:10px}#om2 details{margin-top:12px}#om2 summary{cursor:pointer;font-size:var(--fs-sm);padding:6px 0;color:var(--accent)}#om2 .btn:disabled{opacity:.5}#om2 .oq p{margin:6px 0 0;font-size:var(--fs-xs2)}#om2 .oq .oqs{color:var(--muted)}#om2 .oqb{font-size:22px;font-weight:700}#om2 .oqb small{font-size:var(--fs-xs2);font-weight:400;color:var(--muted)}#om2 .oqt{height:10px;border-radius:99px;background:var(--surface3);overflow:hidden;margin-top:8px}#om2 .oqt i{display:block;height:100%}#om2 .ock{display:flex;gap:8px;align-items:center;margin-top:10px;font-size:var(--fs-xs2)}#om2 .okh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-top:12px;font-size:var(--fs-sm)}#om2 .oks{font-size:var(--fs-xs2);color:var(--muted);text-align:right}#om2 .oks.on{color:#8FD1A1}#om2 .oks.bad{color:#E0776B}#om2 .okr{border-top:1px solid var(--border);margin-top:12px}#om2 .ost{margin:12px 0 0;padding-left:18px;font-size:var(--fs-xs2);line-height:1.6;color:var(--muted);user-select:text}</style>
 <div class="oh"><button type="button" class="btn ghost sm fit" data-o="x">Tutup</button><b id="om2t">Inspirasi Otomatis</b></div>
-<div class="ob"><p class="hint" id="om2s" style="text-align:left;color:var(--accent-2);margin:0 0 8px"></p><div class="opv"><img id="om2i" alt="Pratinjau"></div>
+<div class="ob"><p class="hint" id="om2s" style="text-align:left;color:var(--accent-2);margin:0 0 8px"></p><div class="opv"><img id="om2i" alt="Pratinjau"></div>${om2CtlHtml()}
 <div class="card"><div class="lb">Jatah gratis Cloudflare hari ini</div><div id="om2q" class="oq"></div><button type="button" class="btn ghost sm ow" data-o="quota">Segarkan angka</button></div>
 <div class="card" style="margin-top:14px"><div class="lb">Gambar item (sisi kiri)</div>
 <div class="lb" style="margin-top:4px">Model</div><select class="inp" id="om2m" data-ok="mdl"><option value="klein-9b">klein-9b (lebih detail, boros jatah)</option><option value="klein-4b">klein-4b (hemat jatah)</option></select>
@@ -3265,11 +3337,12 @@ function om2Ui(){let o=$('om2');if(o)o.remove();o=document.createElement('div');
 <div class="lb" style="margin-top:12px">Warna tema</div><div class="oc"><input type="color" id="om2c" data-ok="tc"><button type="button" class="btn ghost sm fit" data-o="auto">Otomatis dari outfit</button></div></div>
 <div class="of"><button type="button" class="btn ghost" data-o="dl">${ic('dl',16)}Unduh</button><button type="button" class="btn" data-o="save">${ic('album',16)}Simpan ke album</button></div>`;
  (document.querySelector('.app')||document.body).appendChild(o);
- o.addEventListener('click',om2Click);o.addEventListener('input',om2Input);o.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ok==='file'){om2Upload(t.files&&t.files[0]);t.value=''}})}
+ o.addEventListener('click',om2Click);om2Drag($('om2i'));o.addEventListener('focusin',e=>{const t=e.target;o.classList.toggle('typ',t.tagName==='TEXTAREA'||(t.tagName==='INPUT'&&!/^(range|color|checkbox|radio|file|button)$/.test(t.type)))});o.addEventListener('focusout',()=>o.classList.remove('typ'));o.addEventListener('input',om2Input);o.addEventListener('change',e=>{const t=e.target;if(t.dataset&&t.dataset.ok==='file'){om2Upload(t.files&&t.files[0]);t.value=''}})}
 function om2Input(e){const t=e.target,k=t.dataset&&t.dataset.ok;if(!k||k==='file')return;const i=+t.dataset.i;
  if(k==='no'){OM2.no=t.value;const h=$('om2t');if(h)h.textContent='Inspirasi Otomatis'+(OM2.no?' · '+OM2.no:'')}
  else if(k==='akun'){OM2.akun=t.value;try{localStorage.setItem('os_m2_akun',t.value.trim())}catch(x){}}
- else if(k==='tc')OM2.tc=t.value;
+ else if(k==='st'){const sk=t.dataset.sk;OM2.st[sk]=t.type==='checkbox'?(t.checked?1:0):t.type==='range'?+t.value:t.value;if(t.type==='range'){const l=t.parentNode.querySelector('output');if(l)l.textContent=t.value+'%'}om2StSave()}
+ else if(k==='tc'){OM2.tc=t.value;om2CtlFill()}
  else if(k==='cfa'||k==='cft'){om2Ls(k==='cfa'?'os_cf_acc':'os_cf_tok',t.value.trim());om2KTouch();OM2.q=null;OM2.qErr='';OM2.qNext=Date.now()+4000;om2QPaint();return}
  else if(k==='cfw'){om2Ls('os_cf_proxy',t.value.trim());om2KTouch();OM2.q=null;OM2.qErr='';OM2.qNext=Date.now()+4000;om2QPaint();return}
  else if(k==='ka'||k==='kt'){const a=om2Keys();if(!(i>=0&&i<OM2_MAXK))return;while(a.length<=i)a.push({acc:'',tok:''});a[i][k==='ka'?'acc':'tok']=t.value.trim();om2KeysSet(a);om2KTouch();OM2.q=null;OM2.qErr='';OM2.qNext=Date.now()+4000;om2QPaint();return}
@@ -3297,9 +3370,12 @@ function om2Click(e){const b=e.target.closest('[data-o]');if(!b)return;const k=b
  else if(k==='delflat'){om2SetFlat(null);om2AiSay('Gambar item dihapus.')}
  else if(k==='add'){if(OM2.items.length>=8)return toast('Maksimal 8 item');OM2.items.push({name:'Item',pr:0,rk:2});om2List();om2PFill();om2Prev()}
  else if(k==='del'){OM2.items.splice(i,1);om2List();om2PFill();om2Prev()}
+ else if(k==='stclr'){OM2.st[b.dataset.sk]='';om2StSave();om2CtlFill();om2Prev()}
+ else if(k==='rpos'){OM2.st.lay={};OM2.sel='';om2StSave();om2Prev()}
+ else if(k==='rst'){OM2.st={...om2Def(),lay:OM2.st.lay};om2StSave();om2CtlFill();om2Prev()}
  else if(k==='dl'){if(!siap())return;busyDl(b,async say=>{try{const bl=await om2Blob();say('Mengunduh…');const r=await dlBlob(bl,om2Name());if(r==='dl')toast('Gambar diunduh');return r!=='abort'}catch(x){toast('Unduh gagal. Coba lagi.');return false}})}
  else if(k==='save'){if(siap())sheetSave()}}
-function om2Close(){clearInterval(OM2.qTm);OM2.tk++;OM2.on=0;OM2.busy=0;OM2.aiBusy=0;OM2.flat=null;OM2.items=[];OM2.photo=null;const o=$('om2');if(o)o.remove()}
+function om2Close(){clearInterval(OM2.qTm);OM2.tk++;OM2.on=0;OM2.busy=0;OM2.aiBusy=0;OM2.flat=null;OM2.items=[];OM2.photo=null;OM2.sel='';OM2.hit=[];const o=$('om2');if(o)o.remove()}
 async function om2Photo(p){const tryB=async b=>{if(!b)throw new Error('kosong');const u=URL.createObjectURL(b);try{const i=await new Promise((ok,no)=>{const m=new Image(),t=setTimeout(()=>no(new Error('waktu-habis')),20000);m.onload=()=>{clearTimeout(t);ok(m)};m.onerror=()=>{clearTimeout(t);no(new Error('gagal'))};m.src=u});const k=Math.min(1,3840/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(i.naturalWidth*k));c.height=Math.max(1,Math.round(i.naturalHeight*k));c.getContext('2d').drawImage(i,0,0,c.width,c.height);if(!(fvAda(c)&&fvIsi(c)))throw new Error('hitam');return c}finally{URL.revokeObjectURL(u)}};
  try{return await tryB(await fvAsli(p))}catch(x){}
  try{return await tryB(p.blob)}catch(x){}
