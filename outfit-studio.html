@@ -229,6 +229,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 #cart .ci .x{display:flex;gap:6px;flex:none}#cart .ci .x .btn{height:36px;padding:0 10px;font-size:var(--fs-xs2);flex:none}
 #cart .cf{flex:none;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(8,8,10,.96)}
 #cart .cf .btn{flex:1 1 0;min-width:0}
+#cart .ci .t .btn.ins{flex:none;align-self:flex-start;height:34px;padding:0 14px;margin-top:6px;font-size:var(--fs-xs2)}
 #ctp{position:absolute;inset:0;z-index:26;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 #ctp .ctpc{width:min(100%,340px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
 #ctp .ctpb{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}#ctp .ctpb i{display:block;height:100%;background:var(--accent);transition:width .25s}
@@ -900,7 +901,7 @@ const ACT2={
  dl(el){busyDl(el,async say=>{try{const b=await resBlob();say('Mengunduh…');const r=await dlBlob(b,resName());if(r==='dl')toast('Gambar diunduh');return r!=='abort'}catch(err){toast(err==='need'?needMsg():'Unduh gagal. Pastikan gambar hasil sudah tampil.');return false}})},
  pnh(el,e,d,id){const p=S.pics.find(x=>x.id===id);if(!p)return;markLast(p.album);const al=S.albums.find(x=>x.id===p.album),num=((al&&al.name||'').match(/\d+/)||[''])[0];if(!num)return toast('Nama album harus berisi nomor, misalnya 024');KL.panah(p.blob,num,p.thumb)},
  /* v18.42: INSPIRASI DARI ALBUM. Tombol "Inspirasi" di tiap foto Album (kecuali Album Panah): foto masuk ke sisi KANAN layar Inspirasi (langkah Hasil), sisi kiri kosong, Nomor link bio = angka di nama album (tanpa angka: nama album apa adanya). Foto dimuat lewat fvAsli + fvLukis, cadangan thumbnail. */
- async pinsp(el,e,d,id){const p=S.pics.find(x=>x.id===id);if(!p)return;markLast(p.album);S.ret={v:'album',aid:S.aid,y:($('bd')||{}).scrollTop||0};const al=S.albums.find(x=>x.id===p.album),nm=((al&&al.name)||'').trim(),nd=mk('insp');nd.nomor=(nm.match(/\d+/)||[nm])[0];S.d=nd;S.saved=false;S.tab='ip';S.step=1;S.iks='';enter3();go('make');
+ async pinsp(el,e,d,id){const q=S.pics.find(x=>x.id===id),p=q||ctPic(id);if(!p)return;markLast(p.album);S.ret=(q||S.albums.some(x=>x.id===p.album))?{v:'album',aid:q?S.aid:p.album,y:($('bd')||{}).scrollTop||0}:null;const al=S.albums.find(x=>x.id===p.album),nm=((al&&al.name)||p.an||'').trim(),nd=mk('insp');nd.nomor=(nm.match(/\d+/)||[nm])[0];S.d=nd;S.saved=false;S.tab='ip';S.step=1;S.iks='';enter3();go('make');
   /* v18.47: foto dimuat DULU (sebelum pencarian jaringan berjalan, supaya memori HP tidak rebutan), dengan 3 cara: penampil album, pemuat foto biasa (sama dengan pilih foto manual), lalu thumbnail */
   const buka=async b=>{const c=document.createElement('canvas');await fvLukis(c,b,()=>true);return{b,c}};
   /* v18.51: pemuat biasa kini punya onerror (dulu menunggu 20 detik kalau gagal) dan hasil HITAM ditolak (fvIsi), jadi cadangan berikutnya benar-benar dipakai */
@@ -2920,12 +2921,12 @@ function ctRender(){const e=$('cart');if(!e||!e.classList.contains('show'))retur
  CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[];
  const rows=L.map((it,i)=>{let u='';try{u=URL.createObjectURL(it.th||it.blob);CART.us.push(u)}catch(x){}
   const num=ctNum(it),st=!it.s?['Menunggu nama &amp; harga','']:it.err?['Item perlu diisi manual: '+esc(it.err),'er']:[it.n+' item terisi'+(it.ok?' · sudah diedit':' · belum diedit'),it.ok?'ok':''];
-  return `<div class="ci"><img alt="" src="${u}"><div class="t"><b>${esc(it.an||'Album')}</b><small>Nomor ${num?esc(num):'tidak ada'}</small><em class="${st[1]}">${st[0]}</em></div><div class="x">${it.s&&!T.w?`<button type="button" class="btn ghost" data-ct="go" data-i="${i}">Edit</button>`:''}<button type="button" class="btn ghost dng" data-ct="rm" data-id="${it.id}" aria-label="Keluarkan dari keranjang">${ic('x',16)}</button></div></div>`}).join('');
+  return `<div class="ci"><img alt="" src="${u}"><div class="t"><b>${esc(it.an||'Album')}</b><small>Nomor ${num?esc(num):'tidak ada'}</small><em class="${st[1]}">${st[0]}</em><button type="button" class="btn ghost ins" data-ct="insp" data-id="${it.pid}">Inspirasi</button></div><div class="x">${it.s&&!T.w?`<button type="button" class="btn ghost" data-ct="go" data-i="${i}">Edit</button>`:''}<button type="button" class="btn ghost dng" data-ct="rm" data-id="${it.id}" aria-label="Keluarkan dari keranjang">${ic('x',16)}</button></div></div>`}).join('');
  let f='';
  if(T.w)f=`<button type="button" class="btn" data-ct="auto">Nama &amp; harga (${T.w} foto)</button>`;
  else if(T.n&&!T.done)f=`<button type="button" class="btn ghost" data-ct="redo">Ulangi isi otomatis</button><button type="button" class="btn" data-ct="edit">Edit satu per satu (${T.r})</button>`;
  else if(T.done)f=`<button type="button" class="btn ghost" data-ct="edit">Edit lagi</button><button type="button" class="btn" data-ct="zip">${ic('dl',16)}Unduh semua (ZIP)</button>`;
- e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${f?`<div class="cf">${f}</div>`:''}`}
+ e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP. Tombol Inspirasi di tiap foto membuka fitur Inspirasi untuk foto itu.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${f?`<div class="cf">${f}</div>`:''}`}
 const ctHooks={save:ctSave,upd(){if(!CART.run)ctRender()},
  done(k){if(k==='auto'){const L=CART.items;let i=L.findIndex(x=>x.err);if(i<0)i=L.findIndex(x=>!x.ok);if(i<0)i=0;const bad=L.filter(x=>x.err).length;toast(bad?bad+' foto belum ketemu itemnya, isi manual. Lanjut dengan tombol kanan':'Nama & harga terisi. Edit satu per satu, lanjut dengan tombol kanan');CART.run=1;KL.cart.edit(L,i,ctHooks);return}
   CART.run=0;if(k==='cx'){KL.cart.close();toast('Dihentikan. Foto yang sudah selesai tetap tersimpan')}
@@ -2950,9 +2951,14 @@ async function ctZip(){if(CART.run||!CART.items.length)return;CART.run=1;CART.cx
   else ask('ZIP berisi '+L.length+' foto sudah diunduh. Kosongkan keranjang sekarang?',ctClearAll,'Ya, kosongkan')
  }catch(e){ctProg(null);toast(e&&e.message==='cancel'?'Dibatalkan':'Gagal membuat ZIP: '+(e&&e.message?e.message:'coba lagi'))}
  finally{CART.run=0;ctRender()}}
+/* 29 Nov 2026: INSPIRASI DI KERANJANG. Tombol "Inspirasi" di tiap foto keranjang membuka pilihan Mode 1 / Mode 2 yang sama dengan di Album. Foto diambil dari keranjang (ctPic), jadi album asalnya tidak perlu sedang terbuka. Mode 2 tampil di atas keranjang (ditutup = kembali ke keranjang); Mode 1 memakai layar utama, jadi keranjang ditutup dulu dan Kembali menuju album asal foto. */
+function ctPic(id){const it=CART.items.find(x=>x.pid===id);return it?{id:it.pid,album:it.alb,blob:it.blob,thumb:it.th||null,type:(it.blob&&it.blob.type)||'',name:'',an:it.an||''}:null}
+function ctHide(){const e=$('cart');if(e&&e.classList.contains('show')){e.classList.remove('show');CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[]}}
+function ctInsp(id){if(!ctPic(id))return toast('Foto ini sudah tidak ada di keranjang');ACT2.pinsp(null,null,null,id)}
 async function ctClick(ev){const b=ev.target.closest('[data-ct]');if(!b)return;const c=b.dataset.ct;if(CART.run)return;
  if(c==='back'){$('cart').classList.remove('show');CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[];ctBadge();ctMarks();return}
  if(c==='rm'){await ctDel(b.dataset.id);ctBadge();ctMarks();ctRender();return}
+ if(c==='insp'){ctInsp(b.dataset.id);return}
  if(c==='clear'){ask('Kosongkan keranjang? Nama & harga yang sudah diisi ikut hilang. Foto di album tidak terhapus.',ctClearAll,'Ya, kosongkan');return}
  if(c==='auto'||c==='redo'){
   const go=()=>{const inp=$('ctln');let u=(inp&&inp.value||'').trim();if(u&&!/^https?:\/\//i.test(u))u='https://'+u;
@@ -3438,8 +3444,8 @@ async function om2Run(){const tk=OM2.tk;let u='';try{u=(($('om2l')||{}).value||l
  finally{if(tk===OM2.tk){OM2.busy=0;om2Btn();om2Prev()}}
  /* Cloudflare sudah diatur: gambar item langsung dibuat, kecuali foto ini sudah punya gambar atau otomatis dimatikan */
  if(tk===OM2.tk&&found&&!OM2.flat&&OM2.photo&&om2Ls('os_cf_auto')!=='0'){if(om2Cfg().ok)om2Ai(1);else if(om2KCl())om2KSync(1).then(()=>{if(tk===OM2.tk&&!OM2.flat&&OM2.photo&&om2Cfg().ok)om2Ai(1)})}}
-async function om2Start(el,e,d,id){closeSheet();const p=S.pics.find(x=>x.id===id);if(!p)return;markLast(p.album);
- const al=S.albums.find(x=>x.id===p.album),nm=((al&&al.name)||'').trim();
+async function om2Start(el,e,d,id){closeSheet();const p=S.pics.find(x=>x.id===id)||ctPic(id);if(!p)return;markLast(p.album);
+ const al=S.albums.find(x=>x.id===p.album),nm=((al&&al.name)||p.an||'').trim();
  OM2.tk++;const tk=OM2.tk;OM2.on=1;OM2.busy=0;OM2.pid=id;OM2.flat=OM2_KEEP.get(id)||null;OM2.aiBusy=0;OM2.pEdit=0;OM2.pm='';OM2.no=(nm.match(/\d+/)||[nm])[0]||'';OM2.items=[];OM2.photo=null;OM2.tc='';OM2.auto='#8aa0c0';
  let ak='';try{ak=localStorage.getItem('os_m2_akun')||''}catch(x){}
  if(!ak){try{ak=String((prefs('insp')||{}).by||'').replace(/^\s*by\s*[:：-]?\s*/i,'').trim()}catch(x){}}
@@ -3450,7 +3456,7 @@ async function om2Start(el,e,d,id){closeSheet();const p=S.pics.find(x=>x.id===id
  om2Run()}
 /* pilihan mode saat tombol Inspirasi ditekan */
 const om2P1=ACT2.pinsp;
-ACT2.pinsp1=function(){closeSheet();return om2P1.apply(this,arguments)};
+ACT2.pinsp1=function(){closeSheet();ctHide();return om2P1.apply(this,arguments)};
 ACT2.pinsp2=om2Start;
 ACT2.pinsp=function(el,e,d,id){const sh=$('sheet');sh.innerHTML=`<div class="sheet"><h3>Inspirasi: pilih mode</h3><button type="button" class="li" data-a="pinsp1" data-id="${id}"><span><b>Mode 1 · Prompt Gemini</b><small>Cara yang sekarang: item dicari, prompt dibuat, hasil Gemini ditempel manual</small></span>${ic('chev',16)}</button><button type="button" class="li" data-a="pinsp2" data-id="${id}"><span><b>Mode 2 · Otomatis (baru)</b><small>Nama &amp; harga otomatis dari link, gambar item otomatis lewat Cloudflare, jatah gratis tampil</small></span>${ic('chev',16)}</button></div>`;sh.classList.add('show')};
 </script><script id="jc-script">
