@@ -228,7 +228,7 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 #cart .ci .t em{font-style:normal;font-size:var(--fs-xs2);color:var(--muted);line-height:1.35}#cart .ci .t em.ok{color:#8FD1A1}#cart .ci .t em.er{color:#E8A06A}
 #cart .ci .x{display:flex;gap:6px;flex:none}#cart .ci .x .btn{height:36px;padding:0 10px;font-size:var(--fs-xs2);flex:none}
 #cart .cf{flex:none;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(8,8,10,.96)}
-#cart .cf .btn{flex:1 1 0;min-width:0}
+#cart .cf{flex-wrap:wrap}#cart .cf .btn{flex:1 1 0;min-width:0}#cart .cf .btn.all{flex:1 1 100%}
 #cart .ci .t .btn.ins{flex:none;align-self:flex-start;height:34px;padding:0 14px;margin-top:6px;font-size:var(--fs-xs2)}
 #ctp{position:absolute;inset:0;z-index:26;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:20px}
 #ctp .ctpc{width:min(100%,340px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
@@ -2922,11 +2922,11 @@ function ctRender(){const e=$('cart');if(!e||!e.classList.contains('show'))retur
  const rows=L.map((it,i)=>{let u='';try{u=URL.createObjectURL(it.th||it.blob);CART.us.push(u)}catch(x){}
   const num=ctNum(it),st=!it.s?['Menunggu nama &amp; harga','']:it.err?['Item perlu diisi manual: '+esc(it.err),'er']:[it.n+' item terisi'+(it.ok?' · sudah diedit':' · belum diedit'),it.ok?'ok':''];
   return `<div class="ci"><img alt="" src="${u}"><div class="t"><b>${esc(it.an||'Album')}</b><small>Nomor ${num?esc(num):'tidak ada'}</small><em class="${st[1]}">${st[0]}</em><button type="button" class="btn ghost ins" data-ct="insp" data-id="${it.pid}">Inspirasi</button></div><div class="x">${it.s&&!T.w?`<button type="button" class="btn ghost" data-ct="go" data-i="${i}">Edit</button>`:''}<button type="button" class="btn ghost dng" data-ct="rm" data-id="${it.id}" aria-label="Keluarkan dari keranjang">${ic('x',16)}</button></div></div>`}).join('');
- let f='';
+ let f='',ia=T.n?`<button type="button" class="btn all" data-ct="inspall">Inspirasi semua (${T.n} foto)</button>`:'';
  if(T.w)f=`<button type="button" class="btn" data-ct="auto">Nama &amp; harga (${T.w} foto)</button>`;
  else if(T.n&&!T.done)f=`<button type="button" class="btn ghost" data-ct="redo">Ulangi isi otomatis</button><button type="button" class="btn" data-ct="edit">Edit satu per satu (${T.r})</button>`;
  else if(T.done)f=`<button type="button" class="btn ghost" data-ct="edit">Edit lagi</button><button type="button" class="btn" data-ct="zip">${ic('dl',16)}Unduh semua (ZIP)</button>`;
- e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP. Tombol Inspirasi di tiap foto membuka fitur Inspirasi untuk foto itu.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${f?`<div class="cf">${f}</div>`:''}`}
+ e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP. Tombol Inspirasi di tiap foto langsung membuka Mode 2 dan membuat gambar item (klein-9b dulu; kalau gagal otomatis klein-4b). Tombol Inspirasi semua memproses semua foto sekali klik; hasilnya digabung jadi satu file ZIP.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${ia+f?`<div class="cf">${ia}${f}</div>`:''}`}
 const ctHooks={save:ctSave,upd(){if(!CART.run)ctRender()},
  done(k){if(k==='auto'){const L=CART.items;let i=L.findIndex(x=>x.err);if(i<0)i=L.findIndex(x=>!x.ok);if(i<0)i=0;const bad=L.filter(x=>x.err).length;toast(bad?bad+' foto belum ketemu itemnya, isi manual. Lanjut dengan tombol kanan':'Nama & harga terisi. Edit satu per satu, lanjut dengan tombol kanan');CART.run=1;KL.cart.edit(L,i,ctHooks);return}
   CART.run=0;if(k==='cx'){KL.cart.close();toast('Dihentikan. Foto yang sudah selesai tetap tersimpan')}
@@ -2954,10 +2954,44 @@ async function ctZip(){if(CART.run||!CART.items.length)return;CART.run=1;CART.cx
 /* 29 Nov 2026: INSPIRASI DI KERANJANG. Tombol "Inspirasi" di tiap foto keranjang membuka pilihan Mode 1 / Mode 2 yang sama dengan di Album. Foto diambil dari keranjang (ctPic), jadi album asalnya tidak perlu sedang terbuka. Mode 2 tampil di atas keranjang (ditutup = kembali ke keranjang); Mode 1 memakai layar utama, jadi keranjang ditutup dulu dan Kembali menuju album asal foto. */
 function ctPic(id){const it=CART.items.find(x=>x.pid===id);return it?{id:it.pid,album:it.alb,blob:it.blob,thumb:it.th||null,type:(it.blob&&it.blob.type)||'',name:'',an:it.an||''}:null}
 function ctHide(){const e=$('cart');if(e&&e.classList.contains('show')){e.classList.remove('show');CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[]}}
-function ctInsp(id){if(!ctPic(id))return toast('Foto ini sudah tidak ada di keranjang');ACT2.pinsp(null,null,null,id)}
+/* 29 Nov 2026: Inspirasi di keranjang langsung Mode 2 + gambar otomatis: boros (klein-9b) dulu, foto yang gagal otomatis diganti ke hemat (klein-4b) */
+/* 29 Nov 2026: INSPIRASI SEMUA: sekali klik, tiap foto keranjang diproses Mode 2 (klein-9b dulu, gagal -> klein-4b), hasil digabung jadi 1 ZIP. Menutup layar Mode 2 = berhenti. */
+function ctCrc(u){let t=ctCrc.t,c;if(!t){t=ctCrc.t=new Uint32Array(256);for(let n=0;n<256;n++){c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}}c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=t[(c^u[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
+async function ctZipB(P){const parts=[],cen=[],enc=new TextEncoder();let off=0,cs=0;
+ for(const f of P){const u=new Uint8Array(await f.blob.arrayBuffer()),nb=enc.encode(f.name+'.jpg'),crc=ctCrc(u),h=new DataView(new ArrayBuffer(30)),c=new DataView(new ArrayBuffer(46));
+  h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x800,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,u.length,true);h.setUint32(22,u.length,true);h.setUint16(26,nb.length,true);
+  c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x800,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,u.length,true);c.setUint32(24,u.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  parts.push(h.buffer,nb,u);cen.push(c.buffer,nb);off+=30+nb.length+u.length;cs+=46+nb.length}
+ const e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,P.length,true);e.setUint16(10,P.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+ return new Blob([...parts,...cen,e.buffer],{type:'application/zip'})}
+async function ctInspAll(){
+ if(CART.run||!CART.items.length)return;
+ if(!om2Cfg().ok&&!om2KCl())return toast('Cloudflare belum diatur. Isi dulu di layar Mode 2 (Pengaturan Cloudflare).');
+ CART.run=1;
+ const L=CART.items.slice(),bad=[],out=[];let ok=0,hm=0,stop='';
+ try{await loadAlb()}catch(e){}
+ try{for(let k=0;k<L.length;k++){const it=L[k];
+   toast('Inspirasi '+(k+1)+'/'+L.length+'…');OM2.hemat=0;OM2.fbNext=1;
+   try{await om2Start(null,null,null,it.pid)}catch(e){}
+   OM2.fbNext=0;
+   if(!OM2.on||OM2.pid!==it.pid){stop='Dihentikan';break}
+   let done=0;
+   if(OM2.flat){try{const b=await om2Blob();out.push({blob:b,name:String(out.length+1).padStart(2,'0')+'-'+om2Name().replace(/\.jpg$/,'')});done=1}catch(e){}}
+   if(done){ok++;if(OM2.hemat)hm++}else bad.push(it.an||'Album');
+   om2Close();
+   if(!done&&om2Cfg().out){stop='Jatah gratis habis';break}
+   if(!done&&!om2Cfg().ok){stop='Cloudflare belum diatur';break}
+ }
+ if(OM2.on)om2Close();
+ let zr='';
+ if(out.length){try{const z=await ctZipB(out),r=await ctSaveZip(z,'inspirasi-keranjang-'+new Date().toISOString().slice(0,10)+'-'+Date.now().toString(36).slice(-4)+'.zip');
+   if(r==='abort')zr='ZIP dibatalkan.';else if(r==='fail'){zr='ZIP tidak bisa diunduh di perangkat ini, foto ditampilkan satu per satu.';try{showAllView(out.map(o=>o.blob))}catch(e){}}else zr='ZIP berisi '+out.length+' foto sudah diunduh.'}catch(e){zr='Gagal membuat ZIP.'}}
+ toast((ok?ok+' foto selesai'+(hm?' ('+hm+' pakai hemat)':'')+'. ':'')+(bad.length?'Gagal: '+bad.join(', ')+'. ':'')+(stop?stop+'. ':'')+zr)}finally{CART.run=0;if(OM2.on)om2Close();ctRender()}}
+function ctInsp(id){if(!ctPic(id))return toast('Foto ini sudah tidak ada di keranjang');OM2.fbNext=1;om2Start(null,null,null,id)}
 async function ctClick(ev){const b=ev.target.closest('[data-ct]');if(!b)return;const c=b.dataset.ct;if(CART.run)return;
  if(c==='back'){$('cart').classList.remove('show');CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[];ctBadge();ctMarks();return}
  if(c==='rm'){await ctDel(b.dataset.id);ctBadge();ctMarks();ctRender();return}
+ if(c==='inspall'){ctInspAll();return}
  if(c==='insp'){ctInsp(b.dataset.id);return}
  if(c==='clear'){ask('Kosongkan keranjang? Nama & harga yang sudah diisi ikut hilang. Foto di album tidak terhapus.',ctClearAll,'Ya, kosongkan');return}
  if(c==='auto'||c==='redo'){
@@ -3260,19 +3294,19 @@ async function om2Check(cv,names){
   if(typeof r.person!=='boolean')return null;
   const L=a=>(Array.isArray(a)?a:[]).map(String).filter(Boolean);return{person:r.person,missing:L(r.missing),extra:L(r.extra)}
  }catch(e){return null}}
-async function om2Ai(auto){
+async function om2Ai0(auto,mdl){
  if(OM2.aiBusy)return;
  if(OM2.kWait)return;
  if(!om2Cfg().ok&&om2KCl()){OM2.kWait=1;om2AiSay('Mengambil API key dari akun Gmail…');try{await om2KSync(1)}catch(e){}finally{OM2.kWait=0}}
  if(!om2Cfg().ok){om2AiSay('Cloudflare belum diatur. Buka "Pengaturan Cloudflare" di bawah.');const d=$('om2cfd');if(d)d.open=true;return}
  if(!om2Cek())return;
- const tk=OM2.tk,g=++OM2.gtk,live=()=>tk===OM2.tk&&g===OM2.gtk,m=om2Model();
+ const tk=OM2.tk,g=++OM2.gtk,live=()=>tk===OM2.tk&&g===OM2.gtk,m=mdl||om2Model();
  OM2.aiBusy=1;om2AiBtn();om2Prev();
  try{
   om2AiSay('Mengecek sisa jatah…');const q=await om2Quota();if(!live())return;
   const semua=om2Cfg().n>1?' di semua API key':'';
-  if(!q&&om2Cfg().out){om2AiSay('Jatah gratis hari ini habis'+semua+'. Otomatis bisa dipakai lagi setelah reset 07.00 WIB.');return}
-  if(q&&q.remaining<om2Cost(m).n){om2AiSay('Sisa jatah hari ini tidak cukup untuk '+m+semua+'. '+(m==='klein-9b'?'Pilih klein-4b (lebih hemat) atau tunggu reset.':'Tunggu reset.'));return}
+  if(!q&&om2Cfg().out){om2AiSay('Jatah gratis hari ini habis'+semua+'. Otomatis bisa dipakai lagi setelah reset 07.00 WIB.');return false}
+  if(q&&q.remaining<om2Cost(m).n){om2AiSay('Sisa jatah hari ini tidak cukup untuk '+m+semua+'. '+(m==='klein-9b'?'Pilih klein-4b (lebih hemat) atau tunggu reset.':'Tunggu reset.'));return false}
   let r;const refs=om2Refs(OM2_MODEL[m].img);
   for(let t=0;;t++){const c=om2Cfg();if(c.out)throw new Error('Jatah gratis habis'+semua+'. Otomatis bisa dipakai lagi setelah reset 07.00 WIB.');
    om2AiSay('Membuat gambar item di Cloudflare ('+m+(c.n>1?', API key '+c.no:'')+')… biasanya di bawah 1 menit');
@@ -3288,12 +3322,21 @@ async function om2Ai(auto){
   if(!live())return;
   const biaya=nr>0?' Pemakaian gambar ini: '+om2Num(nr)+' neuron.':'';
   om2AiSay('Memeriksa hasil…');const ck=await om2Check(cv,OM2.items.map(it=>String(it.name||'Item')));if(!live())return;
-  if(ck&&ck.person){om2AiSay('Hasil masih berisi orang, jadi tidak dipasang.'+biaya+' Tekan Buat gambar untuk coba lagi.');return}
+  if(ck&&ck.person){om2AiSay('Hasil masih berisi orang, jadi tidak dipasang.'+biaya+' Tekan Buat gambar untuk coba lagi.');return false}
   OM2.aiBusy=0;om2SetFlat(om2Flat(cv));
   const w=ck?[ck.missing.length?'kurang: '+ck.missing.join(', '):'',ck.extra.length?'ada tambahan: '+ck.extra.join(', '):''].filter(Boolean).join('; '):'';
-  om2AiSay((!ck?'Gambar item dibuat, tapi belum bisa diperiksa. Cek pratinjau sebelum disimpan.':w?'Perlu dicek ('+w+').':'Gambar outfit selesai ✓')+biaya)
- }catch(x){if(live())om2AiSay('Gagal: '+(x&&x.message?x.message:x))}
+  om2AiSay((!ck?'Gambar item dibuat, tapi belum bisa diperiksa. Cek pratinjau sebelum disimpan.':w?'Perlu dicek ('+w+').':'Gambar outfit selesai ✓')+biaya);return true
+ }catch(x){if(live()){om2AiSay('Gagal: '+(x&&x.message?x.message:x));return false}}
  finally{if(live()){OM2.aiBusy=0;om2AiBtn();om2Prev()}if(tk===OM2.tk)om2Quota()}}
+/* 29 Nov 2026: fb=1 (dari keranjang): klein-9b (boros) dulu; kalau gagal/tak terpakai, foto itu diulang dengan klein-4b (hemat). Pilihan model di layar tidak diubah. */
+async function om2Ai(auto,fb){
+ if(!fb)return om2Ai0(auto);
+ if(OM2.aiBusy||OM2.kWait)return;
+ const tk=OM2.tk;
+ if(await om2Ai0(auto,'klein-9b')!==false||tk!==OM2.tk||OM2.flat)return;
+ toast('klein-9b gagal, foto ini diganti ke klein-4b (hemat)');
+ await om2Ai0(auto,'klein-4b');
+ if(tk===OM2.tk&&OM2.flat){OM2.hemat=1;const e=$('om2as');if(e)e.textContent+=' Dibuat dengan klein-4b (hemat).'}}
 
 /* ===== layar ===== */
 function om2Say(m){const e=$('om2s');if(e)e.textContent=m}
@@ -3428,7 +3471,7 @@ async function om2Photo(p){const tryB=async b=>{if(!b)throw new Error('kosong');
  try{return await tryB(p.thumb)}catch(x){}
  try{const c=document.createElement('canvas');await fvLukis(c,p.thumb||p.blob,()=>true);if(c.width>1&&fvAda(c)&&fvIsi(c))return c}catch(x){}
  return null}
-async function om2Run(){const tk=OM2.tk;let u='';try{u=(($('om2l')||{}).value||localStorage.getItem('pb_kol_link_v1')||'').trim()}catch(x){}
+async function om2Run(){const tk=OM2.tk,fb0=OM2.fb;OM2.fb=0;let u='';try{u=(($('om2l')||{}).value||localStorage.getItem('pb_kol_link_v1')||'').trim()}catch(x){}
  const no=String(OM2.no||'').replace(/\D/g,'');
  if(!u){om2Say('Tempel link koleksi di bawah, lalu tekan Cari ulang.');return}
  if(!no){om2Say('Isi Nomor dulu (angka di nama album), lalu tekan Cari ulang.');return}
@@ -3443,17 +3486,17 @@ async function om2Run(){const tk=OM2.tk;let u='';try{u=(($('om2l')||{}).value||l
  catch(e){if(tk===OM2.tk)om2Say('Gagal: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Coba lagi.')}
  finally{if(tk===OM2.tk){OM2.busy=0;om2Btn();om2Prev()}}
  /* Cloudflare sudah diatur: gambar item langsung dibuat, kecuali foto ini sudah punya gambar atau otomatis dimatikan */
- if(tk===OM2.tk&&found&&!OM2.flat&&OM2.photo&&om2Ls('os_cf_auto')!=='0'){if(om2Cfg().ok)om2Ai(1);else if(om2KCl())om2KSync(1).then(()=>{if(tk===OM2.tk&&!OM2.flat&&OM2.photo&&om2Cfg().ok)om2Ai(1)})}}
+ if(tk===OM2.tk&&found&&!OM2.flat&&OM2.photo&&(fb0||om2Ls('os_cf_auto')!=='0')){if(om2Cfg().ok)await om2Ai(1,fb0);else if(om2KCl())await om2KSync(1).then(()=>{if(tk===OM2.tk&&!OM2.flat&&OM2.photo&&om2Cfg().ok)return om2Ai(1,fb0)})}}
 async function om2Start(el,e,d,id){closeSheet();const p=S.pics.find(x=>x.id===id)||ctPic(id);if(!p)return;markLast(p.album);
  const al=S.albums.find(x=>x.id===p.album),nm=((al&&al.name)||p.an||'').trim();
- OM2.tk++;const tk=OM2.tk;OM2.on=1;OM2.busy=0;OM2.pid=id;OM2.flat=OM2_KEEP.get(id)||null;OM2.aiBusy=0;OM2.pEdit=0;OM2.pm='';OM2.no=(nm.match(/\d+/)||[nm])[0]||'';OM2.items=[];OM2.photo=null;OM2.tc='';OM2.auto='#8aa0c0';
+ OM2.tk++;const tk=OM2.tk;OM2.on=1;OM2.fb=OM2.fbNext?1:0;OM2.fbNext=0;OM2.busy=0;OM2.pid=id;OM2.flat=OM2_KEEP.get(id)||null;OM2.aiBusy=0;OM2.pEdit=0;OM2.pm='';OM2.no=(nm.match(/\d+/)||[nm])[0]||'';OM2.items=[];OM2.photo=null;OM2.tc='';OM2.auto='#8aa0c0';
  let ak='';try{ak=localStorage.getItem('os_m2_akun')||''}catch(x){}
  if(!ak){try{ak=String((prefs('insp')||{}).by||'').replace(/^\s*by\s*[:：-]?\s*/i,'').trim()}catch(x){}}
  if(/namaakun/i.test(ak))ak='';OM2.akun=ak;
  om2Ui();om2Fill();om2Prev();om2QStart();om2Quota();om2Say('Memuat foto…');
  const c=await om2Photo(p);if(tk!==OM2.tk)return;
  if(c){OM2.photo=c;const a=om2Auto(c);OM2.auto=om2Hex(a.h,Math.max(.28,Math.min(.5,a.s)),.55);om2Fill();om2Prev()}else toast('Foto album gagal dibuka');
- om2Run()}
+ await om2Run()}
 /* pilihan mode saat tombol Inspirasi ditekan */
 const om2P1=ACT2.pinsp;
 ACT2.pinsp1=function(){closeSheet();ctHide();return om2P1.apply(this,arguments)};
@@ -3813,7 +3856,7 @@ $('jcBk').innerHTML=ic('back',18)+'Kembali';
 </style>
 <script id="mt-script">
 (function(){
-const MAXF=50,BATCH=4,LIM=40*BATCH,CONF=.55;
+const MAXF=50,BATCH=4,LIM=40*BATCH,CONF=.7,CONF2=.8,CONF3=.9,RIV=3,DUEL=2,SIL=3,MAXAMB=3;
 const st={up:[],busy:false,stop:false,idx:null,names:{},seq:0},$m=id=>document.getElementById(id);
 const to=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
 const pj=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);try{return JSON.parse(m[0])}catch(e){return{}}};
@@ -3846,23 +3889,59 @@ async function build(){
 const rank=u=>st.idx.map(s=>({al:s.al,id:s.id,d:sc(u,s)})).sort((x,y)=>x.d-y.d);
 async function jpg(b,mx){const bm=await createImageBitmap(b),k=Math.min(1,mx/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return c.toDataURL('image/jpeg',.82).split(',')[1]}
 /* ---- AI: bandingkan foto upload dengan beberapa album sekaligus ---- */
+/* v18.81: PERKUAT COCOKKAN FOTO biar tidak salah taruh ke album. (1) Ambang keyakinan CONF naik 0.55->0.7 (lebih ketat). (2) Prompt AI dipertegas: WAJIB jawab match 0 kalau ragu atau kandidat itu cuma "paling mirip dari pilihan yang ada" tanpa benar-benar sama persis, bukan asal pilih salah satu. (3) PENGECEKAN ULANG 1-lawan-1 di work(): begitu satu kandidat lolos dari grup, kandidat itu dibandingkan sendirian sekali lagi (tanpa kandidat lain yang bisa bikin AI kompromi/bingung) sebelum benar-benar diterima; kalau pengecekan ulang ini tidak lolos, lanjut cek kandidat berikutnya, bukan langsung gagal. */
 const SYS='Kamu pencocok outfit fashion. Balas HANYA satu objek JSON, tanpa teks lain.';
-const ASK='Bandingkan outfit orang di FOTO UPLOAD dengan tiap KANDIDAT (gambar kandidat bisa berupa kolase atau hasil olahan). Outfit cocok bila item utamanya sama: atasan, bawahan, hijab atau penutup kepala, serta item penting lain seperti tas dan sepatu (warna, motif, potongan). Pose, latar, dan cahaya boleh beda. Balas JSON: {"match":nomor kandidat yang cocok, atau 0 jika tidak ada,"confidence":angka 0 sampai 1,"sama":["item yang sama"],"beda":["perbedaan yang terlihat, mis. tas coklat di upload tapi hitam di album"],"ringkasan":"1-2 kalimat bahasa Indonesia"}. Jika match 0, sama dan beda berupa array kosong.';
+/* 29 Nov 2026 (v18.82): COCOKKAN FOTO DIPERKUAT LAGI supaya foto tidak salah masuk album. (1) Hasil dianggap cocok HANYA kalau jawaban AI konsisten: ada nomor kandidat, keyakinan cukup, daftar "beda" kosong, dan minimal 2 item "sama" (dulu cukup nomor + keyakinan, jadi jawaban yang menyebut tas beda pun masih lolos). (2) Urutan kandidat diacak tiap pengecekan supaya AI tidak condong ke yang pertama. (3) PENGECEKAN KE-3 "DUEL": kandidat yang lolos dibandingkan lagi dengan sampai 3 album lain yang mirip (teman satu grup + peringkat warna teratas); lolos hanya kalau tetap terpilih sendiri dengan keyakinan >= CONF2 (0.8). Kalau album lain ikut terpilih atau AI ragu, foto TIDAK dianggap cocok, tapi album-album mirip itu ditampilkan ("Mirip tapi belum yakin") supaya dicek manual. (4) Error jaringan di pengecekan ke-2/3 tidak lagi dianggap "tidak cocok": batch diulang lewat tombol Coba lagi. (5) Isian "tidak ada" / "-" pada beda & sama dianggap kosong (bukan perbedaan), dan "sama" yang dijawab 1 kalimat dipecah per koma. (6) Keyakinan yang dijawab AI sebagai persen (85 atau "85%") diubah ke skala 0-1, bukan dipotong jadi 100% (dulu bisa lolos ambang); angka di luar 0-100 dianggap 0. (7) Maksimal 3 duel gagal per putaran supaya biaya AI tidak membengkak; sisanya lewat tombol Lanjut. */
+/* 29 Nov 2026 (v18.83): COCOKKAN FOTO DIPERKETAT LAGI. (1) Jawaban AI diberi kategori baku (atasan:/bawahan:/hijab:/tas:/sepatu:) dan "sama" wajib memuat minimal satu atasan/bawahan (dulu hijab+sepatu saja bisa lolos). (2) Duel dijalankan DUEL=2 kali dengan urutan acak berbeda, keduanya harus memilih album yang sama. (3) Lawan duel kini selalu memuat 2 album paling mirip warna, bukan hanya teman satu grup. (4) Cek silang dengan foto lain di album itu (silang()). */
+/* 29 Nov 2026 (v18.84): COCOKKAN FOTO DIKUNCI LEBIH KETAT. (1) Cek silang kini wajib DIKUATKAN minimal 1 foto lain di album (SIL=3 foto) dan yang bertentangan tidak boleh lebih banyak dari yang menguatkan; kalau tidak, album hanya ditandai “mirip” untuk dicek manual (dulu lolos selama tidak SEMUA foto lain bertentangan). (2) Album berisi 1 foto saja baru dianggap cocok bila keyakinan semua pengecekan >= CONF3 (0.9), dan kartunya tertulis “Kemungkinan cocok”. (3) Album yang sempat mirip tapi gagal duel (it.ac, maks 3) ikut jadi lawan di duel berikutnya, jadi album lain tidak bisa lolos diam-diam melewati album yang sebelumnya meragukan. (4) Keterangan “Mirip tapi belum yakin” ikut tampil di kartu yang akhirnya cocok. (5) Kalau satu album ditolak, sisa album di batch yang sama tetap dicek ulang sebagai kelompok yang lebih kecil (dulu seluruh batch ikut dilewati, jadi album yang benar bisa terlewat). (6) Album yang akhirnya cocok tidak lagi ikut tercantum di daftar “Mirip tapi belum yakin”. */
+const ASK='Bandingkan outfit orang di FOTO UPLOAD dengan tiap KANDIDAT (gambar kandidat bisa berupa kolase atau hasil olahan; urutan kandidat diacak, jangan memilih karena urutannya). Periksa SATU PER SATU tiap item: atasan atau gamis, bawahan, hijab atau penutup kepala, tas, sepatu. Item dianggap sama HANYA bila jenis, warna dasar, dan motifnya sama. Pose, latar, cahaya, dan kualitas foto boleh beda dan BUKAN perbedaan. Outfit cocok HANYA BILA semua item yang terlihat di kedua gambar sama. Kalau ada SATU saja item yang beda (mis. warna hijab, panjang rok, motif atasan), atau kamu hanya yakin sebagian, atau kandidat itu cuma yang paling mirip tanpa benar-benar sama persis, WAJIB jawab match 0. Jangan memaksakan kandidat hanya karena tidak ada pilihan yang lebih baik. Item yang tidak terlihat jelas di salah satu gambar jangan dihitung sama dan jangan ditebak. Awali SETIAP isi "sama" dan "beda" dengan kategori baku dan titik dua: "atasan:" (gamis, dress, terusan dihitung atasan), "bawahan:", "hijab:", "tas:", "sepatu:", atau "lainnya:", mis. "atasan: blus putih polos". "sama" HARUS memuat minimal satu item "atasan:" atau "bawahan:" yang jelas terlihat di kedua gambar; hijab, tas, atau sepatu saja tidak cukup. Balas JSON: {"match":nomor kandidat yang BENAR-BENAR cocok, atau 0,"confidence":angka 0 sampai 1 (jujur, jangan dibulatkan ke atas),"sama":["item yang terlihat dan sama"],"beda":["HANYA perbedaan item pakaian atau aksesori, mis. tas coklat di upload tapi hitam di album"],"ringkasan":"1-2 kalimat bahasa Indonesia"}. Kalau match 0, sama dan beda berupa array kosong. Kalau match bukan 0, beda HARUS kosong (ada beda berarti match 0).';
+const cfv=x=>{let n=parseFloat(String(x).replace(',','.'));if(!isFinite(n)||n<0||n>100)return 0;return n>1?n/100:n};
+const NIL=/^\W*(?:(?:tidak|tak) ada(?: (?:yang )?(?:perbedaan|beda|selisih)[^]*)?|nihil|kosong|none|n\/a|null|nil)?\W*$/i;
+const CORE=/^\W*(?:atasan|bawahan|gamis|dress|terusan|blus|blouse|kemeja|tunik|kaos(?!\s*kaki)|rok|celana|kulot|setelan|outer|cardigan|jaket|blazer|abaya|baju|busana|sweater|hoodie|rompi|vest|jumpsuit|kimono|kebaya|skirt|pants)(?![\p{L}])/iu;
+const good=(v,th)=>!!(v&&v.m&&v.cf>=th&&!v.beda.length&&v.sama.length>=2&&v.sama.some(x=>CORE.test(x)));
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const aiErr=e=>/timeout/.test(String(e&&e.message))?'AI terlalu lama menjawab':String(e&&e.message||e);
+async function cand(c){try{const r=await run('photos','readonly',t=>t.objectStore('photos').get(c.id));return{...c,b64:await jpg(r.blob||r.thumb,640),img:r.thumb||r.blob}}catch(e){return null}}
 async function verify(it,cs){
  const parts=[{text:ASK},{text:'FOTO UPLOAD:'},{inline_data:{mime_type:'image/jpeg',data:it.b64}}];
  cs.forEach((c,i)=>parts.push({text:'KANDIDAT '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:c.b64}}));
- const r=pj(await to(parent.osAiVision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>[].concat(x||[]).map(String).filter(Boolean);
- return{m:m>=1&&m<=cs.length?m:0,cf:Math.max(0,Math.min(1,+r.confidence||0)),sama:L(r.sama),beda:L(r.beda),ring:String(r.ringkasan||'')}}
-async function work(it){
+ const r=pj(await to(parent.osAiVision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>(typeof x==='string'?x.split(/\s*[;,]\s*/):[].concat(x||[])).map(String).filter(s=>!NIL.test(s.replace(/^\s*\p{L}[\p{L} ]{0,20}:\s*/u,'')));
+ return{m:m>=1&&m<=cs.length?m:0,cf:cfv(r.confidence),sama:L(r.sama),beda:L(r.beda),ring:String(r.ringkasan||'')}}
+/* v18.83: CEK SILANG dengan foto LAIN di album yang sama. Dipakai setelah duel lolos: upload dibandingkan 1-lawan-1 dengan sampai SIL foto lain (bukan sampul). Ditolak hanya bila SEMUA foto lain itu jelas beda di atasan/bawahan (tanda sampul album itu salah taruh). */
+ async function silang(it,c){
+  const P=await run('photos','readonly',t=>t.objectStore('photos').index('album').getAll(c.al)),
+   o=P.filter(p=>p.id!==c.id&&(p.thumb||p.blob)).sort((a,b)=>(b.at-a.at)||((a.o||0)-(b.o||0))).slice(0,SIL);
+  let n=0,ok=0,bd=0;
+  for(const p of o){const x=await cand({id:p.id,al:c.al});if(!x)continue;n++;const w=await verify(it,[x]);if(good(w,CONF))ok++;else if(!w.m&&w.beda.some(q=>CORE.test(q)))bd++}
+  return{n,ok,bad:n>0&&(ok===0||bd>ok)}}
+ async function work(it){
  if(!it.rk){const bm=await createImageBitmap(it.f);it.u=sigs(bm).f;bm.close&&bm.close();it.b64=await jpg(it.f,768);it.rk=rank(it.u);it.pos=0;it.lim=LIM}
- it.state='run';it.err='';paint(it);
- while(it.pos<it.rk.length&&it.pos<it.lim&&!st.stop){
-  const ch=it.rk.slice(it.pos,it.pos+BATCH),cs=[];
-  for(const c of ch){try{const r=await run('photos','readonly',t=>t.objectStore('photos').get(c.id));cs.push({...c,b64:await jpg(r.blob||r.thumb,640),img:r.thumb||r.blob})}catch(e){}}
-  let v=null;
-  if(cs.length){try{v=await verify(it,cs)}catch(e){it.err=/timeout/.test(String(e&&e.message))?'AI terlalu lama menjawab':String(e&&e.message||e);it.state='err';paint(it);return}}
-  it.pos+=ch.length;paint(it);
-  if(v&&v.m&&v.cf>=CONF){const c=cs[v.m-1];it.hit={al:c.al,name:st.names[c.al]||'Album',url:URL.createObjectURL(c.img),cf:v.cf,sama:v.sama,beda:v.beda,ring:v.ring};it.state='ok';paint(it);return}}
+ it.state='run';it.err='';it.amb=it.amb||[];paint(it);
+ const nm=x=>st.names[x.al]||'Album';let fl=0;
+ try{
+  while(it.pos<it.rk.length&&it.pos<it.lim&&!st.stop&&fl<MAXAMB){
+   const ch=it.rk.slice(it.pos,it.pos+BATCH),cs=[];
+   for(const c of ch){if(it.rj&&it.rj.has(c.id))continue;const x=await cand(c);if(x)cs.push(x)}
+   let hit=null,rej=0;
+   if(cs.length){
+    const sh=shuf(cs),v=await verify(it,sh);
+     if(good(v,CONF)){
+      const c=sh[v.m-1],v2=await verify(it,[c]);
+      if(good(v2,CONF)){
+       const used=new Set([c.id]),rv=[],add=x=>{if(x&&rv.length<RIV&&!used.has(x.id)){used.add(x.id);rv.push(x)}};
+       for(const r of it.rk){if(used.size>=3)break;if(r.id!==c.id)add(cs.find(y=>y.id===r.id)||await cand(r))}
+       cs.forEach(x=>add(x));(it.ac||[]).slice(-3).forEach(x=>{if(x.id!==c.id&&!used.has(x.id)){used.add(x.id);rv.push(x)}});
+       let ok=true,cfm=Math.min(v.cf,v2.cf),last=v2,pkx=null;
+       for(let k=0;k<DUEL&&ok;k++){
+        const ar=shuf([c,...rv]),d=ar.length>1?await verify(it,ar):v2,pk=d.m?ar[d.m-1]:null;
+        if(pk&&pk.id===c.id&&good(d,CONF2)){cfm=Math.min(cfm,d.cf);last=d}else{ok=false;pkx=pk}}
+       const sil=ok?await silang(it,c):{n:0,ok:0,bad:false};
+       if(ok&&!sil.bad&&(sil.n||cfm>=CONF3))hit={al:c.al,name:nm(c),url:URL.createObjectURL(c.img),cf:cfm,sama:last.sama,beda:[],ring:last.ring,cek:2+DUEL+sil.ok,ok:sil.ok,n:sil.n};
+       else{fl++;rej=1;(it.rj=it.rj||new Set()).add(c.id);[c,pkx].filter(Boolean).forEach(x=>{const n=nm(x);if(!it.amb.includes(n))it.amb.push(n);it.ac=it.ac||[];if(!it.ac.some(y=>y.id===x.id)){it.ac.push(x);if(it.ac.length>3)it.ac.shift()}})}}}}
+   if(rej&&!hit&&cs.length>1){paint(it);continue}
+    it.pos+=ch.length;paint(it);
+   if(hit){it.hit=hit;it.amb=it.amb.filter(n=>n!==hit.name);it.state='ok';paint(it);return}}
+ }catch(e){it.err=aiErr(e);it.state='err';paint(it);return}
  it.state=st.stop?'stop':it.pos>=it.rk.length?'none':'more';paint(it)}
 async function runAll(){
  if(st.busy)return;if(!(window.parent&&parent.osAiVision)){toast('Fitur AI belum siap. Muat ulang aplikasi');return}
@@ -3876,12 +3955,13 @@ async function runAll(){
 /* ---- tampilan ---- */
 const say=t=>{const e=$m('mtx');if(e)e.textContent=t};
 const TX={wait:'Menunggu giliran',stop:'Dihentikan. Tekan Mulai untuk lanjut'};
-function stat(it){const h=it.hit;
+function stat(it){const h=it.hit,mr=it.amb&&it.amb.length?' Mirip tapi belum yakin: '+it.amb.map(n=>'“'+n+'”').join(', ')+'. Cek manual.':'';
  if(it.state==='run')return'Mengecek album '+(it.pos||0)+' dari '+(it.rk?it.rk.length:'…');
- if(it.state==='ok')return'Cocok dengan album “'+h.name+'” ('+Math.round(h.cf*100)+'%)';
- if(it.state==='more')return'Sudah cek '+it.pos+' album, belum ada yang cocok';
- if(it.state==='none')return'Semua '+it.rk.length+' album sudah dicek, tidak ada yang cocok';
- if(it.state==='err')return'Gagal: '+it.err;return TX[it.state]||''}
+ if(it.state==='ok')return(h.n?'Cocok':'Kemungkinan cocok')+' dengan album “'+h.name+'” ('+Math.round(h.cf*100)+'%), lolos '+h.cek+' pengecekan'+(h.ok?', dikuatkan '+h.ok+' foto lain di album':h.n?', foto lain di album tidak bertentangan':', album ini hanya punya 1 foto, jadi lihat sendiri dulu sebelum menaruh foto')+(mr?'.'+mr:'');
+ if(it.state==='more')return'Sudah cek '+it.pos+' album, belum ada yang pasti cocok.'+mr;
+ if(it.state==='none')return'Semua '+it.rk.length+' album sudah dicek, tidak ada yang pasti cocok.'+mr;
+ if(it.state==='err')return'Gagal: '+it.err;
+ return(TX[it.state]||'')+(it.state==='stop'?mr:'')}
 function card(it){const h=it.hit;let x=`<div class="mc" id="mi${it.n}"><div class="mh"><img src="${it.url}" alt=""><div><b>${esc(it.f.name||'Foto '+(it.n+1))}</b><span class="hint" style="text-align:left;margin:2px 0 0;display:block">${esc(stat(it))}</span></div><button type="button" class="mx" data-mt="del" data-n="${it.n}" aria-label="Hapus foto"${st.busy?' disabled':''}>${ic('x',16)}</button></div>`;
  if(it.state==='run'&&it.rk)x+=`<div class="mp"><i style="width:${Math.min(100,it.pos/Math.min(it.rk.length,it.lim)*100)}%"></i></div>`;
  if(h)x+=`<div class="mv"><figure><img src="${it.url}" alt=""><figcaption>Foto upload</figcaption></figure><figure><img src="${h.url}" alt=""><figcaption>Album: ${esc(h.name)}</figcaption></figure></div><div class="md">${h.ring?`<p>${esc(h.ring)}</p>`:''}${h.sama.length?`<p class="ok">Sama: ${esc(h.sama.join(', '))}</p>`:''}${h.beda.length?`<p class="df">Beda: ${esc(h.beda.join('; '))}</p>`:'<p class="ok">Tidak ada perbedaan yang terlihat.</p>'}</div><button type="button" class="btn sm ghost fit" style="margin-top:8px" data-mt="open" data-n="${it.n}">Buka album</button>`;
@@ -3900,7 +3980,7 @@ function clk(e){const b=e.target.closest('[data-mt]');if(!b)return;const k=b.dat
  else if(k==='more'&&it){it.state='wait';it.lim=(it.pos||0)+LIM;if(it.err)it.err='';paint(it);runAll()}
  else if(k==='open'&&it&&it.hit){$m('mt').classList.remove('show');S.aid=it.hit.al;go('album')}}
 function ensure(){let e=$m('mt');if(e)return e;e=document.createElement('div');e.id='mt';e.setAttribute('role','dialog');e.setAttribute('aria-label','Cocokkan foto ke album');
- e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Tiap album diwakili 1 foto saja, yaitu foto sampulnya.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
+ e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Tiap album diwakili 1 foto saja, yaitu foto sampulnya. Foto dianggap cocok hanya bila lolos beberapa pengecekan AI: perbandingan langsung, dua kali duel melawan album lain yang mirip, lalu cek silang dengan foto lain di album yang sama. Kalau ragu, album yang mirip ditandai supaya kamu cek sendiri.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
  app.appendChild(e);e.addEventListener('click',clk);$m('mtf').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';add(fs)});return e}
 window.MT={open(){ensure().classList.add('show');list()}};
 ACT2.mtch=()=>MT.open();
