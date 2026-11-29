@@ -302,6 +302,84 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 </div>
 <div class="toast" id="ts" role="status"></div>
 </div>
+<style id="osai-css">#osg .gkr{margin-top:12px}#osg .gkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}#osg .gks{font-size:12px;opacity:.75;text-align:right}#osg .gks.on{color:#2e9e5b;opacity:1}#osg .gks.bad{color:#d9534f;opacity:1}#osg .gbar{height:6px;border-radius:3px;background:rgba(127,127,127,.22);margin-top:8px;overflow:hidden}#osg .gbar i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .4s}#osg .gbar i.w{background:#e0a020}#osg .gbar i.b{background:#d9534f}#osg .gku{text-align:left;margin:6px 0 0;font-size:12px}</style>
+<script id="osai-script">
+/* v18.86: API KEY AI KHUSUS OUTFIT STUDIO (Gemini), BANYAK KEY. Outfit Studio memanggil Google langsung dengan key miliknya sendiri, tidak lewat Worker/key index.html.
+   Key disimpan di 'os_gm_keys' (maks 20; urutan = prioritas). Kena batas (HTTP 429) -> key ditandai ('os_gm_ex') lalu otomatis pindah ke key berikutnya:
+   batas harian sampai reset 00.00 waktu Pasifik (Google mereset kuota harian di jam itu), batas per menit sesuai retryDelay dari Google (default 60 dtk). Key salah/ditolak ditandai 7 hari atau sampai dites ulang.
+   Google TIDAK menyediakan API sisa kuota, jadi tampilan pemakaian dihitung sendiri dari 'usage' tiap balasan (os_gm_use per hari waktu Pasifik) dan dibandingkan dengan batas yang diisi user (os_gm_lim: rpd = permintaan/hari, tpm = token input/menit).
+   Sinkron ke Gmail + pemakaian antar perangkat: lihat osai-ui. */
+window.OSAI=(()=>{
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return''};
+const J=(k,d)=>{try{const v=JSON.parse(LS(k)||'null');return v==null?d:v}catch(e){return d}};
+const MAXK=20,DEF='gemini-3.5-flash-lite',EP='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const KK='os_gm_keys',KX='os_gm_ex',KU='os_gm_use',KL='os_gm_lim',KC='os_gm_cur',KM='os_gemini_model_v1',KO='os_gemini_key_v1';
+const hooks=[],emit=(t,d)=>hooks.forEach(h=>{try{h(t,d)}catch(e){}});
+const clean=v=>String(v==null?'':v).trim().replace(/^Bearer\s+/i,'').replace(/\s+/g,'');
+const keys=()=>{const a=J(KK,[]);return(Array.isArray(a)?a:[]).slice(0,MAXK).map(clean)};
+const keysSet=a=>LS(KK,JSON.stringify(a.slice(0,MAXK).map(clean)));
+const kid=k=>k?k.slice(-8):'';
+const num=v=>{v=parseInt(String(v==null?'':v).replace(/\D/g,''),10);return v>0?v:0};
+const lim=()=>{const l=J(KL,{})||{};return{rpd:num(l.rpd),tpm:num(l.tpm)}};
+const limSet=l=>LS(KL,JSON.stringify({rpd:num(l&&l.rpd),tpm:num(l&&l.tpm)}));
+const model=()=>LS(KM).trim()||DEF;
+const day=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'America/Los_Angeles'})}catch(e){return new Date().toISOString().slice(0,10)}};
+const ptReset=()=>{const n=new Date();try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n),g=t=>+p.find(x=>x.type===t).value;return n.getTime()+(86400-((g('hour')%24)*3600+g('minute')*60+g('second')))*1000}catch(e){const d=new Date();d.setUTCHours(8,0,0,0);if(d<=n)d.setUTCDate(d.getUTCDate()+1);return d.getTime()}};
+/* migrasi key tunggal versi v18.85 */
+(()=>{const o=clean(LS(KO));if(o&&!keys().some(Boolean))keysSet([o]);if(o)LS(KO,'')})();
+/* tanda habis/ditolak (per perangkat) + tanda dari perangkat lain (rEx, hanya di memori) */
+let rEx={};
+function exLoad(){const o=J(KX,{})||{},n=Date.now();let ch=0;for(const k in o)if(!(o[k]&&o[k].until>n)){delete o[k];ch=1}if(ch)LS(KX,JSON.stringify(o));return o}
+const exAny=id=>{const a=exLoad()[id];if(a)return a;const b=rEx[id];return b&&b.until>Date.now()?b:null};
+const exSet=(id,why,until)=>{const o=exLoad();o[id]={until,why};LS(KX,JSON.stringify(o))};
+const exDel=id=>{const o=exLoad();delete o[id];LS(KX,JSON.stringify(o));delete rEx[id]};
+const exDaily=()=>{const o=exLoad(),r={};for(const k in o)if(o[k].why==='harian')r[k]=o[k];return r};
+/* pemakaian: hari ini (waktu Pasifik) per key; menit ini = jendela 60 dtk di memori */
+let oth={d:'',k:{}};const win=[],warned={};
+function use(){let u=J(KU,null);if(!u||u.d!==day()||!u.k||typeof u.k!=='object'){u={d:day(),k:{}};LS(KU,JSON.stringify(u))}return u}
+function minTok(id){const n=Date.now();while(win.length&&n-win[0][0]>60000)win.shift();let t=0;for(const w of win)if(w[2]===id)t+=w[1];return t}
+function stat(id){const u=use(),e=u.k[id]||{r:0,t:0,x:0},o=(oth.d===u.d&&oth.k[id])||{r:0,t:0};return{r:e.r,t:e.t,x:e.x||0,rAll:e.r+(o.r||0),tAll:e.t+(o.t||0),min:minTok(id)}}
+function pct(id){const l=lim(),s=stat(id);return Math.max(l.rpd?s.rAll/l.rpd:0,l.tpm?s.min/l.tpm:0)}
+function rec(id,us){const u=use(),e=u.k[id]||(u.k[id]={r:0,t:0,x:0}),pin=us&&+us.prompt_tokens||0,tot=us&&(+us.total_tokens||(pin+(+us.completion_tokens||0)))||0;e.r++;e.t+=tot;LS(KU,JSON.stringify(u));win.push([Date.now(),pin,id]);emit('use',{id});const p=pct(id);if(p>=.9&&!warned[id+u.d]){warned[id+u.d]=1;emit('warn',{id,pct:p})}}
+/* status key. soft = penuh menurut batas yang diisi user (bukan penolakan dari Google) */
+function base(k){if(!k)return{code:'empty'};const id=kid(k),x=exAny(id);if(x)return{code:x.why==='ditolak'?'rejected':(x.why==='harian'?'daily':'minute'),until:x.until};const l=lim(),s=stat(id);if(l.rpd&&s.rAll>=l.rpd)return{code:'daily',until:ptReset(),soft:1};if(l.tpm&&s.min>=l.tpm)return{code:'minute',until:Date.now()+30000,soft:1};return{code:'ok'}}
+function order(){const seen=new Set(),a=keys().filter(k=>k&&!seen.has(kid(k))&&seen.add(kid(k)));if(!a.length)return a;const c=LS(KC);let i=a.findIndex(k=>kid(k)===c);if(i<0)i=0;return a.slice(i).concat(a.slice(0,i))}
+function cands(){const o=order(),ok=o.filter(k=>base(k).code==='ok');return ok.length?ok:o.filter(k=>base(k).soft)}
+function state(k){const b=base(k);if(b.code==='ok'){const c=cands()[0];if(c&&kid(c)===kid(k))b.code='cur'}return b}
+function build(parts,sys,max){const msgs=[];if(sys)msgs.push({role:'system',content:sys});const content=[];let n=0,img=false;
+ (parts||[]).forEach(p=>{const d=p&&(p.inline_data||p.inlineData);if(d){if(n>=16)return;n++;img=true;content.push({type:'image_url',image_url:{url:'data:'+(d.mime_type||d.mimeType||'image/jpeg')+';base64,'+d.data}})}else content.push({type:'text',text:(p&&p.text)||''})});
+ msgs.push({role:'user',content:img?content:content.map(c=>c.text).join('\n\n')});
+ return JSON.stringify({model:model(),max_completion_tokens:Math.min(16384,max||600),messages:msgs})}
+async function call(k,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
+ try{let r;try{r=await fetch(EP,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body})}catch(e){throw new Error(e&&e.name==='AbortError'?'AI timeout':'Tidak bisa tersambung ke Google ('+String((e&&e.message)||e).slice(0,60)+')')}
+  const tx=await r.text().catch(()=>'');if(!r.ok)return{ok:false,status:r.status,text:tx};let j=null;try{j=JSON.parse(tx)}catch(e){}
+  const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
+  return{ok:true,text:typeof c==='string'?c:(Array.isArray(c)?c.map(x=>(x&&x.text)||'').join(''):''),usage:j&&j.usage}}finally{clearTimeout(tm)}}
+/* true = key ditandai (429 / ditolak) dan boleh lanjut ke key berikutnya */
+function fail(k,r){const id=kid(k),t=r.text||'';
+ if(r.status===429){const dy=/PerDay|per day|daily/i.test(t);let until;if(dy)until=ptReset();else{const m=/retry(?:Delay)?["\s:in]*?(\d+(?:\.\d+)?)\s*s/i.exec(t);until=Date.now()+((m?Math.ceil(+m[1]):60)+3)*1000}
+  exSet(id,dy?'harian':'menit',until);const u=use(),e=u.k[id]||(u.k[id]={r:0,t:0,x:0});e.x=(e.x||0)+1;LS(KU,JSON.stringify(u));emit('limit',{id,why:dy?'harian':'menit'});return true}
+ if(r.status===401||r.status===403||(r.status===400&&/API[ _]?key/i.test(t))){exSet(id,'ditolak',Date.now()+7*864e5);emit('limit',{id,why:'ditolak'});return true}
+ return false}
+function nextFree(){let m=0;for(const k of order()){const b=base(k);if(b.until&&(!m||b.until<m))m=b.until}return m}
+async function vision(parts,sys,max){if(!order().length)throw new Error('API key Gemini Outfit Studio belum diisi');
+ const body=build(parts,sys,max),tried=new Set();
+ for(;;){const k=cands().find(x=>!tried.has(kid(x)));if(!k)break;tried.add(kid(k));
+  const r=await call(k,body);
+  if(r.ok){LS(KC,kid(k));rec(kid(k),r.usage);return r.text}
+  if(fail(k,r))continue;
+  throw new Error('AI '+r.status+(r.text?': '+r.text.slice(0,160):''))}
+ const nf=nextFree();
+ throw new Error('Semua API key Gemini kena batas atau ditolak'+(nf?', paling cepat dipakai lagi '+new Date(nf).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'')+'. Tambah key lain di halaman awal.')}
+/* tes 1 key: hapus tanda lama, kirim permintaan kecil */
+async function test(k){const id=kid(k);exDel(id);const r=await call(k,build([{text:'Balas satu kata: OK'}],'',20));
+ if(r.ok){rec(id,r.usage);return'OK'}
+ if(fail(k,r)){const b=base(k);return b.code==='rejected'?'ditolak Google (key salah)':b.code==='daily'?'kena batas harian':'kena batas per menit'}
+ return'error '+r.status}
+return{MAXK,keys,keysSet,clean,id:kid,lim,limSet,model,day,ptReset,state,stat,pct,cands,vision,test,
+ ready:()=>keys().some(Boolean),on:h=>hooks.push(h),myUse:use,exDaily,
+ setOthers:o=>{oth=o&&o.k?o:{d:'',k:{}};emit('view',{})},setRemoteEx:m=>{rEx=m||{};emit('view',{})}}})();
+</script>
 <script>
 const $=id=>document.getElementById(id),app=document.querySelector('.app');
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -361,7 +439,7 @@ function gl(){const q=S.q.trim().toLowerCase(),L=S.albums.filter(a=>a.name.toLow
 function home(){return `<h2 class="h">Mau buat apa hari ini?</h2><div class="mks">${[['insp','Inspirasi','Foto asli + item outfit, lengkap nomor link bio'],['rek','Rekomendasi','Kolase item dengan harga dan kode'],['kol','Kolase Outfit','Gabung foto outfit + foto model. Tanpa prompt']].map(([t,n,s])=>`<button type="button" class="mk" data-a="${t==='kol'?'kolo':'new'}" data-t="${t}"><div class="mkt">${t==='kol'?KL.thumb():compose(smp(t))}</div><b>${n}</b><small>${s}</small></button>`).join('')}</div>
 <div class="hd"><h3 class="h2">Album</h3><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn sm ghost fit" data-a="mtch">${ic('search',15)}Cocokkan foto</button><button type="button" class="btn sm ghost fit" data-a="selon">${S.selOn?'Selesai pilih':'Pilih banyak'}</button><button type="button" class="btn sm ghost fit" data-a="newalb">${ic('plus',15)}Album baru</button></div></div>
 ${S.na?`<div class="add" style="margin:0 0 12px"><input class="inp" id="nn" maxlength="40" placeholder="Nama album baru"><button type="button" class="btn sm fit" data-a="mkalb">Buat</button></div>`:''}
-<p class="hint" id="cst" style="margin:0 0 10px">${window.csStatusHTML?window.csStatusHTML():esc(window.csStatus?window.csStatus():'')}</p><div class="srch">${ic('search',16)}<input class="inp" id="q" type="search" placeholder="Cari nama album" value="${esc(S.q)}" aria-label="Cari album"></div><div id="gl">${gl()}</div>`}
+<p class="hint" id="cst" style="margin:0 0 10px">${window.csStatusHTML?window.csStatusHTML():esc(window.csStatus?window.csStatus():'')}</p><div class="srch">${ic('search',16)}<input class="inp" id="q" type="search" placeholder="Cari nama album" value="${esc(S.q)}" aria-label="Cari album"></div><div id="gl">${gl()}</div>${window.OSAIUI?OSAIUI.card():''}`}
 function album(){const a=alb();return `<div class="add" style="margin:0"><input class="inp" id="rn" maxlength="40" value="${esc(a.name)}" aria-label="Nama album"><button type="button" class="btn sm ghost fit" data-a="rn">Simpan nama</button></div>
 <div class="hd" style="margin-top:18px"><span class="mu">${S.pics.length} gambar</span>${a.id!=='a_panah'&&S.pics.length?`<button type="button" class="btn sm ghost fit" data-a="cadda">Semua ke keranjang</button>`:''}<label class="btn sm ghost fit"><input type="file" accept="image/*" multiple hidden data-f="addpic">${ic('plus',15)}Tambah gambar</label></div>
 ${S.pics.length?`<p class="hint" style="margin:0 0 10px">Ketuk gambar untuk memperbesar. Tombol hapus ada di layar pembesaran.</p><div class="grid">${S.pics.map(p=>`<div class="pic"><button type="button" class="tile" data-a="zoom" data-id="${p.id}" aria-label="Lihat gambar">${tile(p)}</button><div class="acts"><button type="button" class="btn ghost" data-a="dlp" data-id="${p.id}">Unduh</button>${a.id!=='a_panah'?`<button type="button" class="btn ghost" data-a="pnh" data-id="${p.id}">Nama &amp; harga</button>`:''}</div>${a.id!=='a_panah'?`<div class="acts" style="padding-top:0"><button type="button" class="btn ghost" data-a="pinsp" data-id="${p.id}">Inspirasi</button><button type="button" class="btn ghost" data-a="ptpl" data-id="${p.id}" title="Template teks &amp; ganti model">Ganti model</button></div>`:''}<div class="acts" style="padding-top:0"><button type="button" class="btn ghost jc-open" data-a="jcover" data-id="${p.id}">✦ Teks Cover</button></div>${a.id!=='a_panah'?`<div class="acts" style="padding-top:0"><button type="button" class="btn ghost kcb${CART.ids.has(p.id)?' on':''}" data-a="cadd" data-id="${p.id}">${CART.ids.has(p.id)?'✓ Di keranjang':'+ Keranjang'}</button></div>`:''}</div>`).join('')}</div>`:`<div class="empty">Album ini masih kosong. Simpan hasil dari Inspirasi atau Rekomendasi, atau tambah gambar sendiri.</div>`}
@@ -1404,7 +1482,7 @@ async function kTidy(src){
 /* v18.28: PISAHKAN OTOMATIS pakai AI (sama seperti Panah & harga): AI melihat foto gabungan lalu menunjuk kotak panel OUTFIT (hanya benda outfit, tanpa tampilan aplikasi & tulisan) dan kotak foto MODEL. Pemotongan, pembersihan & tata letak sesudahnya sama seperti sebelumnya. AI gagal/offline -> otomatis pakai cara hitung piksel lama (klPlan). */
 const KASK='Foto ini adalah satu foto gabungan atau tangkapan layar: ada panel OUTFIT (foto produk pakaian, tas, sepatu, hijab, dll, bisa banyak benda di latar polos) dan foto MODEL (orang yang memakai outfit itu), berdampingan kiri-kanan. Tampilan aplikasi BUKAN bagian foto: jam/sinyal/baterai, header, footer, ikon suka/komentar/bagikan, keterangan, tulisan nomor atau judul, avatar, kotak atau bilah gelap, garis pemisah. Tentukan dua kotak: "outfit" = kotak yang rapat mengelilingi SEMUA benda outfit saja (tanpa tampilan aplikasi dan tanpa tulisan), dan "model" = kotak foto model (orang) saja, tanpa bilah atau ikon aplikasi. Format kotak [ymin,xmin,ymax,xmax], 4 angka bulat 0 sampai 1000 (bukan piksel; 0,0 = pojok kiri atas, 1000,1000 = pojok kanan bawah). Balas JSON saja: {"outfit":[ymin,xmin,ymax,xmax],"model":[ymin,xmin,ymax,xmax],"confidence":<0 sampai 1>}';
 async function kAiBoxes(a){
- const r=lnJson(await lnTo(parent.osAiVision([{text:KASK},{inline_data:{mime_type:'image/jpeg',data:a.toDataURL('image/jpeg',.85).split(',')[1]}}],'Kamu menganalisis foto gabungan outfit dan model. Balas HANYA satu objek JSON, tanpa teks lain.',700),45000));
+ const r=lnJson(await lnTo(OSAI.vision([{text:KASK},{inline_data:{mime_type:'image/jpeg',data:a.toDataURL('image/jpeg',.85).split(',')[1]}}],'Kamu menganalisis foto gabungan outfit dan model. Balas HANYA satu objek JSON, tanpa teks lain.',700),45000));
  const ok=b=>Array.isArray(b)&&b.length===4&&b.every(v=>isFinite(+v))&&Math.abs(+b[2]-+b[0])>=40&&Math.abs(+b[3]-+b[1])>=40;
  if(!r||!ok(r.outfit)||!ok(r.model))return null;
  const f=b=>{b=b.map(v=>Math.max(0,Math.min(1000,+v)));return[Math.min(b[1],b[3]),Math.min(b[0],b[2]),Math.max(b[1],b[3]),Math.max(b[0],b[2])]};/* -> [x0,y0,x1,y1] skala 0-1000 */
@@ -1420,7 +1498,7 @@ function auto(f){{const e2=$('kas2');if(e2)e2.textContent=''}const u=URL.createO
  let P=klPlan(ag.getImageData(0,0,aw,ah).data,aw,ah),sx=iw/aw,sy=ih/ah,RC=r=>[cl(Math.round(r[0]*sx),0,iw),cl(Math.round(r[1]*sy),0,ih),cl(Math.round(r[2]*sx),0,iw),cl(Math.round(r[3]*sy),0,ih)];
  let M=RC(P.model),PN=RC(P.panel),IT=RC(P.items),PO=RC(P.post),aiOk=false;
  /* AI menunjuk panel outfit & foto model; kalau gagal, hasil hitung piksel (klPlan) tetap dipakai */
- if(window.parent&&parent.osAiVision){try{kas('AI memisahkan outfit dan model…');const R=await kAiBoxes(a);
+ if(OSAI.ready()){try{kas('AI memisahkan outfit dan model…');const R=await kAiBoxes(a);
   if(R){const fx=v=>v*iw/1000,fy=v=>v*ih/1000,mm=[fx(R.M[0]),fy(R.M[1]),fx(R.M[2]),fy(R.M[3])],oo=[fx(R.O[0]),fy(R.O[1]),fx(R.O[2]),fy(R.O[3])],ow=oo[2]-oo[0],oh=oo[3]-oo[1],pw=ow*.03,ph=oh*.03;
    const pn=[cl(oo[0]-pw,0,iw),cl(oo[1]-ph,0,ih),cl(oo[2]+pw,0,iw),cl(oo[3]+ph,0,ih)];
    if(R.side===0)pn[2]=Math.min(pn[2],mm[0]);else pn[0]=Math.max(pn[0],mm[2]);
@@ -1553,7 +1631,7 @@ kl.addEventListener('keydown',e=>{const b=e.target.closest&&e.target.closest('.k
 kl.addEventListener('click',e=>{const t=e.target.closest('[data-kt]');if(!t)return;kl.dataset.tab=t.dataset.kt;kl.style.setProperty('--ti',t.dataset.kt);kl.querySelector('.ks').scrollTop=0;kl.querySelectorAll('[data-kt]').forEach(b=>b.setAttribute('aria-selected',b===t))});
 kl.addEventListener('input',e=>{const el=e.target,p=el.dataset.p;if(!p)return;const v=el.type==='checkbox'?el.checked:el.type==='range'?+el.value:el.value,a=p.split('.');if(a.length>1)s[a[0]][a[1]]=v;else s[p]=v;sched();save()});
 kl.addEventListener('change',e=>{const t=e.target,k=t.dataset.kf;if(!k)return;const f=t.files&&t.files[0];t.value='';if(f){if(k==='A')auto(f);else load(f,k)}});
-/* v18.20: LINK KOLEKSI -> NOMOR OTOMATIS. Tempel link koleksi (mis. collshp.com/namamu) di tab Nomor, tekan Cari: halaman dibaca (Jina Reader, lalu cadangan), foto-foto produknya diunduh, lalu AI (Gemini lewat Worker, parent.osAiVision) mencocokkan baju di kolase (foto outfit + foto model) dengan foto di link, membaca nomor di foto itu, dan mengisi kolom Nomor. Link diingat di localStorage 'pb_kol_link_v1'. */
+/* v18.20: LINK KOLEKSI -> NOMOR OTOMATIS. Tempel link koleksi (mis. collshp.com/namamu) di tab Nomor, tekan Cari: halaman dibaca (Jina Reader, lalu cadangan), foto-foto produknya diunduh, lalu AI (Gemini lewat key Outfit Studio, OSAI.vision) mencocokkan baju di kolase (foto outfit + foto model) dengan foto di link, membaca nomor di foto itu, dan mengisi kolom Nomor. Link diingat di localStorage 'pb_kol_link_v1'. */
 const LK='pb_kol_link_v1';let lnBusy=0;
 let lnAuto=0;const lns=m=>{const e=$('klns');if(e)e.textContent=m||'';if(lnAuto){const e2=$('kas2');if(e2)e2.textContent=m||''}};
 function lnInit(){try{const v=localStorage.getItem(LK);['kln','kpln'].forEach(i=>{const e=$(i);if(e&&v)e.value=v})}catch(x){}}
@@ -1580,7 +1658,7 @@ async function lnGo(el,auto){if(lnBusy){if(auto){const e2=$('kas2');if(e2)e2.tex
  if(!/^https?:\/\/[^\s.\/]+\.[^\s]+/i.test(u)){if(auto){lns('Nomor & harga belum diisi: isi link koleksi di tab Nomor dulu.');lnAuto=0;return}toast('Tempel link koleksinya dulu');return}
  const want=srNum();if(want){await lnFind(el,auto,u,want,inp);return}
  if(!img.L&&!img.R){lnAuto=0;toast('Pilih foto outfit atau foto model dulu');return}
- if(!(window.parent&&parent.osAiVision)){lnAuto=0;toast('Fitur AI belum siap. Muat ulang aplikasi');return}
+ if(!(OSAI.ready())){lnAuto=0;toast('Isi API key Gemini Outfit Studio dulu (di halaman awal, bagian bawah)');return}
  lnBusy=1;if(el)el.disabled=true;inp.value=u;try{localStorage.setItem(LK,u)}catch(e){}
  try{lns('Membuka halaman link');const T=await lnPage(u),list=lnImgs(T).slice(0,7),CD=pnCands(T,u);
   if(list.length<2){lns('Foto produk di link tidak bisa dibaca (halaman diblokir atau butuh login). Isi nomor manual ya.');return}
@@ -1589,7 +1667,7 @@ async function lnGo(el,auto){if(lnBusy){if(auto){const e2=$('kas2');if(e2)e2.tex
    const pics=await lnPool(grp,4),parts=[{text:LNASK},{inline_data:{mime_type:'image/jpeg',data:ref}}],map=[];let c5=0;pics.forEach((b,i)=>{if(b&&++c5>5)pics[i]=null});
    pics.forEach((b,i)=>{if(!b)return;map.push(s+i);parts.push({text:'Kandidat '+map.length+(grp[i].c?' (teks di sekitarnya: "'+grp[i].c+'")':'')+':'});parts.push({inline_data:{mime_type:'image/jpeg',data:b}})});
    if(!map.length)continue;lns('AI mencocokkan baju');
-   const r=lnJson(await lnTo(parent.osAiVision(parts,LNSYS,500),60000)),mi=parseInt(r.match,10),cf=Math.max(0,Math.min(1,+r.confidence||0));
+   const r=lnJson(await lnTo(OSAI.vision(parts,LNSYS,500),60000)),mi=parseInt(r.match,10),cf=Math.max(0,Math.min(1,+r.confidence||0));
    if(mi>=1&&mi<=map.length&&(!best||cf>best.conf))best={idx:map[mi-1]+1,num:String(r.number==null?'':r.number).replace(/\D/g,'').slice(0,12),conf:cf}}
   if(!best){if(auto)set('pr','');lns('Baju yang sama tidak ditemukan di link ini. Cek link atau foto kolasenya.')}
   else if(!best.num){if(auto)set('pr','');lns('Bajunya ketemu (foto ke-'+best.idx+') tapi nomornya tidak terbaca. Isi nomor manual ya.')}
@@ -1760,7 +1838,7 @@ async function zcutout(force){if(!zimg)return;const g=zbOn('Memotong latar…');
 var zthx=0;const ZRC=new Map();
 function zkey(){try{const c=zscale(zimg,Math.min(1,24/Math.max(zimg.width,zimg.height))),d=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,c.width,c.height).data;let h=2166136261;for(let i=0;i<d.length;i++){h^=d[i];h=Math.imul(h,16777619)}return zimg.width+'x'+zimg.height+':'+(h>>>0)}catch(e){return ''}}
 function zdir(ms){const t=(ms||[]).join(' ').toLowerCase(),lo=/terpotong|hilang|terhapus|bolong|lubang|ikut terhapus/.test(t),hi=/sisa|halo|menempel|putih|kasar|bergerigi|tepi/.test(t);return lo&&!hi?-.08:hi&&!lo?.08:0}
-async function zcutoutRun(force){if(!zimg)return;const my=++ztk,ok=()=>my===ztk&&z.cut,bye=()=>{if(my===ztk)zst('')},AI=!!(window.parent&&parent.osAiVision);zsoft=force&&zp?zp:null;zprev=!!zsoft;zthx=0;
+async function zcutoutRun(force){if(!zimg)return;const my=++ztk,ok=()=>my===ztk&&z.cut,bye=()=>{if(my===ztk)zst('')},AI=!!(OSAI.ready());zsoft=force&&zp?zp:null;zprev=!!zsoft;zthx=0;
  const key=force?'':zkey();
  if(key&&ZRC.has(key)){const c=ZRC.get(key);try{zp={...c.r,p:new Float32Array(c.r.p)};zthx=c.thx||0;zbuild();zpos(true);zst('');sched();toast('Latar dihapus. Foto ini sudah pernah dicek AI: rapi ✓');return}catch(e){zthx=0}}
  if(key&&!force){const hc=await zdbGet('v3|'+key);if(!ok())return bye();if(hc){try{zp={...hc.r,_df:1};zthx=hc.thx||0;zbuild();zpos(true);zst('');sched();toast('Latar dihapus. Foto ini sudah pernah dicek AI: rapi ✓ (tersimpan)');return}catch(e){zthx=0}}}
@@ -1801,7 +1879,7 @@ async function zcutoutRun(force){if(!zimg)return;const my=++ztk,ok=()=>my===ztk&
 /* 27 Nov 2026 (3): AI MENGERJAKAN SENDIRI v2. Satu panggilan AI memberi (a) mask model dan/atau (b) kotak posisi model. Mask dirapikan mengikuti tepi foto; kotaknya dipakai memotong foto lalu ISNet dijalankan ulang di area itu (resolusi lebih tinggi, benda lain di luar kotak hilang). Model AI yang tidak bisa memberi mask tetap berguna lewat kotaknya. */
 async function zai2(){
  const IW=zimg.width,IH=zimg.height,a=zscale(zimg,Math.min(1,1024/Math.max(IW,IH))),w=a.width,h=a.height,s=zscale(zimg,Math.min(1,768/Math.max(IW,IH))),
- raw=String(await lnTo(parent.osAiVision([{text:'Give the segmentation mask of the main person in this photo. The mask MUST cover the whole body: head, hair or hijab, face, arms, hands, fingers, all clothing, skirt or pants, shoes, and any bag or item the person holds or wears. Exclude the background and any other people. Output a JSON list with ONE entry containing "box_2d" ([y0,x0,y1,x1] normalized 0-1000), "mask" (base64 PNG probability map) and "label". Output only the JSON.'},{inline_data:{mime_type:'image/jpeg',data:s.toDataURL('image/jpeg',.85).split(',')[1]}}],'You are an image segmentation engine. Reply ONLY with the JSON list, no other text.',8192),60000)||'');
+ raw=String(await lnTo(OSAI.vision([{text:'Give the segmentation mask of the main person in this photo. The mask MUST cover the whole body: head, hair or hijab, face, arms, hands, fingers, all clothing, skirt or pants, shoes, and any bag or item the person holds or wears. Exclude the background and any other people. Output a JSON list with ONE entry containing "box_2d" ([y0,x0,y1,x1] normalized 0-1000), "mask" (base64 PNG probability map) and "label". Output only the JSON.'},{inline_data:{mime_type:'image/jpeg',data:s.toDataURL('image/jpeg',.85).split(',')[1]}}],'You are an image segmentation engine. Reply ONLY with the JSON list, no other text.',8192),60000)||'');
  let e0=null,bx=null;
  try{const arr=JSON.parse((raw.match(/\[[\s\S]*\]/)||[''])[0]);let ba=0;for(const e of arr||[]){const b=e&&e.box_2d;if(!Array.isArray(b)||b.length<4)continue;const ar=Math.max(0,b[2]-b[0])*Math.max(0,b[3]-b[1]);if(ar>ba){ba=ar;e0=e}}if(e0)bx=e0.box_2d.map(Number)}catch(e){e0=null}
  if(!bx){const m=raw.match(/"box_2d"\s*:\s*\[\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\]/);if(m)bx=[+m[1],+m[2],+m[3],+m[4]]}
@@ -1859,10 +1937,10 @@ async function zmpcalc(my){try{const IW=zimg.width,IH=zimg.height,a=zscale(zimg,
   if(!res)res={p:zrefine(P1,r1.w,r1.h,a),w:r1.w,h:r1.h,rx:0,ry:0,rw:IW,rh:IH};
   return res}catch(e){console.warn('MediaPipe gagal',e);return null}}
 const ZQ='Gambar ini berisi DUA panel berdampingan. Panel KIRI = foto asli. Panel KANAN = hasil hapus latar buatan aplikasi, orangnya ditaruh di atas warna HIJAU polos (bagian hijau = sudah dianggap latar). Nilai kerapian hasil di panel kanan dengan membandingkannya ke foto asli. Periksa: (1) SISA LATAR: ada bagian latar asli yang masih menempel (di sela tangan dan badan, sekitar rambut dan hijab, bawah kaki, pinggir baju); (2) TERPOTONG: ada bagian model yang ikut terhapus atau hilang (kepala, hijab, tangan, jari, baju, rok, tas, sepatu); (3) TEPI KASAR: tepi bergerigi, kotak-kotak, halo putih atau garis terang di sekeliling badan; (4) BOLONG: lubang hijau di tengah badan atau baju. Balas HANYA satu objek JSON: {\"rapi\":true atau false,\"skor\":angka bulat 0 sampai 100,\"masalah\":[maksimal 3 kalimat pendek bahasa Indonesia tentang masalah terpenting, kosong kalau rapi]}. Beri rapi=true HANYA kalau skor 80 ke atas dan tidak ada masalah besar; kalau ragu, rapi=false.';
-async function zqa(){try{if(!(window.parent&&parent.osAiVision)||!zcut||!zp)return null;
+async function zqa(){try{if(!(OSAI.ready())||!zcut||!zp)return null;
  const IW=zimg.width,IH=zimg.height,H=Math.min(560,IH),k=H/IH,W1=Math.max(1,Math.round(IW*k)),cv=document.createElement('canvas');cv.width=W1*2+8;cv.height=H;const g=cv.getContext('2d');g.fillStyle='#ffffff';g.fillRect(0,0,cv.width,H);g.imageSmoothingQuality='high';g.drawImage(zimg,0,0,W1,H);
  g.fillStyle='#00b140';g.fillRect(W1+8,0,W1,H);g.drawImage(zcut.c,0,0,zcut.c.width,zcut.c.height,W1+8+(zp.rx||0)*k,(zp.ry||0)*k,zcut.c.width*k,zcut.c.height*k);
- const r=lnJson(await lnTo(parent.osAiVision([{text:ZQ},{inline_data:{mime_type:'image/jpeg',data:cv.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu pemeriksa kualitas hapus latar foto. Balas HANYA satu objek JSON, tanpa teks lain.',300),25000));
+ const r=lnJson(await lnTo(OSAI.vision([{text:ZQ},{inline_data:{mime_type:'image/jpeg',data:cv.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu pemeriksa kualitas hapus latar foto. Balas HANYA satu objek JSON, tanpa teks lain.',300),25000));
  if(!r||(typeof r.rapi==='undefined'&&typeof r.skor==='undefined'))return null;
  const rp=r.rapi===true||r.rapi==='true',sk=isFinite(+r.skor)&&r.skor!==''&&r.skor!==null?Math.max(0,Math.min(100,Math.round(+r.skor))):(rp?85:40);
  return{rapi:rp&&sk>=80,skor:sk,masalah:(Array.isArray(r.masalah)?r.masalah:[]).map(x=>String(x)).filter(Boolean).slice(0,3)}}catch(e){console.warn('Pemeriksaan AI gagal',e);return null}}
@@ -2728,9 +2806,9 @@ kl.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.pkIn
   const smp=(R.all||[]).slice(0,3).map(o=>(inAllTx(o)[0]||'(kosong)').slice(0,30)).join(' | ');
   if(!R.hit.length)return{items:[],msg:R.fail||((R.net||R.empty)&&!R.all.length)?srMsg(R,want,'iks'):R.partial?srPart(R,want):'Nomor '+want+' tidak ada di koleksi ('+((R.all||[]).length)+' produk terbaca'+((R.tc||0)>=(R.all||[]).length&&R.tc?' dari '+R.tc:'')+((R.all||[]).length?'; nomor tertinggi yang terbaca: '+(Math.max(0,...R.all.map(o=>+pnCap(o.cap)||0))||'-'):'; log: '+srLog.slice(-3).join(' / ').slice(0,260))+'). Contoh keterangan yang terbaca: '+(smp||'-')+'. Server collshp belum memuat nomor itu (mungkin belum sinkron) atau penulisan nomornya berbeda. Coba lagi nanti, atau tambah item manual.'};
   const H=R.hit.slice(0,12),tx=H.map(inNm),nm=tx.map(inCat),need=nm.map((c,i)=>c?-1:i).filter(i=>i>=0);
-  if(need.length&&window.parent&&parent.osAiVision){try{say('Mengenali '+need.length+' produk dari foto');const pics=await lnPool(need.map(i=>H[i]),4),parts=[{text:INASK}];
+  if(need.length&&OSAI.ready()){try{say('Mengenali '+need.length+' produk dari foto');const pics=await lnPool(need.map(i=>H[i]),4),parts=[{text:INASK}];
    need.forEach((i,k)=>{if(pics[k]){parts.push({text:'Kandidat '+(k+1)+':'});parts.push({inline_data:{mime_type:'image/jpeg',data:pics[k]}})}});
-   const r=lnJson(await lnTo(parent.osAiVision(parts,INSYS,700),90000));
+   const r=lnJson(await lnTo(OSAI.vision(parts,INSYS,700),90000));
    (Array.isArray(r.items)?r.items:[]).forEach(o=>{const k=parseInt(o&&o.c,10)-1,c=String(o&&o.category||'').trim();if(k>=0&&k<need.length&&c)nm[need[k]]=inCat(c)||cap1(c.slice(0,24))})}catch(e){}}
   const seen={},items=[];let skip=0;H.forEach((o,i)=>{const n=nm[i]||inShort(tx[i]);if(!n){skip++;return}const k=n.toLowerCase();seen[k]=(seen[k]||0)+1;items.push(seen[k]>1?n+' '+seen[k]:n)});
   return{items,skip,H,tx,nm,total:R.hit.length,how:R.how,msg:items.length?'':'Produk nomor '+want+' ketemu ('+R.hit.length+') tapi jenisnya belum terbaca. Tambahkan item manual.'}}
@@ -3327,11 +3405,11 @@ function om2Refs(n,a){const s=OM2.photo,one=(y0,y1)=>{const sy=Math.round(s.heig
  const A=[one(0,1),one(.15,.62),one(.45,1)];return(a>=2?[A[0],A[2]]:A).slice(0,n)}
 /* periksa hasil AI. null = tidak bisa diperiksa */
 async function om2Check(cv,names){
- if(!(window.parent&&parent.osAiVision))return null;
+ if(!(OSAI.ready()))return null;
  try{
   const k=Math.min(1,768/Math.max(cv.width,cv.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
   const ask='Gambar ini seharusnya foto produk pakaian di latar putih TANPA orang. Isi: "person" = true jika terlihat orang, kepala, wajah, tangan, kaki, atau manekin. Format: {"person":false}';
-  const r=om2Json(await om2To(parent.osAiVision([{text:ask},{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu pemeriksa hasil gambar produk fashion. Balas HANYA satu objek JSON, tanpa teks lain.',300),30000));
+  const r=om2Json(await om2To(OSAI.vision([{text:ask},{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu pemeriksa hasil gambar produk fashion. Balas HANYA satu objek JSON, tanpa teks lain.',300),30000));
   if(typeof r.person!=='boolean')return null;
   const L=a=>(Array.isArray(a)?a:[]).map(String).filter(Boolean);return{person:r.person,missing:L(r.missing),extra:L(r.extra)}
  }catch(e){return null}}
@@ -3554,6 +3632,117 @@ const om2P1=ACT2.pinsp;
 ACT2.pinsp1=function(){closeSheet();ctHide();return om2P1.apply(this,arguments)};
 ACT2.pinsp2=om2Start;
 ACT2.pinsp=function(el,e,d,id){const sh=$('sheet');sh.innerHTML=`<div class="sheet"><h3>Inspirasi: pilih mode</h3><button type="button" class="li" data-a="pinsp1" data-id="${id}"><span><b>Mode 1 · Prompt Gemini</b><small>Cara yang sekarang: item dicari, prompt dibuat, hasil Gemini ditempel manual</small></span>${ic('chev',16)}</button><button type="button" class="li" data-a="pinsp2" data-id="${id}"><span><b>Mode 2 · Otomatis (baru)</b><small>Nama &amp; harga otomatis dari link, gambar item otomatis lewat Cloudflare, jatah gratis tampil</small></span>${ic('chev',16)}</button></div>`;sh.classList.add('show')};
+</script>
+<script id="osai-ui">
+/* v18.86: UI API key Gemini Outfit Studio: daftar banyak key, bar pemakaian realtime, sinkron key ke akun Gmail (parent.osCloud, berkas awan 'osk-gmkeys') dan pemakaian antar perangkat (berkas 'osk-gmuse-<id perangkat>').
+   Algoritma sinkron key sama dengan key Cloudflare (om2KSync0): ubahan lokal digabung dengan versi awan terbaru, ganti akun Gmail tidak mengunggah key akun lama. Tanda habis tidak disinkron, kecuali tanda batas HARIAN yang ikut dibagikan lewat berkas pemakaian. Modul Album/Panah mengabaikan id 'osk-'. */
+(()=>{
+const O=window.OSAI,MAXK=O.MAXK,ID='osk-gmkeys',UP='osk-gmuse-';
+const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return''};
+const J=(k,d)=>{try{const v=JSON.parse(LS(k)||'null');return v==null?d:v}catch(e){return d}};
+const S={busy:null,again:0,last:0,st:'',tm:0,miss:0,race:0,uT:0,uLast:0,dnLast:0,del:null,tick:0};
+const dev=()=>{let v=LS('os_gm_dev');if(!v){v=Math.random().toString(36).slice(2,8);LS('os_gm_dev',v)}return v};
+const cl=()=>{try{return parent.osCloud||null}catch(e){return null}};
+const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
+const merge=(a,b)=>{const out=[],seen=new Set();for(const k of[...a,...b]){if(!k||seen.has(k))continue;seen.add(k);out.push(k)}return out.slice(0,MAXK)};
+const typing=()=>{const d=$('osg'),a=document.activeElement;return!!(d&&a&&d.contains(a)&&a.tagName==='INPUT')};
+const say=t=>{S.st=t;const e=$('osgst');if(e&&e.textContent!==t)e.textContent=t};
+const hm=ms=>new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+const fmt=n=>n>=1e6?(n/1e6).toFixed(1).replace('.',',')+' jt':n>=1e3?(n/1e3).toFixed(1).replace('.',',')+' rb':String(n);
+const local=()=>({keys:O.keys().filter(Boolean),lim:O.lim()});
+const norm=d=>({keys:(Array.isArray(d&&d.keys)?d.keys:[]).map(O.clean).filter(Boolean),lim:{rpd:+(d&&d.lim&&d.lim.rpd)||0,tpm:+(d&&d.lim&&d.lim.tpm)||0},at:d&&d.at});
+const dirty=()=>{LS('os_gm_dirty',Date.now()+Math.random().toString(36).slice(2,6));clearTimeout(S.tm);S.tm=setTimeout(()=>sync(1),2500)};
+/* ---------- tampilan ---------- */
+function listHTML(){const a=O.keys();if(!a.length)a.push('');return a.map((k,i)=>`<div class="gkr"><div class="gkh"><b>API key ${i+1}${i?' (cadangan)':' (utama)'}</b><span class="gks" data-gs="${i}"></span></div><div class="or"><input class="inp" data-gk="k" data-i="${i}" type="password" value="${esc(k)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel API key Gemini (AIza...)" style="flex:1"><button type="button" class="btn ghost sm fit" data-a="gkdel" data-i="${i}" aria-label="Hapus API key">✕</button></div><div class="gbar"><i data-gb="${i}"></i></div><p class="hint gku" data-gu="${i}"></p></div>`).join('')}
+const relist=()=>{const e=$('osgl');if(e)e.innerHTML=listHTML()};
+function limfill(){const l=O.lim();['rpd','tpm'].forEach(g=>{const e=document.querySelector('#osg [data-gk="'+g+'"]');if(e&&document.activeElement!==e)e.value=l[g]||''})}
+function card(){setTimeout(()=>{sync();usageDown()},400);const l=O.lim();
+ return `<div class="card" id="osg" style="margin-top:18px"><div class="lb">API key AI Outfit Studio (Gemini)</div><p class="hint" id="osgst" style="text-align:left;margin:0 0 4px">${esc(S.st)}</p><div id="osgl">${listHTML()}</div><button type="button" class="btn ghost sm" style="margin-top:10px" data-a="gkadd">+ Tambah API key cadangan</button><div class="lb" style="margin-top:16px">Batas pemakaian (untuk bar di atas)</div><div class="or"><input class="inp" data-gk="rpd" inputmode="numeric" placeholder="Permintaan / hari" value="${l.rpd||''}" style="flex:1"><input class="inp" data-gk="tpm" inputmode="numeric" placeholder="Token input / menit" value="${l.tpm||''}" style="flex:1"></div><p class="hint" style="text-align:left">Google tidak memberi tahu sisa kuota, jadi bar dihitung dari pemakaian di aplikasi ini dibanding angka batas yang kamu isi (lihat angkanya di aistudio.google.com/rate-limit). Kosongkan kalau tidak mau bar. Kuota Google dihitung per <b>proyek</b>, bukan per key: pakai key dari proyek Google Cloud yang berbeda supaya jatahnya benar-benar bertambah. Kuota harian reset jam ${hm(O.ptReset())} (00.00 waktu Pasifik). Key tersimpan di akun Gmail yang login, jadi sama di semua perangkat.</p><button type="button" class="btn" style="width:100%;flex:none;margin-top:6px" data-a="gktest">Tes semua key</button></div>`}
+function paint(){const root=$('osg');if(!root)return;const a=O.keys(),l=O.lim();
+ root.querySelectorAll('[data-gs]').forEach(s=>{const i=+s.dataset.gs,k=a[i]||'',st=O.state(k),id=O.id(k);let t='',c='',bar=0,bc='',bad=false;
+  if(st.code==='empty')t='kosong';
+  else if(st.code==='cur'){t='dipakai sekarang';c='on'}
+  else if(st.code==='ok')t='siap';
+  else if(st.code==='daily'){t='kena batas harian, dipakai lagi '+hm(st.until)+(st.soft?' (sesuai batas yang kamu isi)':'');c='bad';bad=true}
+  else if(st.code==='minute'){t='kena batas per menit, coba lagi '+Math.max(1,Math.ceil((st.until-Date.now())/1000))+' dtk';c='bad';bad=true}
+  else if(st.code==='rejected'){t='ditolak Google (cek key)';c='bad';bad=true}
+  if(s.textContent!==t)s.textContent=t;if(s.className!=='gks '+c)s.className='gks '+c;
+  const u=k?O.stat(id):null,p=k?(bad?1:O.pct(id)):0;bar=Math.min(100,Math.round(p*100));bc=p>=.9?'b':p>=.7?'w':'';
+  const b=root.querySelector('[data-gb="'+i+'"]'),g=root.querySelector('[data-gu="'+i+'"]');
+  if(b){const show=!!k&&(l.rpd||l.tpm||bad);if(b.parentNode.style.display!==(show?'':'none'))b.parentNode.style.display=show?'':'none';const w=bar+'%';if(b.style.width!==w)b.style.width=w;if(b.className!==bc)b.className=bc}
+  if(g){const tx=u?'Hari ini: '+u.rAll+(l.rpd?' / '+l.rpd:'')+' permintaan · '+fmt(u.tAll)+' token · Menit ini: '+fmt(u.min)+(l.tpm?' / '+fmt(l.tpm):'')+' token input'+(u.x?' · '+u.x+'x kena batas':''):'';if(g.textContent!==tx)g.textContent=tx}})}
+/* ---------- aksi ---------- */
+document.addEventListener('input',e=>{const t=e.target,g=t&&t.dataset&&t.dataset.gk;if(!g)return;
+ if(g==='k'){const i=+t.dataset.i,a=O.keys();while(a.length<=i)a.push('');a[i]=t.value;O.keysSet(a)}
+ else if(g==='rpd'||g==='tpm'){const l=O.lim();l[g]=t.value;O.limSet(l)}else return;
+ dirty();paint()});
+ACT2.gkadd=function(){const a=O.keys();if(a.length&&!a[a.length-1])return toast('Isi key yang kosong dulu');if(a.length>=MAXK)return toast('Maksimal '+MAXK+' API key');if(!a.length)a.push('');a.push('');O.keysSet(a);relist();paint();const n=document.querySelectorAll('#osg [data-gk="k"]');if(n.length)n[n.length-1].focus()};
+ACT2.gkdel=function(el,e,d,id,i){const a=O.keys();if(!(i>=0&&i<Math.max(a.length,1)))return;const k=a[i]||'';
+ if(k&&!(S.del&&S.del.i===i&&Date.now()-S.del.at<3000)){S.del={i,at:Date.now()};el.textContent='Hapus?';setTimeout(()=>{if(el.isConnected&&el.textContent==='Hapus?')el.textContent='✕'},3000);return}
+ S.del=null;a.splice(i,1);O.keysSet(a);relist();paint();dirty()};
+ACT2.gktest=async function(el){const a=O.keys().filter(Boolean);if(!a.length)return toast('Isi API key dulu');if(el.disabled)return;el.disabled=true;const res=[];
+ try{for(let i=0;i<a.length;i++){say('Mengetes key '+(i+1)+' dari '+a.length+'...');const r=await O.test(a[i]);res.push('key '+(O.keys().indexOf(a[i])+1)+': '+r);paint()}say('Tes selesai · '+res.join(' · '))}
+ catch(e){say('Tes gagal: '+String((e&&e.message)||e).slice(0,100))}finally{el.disabled=false;paint()}};
+O.on((t,d)=>{
+ if(t==='use'){usageUpLater();paint()}
+ else if(t==='view')paint()
+ else if(t==='limit'){usageUpLater();const n=O.keys().findIndex(k=>O.id(k)===d.id)+1,rest=O.cands().length;toast('API key '+n+(d.why==='ditolak'?' ditolak Google':' kena batas '+d.why)+(rest?', pindah ke key berikutnya':', semua key kena batas'));paint()}
+ else if(t==='warn'){const n=O.keys().findIndex(k=>O.id(k)===d.id)+1;toast('API key '+n+' hampir kena batas ('+Math.round(d.pct*100)+'%)')}});
+/* ---------- sinkron key ke Gmail ---------- */
+function apply(d){O.keysSet(d.keys.slice(0,MAXK));O.limSet(d.lim);if(!typing()){relist();limfill()}paint()}
+function sync(force){if(S.busy){if(force)S.again=1;return S.busy}
+ if(!force&&Date.now()-S.last<20000)return Promise.resolve();
+ S.busy=(async()=>{try{do{S.again=0;await sync0()}while(S.again)}catch(e){say('Sinkron key gagal ('+String((e&&e.message)||e).slice(0,60)+'), nanti dicoba lagi.')}finally{S.busy=null;S.last=Date.now()}})();return S.busy}
+async function sync0(){const c=cl();if(!c){say('Sinkron key belum tersedia di versi aplikasi ini. Key tersimpan di perangkat ini saja.');return}
+ let ok=false;try{ok=await c.ready()}catch(e){}if(!ok){say('Masuk dengan Gmail dulu supaya key sama di semua perangkat.');return}
+ say('Menyinkronkan key...');
+ let uid='';try{uid=c.uid?String(c.uid()||''):''}catch(e){}
+ const lastUid=LS('os_gm_uid'),sat=LS('os_gm_syncat'),switched=!!(uid&&lastUid&&lastUid!==uid),first=uid?!lastUid:!sat;
+ const d0=LS('os_gm_dirty'),loc=local();
+ const rd=async()=>{const b=await c.get(ID);if(!b)return null;let r=null;try{r=JSON.parse(await b.text())}catch(e){}return r&&Array.isArray(r.keys)?norm(r):null};
+ const x=(await c.list()).find(i=>i.id===ID);let rem=null;
+ if(x){rem=await rd();if(!rem)throw new Error('data key di Gmail belum terbaca')} /* jangan timpa data awan kalau gagal dibaca */
+ else if(sat&&!switched){try{rem=await rd()}catch(e){}if(!rem&&++S.miss<3)throw new Error('daftar Drive belum memuat data key, ditunda')}
+ S.miss=0;
+ const done=(v,d)=>{LS('os_gm_syncat',String(v));LS('os_gm_base',JSON.stringify({keys:d.keys,lim:d.lim}));if(LS('os_gm_dirty')===d0)LS('os_gm_dirty','')};
+ const later=()=>{clearTimeout(S.tm);if(!document.hidden)S.tm=setTimeout(()=>sync(1),3000);say('Sinkron key menunggu kamu selesai mengetik...')};
+ const remNew=rem&&String(rem.at)!==sat;
+ if(LS('os_gm_dirty')!==d0){S.again=1;return}
+ if(rem&&(switched||first||remNew)&&typing()){later();return}
+ const up=async d=>{const at=Math.max(Date.now(),(+sat||0)+1,(rem&&+rem.at||0)+1);await c.put(ID,{at,name:'gm-keys'},new Blob([JSON.stringify({v:1,at,keys:d.keys,lim:d.lim})],{type:'application/json'}));
+  let chk=null;try{const b=await c.get(ID);chk=b?JSON.parse(await b.text()):null}catch(e){}
+  if(chk&&Number(chk.at)!==at&&++S.race<3){S.again=1;return}S.race=0;
+  LS('os_gm_hold','');done(at,d)};
+ const hasLim=l=>!!(l&&(l.rpd||l.tpm));
+ if(switched&&!rem){LS('os_gm_hold','1');LS('os_gm_syncat','');LS('os_gm_base','')} /* akun Gmail baru belum punya key: key di perangkat ini TIDAK diunggah ke akun itu kecuali kamu mengubahnya */
+ else if(!rem){if(loc.keys.length&&!(LS('os_gm_hold')&&!d0))await up(loc)}
+ else if(switched){LS('os_gm_hold','');apply(rem);done(rem.at,rem)} /* ganti akun Gmail: pakai key milik akun itu, tidak digabung */
+ else if(first){const m={keys:merge(rem.keys,loc.keys),lim:hasLim(rem.lim)?rem.lim:loc.lim};apply(m);if(m.keys.length!==rem.keys.length||!same(m.lim,rem.lim))await up(m);else done(rem.at,m)}
+ else if(d0&&remNew){ /* dua perangkat sama-sama mengubah: ubahan perangkat ini diterapkan di atas versi awan terbaru */
+  let base=J('os_gm_base',null);const B=new Set(base&&Array.isArray(base.keys)?base.keys:[]),Lc=new Set(loc.keys);
+  const keep=rem.keys.filter(k=>!(B.has(k)&&!Lc.has(k))),add=loc.keys.filter(k=>!B.has(k));
+  const m={keys:merge(keep,add),lim:base&&!same(loc.lim,base.lim||{rpd:0,tpm:0})?loc.lim:(hasLim(rem.lim)?rem.lim:loc.lim)};apply(m);await up(m)}
+ else if(d0)await up(loc);
+ else if(remNew){apply(rem);done(rem.at,rem)}
+ if(S.again)return;
+ if(uid)LS('os_gm_uid',uid);
+ say('Tersinkron dengan akun Gmail ('+O.keys().filter(Boolean).length+' key) · '+hm(Date.now()))}
+/* ---------- pemakaian antar perangkat ---------- */
+async function usageUp(){const c=cl();if(!c)return;let ok=false;try{ok=await c.ready()}catch(e){}if(!ok)return;const u=O.myUse();
+ await c.put(UP+dev(),{at:Date.now(),name:'gm-use'},new Blob([JSON.stringify({v:1,dev:dev(),d:u.d,k:u.k,ex:O.exDaily()})],{type:'application/json'}))}
+function usageUpLater(){if(S.uT)return;const w=Math.max(0,20000-(Date.now()-S.uLast));S.uT=setTimeout(async()=>{S.uT=0;S.uLast=Date.now();try{await usageUp()}catch(e){}},w)}
+async function usageDown(force){const c=cl();if(!c)return;if(!force&&Date.now()-S.dnLast<25000)return;S.dnLast=Date.now();let ok=false;try{ok=await c.ready()}catch(e){}if(!ok)return;
+ const me=UP+dev(),L=(await c.list()).filter(i=>i.id.indexOf(UP)===0&&i.id!==me).slice(0,10),d=O.day(),sum={},ex={};
+ for(const i of L){try{const b=await c.get(i.id),r=b?JSON.parse(await b.text()):null;if(!r||r.d!==d)continue;
+  for(const id in r.k||{}){const s=sum[id]||(sum[id]={r:0,t:0});s.r+=+r.k[id].r||0;s.t+=+r.k[id].t||0}
+  for(const id in r.ex||{})if(r.ex[id]&&r.ex[id].until>Date.now()&&(!ex[id]||ex[id].until<r.ex[id].until))ex[id]=r.ex[id]}catch(e){}}
+ O.setOthers({d,k:sum});O.setRemoteEx(ex)}
+/* ---------- pengatur waktu ---------- */
+setInterval(()=>{if(document.hidden||!$('osg'))return;paint();S.tick++;if(S.tick%30===0)usageDown();if(S.tick%60===0)sync()},1000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('osg')){sync(1);usageDown(1)}});
+setTimeout(()=>sync(1),5000);
+window.OSAIUI={card,paint,sync,usageUp,usageDown};
+})();
 </script><script id="jc-script">
 /* ===== TEKS COVER (28 Nov 2026) =====
    Tulisan bergaya cover di atas foto album. Semua ukuran memakai "kanvas desain" selebar 1080 (diukur dari foto referensi):
@@ -3957,7 +4146,7 @@ async function cand(c){try{const r=await run('photos','readonly',t=>t.objectStor
 async function verify(it,cs){
  const parts=[{text:ASK},{text:'FOTO UPLOAD:'},{inline_data:{mime_type:'image/jpeg',data:it.b64}}];
  cs.forEach((c,i)=>parts.push({text:'KANDIDAT '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:c.b64}}));
- const r=pj(await to(parent.osAiVision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>(typeof x==='string'?x.split(/\s*[;,]\s*/):[].concat(x||[])).map(String).filter(s=>!NIL.test(s.replace(/^\s*\p{L}[\p{L} ]{0,20}:\s*/u,'')));
+ const r=pj(await to(OSAI.vision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>(typeof x==='string'?x.split(/\s*[;,]\s*/):[].concat(x||[])).map(String).filter(s=>!NIL.test(s.replace(/^\s*\p{L}[\p{L} ]{0,20}:\s*/u,'')));
  return{m:m>=1&&m<=cs.length?m:0,cf:cfv(r.confidence),sama:L(r.sama),beda:L(r.beda),ring:String(r.ringkasan||'')}}
 /* v18.83: CEK SILANG dengan foto LAIN di album yang sama. Dipakai setelah duel lolos: upload dibandingkan 1-lawan-1 dengan sampai SIL foto lain (bukan sampul). Ditolak hanya bila SEMUA foto lain itu jelas beda di atasan/bawahan (tanda sampul album itu salah taruh). */
  async function silang(it,c){
@@ -3996,7 +4185,7 @@ async function verify(it,cs){
  }catch(e){it.err=aiErr(e);it.state='err';paint(it);return}
  it.state=st.stop?'stop':it.pos>=it.rk.length?'none':'more';paint(it)}
 async function runAll(){
- if(st.busy)return;if(!(window.parent&&parent.osAiVision)){toast('Fitur AI belum siap. Muat ulang aplikasi');return}
+ if(st.busy)return;if(!(OSAI.ready())){toast('Isi API key Gemini Outfit Studio dulu (di halaman awal, bagian bawah)');return}
  st.busy=true;st.stop=false;btn();
  try{say('Menyiapkan daftar album…');st.idx=await build();if(!st.idx){say('Dihentikan.');return}
   if(!st.idx.length){say('Belum ada foto di album untuk dicocokkan.');return}
