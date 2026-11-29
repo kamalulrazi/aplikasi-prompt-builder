@@ -1593,7 +1593,7 @@ async function lnGo(el,auto){if(lnBusy){if(auto){const e2=$('kas2');if(e2)e2.tex
   if(!best){if(auto)set('pr','');lns('Baju yang sama tidak ditemukan di link ini. Cek link atau foto kolasenya.')}
   else if(!best.num){if(auto)set('pr','');lns('Bajunya ketemu (foto ke-'+best.idx+') tapi nomornya tidak terbaca. Isi nomor manual ya.')}
   else{set('num',best.num);const pf1=list[best.idx-1],cd=pf1&&CD.find(o=>o.u===pf1.u);let pv=0;lns('Nomor '+best.num+' terisi. Membaca harga di Shopee');
-   if(cd){if(cd.link)try{pv=await pnPrice(cd.link)}catch(e){}if(!pv)pv=cd.pr||0}
+   if(cd){prLog.length=0;try{pv=(await prGet(cd,prLog)).p}catch(e){}if(!pv)pv=cd.pr||0}
    set('pr',pv?lnRp(pv):'');
    lns((best.conf<.5?'Kurang yakin, cek lagi: ':'Ketemu: ')+'foto ke-'+best.idx+', nomor '+best.num+' terisi'+(pv?', harga '+lnRp(pv)+'.':'. Harga tidak terbaca, isi manual ya.'));toast(pv?'Nomor & harga terisi':'Nomor '+best.num+' terisi')}
  }catch(e){lns('Gagal: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Coba lagi.')}
@@ -2108,20 +2108,32 @@ function pnPics(arr){const sc=Math.min(W/pimg.width,H/pimg.height),dw=pimg.width
   return{full:f.toDataURL('image/jpeg',.8).split(',')[1],crops}}
 const PNASK='Gambar pertama: foto outfit lengkap. Setelah itu ada KANDIDAT foto produk dari halaman koleksi toko (Kandidat 1, 2, dst; ini 5 foto teratas koleksi, kadang dengan teks di sekitarnya). Tugasmu: temukan SEMUA bagian pakaian atau aksesori di foto outfit (hijab, atasan, gamis, rok, celana, tas, sepatu, dll) yang sama dengan salah satu kandidat (cocokkan jenis, warna, motif, potongan). Satu kandidat boleh cocok dengan lebih dari satu bagian, dan dua bagian boleh punya nomor yang sama atau beda. Untuk tiap bagian yang cocok, beri kotak pembatas bagian itu di foto outfit pertama sebagai "box":[ymin,xmin,ymax,xmax] berupa 4 angka bulat 0 sampai 1000 (0,0 = pojok kiri atas foto, 1000,1000 = pojok kanan bawah foto; bukan piksel), baca NOMOR produk yang tertulis di foto kandidat itu (angka seperti NO. 020 atau lencana angka; kalau tidak terlihat pakai angka di teks sekitarnya, jangan menebak, tulis angka apa adanya termasuk nol di depan), dan HARGA produknya kalau tertulis di foto atau di teks sekitarnya (angka rupiah, mis. 89000; kalau tidak ada isi null). Bagian yang tidak ada di kandidat jangan dimasukkan. Maksimal 8 bagian. Balas JSON saja dengan format: {"items":[{"name":"hijab","box":[<ymin>,<xmin>,<ymax>,<xmax>],"match":<nomor kandidat>,"number":"<angka>","price":"<angka rupiah atau null>","confidence":<0 sampai 1>}]}';
 /* harga: baca "Rp 89.000", "Rp89.000,00", "89rb", "89k", "1,2jt" -> angka rupiah (0 kalau tidak ketemu) */
-function lnMoney(t){t=String(t==null?'':t);const nonp=i=>/(?:\bmin(?:imal|imum)?\b\.?|ongkir|ongkos kirim|voucher|kupon|cashback)[^\n]{0,20}$/i.test(t.slice(Math.max(0,i-36),i));
- /* v18.22: baca SEMUA kemunculan harga; lewati harga coret (~~Rp 150.000~~ / <del>) dan nilai 0 (mis. "Rp 0" ongkir); ambil yang pertama valid */
+/* 29 Nov 2026: HARGA TERMURAH. lnMoneyAll mengambil SEMUA harga jual dalam teks. Yang dibuang: harga coret, nilai 0, ongkir, voucher, nominal diskon/hemat/potongan, cicilan, koin, minimal belanja, harga disamarkan ("Rp1?.900") dan angka seperti "10RB terjual". */
+function lnMoneyAll(t){t=String(t==null?'':t);
+ const BF=/(?:\bmin(?:imal|imum)?\b\.?|ongkir|ongkos kirim|voucher|vocer|kupon|cashback|cicil|angsuran|pay ?later|komisi)[^\n]{0,20}$|(?:hemat|potongan|diskon|\bkoin|\bcoins?)(?:\s*harga)?(?:\s*(?:hingga|sampai|s\/?d|up ?to|sebesar|senilai))?\s*:?\s*-?\s*$|(?:\bhingga|\bsampai|\bs\/d|\bup ?to)\s*$/i,
+  AF=/^[ \t]*\+?[ \t]*(?:terjual|sold|penilaian|ulasan|rating|suka|disukai|likes?\b|pengikut|followers|dilihat|views?\b|\/[ \t]*(?:bln|bulan|mo\b|month)|per[ \t]*(?:bln|bulan)|off\b|cashback|koin)/i;
  const re=/\b(?:Rp\.?|IDR)\s*([0-9][0-9.,]*)|\b([0-9]{2,3}(?:[.,][0-9]{3})*)\s*(rb|ribu|k)\b|\b([0-9]{1,2}(?:[.,][0-9]{1,2})?)\s*(jt|juta)(?![a-z])/gi,
   struck=i=>{const seg=t.slice(t.lastIndexOf('\n',i-1)+1,i),lo=seg.toLowerCase();if((seg.match(/~~/g)||[]).length%2)return true;return Math.max(lo.lastIndexOf('<del'),lo.lastIndexOf('<s>'),lo.lastIndexOf('<strike'))>Math.max(lo.lastIndexOf('</del'),lo.lastIndexOf('</s>'),lo.lastIndexOf('</strike'))};
- let m;
- while((m=re.exec(t))){let raw,u='';
-  if(m[1]!=null){raw=m[1];const um=t.slice(m.index+m[0].length).match(/^\s*(rb|ribu|k|jt|juta)(?![a-z])/i);if(um)u=um[1].toLowerCase()}
+ const out=[];let m,prev=0;
+ while((m=re.exec(t))){let raw,u='',end=m.index+m[0].length;const masked=/^(?:[?*•]|[xX](?:[xX.]|$))/.test(t.slice(end,end+2));
+  if(m[1]!=null){raw=m[1];const um=t.slice(end).match(/^\s*(rb|ribu|k|jt|juta)(?![a-z])/i);if(um){u=um[1].toLowerCase();end+=um[0].length}}
   else if(m[2]!=null){raw=m[2];u=m[3].toLowerCase()}
   else{raw=m[4];u=m[5].toLowerCase()}
+  /* keterangan di sekitar angka: hanya baris yang sama dan sesudah harga sebelumnya */
+  const bf=t.slice(Math.max(prev,m.index-36),m.index).replace(/^[\s\S]*\n/,'').replace(/(?:gratis|free)\s*(?:ongkir|ongkos kirim)/gi,'').replace(/(harga|setelah|sesudah|usai|after)\s+(?:diskon|voucher|potongan)/gi,'$1').replace(/paket\s+hemat/gi,'paket'),af=t.slice(end,end+24);
+  prev=end;
   let n=parseFloat(raw.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'));if(!isFinite(n))continue;
   if(u==='jt'||u==='juta')n*=1e6;else if(u)n*=1e3;else if(n>0&&n<1000)n*=1000;
-  n=Math.round(n);if(!(n>=1000&&n<=1e8)||struck(m.index)||nonp(m.index))continue;
-  return n}
- return 0}
+  n=Math.round(n);if(masked||!(n>=1000&&n<=1e8)||struck(m.index)||BF.test(bf)||AF.test(af))continue;
+  if(m[1]==null&&(/(?:terjual|sold|stok|followers|pengikut)[^\n]{0,8}$/i.test(bf)||/^[ \t]*\+?[ \t]*(?:produk|item|stok|orang|kali)/i.test(af)))continue;
+  out.push({p:n,i:m.index,end,rp:m[1]!=null})}
+ return out}
+/* pilih yang TERMURAH. Angka yang jauh sekali di bawah kebanyakan (kurang dari 10% nilai tengah) dianggap bukan harga produk. */
+function prPick(c){if(!c.length)return null;const s=c.map(x=>x.p).sort((a,b)=>a-b),ref=s[Math.floor((s.length-1)/2)];return c.filter(x=>x.p>=ref*.1).sort((a,b)=>a.p-b.p)[0]||null}
+function lnMoney(t){const a=lnMoneyAll(t);return a.length?a[0].p:0}
+function lnMoneyMin(t){const r=prPick(lnMoneyAll(t));return r?r.p:0}
+/* teks satu halaman penuh: hanya blok harga pertama (mis. "Rp150.000 Rp89.000 -41%"), supaya harga produk rekomendasi di bawahnya tidak ikut terambil */
+function lnMoneyBlock(t){const a=lnMoneyAll(t),k=a.findIndex(x=>x.rp);if(k<0)return a.length?a[0].p:0;const g=[a[k]];for(let i=k+1;i<a.length&&a[i].rp&&a[i].i-g[g.length-1].end<=60;i++)g.push(a[i]);return prPick(g).p}
 const lnRp=n=>n>0?'Rp '+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,'.'):'';
 /* daftar kandidat: foto + teks di sekitarnya + link produk + harga dari teks halaman */
 function pnCands(txt,base){const out=[],ab=h=>{try{return new URL(h,base||'https://x.invalid/').href}catch(e){return ''}},bad=h=>!h||/^(#|javascript:|mailto:|tel:)/i.test(h)||/\.(jpe?g|png|webp|gif|svg)(\?|$)/i.test(h),lk=m=>m&&!bad(m[1])?ab(m[1]):'';
@@ -2130,7 +2142,7 @@ function pnCands(txt,base){const out=[],ab=h=>{try{return new URL(h,base||'https
    bf=txt.slice(Math.max(0,i-300),i),af0=txt.slice(i+ur.length,i+ur.length+500),af=af0.split(/\[?!\[/)[0];
    link=lk(af0.match(/^\s*\)?\s*\]\(([^)\s]+)/))||lk(bf.match(/href=["']([^"']+)["'][^<]*(?:<(?!\/a)[^>]*>\s*)*(?:<img[^>]*)?$/))||lk(af.match(/\]\(([^)\s]+)\)/))||lk(af.match(/href=["']([^"']+)["']/))||lk(bf.match(/\]\(([^)\s]+)\)[^\]]*$/))||'';
    if(link&&!/^https?:/i.test(link))link='';
-   const ca=clean(af).replace(/[\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,260),cb=clean(bf).replace(/[\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(-160);c=(ca||cb).slice(0,300);cap=ca;pr=lnMoney(ca)||(ca?0:lnMoney(cb))}
+   const ca=clean(af).replace(/[\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(0,260),cb=clean(bf).replace(/[\[\]]/g,' ').replace(/\s+/g,' ').trim().slice(-160);c=(ca||cb).slice(0,300);cap=ca;pr=lnMoneyMin(ca)||(ca?0:lnMoney(cb))}
   out.push({u:o.u,c,pr,link,cap})});return out}
 function pnRef(){const k=Math.min(1,900/Math.max(pimg.width,pimg.height)),c=document.createElement('canvas');c.width=Math.round(pimg.width*k);c.height=Math.round(pimg.height*k);c.getContext('2d').drawImage(pimg,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.82).split(',')[1]}
 /* v18.24: posisi dari AI -> persen foto. Dulu angka di atas 100 (mis. skala 0-1000 atau piksel) dipotong jadi 100 sehingga semua panah menumpuk di pojok kanan bawah. Sekarang: box [ymin,xmin,ymax,xmax] skala 0-1000 (dipakai titik tengahnya), atau x,y persen/pecahan/0-1000. Di luar jangkauan = dilewati, bukan dipotong. */
@@ -2162,57 +2174,95 @@ const pnl=a=>{const e=$('kpnl');if(!e)return;e.innerHTML='';(a||[]).forEach(o=>{
 const srNorm=t=>String(t==null?'':t).normalize('NFKC').replace(/[\u200b-\u200f\u2060\ufeff]/g,'');
 const pnCap=t=>{const m=srNorm(t).replace(/^[^\w#]+/,'').match(/^\s*(?:no\.?\s*|nomor\s*|#)?(\d{2,5})(?![\d]|[.,]\d)/i);return m?m[1]:''};
 function pnIds(t){const m=String(t||'').match(/\/product\/(\d{4,})\/(\d{4,})|-i\.(\d{4,})\.(\d{4,})/);return m?[m[1]||m[3],m[2]||m[4]]:null}
-/* harga dari data terstruktur (JSON-LD, meta, API Shopee) dulu; teks bebas hanya kalau loose=true */
+/* 29 Nov 2026: harga dari halaman/API Shopee. Hasil: {p, w}. w 'kuat' = data produk resmi (API, JSON-LD, meta, flash sale), 'sedang' = kunci harga di kode halaman, 'lemah' = tebakan dari teks. Selalu diambil yang TERMURAH. */
+function prJson(t){let s=String(t||'').trim();const k=s.indexOf('Markdown Content:');if(k>=0)s=s.slice(k+17).trim();if(s.charAt(0)!=='{')return null;try{return JSON.parse(s)}catch(e){return null}}
 function pnPriceFrom(t,loose){t=String(t||'');
- const nm=n=>{n=parseFloat(n);if(!isFinite(n)||n<=0)return 0;if(n>=1e8)n/=1e5;n=Math.round(n);return n>=1000&&n<=1e8?n:0};let m,p;
- if((m=t.match(/product:(?:sale_)?price:amount["'][^>]*?content=["']([\d.,]+)/i)||t.match(/content=["']([\d.,]+)["'][^>]*?product:(?:sale_)?price:amount/i)))if(p=nm(m[1].replace(/,/g,'')))return p;
- const re=/"(lowPrice|price|price_min)"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?/g,fv={};while((m=re.exec(t)))if(!fv[m[1]]&&(p=nm(m[2])))fv[m[1]]=p; /* harga terendah dari nilai pertama tiap kunci */
- {const v=Object.values(fv);if(v.length)return Math.min(...v)}
- return loose?lnMoney(t):0}
+ const j=prJson(t);
+ if(j){const d=j.data||j,r=prPick(prList(d&&d.item?{item:d.item,product_price:d.product_price,flash_sale:d.flash_sale}:d));return r?{p:r.p,w:'kuat',k:r.k}:{p:0,w:''}}
+ const hi=[],add=(v,k)=>{const p=prNorm(v);if(p)hi.push({p,k})};let m;
+ for(const q of t.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)){let o;try{o=JSON.parse(q[1])}catch(e){continue}
+  [].concat((o&&o['@graph'])||o).forEach(n=>{if(!n||!/Product/i.test(String(n['@type'])))return;[].concat(n.offers||[]).forEach(f=>{if(f)add(f.lowPrice!=null?f.lowPrice:f.price!=null?f.price:f.priceSpecification&&f.priceSpecification.price,'json-ld')})})}
+ for(const q of t.matchAll(/<meta\b[^>]*>/gi)){if(!/(?:product|og):(?:sale_)?price:amount/i.test(q[0]))continue;const v=(q[0].match(/content=["']([^"']+)["']/i)||[])[1];if(v)add(v,'meta')}
+ if((m=t.match(/"flash_?sale"\s*:\s*\{[^{}]{0,800}?"price"\s*:\s*"?(\d+(?:\.\d+)?)/i)))add(Number(m[1]),'flash sale');
+ /* nilai pertama tiap kunci saja, supaya harga produk rekomendasi tidak ikut */
+ const re=/"(lowPrice|price|price_min)"\s*:\s*"?([0-9]+(?:\.[0-9]+)?)"?/g,fv={};while((m=re.exec(t)))if(!fv[m[1]]){const p=prNorm(Number(m[2]));if(p)fv[m[1]]=p}
+ const mid=Object.values(fv),top=prPick(hi);
+ if(top){const low=mid.filter(p=>p<top.p&&p>=top.p*.3);return low.length?{p:Math.min(...low),w:'kuat',k:'kode halaman'}:{p:top.p,w:'kuat',k:top.k}}
+ if(mid.length)return{p:Math.min(...mid),w:'sedang'};
+ const p=loose?lnMoneyBlock(t):0;return{p,w:p?'lemah':''}}
 async function pnHdr(u,ms,h){const r=await lnTo(fetch(u,{headers:h}),ms);if(!r.ok)throw new Error('HTTP '+r.status);return r}
-/* v18.34: HARGA TERISI OTOMATIS TANPA AI. Urutan per produk: (1) harga di data produk dari koleksi (itemCard), (2) harga yang diingat (6 jam), (3) halaman produk Shopee lewat pembaca halaman (beberapa jalur). Kalau tetap tidak terbaca, dikosongkan (isi manual) dan laporan singkat disiapkan. Tidak ada panggilan AI. */
-const PRK='os_pr_cache_v2',prLog=[];
+/* v18.34: HARGA TERISI OTOMATIS TANPA AI.
+   29 Nov 2026: tidak lagi berhenti di sumber pertama. Harga di keterangan, data koleksi (itemCard), DAN halaman Shopee dibandingkan, lalu dipakai yang TERMURAH. Ingatan harga halaman cuma 15 menit supaya flash sale tidak basi. Kalau tidak terbaca sama sekali, dikosongkan (isi manual). Tidak ada panggilan AI. */
+const PRK='os_pr_cache_v3',prLog=[];
+try{localStorage.removeItem('os_pr_cache_v2')}catch(e){} /* buang ingatan harga lama */
 const prNorm=v=>{if(v==null||v==='')return 0;let n;
  if(typeof v==='number')n=v;
- else{const t=String(v).trim();if(!t)return 0;if(/rp|idr|\brb\b|ribu|\bjt\b|juta/i.test(t))return lnMoney(t);if(!/^\d+(?:[.,]\d+)*$/.test(t))return 0;n=parseFloat(t.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'))}
- if(!isFinite(n)||n<=0)return 0;if(n>=1e8)n/=1e5;n=Math.round(n);return n>=1000&&n<=1e8?n:0};
-/* harga dari itemCard (JSON/objek/teks): cari kunci berbau price/harga (jalur lengkap, mis. priceInfo.minPrice); abaikan harga coret, maksimum, ongkir, persen, id, waktu, dll; utamakan harga jual/akhir, lalu harga terendah */
-function prCard(card){let o=card;
- if(typeof o==='string'){const t=o.trim();if(!t)return null;try{o=JSON.parse(t)}catch(e){o=null;const m=t.match(/\{[\s\S]*\}/);if(m){try{o=JSON.parse(m[0])}catch(e2){}}if(o==null){const p=lnMoney(t);return p?{p,k:'teks'}:null}}}
- if(typeof o==='string'){try{o=JSON.parse(o)}catch(e){}}
- if(!o||typeof o!=='object')return null;
- const bad=/before|origin|strike|max|rate|percent|ship|fee|commission|cashback|voucher|coin|sold|rating|star|stock|tax|ongkir|time|date|expire|period|version|stamp|weight|size|length|quantity|qty|view|like|follow|saving|save|diff|reduc|installment|cicil|unitprice|per_?unit/i,bad2=/Count|_count|(?:^|[^A-Za-z])count|(?:^|[._])id$|Id$|ID$|_id$|At$|_at$|Ts$|_ts$/,good=/final|sale|current|promo|display|show|after|real|selling|now|discount/i,c=[];
- (function walk(x,k,d){if(d>8||x==null)return;if(Array.isArray(x)){x.slice(0,6).forEach(y=>walk(y,k,d+1));return}
+ else if(typeof v!=='string')return 0;
+ else{const t=v.trim();if(!t)return 0;if(/rp|idr|\d\s*(?:rb|k|jt)\b|ribu|juta/i.test(t))return lnMoneyMin(t);if(!/^\d+(?:[.,]\d+)*$/.test(t))return 0;n=parseFloat(t.replace(/[.,](?=\d{3}(\D|$))/g,'').replace(',','.'))}
+ if(!isFinite(n)||n<=0)return 0;if(n>=1e8){if(n%1000)return 0;n/=1e5}n=Math.round(n);return n>=1000&&n<=1e8?n:0};
+/* apakah kunci ini HARGA JUAL saat ini? (bukan harga coret/sebelum diskon, maksimum, ongkir, nominal voucher/diskon, cicilan, grosir, paket tambahan, flash sale yang belum mulai, waktu, id, dll) */
+function prKeyOk(k){
+ if(!/price|harga/i.test(k)&&!/(?:flash_?sale|promo(?:tion)?)\w*\.(?:amount|value)$/i.test(k))return false;
+ if(/voucher|vocer|kupon|coupon/i.test(k)&&!/(?:after|with|post)_?(?:voucher|vocer|coupon)/i.test(k))return false;
+ const last=k.slice(k.lastIndexOf('.')+1);
+ if(/(?:time|date|expir[a-z]*|period|version|stamp|type|status|flag|start|end|begin|ids?|_at)$/i.test(last)||/(?:Count|_count|At)$|^count$/.test(last))return false;
+ return!/before|origin|strike|cross|slash|previous|old_?price|rrp|msrp|retail|list_?price|max|ship|ongkir|ongkos|fee|commission|komisi|cashback|coin|koin|sold|(?:^|[._])stars?(?:[._]|$)|rating|stock|tax|weight|size|length|quantity|qty|view|like|follow|saving|saved|hemat|potongan|diff|reduc|discount_?(?:amount|value|percent|pct|rate)|discount_?price_?amount|percent|(?:^|[._])rate|rate(?:[._]|$)|install?ment|cicil|spay|pay_?later|monthly|per_?month|add_?on|bundle|wholesale|grosir|bulk|upcoming|next_?(?:flash|promo|sale)|coming_?soon|teaser|preview|mask|hidden|history|past|recommend|related|similar|unit_?price|per_?unit|min_?(?:spend|purchase|order)|deposit|insurance|asuransi/i.test(k)}
+/* kumpulkan SEMUA harga jual: semua varian (yang stoknya 0 dilewati kalau ada varian lain yang tersedia) dan JSON yang disimpan sebagai teks di dalamnya */
+function prList(root){const out=[];let nodes=0;
+ const stk=y=>y&&typeof y==='object'?(typeof y.stock==='number'?y.stock:typeof y.normal_stock==='number'?y.normal_stock:-1):-1;
+ (function walk(x,k,d){if(x==null||d>14||++nodes>20000)return;
+  if(typeof x==='string'){const t=x.trim();if(t.length>2&&(t.charAt(0)==='{'||t.charAt(0)==='[')){let j=null;try{j=JSON.parse(t)}catch(e){}if(j&&typeof j==='object'){walk(j,k,d+1);return}}}
+  if(Array.isArray(x)){const live=x.some(y=>stk(y)>0);x.slice(0,100).forEach(y=>{if(!(live&&stk(y)===0))walk(y,k,d+1)});return}
   if(typeof x==='object'){for(const q of Object.keys(x))walk(x[q],k?k+'.'+q:q,d+1);return}
-  if(!/price|harga/i.test(k))return;const p=prNorm(x);if(p)c.push({k,p,w:(bad.test(k)||bad2.test(k))?0:good.test(k)?3:/min/i.test(k)?2:1})})(o,'',0);
- /* 29 Nov 2026: pakai harga TERENDAH (promo/termurah) dari semua kunci harga jual yang sah, bukan yang 'paling dipercaya' */
- const ok=c.filter(x=>x.w>0),top=Math.max(0,...ok.map(x=>x.p)),g=ok.filter(x=>x.p>=top*.25).sort((a,b)=>a.p-b.p||b.w-a.w)[0];return g?{p:g.p,k:g.k}:null}
-/* harga dari halaman produk Shopee (lewat pembaca halaman), beberapa jalur, tiap langkah dicatat di log */
-async function pnPriceX(link,log,it){const J='https://r.jina.ai/',L=m=>{if(log)log.push(m)};let ids=pnIds(link)||(it&&it.sid&&it.iid?[String(it.sid),String(it.iid)]:null),html='',p=0;
+  if(k&&prKeyOk(k)){const p=prNorm(x);if(p)out.push({k,p})}})(root,'',0);
+ return out}
+/* harga dari itemCard (JSON/objek/teks): yang TERMURAH dari semua harga jual */
+function prCard(card){let o=card;
+ if(typeof o==='string'){const t=o.trim();if(!t)return null;try{o=JSON.parse(t)}catch(e){o=null;const m=t.match(/\{[\s\S]*\}/);if(m){try{o=JSON.parse(m[0])}catch(e2){}}if(o==null){const p=lnMoneyMin(t);return p?{p,k:'teks',all:[{k:'teks',p}]}:null}}}
+ const all=prList(o),g=prPick(all);return g?{p:g.p,k:g.k,all}:null}
+/* harga dari halaman produk Shopee (lewat pembaca halaman), beberapa jalur, dicatat di log. opt.deadline = batas waktu. opt.strongOnly = cuma mengecek apakah ada yang lebih murah, jadi hanya data produk resmi yang diterima. */
+async function pnPriceX(link,log,it,opt){const J='https://r.jina.ai/',L=m=>{if(log)log.push(m)},o=opt||{},stop=o.deadline||Date.now()+50000;let ids=pnIds(link)||(it&&it.sid&&it.iid?[String(it.sid),String(it.iid)]:null),html='',apiDone=0;const found=[];
  const info=h=>{h=String(h);const t=(h.match(/<title[^>]*>([^<]{0,90})/i)||[])[1]||'',b=/log ?in|masuk|verifikasi|verify|captcha|robot|denied|forbidden/i.test(h.slice(0,6000));return(t?'judul "'+t.replace(/\s+/g,' ').trim()+'"':'tanpa judul')+(b?', mungkin diblokir/minta login':'')};
- const step=async(nm,f)=>{if(p)return;try{const r=await f();if(r&&r.p){p=r.p;L(nm+': harga '+p)}else L(nm+': tidak ada harga'+(r&&r.n?' ('+r.n+')':''))}catch(e){L(nm+': gagal ('+(e&&e.message?e.message:'error')+')')}};
+ const low=w=>{const a=found.filter(f=>f.w===w).map(f=>f.p);return a.length?Math.min(...a):0};
+ const step=async(nm,max,f)=>{const ms=Math.min(max,stop-Date.now());if(ms<2000)return;try{const r=await lnTo(f(ms),ms);if(r&&r.r&&r.r.p){found.push(r.r);L(nm+': harga '+r.r.p+' ('+r.r.w+(r.r.k?', '+r.r.k:'')+')')}else L(nm+': tidak ada harga'+(r&&r.n?' ('+r.n+')':''))}catch(e){L(nm+': gagal ('+(e&&e.message?e.message:'error')+')')}};
+ const api=async()=>{if(!ids||apiDone)return;apiDone=1;await step('api Shopee (toko '+ids[0]+', produk '+ids[1]+')',12000,async ms=>{const t=await (await pnHdr(J+'https://shopee.co.id/api/v4/item/get?itemid='+ids[1]+'&shopid='+ids[0],ms,{'X-Return-Format':'text'})).text();return{r:pnPriceFrom(t,false),n:t.slice(0,80).replace(/\s+/g,' ')}})};
  L('tautan: '+link);
- await step('halaman (html)',async()=>{html=await (await pnHdr(J+link,24000,{'X-Return-Format':'html'})).text();return{p:pnPriceFrom(html,false),n:html.length+' huruf, '+info(html)}});
- await step('halaman (teks)',async()=>{const t=await (await lnGet(J+link,22000)).text();return{p:pnPriceFrom(t,true),n:t.length+' huruf'}});
+ await api(); /* API produk paling lengkap: ada flash sale & varian termurah */
+ if(!low('kuat'))await step('halaman (html)',20000,async ms=>{html=await (await pnHdr(J+link,ms,{'X-Return-Format':'html'})).text();return{r:pnPriceFrom(html,false),n:html.length+' huruf, '+info(html)}});
  if(!ids&&html){ids=pnIds(html);if(!ids){const s=(html.match(/(?:shopid|shop_id|shopId)["'\s:=]+(\d{4,})/i)||[])[1],i2=(html.match(/(?:itemid|item_id|itemId)["'\s:=]+(\d{4,})/i)||[])[1];if(s&&i2)ids=[s,i2]}}
- await step('allorigins',async()=>{const t=await (await lnGet('https://api.allorigins.win/raw?url='+encodeURIComponent(link),16000)).text();return{p:pnPriceFrom(t,false),n:t.length+' huruf'}});
- if(ids)await step('api Shopee (toko '+ids[0]+', produk '+ids[1]+')',async()=>{const t=await (await pnHdr(J+'https://shopee.co.id/api/v4/item/get?itemid='+ids[1]+'&shopid='+ids[0],18000,{'X-Return-Format':'text'})).text();return{p:pnPriceFrom(t,false),n:t.slice(0,80).replace(/\s+/g,' ')}});
- else L('id toko/produk tidak ditemukan, jalur api Shopee dilewati');
- return p}
-async function pnPrice(link){return pnPriceX(link,null,null)}
-const prCacheGet=k=>{try{const e=JSON.parse(localStorage.getItem(PRK)||'{}')[k];return e&&e.p&&Date.now()-e.at<216e5?e.p:0}catch(e){return 0}};
+ if(!low('kuat'))await api();
+ if(!low('kuat'))await step('allorigins',14000,async ms=>{const t=await (await lnGet('https://api.allorigins.win/raw?url='+encodeURIComponent(link),ms)).text();return{r:pnPriceFrom(t,false),n:t.length+' huruf'}});
+ if(!found.length&&!o.strongOnly)await step('halaman (teks)',20000,async ms=>{const t=await (await lnGet(J+link,ms)).text();return{r:pnPriceFrom(t,true),n:t.length+' huruf'}});
+ const w=low('kuat')?'kuat':o.strongOnly?'':low('sedang')?'sedang':low('lemah')?'lemah':'';
+ return{p:w?low(w):0,w}}
+async function pnPrice(link){return(await pnPriceX(link,null,null)).p}
+const prCacheGet=k=>{try{const e=JSON.parse(localStorage.getItem(PRK)||'{}')[k];return e&&e.p&&Date.now()-e.at<9e5?e.p:0}catch(e){return 0}};
 const prCacheSet=(k,p)=>{try{const C=JSON.parse(localStorage.getItem(PRK)||'{}');C[k]={p,at:Date.now()};const ks=Object.keys(C);if(ks.length>300)ks.sort((a,b)=>C[a].at-C[b].at).slice(0,80).forEach(q=>{delete C[q]});localStorage.setItem(PRK,JSON.stringify(C))}catch(e){}};
-async function prGet(it,log,opt){const L=m=>{if(log)log.push(m)},key=String(it.link||it.lid||it.u||'');let p=0,src='';
- if(it.pr>0)return{p:it.pr,src:'teks koleksi'};
- if(it.card!=null&&it.card!==''){const r=prCard(it.card);if(r){L('harga dari data koleksi ('+r.k+'): '+r.p);return{p:r.p,src:'data koleksi'}}L('data produk koleksi (itemCard) tanpa harga: '+(typeof it.card==='string'?it.card:JSON.stringify(it.card)).slice(0,300).replace(/\s+/g,' '))}
+/* kalau cek halaman Shopee gagal 3x berturut-turut (Shopee sering memblokir pembaca otomatis), pengecekan tambahan dijeda 10 menit supaya pencarian tidak lama */
+const PRWEB={fail:0,until:0};
+async function prGet(it,log,opt){const L=m=>{if(log)log.push(m)},key=String(it.link||it.lid||it.u||''),found=[];
+ if(it.pr>0){found.push({p:it.pr,src:'teks koleksi'});L('harga di teks koleksi: '+it.pr)}
+ if(it.card!=null&&it.card!==''){const r=prCard(it.card);
+  if(r){found.push({p:r.p,src:'data koleksi'});L('data koleksi, termurah: '+r.k+' = '+r.p);L('semua harga jual di data koleksi: '+r.all.map(a=>a.k+'='+a.p).join(', ').slice(0,900))}
+  else L('data produk koleksi (itemCard) tanpa harga');
+  L('isi itemCard: '+String(typeof it.card==='string'?it.card:JSON.stringify(it.card)).replace(/\s+/g,' ').slice(0,1500))}
  else L('data produk koleksi (itemCard) kosong untuk '+(it.link||it.lid||'?'));
- p=key?prCacheGet(key):0;if(p){L('harga dari ingatan: '+p);return{p,src:'ingatan'}}
- if(it.link&&opt&&opt.skip)L('halaman Shopee dilewati: produk sebelumnya gagal dibaca terus (kemungkinan diblokir)');
- else if(it.link){let x=it;try{const cs=typeof it.card==='string'?it.card:JSON.stringify(it.card||''),sid=(cs.match(/shop_?id"?\s*[:=]\s*"?(\d{4,})/i)||[])[1];if(sid&&it.iid)x={...it,sid}}catch(e){}
-  try{p=await lnTo(pnPriceX(it.link,log,x),50000)}catch(e){L('baca harga lewat halaman Shopee: '+(e&&e.message?e.message:'error'));p=0}if(p){src='halaman Shopee';if(key)prCacheSet(key,p)}}
- return{p,src}}
+ const base=found.length?Math.min(...found.map(f=>f.p)):0;
+ /* harga promo/flash sale bisa jadi hanya ada di halaman produk: halaman TETAP dicek walaupun koleksi sudah punya harga */
+ let p=key?prCacheGet(key):0;
+ if(p)L('halaman Shopee (ingatan 15 menit): '+p);
+ else if(it.link){
+  if((opt&&opt.skip)||(base&&Date.now()<PRWEB.until))L('cek halaman Shopee dilewati: sebelumnya gagal dibaca terus (kemungkinan diblokir)');
+  else{let x=it;try{const cs=typeof it.card==='string'?it.card:JSON.stringify(it.card||''),sid=(cs.match(/shop_?id\\?"?\s*[:=]\s*\\?"?(\d{4,})/i)||[])[1];if(sid&&it.iid)x={...it,sid}}catch(e){}
+   const ms=base?20000:50000;
+   try{p=(await lnTo(pnPriceX(it.link,log,x,{deadline:Date.now()+ms,strongOnly:!!base}),ms+3000)).p}catch(e){L('baca harga lewat halaman Shopee: '+(e&&e.message?e.message:'error'));p=0}
+   if(p){PRWEB.fail=0;PRWEB.until=0;prCacheSet(key,p)}else if(++PRWEB.fail>=3){PRWEB.fail=0;PRWEB.until=Date.now()+6e5}}}
+ if(p){if(base&&p<base*.1)L('harga halaman '+p+' terlalu jauh di bawah data koleksi, diabaikan');else found.push({p,src:'halaman Shopee'})}
+ const best=found.slice().sort((a,b)=>a.p-b.p)[0];
+ if(best)L('DIPAKAI (termurah): '+best.p+' dari '+best.src);
+ return{p:best?best.p:0,src:best?best.src:''}}
 /* baca harga banyak produk (3 sekaligus); begitu satu produk selesai, panahnya langsung diisi (each). Kalau 2 produk berturut-turut gagal total dan belum ada yang berhasil, halaman Shopee dilewati (kemungkinan diblokir) supaya tidak menunggu lama */
-async function prAll(items,say,log,each){const out=new Array(items.length);let i=0,n=0,fails=0,okAny=0;const w=async()=>{while(i<items.length){const k=i++,opt={skip:fails>=2&&!okAny};let r;try{r=await prGet(items[k],log,opt)}catch(e){r={p:0,src:''}}out[k]=r;if(r.p)okAny++;else if(!opt.skip)fails++;n++;if(each){try{each(k,r)}catch(e){}}if(say)say('Membaca harga ('+n+' dari '+items.length+' produk)')}};await Promise.all([w(),w(),w()]);return out}
+async function prAll(items,say,log,each){const out=new Array(items.length),logs=[];let i=0,n=0,fails=0,okAny=0;if(say)say('Mencari harga termurah (0 dari '+items.length+' produk, sambil cek promo di Shopee)');const w=async()=>{while(i<items.length){const k=i++,opt={skip:fails>=2&&!okAny},lg=logs[k]=['','--- produk '+(k+1)+': '+String(items[k].cap||items[k].c||'').slice(0,60)];let r;try{r=await prGet(items[k],lg,opt)}catch(e){r={p:0,src:''}}out[k]=r;if(r.p)okAny++;else if(!opt.skip)fails++;n++;if(each){try{each(k,r)}catch(e){}}if(say)say('Mencari harga termurah ('+n+' dari '+items.length+' produk)')}};await Promise.all([w(),w(),w()]);if(log)logs.forEach(l=>log.push(...(l||[])));return out}
 /* v18.27: PENCARIAN NYATA DI KOLEKSI (hemat token AI). Nomor yang dicari = isi kolom Nomor di aplikasi (nomor album kamu), bukan lagi "nomor teratas" atau tebakan AI dari foto.
    Urutan, semuanya TANPA AI: (1) halaman koleksi dibaca lalu nomor dicocokkan dari teks keterangan SEMUA foto (bukan 8 teratas); (2) kalau belum ada, kolom pencarian koleksi dipakai lewat alamat pencarian (?keyword= ?q= ?search= ?s= ?query=, atau mengikuti contoh alamat hasil pencarian yang ditempel di kolom link: angkanya diganti nomor yang dicari).
    AI hanya dipakai untuk menaruh panah di foto yang cocok (sedikit foto, tanpa membaca nomor). AI baru membaca nomor dari foto kalau halaman koleksi sama sekali tidak memuat teks nomor. */
@@ -2395,6 +2445,9 @@ function srRepText(){const h=srH;return'LAPORAN PENCARIAN KOLEKSI ('+new Date().
 function repBox(rep,anchor){let ta=$('kdx');if(!ta){ta=document.createElement('textarea');ta.id='kdx';ta.readOnly=true;ta.style.cssText='width:100%;height:220px;margin:8px 0;font-size:12px;background:#111;color:#eee;border:1px solid #444;border-radius:8px;padding:8px'}const a=$(anchor||'kpns');if(a)a.after(ta);ta.value=rep;try{const p=navigator.clipboard&&navigator.clipboard.writeText(rep);if(p&&p.catch)p.catch(()=>{})}catch(e){}return rep}
 function srShow(anchor){return repBox(srRepText(),anchor)}
 function prShow(anchor){return repBox('LAPORAN HARGA ('+new Date().toISOString().slice(0,19)+')\n'+prLog.join('\n'),anchor)}
+/* tombol laporan: menunjukkan semua angka harga yang terbaca per produk, untuk dicek kalau masih kemahalan */
+function prRepBtn(anchor){const a=$(anchor);if(!a)return;const id='prb-'+anchor;if($(id))return;const b=document.createElement('button');b.type='button';b.id=id;b.className='btn ghost sm';b.textContent='Salin laporan harga';b.style.cssText='margin:8px 0';b.onclick=()=>{prShow(id);toast('Laporan harga ada di kotak bawah')};a.after(b)}
+window.osPrRep=prRepBtn;
 function srMsg(R,want,anchor){if(R.net)return'Tidak bisa menghubungi server koleksi. Cek internet, lalu coba lagi.';
  if(R.empty)return'Server collshp tidak mengenali koleksi dari link ini (hasilnya kosong). Cek link koleksi, contoh https://collshp.com/aiza178.';
  srShow(anchor);return'Server collshp belum bisa dibaca otomatis (daftar produknya tetap kosong). Laporan teknis sudah disiapkan di kotak hitam di bawah: tekan lama, pilih Salin semua, lalu kirim ke saya.'}
@@ -2420,9 +2473,9 @@ async function lnFind(el,auto,u,want,inp){lnBusy=1;if(el)el.disabled=true;inp.va
   if(!R.hit.length){if(auto)set('pr','');
    lns(R.fail||((R.net||R.empty)&&!R.all.length)?srMsg(R,want,'klns'):R.partial?srPart(R,want):R.none?srNone(R,want):!R.all.length?'Foto produk di link tidak bisa dibaca (halaman diblokir atau butuh login). Isi harga manual ya.':R.nc?'Nomor '+want+' tidak ditemukan di koleksi ('+R.all.length+' foto dicek di halaman & kolom pencarian). Cek isi kolom Nomor. Kalau nomor itu ada di collshp: cari di sana, salin alamat hasil pencarian, lalu tempel di kolom link.':'Halaman koleksi tidak memuat teks nomor, jadi nomor '+want+' tidak bisa dicari tanpa AI. Kosongkan kolom Nomor lalu tekan Cari (AI pencocok foto), atau pakai tab Panah.');return}
   const N=R.hit.length,c1=N===1?R.hit[0]:null;let pv=0;
-  if(c1){lns('Nomor '+want+' ketemu. Membaca harga (tanpa AI)');prLog.length=0;try{pv=(await prGet(c1,prLog)).p}catch(e){}if(!pv)pv=c1.pr||0;if(!pv)prShow('klns')}
+  if(c1){lns('Nomor '+want+' ketemu. Mencari harga termurah (tanpa AI)');prLog.length=0;try{pv=(await prGet(c1,prLog)).p}catch(e){}if(!pv)pv=c1.pr||0;if(!pv)prShow('klns')}
   set('pr',pv?lnRp(pv):'');
-  lns('Nomor '+want+' ketemu lewat '+R.how+': '+N+' produk'+((()=>{const mxn=Math.max(0,...(R.all||[]).map(o=>+pnCap(o.cap)||0));return String(mxn)===srKey(want)?' (ini nomor terbaru; kalau produknya kurang, tunggu 1-2 menit lalu Cari lagi)':''})())+(c1?(pv?', harga '+lnRp(pv)+' terisi.':'. Harga tidak terbaca, isi manual ya.'):'. Harga tidak diisi karena produknya lebih dari satu (pakai tab Panah untuk tautan tiap produk).'));toast(pv?'Nomor ketemu, harga terisi':'Nomor '+want+' ketemu')
+  lns('Nomor '+want+' ketemu lewat '+R.how+': '+N+' produk'+((()=>{const mxn=Math.max(0,...(R.all||[]).map(o=>+pnCap(o.cap)||0));return String(mxn)===srKey(want)?' (ini nomor terbaru; kalau produknya kurang, tunggu 1-2 menit lalu Cari lagi)':''})())+(c1?(pv?', harga '+lnRp(pv)+' terisi.':'. Harga tidak terbaca, isi manual ya.'):'. Harga tidak diisi karena produknya lebih dari satu (pakai tab Panah untuk tautan tiap produk).'));toast(pv?'Nomor ketemu, harga terisi':'Nomor '+want+' ketemu');if(c1)prRepBtn('klns')
  }catch(e){lns('Gagal: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Coba lagi.')}
  finally{lnBusy=0;lnAuto=0;if(el)el.disabled=false}}
 /* AI hanya menaruh panah: foto yang sudah pasti bernomor sama, tanpa membaca nomor, jawaban pendek */
@@ -2505,7 +2558,7 @@ async function pnGo(el){if(lnBusy)return;const inp=$('kpln');let u=(inp.value||'
   pa.a=r.prods.map(p=>({au:1,t:String(p.name||'Item').slice(0,24),pr:lnRp(p.price)})).concat(own).slice(0,PMAX);pa.s=0;fillP();sched();
   pnl(r.prods.filter(p=>p.link).map(p=>({h:p.link,t:p.name+(p.price?' · '+lnRp(p.price):'')+' · lihat produk'})));
   const miss=r.prods.filter(p=>!p.price).length;
-  pns('Nomor '+want+' ketemu: '+r.prods.length+' item.'+(miss?' '+miss+' harga belum terbaca, isi manual.':' Harga terisi semua.')+' Cek lagi nama & harganya.');
+  pns('Nomor '+want+' ketemu: '+r.prods.length+' item.'+(miss?' '+miss+' harga belum terbaca, isi manual.':' Harga terisi semua (termurah yang terbaca).')+' Cek lagi nama & harganya.');prRepBtn('kpnl');
   toast(r.prods.length+' item terisi')
  }catch(e){pns('Gagal: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Coba lagi.')}
  finally{lnBusy=0;if(el)el.disabled=false}}
@@ -2687,7 +2740,7 @@ kl.addEventListener('change',e=>{const t=e.target;if(!t.dataset||!t.dataset.pkIn
  async function inspProd(u,want,say){say=say||(()=>{});const R=await inspItems(u,want,say);
   if(!R.H||!R.H.length)return{prods:[],msg:R.msg||'Item tidak ketemu.'};
   const H=R.H.slice(0,8);
-  let pr=[];try{pr=await prAll(H,m=>say(m),null,null)}catch(e){}
+  let pr=[];prLog.length=0;prLog.push('Nomor '+want+': '+H.length+' produk');try{pr=await prAll(H,m=>say(m),prLog,null)}catch(e){}
   const prods=H.map((o,i)=>({name:dispNm(R.tx[i],R.nm[i])||inShort(R.tx[i])||'Item',price:(pr[i]&&pr[i].p)||0,link:o.link||''}));
   return{prods,total:R.total,msg:''}}
  window.osInspProd=inspProd;
@@ -3393,7 +3446,7 @@ async function om2Run(){const tk=OM2.tk;let u='';try{u=(($('om2l')||{}).value||l
   if(!r.prods||!r.prods.length){om2Say(r.msg||'Item tidak ketemu.');return}
   OM2.items=r.prods.map(p=>({name:p.name,pr:p.price|0,rk:om2Rank(p.name)}));found=1;
   om2List();om2PFill();const np=OM2.items.filter(i=>!i.pr).length;
-  om2Say('Nomor '+no+' ketemu: '+r.total+' produk'+(r.total>8?' (dipakai 8 pertama)':'')+'.'+(np?' '+np+' item belum ada harganya, isi di bawah.':' Cek nama & harga di bawah.')+(OM2.flat?'':' Lalu buat gambar item.'))}
+  om2Say('Nomor '+no+' ketemu: '+r.total+' produk'+(r.total>8?' (dipakai 8 pertama)':'')+'.'+(np?' '+np+' item belum ada harganya, isi di bawah.':' Cek nama & harga di bawah.')+(OM2.flat?'':' Lalu buat gambar item.'));window.osPrRep&&window.osPrRep('om2s')}
  catch(e){if(tk===OM2.tk)om2Say('Gagal: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Coba lagi.')}
  finally{if(tk===OM2.tk){OM2.busy=0;om2Btn();om2Prev()}}
  /* Cloudflare sudah diatur: gambar item langsung dibuat, kecuali foto ini sudah punya gambar atau otomatis dimatikan */
