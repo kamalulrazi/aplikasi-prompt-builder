@@ -76,7 +76,7 @@ var _F_FACELESS_ANGLE_LBL = 'Faceless \u00b7 Potongan rapat (otomatis)';
 var _F_FACELESS_ANGLE_DESC = 'tight crop at chest height, about 1 meter from the subject; the top edge of the image sits at the collarbone, just below the chin, and the bottom edge cuts at the lower hem of the outfit, around the ankles; the subject fills almost the whole frame; smartphone main lens about 24mm equivalent; casual TikTok outfit check, not a mirror selfie, no phone visible';
 function _fFacelessRuleText(){
   var t = 'The picture is a crop that begins at the collarbone, so only the body from the collarbone down exists in it. Do not leave blank space or background above the shoulders, and do not make the subject small or distant to fit more in.';
-  try{ if(FS && FS.subjek==='hijab') t += ' If the outfit reference includes a hijab or scarf, keep it exactly as in the reference (same color, wrapping style, and fabric) but show only the part that drapes below the chin.'; }catch(e){}
+  t += ' If the outfit reference includes a scarf or head covering that drapes below the chin, keep it exactly as in the reference (same color, wrapping style, and fabric) but show only the part that drapes below the chin.';
   return t;
 }
 /* v18.42 (Nov 2026, permintaan user) — FACELESS HARUS SEPERTI "OUTFIT CHECK" TIKTOK (leher terpotong tepi atas, orang dekat kamera, full-length ke sepatu).
@@ -975,16 +975,15 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
   var P = _fRefNoOf(realRefs, 'pose'), C = _fRefNoOf(realRefs, 'wajah');
   var O = [];
   realRefs.forEach(function(r, i){ if(r.type==='outfit' || r.type==='atasan' || r.type==='bawahan' || r.type==='aksesori') O.push(i + 1); });
-  var man = (FS.subjek === 'pria');
-  var whoShort = man ? 'man' : 'woman', poss = man ? 'his' : 'her', obj = man ? 'him' : 'her';
-  var subjekDesc = 'a ' + whoShort;
+  /* 29 Nov 2026: Subjek Foto dihapus, jadi teks netral gender (AI menebak orangnya dari foto karakter). */
+  var whoShort = 'person', poss = 'their', obj = 'them';
   var oTxt = (O.length > 1 ? 'photos ' : 'photo ') + _fJoinNos(O);
   var L = _fRefNoOf(realRefs, 'lokasi');  // v18.49: foto Lokasi ikut menggantikan lokasi foto pose (cukup "location")
   var three = L > 0;
   var oShow = O.length > 1 ? 'show' : 'shows';
   var oOwn = O.length > 1 ? 'their' : 'its';
-  var headTxt = man ? 'head covering' : 'head covering or hijab';
-  var idParts = man ? 'facial features, skin tone, and hair' : 'facial features and skin tone';
+  var headTxt = 'head covering';
+  var idParts = 'facial features, skin tone, and hair';
   var moodTxt = 'exactly the mood and tone of reference photo ' + P + ': the same atmosphere, color palette, color grading, and styling feel';
 
   var intro = 'Recreate reference photo ' + P + ' as an exact copy, changing ONLY ' + (three ? 'three things' : 'two things') + ': (1) the ' + whoShort + '\u2019s face and identity, which come from reference photo ' + C + ', ' + (three ? '' : 'and ') + '(2) ' + poss + ' clothing and fashion accessories, which come from reference ' + oTxt + (three ? ', and (3) the location, which comes from reference photo ' + L : '') + '. '
@@ -1030,7 +1029,6 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
 
   var fullJson = {
     prompt: intro,
-    subject: subjekDesc,
     mood_and_tone: moodTxt,
     critical_rule: 'Reference photo ' + P + ' is the base template. Copy it exactly and apply only ' + (three ? 'three substitutions: the face from photo ' + C + ', the outfit from ' + oTxt + ', and the location from photo ' + L + '. From each photo take ONLY the element named in its extract_only and ignore everything else. ' : 'two substitutions: the face from photo ' + C + ' and the outfit from ' + oTxt + '. ') + 'Do not blend any other element between photos. Every extract_only and ignore_completely directive is ABSOLUTE.',
     identity_rule: 'FACE & IDENTITY LOCK: the ' + idParts + ' of the ' + whoShort + ' in the final image come ONLY from reference photo ' + C + ' (character sheet). The person in photo ' + P + (three ? ', the person in ' + oTxt + ' and any person in photo ' + L : ' and the person in ' + oTxt) + ' must not influence the face in any way. If there is any conflict, photo ' + C + ' always wins for the face. ' + _fSinglePersonRule(C),
@@ -1138,7 +1136,7 @@ function _fBuildPromptJSON(ov){
 
   // ── isProdukSaja: dipaksa true untuk shot "Detail Produk" (tanpa karakter) ──
   let isProdukSaja = ov.forceProdukSaja || FS.subjek==='produk' || fIsNoChar();
-  let subjekDesc=isProdukSaja?'product only, no person':({'hijab':'a woman','pria':'a man'}[FS.subjek]||'a person');
+  let subjekDesc=isProdukSaja?'product only, no person':'a person';
 
   // Dipindah lebih awal (sebelumnya dihitung di bawah, setelah Product block) —
   // dibutuhkan di sini supaya fallback placement produk-saja (di bawah) bisa
