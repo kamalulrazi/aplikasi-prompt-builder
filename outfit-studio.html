@@ -359,7 +359,7 @@ function sB(){const d=S.d,r=d.type==='rek',T=TABS[d.type],t=T.some(x=>x[0]===S.t
 <div class="tabs" role="tablist" aria-label="Bagian">${T.map(([k,n])=>`<button type="button" role="tab" aria-selected="${t===k}" class="tab${t===k?' on':''}" data-a="tab" data-t="${k}">${n}</button>`).join('')}</div>${{ip:tabIP,tx:tabTX,tp:tabTP}[t]()}`}
 function gl(){const q=S.q.trim().toLowerCase(),L=S.albums.filter(a=>a.name.toLowerCase().includes(q)),LA=lastAlb(),la=!q&&!S.selOn&&S.albums.find(a=>a.id===LA),bv=!q&&!S.selOn&&S.bj&&S.bj.jobs&&S.bj.jobs.length?`<button type="button" class="btn sm ghost wide" data-a="bview" style="margin:0 0 12px">Lihat hasil cari massal (${S.bj.jobs.length} album)</button>`:'';return bv+(la?`<button type="button" class="btn sm ghost wide" data-a="open" data-id="${la.id}" style="margin:0 0 12px">Terakhir diedit: ${esc(la.name)} · Buka</button>`:'')+(L.length?`<div class="grid">${L.map(a=>`<button type="button" class="al" data-a="${S.selOn?'sel':'open'}" data-id="${a.id}"${S.selOn&&S.selSet&&S.selSet.has(a.id)?' style="outline:2px solid var(--accent-2);outline-offset:-2px"':''}><div class="cv">${a.cu?`<img src="${a.cu}" alt="" style="width:100%;height:100%;object-fit:cover">`:ic('album',26)}</div><b>${S.selOn&&S.selSet&&S.selSet.has(a.id)?'✓ ':''}${esc(a.name)}</b><small>${a.n||0} gambar${a.id===LA?' <em style="color:var(--accent-2);font-style:normal">· terakhir</em>':''}</small></button>`).join('')}</div>`:`<div class="empty">${S.q?'Tidak ada album dengan nama itu.':'Belum ada album. Hasil yang kamu simpan akan muncul di sini.'}</div>`)}
 function home(){return `<h2 class="h">Mau buat apa hari ini?</h2><div class="mks">${[['insp','Inspirasi','Foto asli + item outfit, lengkap nomor link bio'],['rek','Rekomendasi','Kolase item dengan harga dan kode'],['kol','Kolase Outfit','Gabung foto outfit + foto model. Tanpa prompt']].map(([t,n,s])=>`<button type="button" class="mk" data-a="${t==='kol'?'kolo':'new'}" data-t="${t}"><div class="mkt">${t==='kol'?KL.thumb():compose(smp(t))}</div><b>${n}</b><small>${s}</small></button>`).join('')}</div>
-<div class="hd"><h3 class="h2">Album</h3><div style="display:flex;gap:8px"><button type="button" class="btn sm ghost fit" data-a="selon">${S.selOn?'Selesai pilih':'Pilih banyak'}</button><button type="button" class="btn sm ghost fit" data-a="newalb">${ic('plus',15)}Album baru</button></div></div>
+<div class="hd"><h3 class="h2">Album</h3><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end"><button type="button" class="btn sm ghost fit" data-a="mtch">${ic('search',15)}Cocokkan foto</button><button type="button" class="btn sm ghost fit" data-a="selon">${S.selOn?'Selesai pilih':'Pilih banyak'}</button><button type="button" class="btn sm ghost fit" data-a="newalb">${ic('plus',15)}Album baru</button></div></div>
 ${S.na?`<div class="add" style="margin:0 0 12px"><input class="inp" id="nn" maxlength="40" placeholder="Nama album baru"><button type="button" class="btn sm fit" data-a="mkalb">Buat</button></div>`:''}
 <p class="hint" id="cst" style="margin:0 0 10px">${window.csStatusHTML?window.csStatusHTML():esc(window.csStatus?window.csStatus():'')}</p><div class="srch">${ic('search',16)}<input class="inp" id="q" type="search" placeholder="Cari nama album" value="${esc(S.q)}" aria-label="Cari album"></div><div id="gl">${gl()}</div>`}
 function album(){const a=alb();return `<div class="add" style="margin:0"><input class="inp" id="rn" maxlength="40" value="${esc(a.name)}" aria-label="Nama album"><button type="button" class="btn sm ghost fit" data-a="rn">Simpan nama</button></div>
@@ -3793,6 +3793,117 @@ hd.addEventListener('keydown',e=>{
  st.pos.fx=Math.min(1,Math.max(0,x+m[0]*step));st.pos.fy=Math.min(1,Math.max(0,y+m[1]*step));draw();remember();
 });
 $('jcBk').innerHTML=ic('back',18)+'Kembali';
+})();
+</script>
+<style id="mt-css">
+#mt{position:absolute;inset:0;z-index:16;background:var(--bg);display:none;flex-direction:column}#mt.show{display:flex}
+#mt .mb{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+#mt .mb button{background:none;border:0;display:flex;align-items:center;color:var(--muted);padding:6px 8px 6px 0;font-size:var(--fs-sm);cursor:pointer}
+#mt .mb b{font-weight:600;font-size:var(--fs-md)}
+#mt .ms{flex:1;overflow-y:auto;padding:14px 14px 28px;-webkit-overflow-scrolling:touch}
+#mt .mc{border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);padding:12px;margin-top:12px}
+#mt .mh{display:flex;gap:10px;align-items:center}#mt .mh>div{min-width:0;flex:1}#mt .mh b{display:block;font-size:var(--fs-base);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#mt .mh img{width:48px;height:64px;object-fit:cover;border-radius:var(--radius-md);flex:none;background:var(--surface3)}
+#mt .mh .mx{background:none;border:0;color:var(--muted);padding:6px;cursor:pointer}
+#mt .mp{height:4px;border-radius:4px;background:var(--surface3);overflow:hidden;margin-top:8px}#mt .mp i{display:block;height:100%;background:var(--accent);transition:width .25s}
+#mt .mv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}#mt .mv figure{margin:0}
+#mt .mv img{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:var(--radius-sm);background:var(--surface3);display:block}
+#mt .mv figcaption{font-size:var(--fs-xs);color:var(--muted);margin-top:4px}
+#mt .md{margin-top:10px;font-size:var(--fs-sm);line-height:1.55}#mt .md p{margin:0 0 6px}#mt .ok{color:var(--accent-2)}#mt .df{color:var(--red)}
+</style>
+<script id="mt-script">
+(function(){
+const MAXF=50,BATCH=4,LIM=40*BATCH,CONF=.55;
+const st={up:[],busy:false,stop:false,idx:null,names:{},seq:0},$m=id=>document.getElementById(id);
+const to=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
+const pj=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);try{return JSON.parse(m[0])}catch(e){return{}}};
+const tick=()=>new Promise(r=>setTimeout(r));
+/* ---- tanda warna (cepat, tanpa AI): 3 pita atas-tengah-bawah x 20 kelompok warna ---- */
+const hist=d=>{const h=new Float32Array(20);let n=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),dl=mx-Math.min(r,g,b);let k;if(mx<.15||dl/mx<.18)k=16+Math.min(3,mx*4|0);else{const u=mx===r?((g-b)/dl+6)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;k=Math.min(15,u/6*16|0)}h[k]++;n++}return Array.from(h,v=>Math.round(v/n*255))};
+function sigOf(bm,x0,x1){const W=bm.width,H=bm.height,sw=W*(x1-x0),px=sw*.15,c=document.createElement('canvas');c.width=30;c.height=60;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,W*x0+px,0,Math.max(1,sw-2*px),H,0,0,30,60);let o=[];for(let i=0;i<3;i++)o=o.concat(hist(g.getImageData(0,i*20,30,20).data));return o}
+const sigs=bm=>({f:sigOf(bm,0,1),l:sigOf(bm,0,.5),r:sigOf(bm,.5,1)});
+const dst=(a,b)=>{let s=0;for(let i=0;i<60;i++)s+=Math.abs(a[i]-b[i]);return s/1530};
+const sc=(u,s)=>Math.min(dst(u,s.f),dst(u,s.l),dst(u,s.r));
+/* ---- simpanan tanda warna: IndexedDB 'os_match_v1' (album asli tidak disentuh) ---- */
+let sdb=null;const sd=()=>sdb||(sdb=new Promise((ok,no)=>{const r=indexedDB.open('os_match_v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('s',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{sdb=null;no(r.error)}}));
+const sall=()=>sd().then(d=>new Promise((ok,no)=>{const q=d.transaction('s').objectStore('s').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const sput=a=>sd().then(d=>new Promise((ok,no)=>{const t=d.transaction('s','readwrite'),o=t.objectStore('s');a.forEach(x=>o.put(x));t.oncomplete=()=>ok();t.onabort=()=>no(t.error)}));
+const sdel=a=>a.length?sd().then(d=>new Promise((ok,no)=>{const t=d.transaction('s','readwrite'),o=t.objectStore('s');a.forEach(k=>o.delete(k));t.oncomplete=()=>ok();t.onabort=()=>no(t.error)})):Promise.resolve();
+async function build(){
+ const [ph,al,old]=await Promise.all([run('photos','readonly',t=>t.objectStore('photos').getAll()),run('albums','readonly',t=>t.objectStore('albums').getAll()),sall().catch(()=>[])]);
+ st.names={};al.forEach(a=>st.names[a.id]=a.name);
+ const have=new Map(old.map(x=>[x.id,x])),by=new Map(),cmp=(a,b)=>(!!b.thumb-!!a.thumb)||(b.at-a.at)||((a.o||0)-(b.o||0));
+ for(const p of ph){if(!p.album||p.album==='a_panah'||!st.names[p.album]||!(p.thumb||p.blob))continue;const o=by.get(p.album);if(!o||cmp(p,o)<0)by.set(p.album,p)}
+ const P=[...by.values()],keep=new Set(P.map(p=>p.id)),todo=P.filter(p=>!have.has(p.id)||have.get(p.id).al!==p.album);let buf=[];
+ sdel(old.filter(x=>!keep.has(x.id)).map(x=>x.id)).catch(()=>{});
+ for(let i=0;i<todo.length&&!st.stop;i++){const p=todo[i];
+  try{const bm=await createImageBitmap(p.thumb||p.blob),s=sigs(bm);bm.close&&bm.close();const r={id:p.id,al:p.album,...s};have.set(p.id,r);buf.push(r)}catch(e){}
+  if(buf.length>=100){await sput(buf).catch(()=>{});buf=[]}
+  if(i%8===0){say('Membaca '+(i+1)+' dari '+todo.length+' foto album baru…');await tick()}}
+ if(buf.length)await sput(buf).catch(()=>{});
+ if(st.stop)return null;
+ return P.map(p=>have.get(p.id)).filter(Boolean)}
+const rank=u=>st.idx.map(s=>({al:s.al,id:s.id,d:sc(u,s)})).sort((x,y)=>x.d-y.d);
+async function jpg(b,mx){const bm=await createImageBitmap(b),k=Math.min(1,mx/Math.max(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*k));c.height=Math.max(1,Math.round(bm.height*k));c.getContext('2d').drawImage(bm,0,0,c.width,c.height);bm.close&&bm.close();return c.toDataURL('image/jpeg',.82).split(',')[1]}
+/* ---- AI: bandingkan foto upload dengan beberapa album sekaligus ---- */
+const SYS='Kamu pencocok outfit fashion. Balas HANYA satu objek JSON, tanpa teks lain.';
+const ASK='Bandingkan outfit orang di FOTO UPLOAD dengan tiap KANDIDAT (gambar kandidat bisa berupa kolase atau hasil olahan). Outfit cocok bila item utamanya sama: atasan, bawahan, hijab atau penutup kepala, serta item penting lain seperti tas dan sepatu (warna, motif, potongan). Pose, latar, dan cahaya boleh beda. Balas JSON: {"match":nomor kandidat yang cocok, atau 0 jika tidak ada,"confidence":angka 0 sampai 1,"sama":["item yang sama"],"beda":["perbedaan yang terlihat, mis. tas coklat di upload tapi hitam di album"],"ringkasan":"1-2 kalimat bahasa Indonesia"}. Jika match 0, sama dan beda berupa array kosong.';
+async function verify(it,cs){
+ const parts=[{text:ASK},{text:'FOTO UPLOAD:'},{inline_data:{mime_type:'image/jpeg',data:it.b64}}];
+ cs.forEach((c,i)=>parts.push({text:'KANDIDAT '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:c.b64}}));
+ const r=pj(await to(parent.osAiVision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>[].concat(x||[]).map(String).filter(Boolean);
+ return{m:m>=1&&m<=cs.length?m:0,cf:Math.max(0,Math.min(1,+r.confidence||0)),sama:L(r.sama),beda:L(r.beda),ring:String(r.ringkasan||'')}}
+async function work(it){
+ if(!it.rk){const bm=await createImageBitmap(it.f);it.u=sigs(bm).f;bm.close&&bm.close();it.b64=await jpg(it.f,768);it.rk=rank(it.u);it.pos=0;it.lim=LIM}
+ it.state='run';it.err='';paint(it);
+ while(it.pos<it.rk.length&&it.pos<it.lim&&!st.stop){
+  const ch=it.rk.slice(it.pos,it.pos+BATCH),cs=[];
+  for(const c of ch){try{const r=await run('photos','readonly',t=>t.objectStore('photos').get(c.id));cs.push({...c,b64:await jpg(r.blob||r.thumb,640),img:r.thumb||r.blob})}catch(e){}}
+  let v=null;
+  if(cs.length){try{v=await verify(it,cs)}catch(e){it.err=/timeout/.test(String(e&&e.message))?'AI terlalu lama menjawab':String(e&&e.message||e);it.state='err';paint(it);return}}
+  it.pos+=ch.length;paint(it);
+  if(v&&v.m&&v.cf>=CONF){const c=cs[v.m-1];it.hit={al:c.al,name:st.names[c.al]||'Album',url:URL.createObjectURL(c.img),cf:v.cf,sama:v.sama,beda:v.beda,ring:v.ring};it.state='ok';paint(it);return}}
+ it.state=st.stop?'stop':it.pos>=it.rk.length?'none':'more';paint(it)}
+async function runAll(){
+ if(st.busy)return;if(!(window.parent&&parent.osAiVision)){toast('Fitur AI belum siap. Muat ulang aplikasi');return}
+ st.busy=true;st.stop=false;btn();
+ try{say('Menyiapkan daftar album…');st.idx=await build();if(!st.idx){say('Dihentikan.');return}
+  if(!st.idx.length){say('Belum ada foto di album untuk dicocokkan.');return}
+  say(st.idx.length+' album siap dicek (tiap album diwakili 1 foto).');
+  const q=st.up.filter(x=>x.state==='wait');let k=0;
+  await Promise.all([0,1].map(async()=>{while(k<q.length&&!st.stop){const it=q[k++];try{await work(it)}catch(e){it.state='err';it.err=String(e&&e.message||e);paint(it)}}}))
+ }catch(e){say('Gagal: '+(e&&e.message||e))}finally{st.busy=false;btn()}}
+/* ---- tampilan ---- */
+const say=t=>{const e=$m('mtx');if(e)e.textContent=t};
+const TX={wait:'Menunggu giliran',stop:'Dihentikan. Tekan Mulai untuk lanjut'};
+function stat(it){const h=it.hit;
+ if(it.state==='run')return'Mengecek album '+(it.pos||0)+' dari '+(it.rk?it.rk.length:'…');
+ if(it.state==='ok')return'Cocok dengan album “'+h.name+'” ('+Math.round(h.cf*100)+'%)';
+ if(it.state==='more')return'Sudah cek '+it.pos+' album, belum ada yang cocok';
+ if(it.state==='none')return'Semua '+it.rk.length+' album sudah dicek, tidak ada yang cocok';
+ if(it.state==='err')return'Gagal: '+it.err;return TX[it.state]||''}
+function card(it){const h=it.hit;let x=`<div class="mc" id="mi${it.n}"><div class="mh"><img src="${it.url}" alt=""><div><b>${esc(it.f.name||'Foto '+(it.n+1))}</b><span class="hint" style="text-align:left;margin:2px 0 0;display:block">${esc(stat(it))}</span></div><button type="button" class="mx" data-mt="del" data-n="${it.n}" aria-label="Hapus foto"${st.busy?' disabled':''}>${ic('x',16)}</button></div>`;
+ if(it.state==='run'&&it.rk)x+=`<div class="mp"><i style="width:${Math.min(100,it.pos/Math.min(it.rk.length,it.lim)*100)}%"></i></div>`;
+ if(h)x+=`<div class="mv"><figure><img src="${it.url}" alt=""><figcaption>Foto upload</figcaption></figure><figure><img src="${h.url}" alt=""><figcaption>Album: ${esc(h.name)}</figcaption></figure></div><div class="md">${h.ring?`<p>${esc(h.ring)}</p>`:''}${h.sama.length?`<p class="ok">Sama: ${esc(h.sama.join(', '))}</p>`:''}${h.beda.length?`<p class="df">Beda: ${esc(h.beda.join('; '))}</p>`:'<p class="ok">Tidak ada perbedaan yang terlihat.</p>'}</div><button type="button" class="btn sm ghost fit" style="margin-top:8px" data-mt="open" data-n="${it.n}">Buka album</button>`;
+ if(it.state==='more'||it.state==='err')x+=`<button type="button" class="btn sm ghost fit" style="margin-top:10px" data-mt="more" data-n="${it.n}">${it.state==='err'?'Coba lagi':'Lanjut cek album berikutnya'}</button>`;
+ return x+'</div>'}
+const paint=it=>{const e=$m('mi'+it.n);if(e)e.outerHTML=card(it)};
+function list(){const l=$m('mtl');if(!l)return;l.innerHTML=st.up.map(card).join('');const c=$m('mtc');if(c)c.textContent=st.up.length?st.up.length+' dari '+MAXF+' foto dipilih. Ketuk untuk menambah':'Maksimal '+MAXF+' foto sekaligus';btn()}
+function btn(){const g=$m('mtg'),s=$m('mts');if(!g)return;g.disabled=st.busy||!st.up.some(x=>x.state==='wait');g.textContent=st.busy?'Sedang mencocokkan…':'Mulai cocokkan';s.style.display=st.busy?'':'none';const c=$m('mtk');if(c)c.disabled=st.busy||!st.up.length}
+function add(fs){fs=fs.filter(f=>/^image\//.test(f.type)||!f.type);const room=MAXF-st.up.length;if(fs.length>room)toast(room>0?'Maksimal '+MAXF+' foto. '+(fs.length-room)+' foto tidak ikut':'Sudah '+MAXF+' foto. Hapus sebagian dulu');fs.slice(0,Math.max(0,room)).forEach(f=>st.up.push({n:st.seq++,f,url:URL.createObjectURL(f),state:'wait'}));list()}
+function clk(e){const b=e.target.closest('[data-mt]');if(!b)return;const k=b.dataset.mt,it=st.up.find(x=>x.n===+b.dataset.n);
+ if(k==='back')$m('mt').classList.remove('show');
+ else if(k==='go')runAll();
+ else if(k==='stop'){st.stop=true;say('Menghentikan…')}
+ else if(k==='clear'){if(st.busy)return;st.up.forEach(x=>{URL.revokeObjectURL(x.url);if(x.hit)URL.revokeObjectURL(x.hit.url)});st.up=[];list()}
+ else if(k==='del'&&it&&!st.busy){URL.revokeObjectURL(it.url);if(it.hit)URL.revokeObjectURL(it.hit.url);st.up=st.up.filter(x=>x!==it);list()}
+ else if(k==='more'&&it){it.state='wait';it.lim=(it.pos||0)+LIM;if(it.err)it.err='';paint(it);runAll()}
+ else if(k==='open'&&it&&it.hit){$m('mt').classList.remove('show');S.aid=it.hit.al;go('album')}}
+function ensure(){let e=$m('mt');if(e)return e;e=document.createElement('div');e.id='mt';e.setAttribute('role','dialog');e.setAttribute('aria-label','Cocokkan foto ke album');
+ e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Tiap album diwakili 1 foto saja, yaitu foto sampulnya.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
+ app.appendChild(e);e.addEventListener('click',clk);$m('mtf').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';add(fs)});return e}
+window.MT={open(){ensure().classList.add('show');list()}};
+ACT2.mtch=()=>MT.open();
 })();
 </script>
 </body></html>
