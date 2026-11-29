@@ -2984,7 +2984,7 @@ function iaClick(e){const b=e.target.closest('[data-ia]');if(b&&!b.disabled)iaMo
 async function iaSnap(){const it=IA.L[IA.i],s=it&&IA.S[it.pid];if(!s||!OM2.on||OM2.pid!==it.pid)return;
  s.items=OM2.items.map(x=>({...x}));s.tc=OM2.tc;s.no=OM2.no;
  if(OM2.flat!==IA.fl0){s.fl=OM2.flat?await iaBlob(OM2.flat):null;IA.fl0=OM2.flat}}
-async function iaMove(d){if(IA.ld||IA.fin)return;if(OM2.aiBusy||OM2.busy)return toast('Tunggu gambar selesai dibuat');
+async function iaMove(d){if(IA.ld||IA.fin)return;if(OM2.aiBusy||OM2.aiLoop===OM2.tk||OM2.busy)return toast('Tunggu gambar selesai dibuat');
  try{await iaSnap()}catch(e){}
  const j=IA.i+d;if(j<0)return;if(j>=IA.L.length)return iaDone();await iaLoad(j,1)}
 function iaDone(){const m=IA.L.filter(x=>!IA.S[x.pid].fl).length;
@@ -3108,7 +3108,7 @@ function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=Math.round(1080*(OM
  const f=OM2.flat,aw=lw-2*mx,ah=iy1-iy0;
  if(f){const ga=lw-20,gy=ny+nh+14,gh=Math.max(80,iy1+14-gy),k=Math.min(ga/f.width,gh/f.height)*Z.fs/100,w=f.width*k,g=f.height*k,fx=(lw-w)/2+lw*(Z.fx||0)/100,fy=gy+(gh-g)/2+H*(Z.fy||0)/100;x.save();x.beginPath();x.rect(0,0,lw,H);x.clip();on('fl');x.drawImage(f,fx,fy,w,g);x.restore();x.restore();box('fl',fx,fy,w,g)}
  else{x.save();x.lineCap='round';x.setLineDash([18,14]);x.strokeStyle=P.line;x.lineWidth=4;om2Rr(x,mx+10,iy0+10,aw-20,ah-20,32);x.stroke();x.restore();x.fillStyle=P.dark;x.globalAlpha=.65;
-  om2Fit(x,'Gambar item belum ada',aw-60,40,'700',F);x.fillText(OM2.aiBusy?'Gambar item sedang dibuat…':'Gambar item belum ada',lw/2,(iy0+iy1)/2-30);om2Fit(x,'Tekan Buat gambar di bawah',aw-60,30,'600',F);x.fillText(OM2.aiBusy?'tunggu sebentar':'Tekan Buat gambar di bawah',lw/2,(iy0+iy1)/2+30);x.globalAlpha=1}
+  om2Fit(x,'Gambar item belum ada',aw-60,40,'700',F);x.fillText((OM2.aiBusy||OM2.aiLoop===OM2.tk)?'Gambar item sedang dibuat…':'Gambar item belum ada',lw/2,(iy0+iy1)/2-30);om2Fit(x,'Tekan Buat gambar di bawah',aw-60,30,'600',F);x.fillText((OM2.aiBusy||OM2.aiLoop===OM2.tk)?'tunggu sebentar':'Tekan Buat gambar di bawah',lw/2,(iy0+iy1)/2+30);x.globalAlpha=1}
  /* pil nomor + hiasan */
  on('no');x.font='800 '+nf+'px '+F;x.fillStyle=NC;om2Rr(x,nx,ny,nw,nh,nh/2);x.fill();x.fillStyle='#fff';x.fillText(tx,lw/2,ny+nh/2+3*q);
  if(Z.nd){om2Heart(x,nx+nw+52*q,ny+6*q,46*q,NC,-.28);om2Heart(x,nx+nw+22*q,ny+74*q,34*q,NC,.22);x.strokeStyle=NC;x.lineWidth=5;x.lineCap='round';[[-16,16,-50,0],[-14,46,-54,46],[-30,-10,-46,-34]].forEach(a=>{x.beginPath();x.moveTo(nx+a[0]*q,ny+a[1]*q);x.lineTo(nx+a[2]*q,ny+a[3]*q);x.stroke()})}
@@ -3263,7 +3263,8 @@ function om2CfErr(r){const e0=r.data&&r.data.errors&&r.data.errors[0],msg=String
  if(/daily free allocation/i.test(msg)||(e0&&(e0.code===4006||e0.code===3036)))return Object.assign(new Error('Jatah gratis harian Cloudflare sudah habis'),{cf:'quota'});
  if((e0&&e0.code===7003)||/could not route|Alamat tidak diizinkan/i.test(msg))return Object.assign(new Error('Account ID tidak dikenali Cloudflare. Cek Account ID.'),{cf:'auth'});
  if(r.st===401||r.st===403||(e0&&e0.code===10000))return Object.assign(new Error('Token ditolak Cloudflare. Cek token (izin Workers AI Read & Edit) dan Account ID.'),{cf:'auth'});
- return new Error('Cloudflare menolak ('+r.st+'): '+msg)}
+ if(/output.*flagged/i.test(msg))return Object.assign(new Error('Hasil ditolak filter keamanan Cloudflare'),{cf:'flag'});
+ return Object.assign(new Error('Cloudflare menolak ('+r.st+'): '+msg),r.st>=500||r.st===429||(e0&&e0.code===3040)?{cf:'tmp'}:{})}
 const OM2_LIMIT=10000; /* jatah gratis resmi per hari (neuron), reset 00.00 UTC = 07.00 WIB */
 /* pemakaian ASLI hari ini dari GraphQL Analytics. Error tidak pernah dianggap "pemakaian 0". */
 async function om2Usage(cc){const c=cc||om2Cfg(),now=new Date(),start=now.toISOString().slice(0,10)+'T00:00:00Z';
@@ -3283,7 +3284,7 @@ async function om2Image(m,prompt,imgs,cc){const c=cc||om2Cfg(),B='om2'+Date.now(
  let bin='';for(let i=0;i<all.length;i+=32768)bin+=String.fromCharCode.apply(null,all.subarray(i,i+32768));
  const r=await om2Http('https://api.cloudflare.com/client/v4/accounts/'+encodeURIComponent(c.acc)+'/ai/run/@cf/black-forest-labs/flux-2-'+m,btoa(bin),'multipart/form-data; boundary='+B,150000,c);
  if(r.st>=300)throw om2CfErr(r);
- const d=r.data,b6=d&&((d.result&&d.result.image)||d.image);if(!b6)throw new Error('Cloudflare tidak mengirim gambar');
+ const d=r.data,b6=d&&((d.result&&d.result.image)||d.image);if(!b6)throw Object.assign(new Error('Cloudflare tidak mengirim gambar'),{cf:'tmp'});
  return{b64:b6,neurons:Number(r.hd['cf-ai-neurons'])||0}}
 const om2Cheap=()=>Math.min(...Object.keys(OM2_MODEL).map(k=>om2Cost(k).n));
 /* cari key yang jatahnya cukup (need neuron), mulai dari key aktif. Internet putus -> langsung berhenti (tidak mencoba 21 key satu per satu). */
@@ -3322,8 +3323,8 @@ ${c.n>1?`<p><b>API key ${q.no}</b> sedang dipakai · ${c.free} dari ${c.n} key m
  if(e.dataset.h!==h){e.dataset.h=h;e.innerHTML=h}om2KStat()}
 function om2QStart(){clearInterval(OM2.qTm);OM2.qNext=0;OM2.qTm=setInterval(()=>{if(!$('om2')){clearInterval(OM2.qTm);return}om2QPaint();if(om2Cfg().ok&&!document.hidden&&Date.now()>=OM2.qNext)om2Quota()},1000)}
 /* foto acuan: Cloudflare mewajibkan tiap gambar lebih kecil dari 512x512, jadi dikirim foto utuh + potongan dekat untuk detail */
-function om2Refs(n){const s=OM2.photo,one=(y0,y1)=>{const sy=Math.round(s.height*y0),sh=Math.max(1,Math.round(s.height*(y1-y0))),k=Math.min(1,511/Math.max(s.width,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.floor(s.width*k));c.height=Math.max(1,Math.floor(sh*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,sy,s.width,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.92).split(',')[1]};
- return[one(0,1),one(.15,.62),one(.45,1)].slice(0,n)}
+function om2Refs(n,a){const s=OM2.photo,one=(y0,y1)=>{const sy=Math.round(s.height*y0),sh=Math.max(1,Math.round(s.height*(y1-y0))),k=Math.min(1,511/Math.max(s.width,sh)),c=document.createElement('canvas');c.width=Math.max(1,Math.floor(s.width*k));c.height=Math.max(1,Math.floor(sh*k));const g=c.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(s,0,sy,s.width,sh,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.92).split(',')[1]};
+ const A=[one(0,1),one(.15,.62),one(.45,1)];return(a>=2?[A[0],A[2]]:A).slice(0,n)}
 /* periksa hasil AI. null = tidak bisa diperiksa */
 async function om2Check(cv,names){
  if(!(window.parent&&parent.osAiVision))return null;
@@ -3334,7 +3335,16 @@ async function om2Check(cv,names){
   if(typeof r.person!=='boolean')return null;
   const L=a=>(Array.isArray(a)?a:[]).map(String).filter(Boolean);return{person:r.person,missing:L(r.missing),extra:L(r.extra)}
  }catch(e){return null}}
+/* 29 Nov 2026: COBA ULANG OTOMATIS. Gagal yang sifatnya acak/sementara (filter keamanan Cloudflare "output flagged", hasil masih ada orangnya, jaringan putus, server sibuk) diulang sendiri tanpa tekan Buat gambar lagi: klein-4b maks 6 percobaan, klein-9b maks 2 (boros neuron). Mulai percobaan ke-3 foto acuan diganti (tanpa potongan wajah) supaya kombinasi yang ditolak tidak diulang terus. Jatah habis / token ditolak / belum diatur TIDAK diulang. om2Ai1 = satu percobaan; menandai OM2.aiRt=1 kalau layak diulang. */
 async function om2Ai0(auto,mdl){
+ const tk=OM2.tk;if(OM2.aiLoop===tk||OM2.aiBusy||OM2.kWait)return;OM2.aiLoop=tk;
+ try{const mx=(mdl||om2Model())==='klein-9b'?2:6;let r;
+  for(let a=0;a<mx;a++){OM2.aiTry=a;OM2.aiRt=0;r=await om2Ai1(auto,mdl);
+   if(r!==false||!OM2.aiRt||tk!==OM2.tk)return r;
+   if(a<mx-1){om2AiSay('Gagal sementara, mengulang otomatis ('+(a+2)+'/'+mx+')…');await new Promise(z=>setTimeout(z,a?2500:800));if(tk!==OM2.tk)return r}}
+  const e=$('om2as');if(e)e.textContent=e.textContent.replace(/[.\s]*$/,'')+'. Sudah dicoba otomatis '+mx+' kali. Tekan Buat gambar untuk mencoba lagi.';return r}
+ finally{if(OM2.aiLoop===tk){OM2.aiLoop=0;OM2.aiTry=0;if(tk===OM2.tk)om2Prev()}}}
+async function om2Ai1(auto,mdl){
  if(OM2.aiBusy)return;
  if(OM2.kWait)return;
  if(!om2Cfg().ok&&om2KCl()){OM2.kWait=1;om2AiSay('Mengambil API key dari akun Gmail…');try{await om2KSync(1)}catch(e){}finally{OM2.kWait=0}}
@@ -3347,11 +3357,13 @@ async function om2Ai0(auto,mdl){
   const semua=om2Cfg().n>1?' di semua API key':'';
   if(!q&&om2Cfg().out){om2AiSay('Jatah gratis hari ini habis'+semua+'. Otomatis bisa dipakai lagi setelah reset 07.00 WIB.');return false}
   if(q&&q.remaining<om2Cost(m).n){om2AiSay('Sisa jatah hari ini tidak cukup untuk '+m+semua+'. '+(m==='klein-9b'?'Pilih klein-4b (lebih hemat) atau tunggu reset.':'Tunggu reset.'));return false}
-  let r;const refs=om2Refs(OM2_MODEL[m].img);
+  let r,fl=OM2.aiTry||0;const refs=om2Refs(OM2_MODEL[m].img,fl);
   for(let t=0;;t++){const c=om2Cfg();if(c.out)throw new Error('Jatah gratis habis'+semua+'. Otomatis bisa dipakai lagi setelah reset 07.00 WIB.');
-   om2AiSay('Membuat gambar item di Cloudflare ('+m+(c.n>1?', API key '+c.no:'')+')… biasanya di bawah 1 menit');
+   om2AiSay('Membuat gambar item di Cloudflare ('+m+(c.n>1?', API key '+c.no:'')+')'+(fl?', percobaan ke-'+(fl+1)+' (mengulang otomatis)':'')+'… biasanya di bawah 1 menit');
    try{r=await om2Image(m,om2CfText(),refs,c);om2Ls('os_cf_cur',c.id);break}
    catch(e){if(!live())return;
+    /* gagal sementara (filter acak, server sibuk, jaringan) ditandai supaya om2Ai0 mengulang otomatis */
+    if(e.cf==='flag'||e.cf==='tmp'||(e.cf==='net'&&fl<1))OM2.aiRt=1;
     if((e.cf==='quota'||e.cf==='auth')&&t<OM2_MAXK){const why=e.cf==='auth'?'ditolak':'habis';om2Mark(c,why);OM2.kst[c.id]=e.cf==='auth'?'token ditolak':'jatah habis';om2KStat();const n=om2Cfg();
      if(!n.out&&n.id!==c.id){om2Ls('os_cf_cur',n.id);OM2.q=null;om2AiSay('API key '+c.no+' '+(why==='habis'?'jatahnya habis':'ditolak')+', pindah ke API key '+n.no+'…');continue}
      if(n.n>1)throw new Error((why==='habis'?'Jatah gratis habis':'Token ditolak')+' dan tidak ada API key lain yang masih bisa dipakai. Reset 07.00 WIB.')}
@@ -3362,7 +3374,7 @@ async function om2Ai0(auto,mdl){
   if(!live())return;
   const biaya=nr>0?' Pemakaian gambar ini: '+om2Num(nr)+' neuron.':'';
   om2AiSay('Memeriksa hasil…');const ck=await om2Check(cv,OM2.items.map(it=>String(it.name||'Item')));if(!live())return;
-  if(ck&&ck.person){om2AiSay('Hasil masih berisi orang, jadi tidak dipasang.'+biaya+' Tekan Buat gambar untuk coba lagi.');return false}
+  if(ck&&ck.person){OM2.aiRt=1;om2AiSay('Hasil masih berisi orang, jadi tidak dipasang.'+biaya);return false}
   OM2.aiBusy=0;om2SetFlat(om2Flat(cv));
   const w=ck?[ck.missing.length?'kurang: '+ck.missing.join(', '):'',ck.extra.length?'ada tambahan: '+ck.extra.join(', '):''].filter(Boolean).join('; '):'';
   om2AiSay((!ck?'Gambar item dibuat, tapi belum bisa diperiksa. Cek pratinjau sebelum disimpan.':w?'Perlu dicek ('+w+').':'Gambar outfit selesai ✓')+biaya);return true
