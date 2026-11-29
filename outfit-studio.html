@@ -344,7 +344,7 @@ const TABS={insp:[['ip','Item & Prompt'],['tx','Teks gambar']],rek:[['ip','Item 
 function itemsSec(){return itemsSec0()+inspLink()}
 function itemsSec0(){const d=S.d,n=d.items.length;return `<div><div class="lh"><div class="lb">Item outfit</div><span class="mu">${n} item</span></div><div class="chips">${d.items.map((x,i)=>`<span class="chip sel">${esc(x)}<button type="button" data-a="rm" data-i="${i}" aria-label="Hapus ${esc(x)}">${ic('x',13)}</button></span>`).join('')}</div>
 <div class="add"><input class="inp" id="ni" maxlength="30" placeholder="Tambah item, mis. gelang" enterkeyhint="done"><button type="button" class="btn sm fit" data-a="add">Tambah</button></div></div>`}
-function promptCard(){const d=S.d,r=d.type==='rek',min=r?2:1,n=d.items.length,ok=n>=min;return `<div class="card" id="pcard" style="margin-top:18px"><div class="lb">Prompt untuk Gemini</div>${ok?`<div class="live"><i></i>Otomatis ikut berubah saat ${r?'item atau tema':'item'} diubah</div><p class="pr">${esc(pmt(d))}</p>`:`<p class="pr" style="color:var(--muted)">Tambah minimal ${min} item supaya prompt bisa dibuat.</p>`}<button type="button" class="btn" style="width:100%;flex:none" data-a="copy" ${ok?'':'disabled'}>${ic('copy',16)}Salin prompt</button><p class="hint">${r?'Boleh ditempel bersama foto referensi. Lalu tambahkan hasil dari Gemini di bagian bawah.':'Tempel di Gemini bersama foto asli yang sama. Hasilnya ditambahkan lewat sisi kiri pratinjau di atas, foto asli lewat sisi kanan. Kalau fotonya lebar, seret foto di pratinjau untuk menggeser posisinya.'}</p></div>`+aiCard()}
+function promptCard(){const d=S.d,r=d.type==='rek',min=r?2:0,n=d.items.length,ok=n>=min;return `<div class="card" id="pcard" style="margin-top:18px"><div class="lb">Prompt untuk Gemini</div>${ok?`<div class="live"><i></i>${r?'Otomatis ikut berubah saat item atau tema diubah':'Hapus manusia, sisakan outfit saja'}</div><p class="pr">${esc(pmt(d))}</p>`:`<p class="pr" style="color:var(--muted)">Tambah minimal ${min} item supaya prompt bisa dibuat.</p>`}<button type="button" class="btn" style="width:100%;flex:none" data-a="copy" ${ok?'':'disabled'}>${ic('copy',16)}Salin prompt</button><p class="hint">${r?'Boleh ditempel bersama foto referensi. Lalu tambahkan hasil dari Gemini di bagian bawah.':'Tempel di Gemini bersama foto asli yang sama. Hasilnya ditambahkan lewat sisi kiri pratinjau di atas, foto asli lewat sisi kanan. Kalau fotonya lebar, seret foto di pratinjau untuk menggeser posisinya.'}</p></div>`+aiCard()}
 function tabIP(){const d=S.d,r=d.type==='rek';return itemsSec()+(r?`<div class="sec"><div class="lb">Item besar di tengah <small>(opsional)</small></div><div class="chips">${['Tidak ada',...d.items].map((n,i)=>`<button type="button" class="chip${d.mid===i-1?' sel':''}" data-a="mid" data-i="${i-1}">${esc(n)}</button>`).join('')}</div></div>
 <div class="sec"><div class="lb">Tema warna <small>(opsional)</small></div><input class="inp" data-k="tema" value="${esc(d.tema)}" placeholder="mis. coklat earth tone, hitam"></div>`:'')+promptCard()+(r?`<div class="sec"><div class="lb">Hasil dari Gemini</div>${dz('gem','Unggah hasil Gemini','Gambar item tanpa tulisan')}</div>`:'')}
 function tabTX(){const d=S.d;if(d.type==='rek')return `<div class="f2" style="margin-top:0"><label>Judul baris 1<input class="inp" data-k="t1" value="${esc(d.t1)}"></label><label>Judul baris 2<input class="inp" data-k="t2" value="${esc(d.t2)}"></label></div>
@@ -370,7 +370,7 @@ function render(top){const d=S.d;let h,ft='';
  else if(S.v==='album'){$('bt').textContent=alb().name;h=album()}
  else if(S.v==='batch'&&S.bj){$('bt').textContent='Cari item banyak album';h=batch();ft=bft()}
  else{$('bt').textContent=d.type==='rek'?'Rekomendasi':'Inspirasi'+(d.nomor?' · '+d.nomor:'');savePref();h=sB();
-  const msg=S.step===0?(d.items.length<(d.type==='rek'?2:1)?'Tambah minimal '+(d.type==='rek'?2:1)+' item untuk lanjut':(d.type==='rek'&&!d.gem)?'Unggah hasil Gemini untuk lanjut':''):'';
+  const msg=S.step===0?(d.items.length<(d.type==='rek'?2:0)?'Tambah minimal '+(d.type==='rek'?2:1)+' item untuk lanjut':(d.type==='rek'&&!d.gem)?'Unggah hasil Gemini untuk lanjut':''):'';
   ft=S.step<1?`${msg?`<p class="hint">${msg}</p>`:''}${S.step?'<button type="button" class="btn ghost" data-a="prev">Kembali</button>':''}<button type="button" class="btn" data-a="next" ${msg?'disabled':''}>Lanjut</button>`
    :`<button type="button" class="btn ghost" data-a="dl">${ic('dl',16)}Unduh</button><button type="button" class="btn" data-a="save">${S.saved?ic('check',16)+'Tersimpan':ic('album',16)+'Simpan ke album'}</button>`}
  $('tools').hidden=S.v!=='make';ctBadge();$('bd').innerHTML=h;$('ft').innerHTML=ft;$('ft').hidden=!ft;if(S.rs!=null&&(S.v==='home'||S.v==='album'))$('bd').scrollTop=S.rs;else if(top)$('bd').scrollTop=0;mountPv()}
@@ -639,7 +639,7 @@ $('dl').onclick=async()=>{if(!img){$('hint').textContent='Unggah gambar dari Gem
  try{const b=await new Promise(r=>cv.toBlob(r,'image/png'));const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='rekomendasi-outfit.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),8000);$('hint').textContent='Kalau tidak terunduh, tekan lama gambar lalu simpan.'}catch(e){$('hint').textContent='Gagal mengunduh. Tekan lama gambar lalu simpan.'}};
 
 return{gen,render,setData:v=>{data=v},setImg:c=>{img=c;off={};poff={};seg=null;zo=[]}}})();
-const OIP=l=>{const n=l.length,s=n>1?'s':'';return 'Extract ONLY '+(n>1?'these '+n+' items':'this item')+' worn by the person in this photo: '+l.map(x=>'"'+x+'"').join(', ')+'. The final image must contain exactly '+n+' product'+s+(n>1?', one for each listed item':'')+', and nothing else: no extra items, no duplicates, no back view, and no hijab/scarf, bag, shoes or accessories unless they are in the list. Show each item as its own separate clean e-commerce ghost-mannequin product shot, front view, complete and not cropped, similar in scale. Keep the items fully separated: leave a clear empty white gap between them; they must not touch, overlap, tuck into each other or look worn together as one outfit (for example, a top placed above a bottom with wide white space between them, never joined at the waist). Pure white (#FFFFFF) background. Remove the person completely: no face, no head, no hands, no arms, no legs, no mannequin, no background objects, no text. Keep fabric, color, texture, pleats and details exactly as in the photo.'};
+const OIP=()=>'Using the attached photo, remove the person completely and keep ONLY the outfit that the person is wearing. Show the whole outfit as ONE clean e-commerce catalog image, as if worn by an invisible mannequin: the top above and the bottom below, joined together exactly the way they were worn, front view, complete and not cropped, centered. Portrait 3:4, pure white (#FFFFFF) background, the outfit large and filling the frame with only a small margin. Keep exactly the same colors, fabric, texture, pleats, pattern, prints, buttons, collar, sleeves, cut and length as in the photo; do not redesign anything. Do NOT show any person or body part: no face, head, hair, hands, arms, legs, feet, no model, no mannequin, no hanger, no background objects. Do not add any text, captions, labels, prices, numbers or watermarks (keep only prints that are really on the clothes).';
 const pmt=d=>{if(d.type==='rek'){syncRI();RI.gen();return d.prompt||''}return OIP(d.items)};
 const tile=p=>`<div class="tl">${p.u?`<img src="${p.u}" alt="">`:''}</div>`;
 function syncRI(){const d=S.d;RI.setData(d.items.map((n,i)=>({name:n,price:d.prices[i]||'',code:''})))}
@@ -851,7 +851,7 @@ async function bStart(){const ids=S.selSet?[...S.selSet]:[];if(!ids.length){toas
  const jobs=S.albums.filter(a=>ids.includes(a.id)).map(a=>({aid:a.id,name:a.name,no:bDig(a.name),st:'wait',msg:'',items:[]}));
  S.bj={jobs,urls:[],running:false,started:false,stop:false,prepped:false};S.selOn=false;S.selSet=null;go('batch');setTimeout(bRun,60)}
 async function copyTxt(s){let ok=true;try{await navigator.clipboard.writeText(s)}catch(e){try{const t=document.createElement('textarea');t.value=s;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}catch(e2){ok=false}}toast(ok?'Prompt tersalin':'Gagal menyalin')}
-function aiCard(){const d=S.d;if(!d||d.type==='rek'||!d.items.length)return '';return `<div class="card" style="margin-top:14px"><div class="lb">Buat otomatis (AI gratis)</div><input class="inp" id="pkey" type="password" autocomplete="off" placeholder="Tempel kunci dari enter.pollinations.ai" value="${esc(pk())}" oninput="try{localStorage.setItem('pb_poll_key',this.value.trim())}catch(e){}"><button type="button" class="btn" style="width:100%;flex:none;margin-top:10px" data-a="aigen">Buat item otomatis</button><p class="hint" id="aist" style="text-align:left">Foto asli harus sudah ditambahkan (sisi kanan pratinjau).</p></div>`}
+function aiCard(){const d=S.d;if(!d||d.type==='rek')return '';return `<div class="card" style="margin-top:14px"><div class="lb">Buat otomatis (AI gratis)</div><input class="inp" id="pkey" type="password" autocomplete="off" placeholder="Tempel kunci dari enter.pollinations.ai" value="${esc(pk())}" oninput="try{localStorage.setItem('pb_poll_key',this.value.trim())}catch(e){}"><button type="button" class="btn" style="width:100%;flex:none;margin-top:10px" data-a="aigen">Buat item otomatis</button><p class="hint" id="aist" style="text-align:left">Foto asli harus sudah ditambahkan (sisi kanan pratinjau).</p></div>`}
 function pk(){try{return localStorage.getItem('pb_poll_key')||''}catch(e){return ''}}
 const ACT2={
  async aigen(el,e,d){
@@ -2977,7 +2977,7 @@ render();loadView();
    Catatan: modul ini di skrip utama, jadi TIDAK boleh memakai fungsi ln* (hanya ada di dalam modul kolase). */
 const OM2={on:0,tk:0,gtk:0,pid:'',no:'',akun:'',tc:'',auto:'#8aa0c0',photo:null,items:[],flat:null,busy:0,tm:0,aiBusy:0,pm:'',pEdit:0,q:null,qErr:'',qBusy:0,qTm:0,qNext:0,made:[],kst:{}};
 /* 29 Nov 2026: ATUR TAMPILAN INSPIRASI OTOMATIS. OM2.st = pengaturan senada untuk semua kotak nama & harga, nomor, dan gambar item; st.lay = geseran tiap benda (no, ak, fl, p0..p7) dalam piksel kanvas 1080x1350. Tersimpan otomatis ('os_om2_st_v1') dan dipakai lagi di foto berikutnya. */
-const OM2_SK='os_om2_st_v1',om2Def=()=>({ts:100,pw:100,ph:100,rd:100,bc:'',tc:'',ns:100,nc:'',nd:1,fs:100,lay:{}});
+const OM2_SK='os_om2_st_v1',om2Def=()=>({ts:100,pw:100,ph:100,rd:100,bc:'',tc:'',ns:100,nc:'',nd:1,fs:100,fx:0,fy:0,dv:45.4,lay:{}});
 OM2.st=om2Def();try{const j=JSON.parse(localStorage.getItem(OM2_SK)||'null');if(j&&typeof j==='object')OM2.st={...OM2.st,...j,lay:{...(j.lay||{})}}}catch(e){}
 const om2StSave=()=>{try{localStorage.setItem(OM2_SK,JSON.stringify(OM2.st))}catch(e){}};
 const OM2_KEEP=new Map(); /* gambar item per foto album (5 terakhir, hemat memori HP), selama aplikasi terbuka */
@@ -3012,11 +3012,11 @@ function om2Flat(src){const k=Math.min(1,2000/Math.max(src.width,src.height)),w=
 function om2Rr(x,px,py,w,h,r){r=Math.min(r,w/2,h/2);x.beginPath();x.moveTo(px+r,py);x.arcTo(px+w,py,px+w,py+h,r);x.arcTo(px+w,py+h,px,py+h,r);x.arcTo(px,py+h,px,py,r);x.arcTo(px,py,px+w,py,r);x.closePath()}
 function om2Heart(x,cx,cy,s,col,rot){x.save();x.translate(cx,cy);x.rotate(rot);x.strokeStyle=col;x.lineWidth=Math.max(3,s*.1);x.lineJoin='round';x.beginPath();x.moveTo(0,s*.45);x.bezierCurveTo(-s*.95,-s*.05,-s*.55,-s*.7,0,-s*.25);x.bezierCurveTo(s*.55,-s*.7,s*.95,-s*.05,0,s*.45);x.stroke();x.restore()}
 function om2Fit(x,t,mx,px,wt,F){let f=px;x.font=wt+' '+f+'px '+F;while(x.measureText(t).width>mx&&f>16){f-=2;x.font=wt+' '+f+'px '+F}return f}
-function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=490,pw=W-lw,k0=im?panelScale(im,pw,H):0,dw=im?im.width*k0:0,dh=im?im.height*k0:0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
+function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=Math.round(1080*(OM2.st.dv||45.4)/100),pw=W-lw,k0=im?panelScale(im,pw,H):0,dw=im?im.width*k0:0,dh=im?im.height*k0:0,c=document.createElement('canvas');c.width=Math.round(W*sc);c.height=Math.round(H*sc);
  const x=c.getContext('2d'),P=om2Pal(),F='"Hanken Grotesk",Arial,Helvetica,sans-serif',mx=36,gap=14,Z=OM2.st,t=Z.ts/100,q=Z.ns/100,NC=Z.nc||P.mid,hit=[];x.scale(sc,sc);x.imageSmoothingQuality='high';
  /* lo = geseran benda; on = mulai menggeser; box = catat kotak sentuh (dipakai untuk geser di pratinjau) */
  const lo=k=>Z.lay[k]||[0,0],on=k=>{const o=lo(k);x.save();x.translate(o[0],o[1])},box=(k,a,b,w,h)=>{const o=lo(k);hit.push({k,x:a+o[0],y:b+o[1],w,h})};
- x.fillStyle='#fff';x.fillRect(0,0,lw,H);
+ hit.push({k:'dv',x:lw-24,y:0,w:48,h:H});x.fillStyle='#fff';x.fillRect(0,0,lw,H);
  x.save();x.beginPath();x.rect(lw,0,pw,H);x.clip();x.fillStyle='#ebe7e1';x.fillRect(lw,0,pw,H);if(im){const px=lw-(dw-pw)*.5,py=(H-dh)/2;edgeFill(x,im,lw,pw,H,px,py,dw,dh);x.drawImage(im,px,py,dw,dh)}x.restore();
  x.textAlign='center';x.textBaseline='middle';
  /* ukuran & letak dasar (sama seperti sebelumnya selama pengaturan belum diubah) */
@@ -3026,7 +3026,7 @@ function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=490,pw=W-lw,k0=im?p
  const wMin=Math.min(300,(lw-2*mx-(Math.min(per,n||1)-1)*gap)/Math.min(per,n||1))*Z.pw/100,fN=Math.min(32*t,...L0.map(it=>om2Fit(x,it.name,wMin-22,32*t,'700',F))),fP=Math.min(30*t,...L0.map(it=>it.pr>0?om2Fit(x,om2Rp(it.pr),wMin-22,30*t,'600',F):30*t));
  /* gambar item digambar paling dulu, supaya nomor & kotak yang digeser menimpanya */
  const f=OM2.flat,aw=lw-2*mx,ah=iy1-iy0;
- if(f){const k=Math.min(aw/f.width,ah/f.height)*Z.fs/100,w=f.width*k,g=f.height*k,fx=mx+(aw-w)/2,fy=iy0+(ah-g)/2;x.save();x.beginPath();x.rect(0,0,lw,H);x.clip();on('fl');x.drawImage(f,fx,fy,w,g);x.restore();x.restore();box('fl',fx,fy,w,g)}
+ if(f){const ga=lw-20,gy=ny+nh+14,gh=Math.max(80,iy1+14-gy),k=Math.min(ga/f.width,gh/f.height)*Z.fs/100,w=f.width*k,g=f.height*k,fx=(lw-w)/2+lw*(Z.fx||0)/100,fy=gy+(gh-g)/2+H*(Z.fy||0)/100;x.save();x.beginPath();x.rect(0,0,lw,H);x.clip();on('fl');x.drawImage(f,fx,fy,w,g);x.restore();x.restore();box('fl',fx,fy,w,g)}
  else{x.save();x.lineCap='round';x.setLineDash([18,14]);x.strokeStyle=P.line;x.lineWidth=4;om2Rr(x,mx+10,iy0+10,aw-20,ah-20,32);x.stroke();x.restore();x.fillStyle=P.dark;x.globalAlpha=.65;
   om2Fit(x,'Gambar item belum ada',aw-60,40,'700',F);x.fillText(OM2.aiBusy?'Gambar item sedang dibuat…':'Gambar item belum ada',lw/2,(iy0+iy1)/2-30);om2Fit(x,'Tekan Buat gambar di bawah',aw-60,30,'600',F);x.fillText(OM2.aiBusy?'tunggu sebentar':'Tekan Buat gambar di bawah',lw/2,(iy0+iy1)/2+30);x.globalAlpha=1}
  /* pil nomor + hiasan */
@@ -3038,41 +3038,28 @@ function om2Paint(sc,pv){const im=OM2.photo,H=1350,W=1080,lw=490,pw=W-lw,k0=im?p
   row.forEach((it,j)=>{const px=x0+j*(w+gap),id='p'+(r*per+j);on(id);x.fillStyle=Z.bc||P.light;om2Rr(x,px,py,w,ph,28*Z.rd/100);x.fill();x.strokeStyle=P.line;x.lineWidth=2;x.stroke();x.fillStyle=Z.tc||P.dark;
    x.font='700 '+fN+'px '+F;x.fillText(it.name,px+w/2,py+ph*(it.pr>0?.34:.5),w-22);if(it.pr>0){x.font='600 '+fP+'px '+F;x.fillText(om2Rp(it.pr),px+w/2,py+ph*.69,w-22)}x.restore();box(id,px,py,w,ph)})}
  if(ak){om2Fit(x,ak,lw*.8-110,34,'700',F);const w=Math.min(lw-2*mx,x.measureText(ak).width+110),px=(lw-w)/2;on('ak');x.fillStyle=P.mid;om2Rr(x,px,hy,w,hh,hh/2);x.fill();x.fillStyle='#fff';x.fillText(ak,lw/2,hy+hh/2+2);x.restore();box('ak',px,hy,w,hh)}
- if(pv){OM2.hit=hit;const s=hit.find(a=>a.k===OM2.sel);if(s){x.save();x.setLineDash([12,9]);x.lineWidth=5;x.strokeStyle='#0a84ff';x.strokeRect(s.x-8,s.y-8,s.w+16,s.h+16);x.restore()}}
+ if(pv){x.save();x.fillStyle='#0a84ff';x.strokeStyle='#fff';x.lineWidth=3;om2Rr(x,lw-8,H/2-80,16,160,8);x.fill();x.stroke();x.restore();OM2.hit=hit;const s=hit.find(a=>a.k===OM2.sel&&a.k!=='dv');if(s){x.save();x.setLineDash([12,9]);x.lineWidth=5;x.strokeStyle='#0a84ff';x.strokeRect(s.x-8,s.y-8,s.w+16,s.h+16);x.restore()}}
  return c}
 const om2Blob=()=>hdPaint(om2Paint);
 const om2Name=()=>'inspirasi-'+(String(OM2.no||'').replace(/[^\w-]+/g,'')||'outfit')+'.jpg';
 const om2Ready=()=>!!OM2.photo&&!OM2.busy&&!!OM2.flat;
 
-/* ===== prompt: satu gambar flat-lay untuk semua item ===== */
+/* ===== prompt (29 Nov 2026): HAPUS MANUSIA, SISAKAN OUTFIT SAJA. Tidak ada lagi daftar item satu per satu ke AI; hasilnya satu outfit utuh seperti saat dipakai. ===== */
 const OM2_EN=[[/hijab|jilbab|pashmina|pasmina|kerudung|khimar|bergo|scarf/i,'hijab/scarf','hij'],[/cardigan|kardigan/i,'cardigan','out'],[/jaket|jacket|bomber/i,'jacket','out'],[/blazer/i,'blazer','out'],[/rompi|vest/i,'vest','out'],[/outer/i,'outer layer (the jacket or cardigan worn open on top)','out'],
  [/gamis|abaya|dress|terusan/i,'long dress','dress'],[/celana|jeans|kulot|cargo|palazzo/i,'trousers','bot'],[/(?:^|[^a-z])rok(?![a-z])|skirt/i,'skirt','bot'],
  [/kemeja/i,'shirt','top'],[/blouse|blus/i,'blouse','top'],[/kaos|t-?shirt/i,'t-shirt','top'],[/sweater|rajut|knit/i,'knit sweater','top'],[/baju|atasan|tunik|tanktop|inner/i,'top (shirt or blouse)','top'],
  [/(?:^|[^a-z])(?:tas|bag)(?![a-z])|tote|selempang|ransel/i,'bag','acc'],[/sepatu|sneaker|heels|loafer/i,'shoes','acc'],[/sandal|selop|slipper/i,'sandals','acc'],[/jam tangan|watch/i,'wristwatch','acc'],[/gelang|kalung|anting|cincin|bros|kacamata|topi|ikat pinggang|belt/i,'accessory','acc']];
 const om2Kind=n=>{for(const[re,en,g]of OM2_EN)if(re.test(n))return{en,g};return{en:'fashion item',g:'acc'}};
-function om2Prompt(){const L=OM2.items.map(it=>{const n=String(it.name||'Item').trim();return{n,...om2Kind(n)}}),of=g=>L.filter(o=>o.g===g),q=l=>l.map(o=>'the '+o.en+' ("'+o.n+'")').join(' and ');
- const out=of('out'),top=of('top'),dr=of('dress'),bot=of('bot'),acc=of('acc'),hij=of('hij'),lay=[];
- if(out.length&&top.length)lay.push('At the top, show '+q(out)+' and '+q(top)+' together as one set: the outer layer worn open over the top, front view, so both are clearly visible.');
- else if(out.length||top.length)lay.push('At the top, show '+q(out.concat(top))+', front view.');
- if(dr.length)lay.push('Show '+q(dr)+' full length and large.');
- if(bot.length)lay.push((out.length||top.length?'Below it, ':'')+'show '+q(bot)+', full length, laid straight and centered, separated from the item above by a small white gap.');
- if(hij.length)lay.push('Show '+q(hij)+' as a standalone folded or draped product, not on a head.');
- if(acc.length)lay.push('Place '+q(acc)+' smaller, beside the clothing, without overlapping it.');
- return 'Using the attached photo, create ONE clean flat-lay catalog image of the outfit the model is wearing.\n\nInclude exactly these '+L.length+' item'+(L.length>1?'s':'')+', each exactly once, and nothing else: '+L.map((o,i)=>(i+1)+') '+o.en+' ("'+o.n+'")').join(', ')+'.\n\nLayout: portrait 3:4, pure white (#FFFFFF) background, items large and filling the frame with only a small margin. '+lay.join(' ')+'\n\nEach item is a realistic front-view product photo (ghost-mannequin or neat flat-lay) with soft even lighting. Keep exactly the same colors, fabric, pattern, prints, buttons, collar, cut and length as in the photo; do not redesign anything.\n\nDo NOT show any person or body part: no face, head, hair, hands, legs, feet, no model, no mannequin, no hanger.'+(hij.length?'':' Do not include the hijab or headscarf.')+' No background objects. Do not add any captions, labels, prices, numbers or watermarks (keep only prints that are really on the clothes).'}
+function om2Prompt(){return OIP()}
 /* prompt untuk FLUX: kalimat positif saja (menyebut "orang/wajah" justru cenderung ikut tergambar) */
-function om2CfPrompt(){const L=OM2.items.map(it=>{const n=String(it.name||'Item').trim();return{n,...om2Kind(n)}}),of=g=>L.filter(o=>o.g===g),q=l=>l.map(o=>'the '+o.en.replace(/ \(.*\)/,'')).join(' and ');
- const out=of('out'),top=of('top'),dr=of('dress'),bot=of('bot'),acc=of('acc'),hij=of('hij'),lay=[];
- if(out.length&&top.length)lay.push('At the top: '+q(out)+' open over '+q(top)+', arranged together as one set.');else if(out.length||top.length)lay.push('At the top: '+q(out.concat(top))+'.');
- if(dr.length)lay.push('Large and full length: '+q(dr)+'.');if(bot.length)lay.push('Below: '+q(bot)+', full length, laid straight, with a white gap above.');
- if(hij.length)lay.push('Folded neatly on its own: '+q(hij)+'.');if(acc.length)lay.push('Small, at the side: '+q(acc)+'.');
- return 'E-commerce flat-lay catalog photograph on a seamless pure white background. It shows only the clothing products taken from the reference photo, empty garments laid flat: '+L.map(o=>o.en.replace(/ \(.*\)/,'')).join(', ')+'. '+lay.join(' ')+' Each product appears once, front view, complete, centered, evenly lit. Exactly the same colors, fabric, pattern, printed graphics, buttons, cut and length as in image 1. The other reference images are close-ups of the same outfit for detail.'}
+function om2CfPrompt(){return 'E-commerce catalog photograph of one complete outfit on a seamless pure white background, taken from the reference photo: only the clothes themselves, shown as if on an invisible mannequin, the top above and the bottom below exactly as they are worn, front view, full length, centered and large, filling the frame with a small margin, evenly lit. Exactly the same colors, fabric, pattern, printed graphics, buttons, cut and length as in image 1. The other reference images are close-ups of the same outfit for detail.'}
 const om2CfText=()=>OM2.pEdit&&OM2.pm.trim()?OM2.pm.trim():om2CfPrompt();
-function om2PFill(){const e=$('om2p');if(e&&!OM2.pEdit&&document.activeElement!==e)e.value=OM2.items.length?om2CfPrompt():''}
+function om2PFill(){const e=$('om2p');if(e&&!OM2.pEdit&&document.activeElement!==e)e.value=om2CfPrompt()}
 function om2AiSay(m){const e=$('om2as');if(e)e.textContent=m}
 function om2AiBtn(){const o=$('om2');if(!o)return;const b=o.querySelector('[data-o="ai"]');if(b)b.disabled=!!OM2.aiBusy;const d=o.querySelector('[data-o="delflat"]');if(d)d.style.display=OM2.flat?'':'none'}
 function om2SetFlat(c){OM2.flat=c;if(OM2.pid){OM2_KEEP.delete(OM2.pid);if(c){OM2_KEEP.set(OM2.pid,c);if(OM2_KEEP.size>5)OM2_KEEP.delete(OM2_KEEP.keys().next().value)}}om2AiBtn();om2Prev()}
 const om2PhotoBlob=max=>new Promise((ok,no)=>{const s=OM2.photo,k=Math.min(1,max/Math.max(s.width,s.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(s.width*k));c.height=Math.max(1,Math.round(s.height*k));c.getContext('2d').drawImage(s,0,0,c.width,c.height);c.toBlob(b=>b?ok(b):no(new Error('foto gagal disiapkan')),'image/jpeg',.92)});
-const om2Cek=()=>{if(!OM2.photo){toast('Foto belum siap');return false}if(!OM2.items.length){toast('Belum ada item. Cari ulang atau tekan Tambah item.');return false}return true};
+const om2Cek=()=>{if(!OM2.photo){toast('Foto belum siap');return false}return true};
 const om2FotoNm=()=>'foto-'+(String(OM2.no||'').replace(/[^\w-]+/g,'')||'outfit')+'.jpg';
 /* jalur gratis: foto + prompt dibagikan ke aplikasi Gemini */
 async function om2Share(){if(!om2Cek())return;const txt=om2Prompt(),name=om2FotoNm();
@@ -3262,7 +3249,7 @@ async function om2Check(cv,names){
  if(!(window.parent&&parent.osAiVision))return null;
  try{
   const k=Math.min(1,768/Math.max(cv.width,cv.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(cv.width*k));c.height=Math.max(1,Math.round(cv.height*k));c.getContext('2d').drawImage(cv,0,0,c.width,c.height);
-  const ask='Gambar ini seharusnya foto produk flat-lay di latar putih TANPA orang, berisi item: '+names.join(', ')+'. Isi: "person" = true jika terlihat orang, kepala, wajah, tangan, kaki, atau manekin; "missing" = daftar item di atas yang tidak terlihat; "extra" = daftar barang lain yang tidak diminta. Format: {"person":false,"missing":[],"extra":[]}';
+  const ask='Gambar ini seharusnya foto produk pakaian di latar putih TANPA orang. Isi: "person" = true jika terlihat orang, kepala, wajah, tangan, kaki, atau manekin. Format: {"person":false}';
   const r=om2Json(await om2To(parent.osAiVision([{text:ask},{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu pemeriksa hasil gambar produk fashion. Balas HANYA satu objek JSON, tanpa teks lain.',300),30000));
   if(typeof r.person!=='boolean')return null;
   const L=a=>(Array.isArray(a)?a:[]).map(String).filter(Boolean);return{person:r.person,missing:L(r.missing),extra:L(r.extra)}
@@ -3298,7 +3285,7 @@ async function om2Ai(auto){
   if(ck&&ck.person){om2AiSay('Hasil masih berisi orang, jadi tidak dipasang.'+biaya+' Tekan Buat gambar untuk coba lagi.');return}
   OM2.aiBusy=0;om2SetFlat(om2Flat(cv));
   const w=ck?[ck.missing.length?'kurang: '+ck.missing.join(', '):'',ck.extra.length?'ada tambahan: '+ck.extra.join(', '):''].filter(Boolean).join('; '):'';
-  om2AiSay((!ck?'Gambar item dibuat, tapi belum bisa diperiksa. Cek pratinjau sebelum disimpan.':w?'Perlu dicek ('+w+').':'Gambar item selesai ✓')+biaya)
+  om2AiSay((!ck?'Gambar item dibuat, tapi belum bisa diperiksa. Cek pratinjau sebelum disimpan.':w?'Perlu dicek ('+w+').':'Gambar outfit selesai ✓')+biaya)
  }catch(x){if(live())om2AiSay('Gagal: '+(x&&x.message?x.message:x))}
  finally{if(live()){OM2.aiBusy=0;om2AiBtn();om2Prev()}if(tk===OM2.tk)om2Quota()}}
 
@@ -3311,7 +3298,7 @@ const om2Sl=(k,l,a,b)=>`<label class="o2sl">${l}<output></output><input type="ra
 const om2CtlHtml=()=>`<div class="card" style="margin-top:4px"><div class="lb">Atur tampilan (semua kotak sekaligus, senada)</div><p class="hint" style="text-align:left;margin:4px 0 0">Tahan lalu seret nomor, kotak nama &amp; harga, gambar item, atau akun langsung di pratinjau. Ketuk untuk memilih. Posisi dan pengaturan tersimpan otomatis dan dipakai lagi di foto berikutnya.</p>
 <div class="lb" style="margin-top:12px">Nama &amp; harga</div>${om2Sl('ts','Ukuran teks',60,140)}${om2Sl('pw','Lebar kotak',60,115)}${om2Sl('ph','Tinggi kotak',70,150)}${om2Sl('rd','Kebulatan sudut',0,160)}${om2Co('bc','Warna kotak')}${om2Co('tc','Warna teks')}
 <div class="lb" style="margin-top:14px">Nomor</div>${om2Sl('ns','Ukuran nomor',60,170)}${om2Co('nc','Warna nomor')}<label class="o2sr"><span>Hiasan hati &amp; garis</span><input type="checkbox" data-ok="st" data-sk="nd"></label>
-<div class="lb" style="margin-top:14px">Gambar item</div>${om2Sl('fs','Ukuran gambar',50,130)}
+<div class="lb" style="margin-top:14px">Gambar outfit (hasil AI)</div>${om2Sl('fs','Ukuran gambar',40,160)}${om2Sl('fx','Geser kiri / kanan',-40,40)}${om2Sl('fy','Geser atas / bawah',-40,40)}<div class="lb" style="margin-top:14px">Pembatas tengah</div>${om2Sl('dv','Lebar sisi kiri',28,65)}
 <div class="or"><button type="button" class="btn ghost sm" data-o="rpos">Reset posisi</button><button type="button" class="btn ghost sm" data-o="rst">Reset tampilan</button></div></div>`;
 function om2CtlFill(){const o=$('om2');if(!o)return;const Z=OM2.st,P=om2Pal();o.querySelectorAll('[data-ok="st"]').forEach(e=>{if(document.activeElement===e)return;const k=e.dataset.sk,v=Z[k];if(e.type==='checkbox')e.checked=!!v;else if(e.type==='color')e.value=v||(k==='bc'?P.light:k==='tc'?P.dark:P.mid);else{e.value=v;const l=e.parentNode.querySelector('output');if(l)l.textContent=v+'%'}})}
 function om2Drag(g){if(!g)return;let d=null,tm=0;
@@ -3319,12 +3306,12 @@ function om2Drag(g){if(!g)return;let d=null,tm=0;
  pick=(a,b)=>{const h=OM2.hit||[];for(let i=h.length-1;i>=0;i--){const z=h[i];if(a>=z.x&&a<=z.x+z.w&&b>=z.y&&b<=z.y+z.h)return z.k}return''},
  sel=k=>{OM2.sel=k;om2Prev()},stop=()=>{clearTimeout(tm);if(d&&d.on)om2StSave();d=null};
  g.addEventListener('pointerdown',e=>{if(d||e.button>0)return;const[a,b]=pt(e),k=pick(a,b);if(!k){if(OM2.sel){OM2.sel='';om2Prev()}return}
-  const o=OM2.st.lay[k]||[0,0];d={k,a,b,o:[o[0],o[1]],id:e.pointerId,cx:e.clientX,cy:e.clientY,on:0};
+  const o=OM2.st.lay[k]||[0,0];d={k,a,b,dv:OM2.st.dv||45.4,o:[o[0],o[1]],id:e.pointerId,cx:e.clientX,cy:e.clientY,on:0};
   const go=()=>{if(!d)return;d.on=1;try{g.setPointerCapture(d.id)}catch(x){}if(navigator.vibrate)navigator.vibrate(12);sel(k)};
   if(e.pointerType==='mouse'){e.preventDefault();go()}else tm=setTimeout(go,230)});
  g.addEventListener('pointermove',e=>{if(!d||e.pointerId!==d.id)return;
   if(!d.on){if(Math.hypot(e.clientX-d.cx,e.clientY-d.cy)>9){clearTimeout(tm);d=null}return}
-  const[a,b]=pt(e),M=1400;OM2.st.lay[d.k]=[Math.max(-M,Math.min(M,Math.round(d.o[0]+a-d.a))),Math.max(-M,Math.min(M,Math.round(d.o[1]+b-d.b)))];
+  const[a,b]=pt(e),M=1400;if(d.k==='dv'){OM2.st.dv=Math.max(28,Math.min(65,Math.round((d.dv+(a-d.a)/10.8)*10)/10));om2CtlFill();if(!OM2.rf)OM2.rf=requestAnimationFrame(()=>{OM2.rf=0;om2Prev()});return}OM2.st.lay[d.k]=[Math.max(-M,Math.min(M,Math.round(d.o[0]+a-d.a))),Math.max(-M,Math.min(M,Math.round(d.o[1]+b-d.b)))];
   if(!OM2.rf)OM2.rf=requestAnimationFrame(()=>{OM2.rf=0;om2Prev()})});
  g.addEventListener('pointerup',e=>{if(!d||e.pointerId!==d.id)return;const tap=!d.on,k=d.k;stop();if(tap)sel(k)});
  g.addEventListener('pointercancel',e=>{if(d&&e.pointerId===d.id)stop()});
@@ -3424,7 +3411,7 @@ function om2Click(e){const b=e.target.closest('[data-o]');if(!b)return;const k=b
  else if(k==='add'){if(OM2.items.length>=8)return toast('Maksimal 8 item');OM2.items.push({name:'Item',pr:0,rk:2});om2List();om2PFill();om2Prev()}
  else if(k==='del'){OM2.items.splice(i,1);om2List();om2PFill();om2Prev()}
  else if(k==='stclr'){OM2.st[b.dataset.sk]='';om2StSave();om2CtlFill();om2Prev()}
- else if(k==='rpos'){OM2.st.lay={};OM2.sel='';om2StSave();om2Prev()}
+ else if(k==='rpos'){OM2.st.lay={};OM2.st.fx=0;OM2.st.fy=0;OM2.st.dv=45.4;OM2.sel='';om2StSave();om2CtlFill();om2Prev()}
  else if(k==='rst'){OM2.st={...om2Def(),lay:OM2.st.lay};om2StSave();om2CtlFill();om2Prev()}
  else if(k==='dl'){if(!siap())return;busyDl(b,async say=>{try{const bl=await om2Blob();say('Mengunduh…');const r=await dlBlob(bl,om2Name());if(r==='dl')toast('Gambar diunduh');return r!=='abort'}catch(x){toast('Unduh gagal. Coba lagi.');return false}})}
  else if(k==='save'){if(siap())sheetSave()}}
