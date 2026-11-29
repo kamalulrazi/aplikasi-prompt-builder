@@ -1122,7 +1122,7 @@ function vbCopyFePrompt(){
 }
 // ── Fashion Editorial DURASI 10 DETIK (25 Nov 2026) ──────────────────────────
 // 4 bingkai (0–2,5 / 2,5–5 / 5–7,5 / 7,5–10 dtk). Tanpa video pratinjau, tanpa tab Pembukaan/Isi/Penutup:
-// tiap bingkai punya opsi sendiri (Mirror Selfie: 2 opsi per bingkai, Faceless: 1). Teks di bawah ditempel APA ADANYA dari user.
+// tiap bingkai punya opsi sendiri (Mirror Selfie: 3 opsi per bingkai + Set 4 khusus tombol Satu Set, Faceless: 1). Teks di bawah ditempel APA ADANYA dari user.
 // Mau tambah opsi baru di sebuah bingkai: tambah satu {k,s,l,text} di daftar o bingkai itu.
 // s = id set. Opsi dengan s sama di 4 bingkai = satu set utuh; tombol "Satu Set" (vbFe10SetOpen) mengisi 4 bingkai sekaligus.
 // Mau tambah set baru: beri s baru (mis. '3') ke 1 opsi di SETIAP bingkai. Nama opsi (l) boleh sampai 2 baris di bingkai (CSS `.vb-fe-strip4 .vb-fe-fr b`), tapi tiap KATA jangan lebih dari ±9 huruf (bingkai HP 320 px cuma ±62 px lebar).
@@ -1130,6 +1130,12 @@ const VB_FE10_HEAD=[
   'Video rekaman natural biasa, bukan rekaman shooting profesional studio. Bikin dengan natural aja.',
   '',
   'Ini video mirror selfie. Karakter memegang hp di depan wajahnya dan memotret dirinya sendiri di cermin. Wajah karakter selalu tertutup hp dari detik pertama sampai video selesai, wajahnya tidak pernah terlihat sama sekali.'
+].join('\n');
+// Set 4 (duduk) HANYA lewat tombol Satu Set: opsinya bertanda so:1 (set-only), jadi tidak muncul di daftar pilihan per bingkai (vbFe10OpenSheet menyaringnya). Paragraf pembuka beda dari set lain ("Karakter duduk ..." + "Karakter tetap duduk sepanjang video."). Dipakai hanya bila ke-4 bingkai terpilih dari set 4 (lihat vbFe10Head).
+const VB_FE10_SIT_HEAD=[
+  'Video rekaman natural biasa, bukan rekaman shooting profesional studio. Bikin dengan natural aja.',
+  '',
+  'Ini video mirror selfie. Karakter duduk, memegang hp di depan wajahnya dan memotret dirinya sendiri di cermin. Wajah karakter selalu tertutup hp dari detik pertama sampai video selesai, wajahnya tidak pernah terlihat sama sekali. Karakter tetap duduk sepanjang video.'
 ].join('\n');
 const VB_FE10_TAIL=[
   'Kamera: hp yang dipegang karakter, posisinya tetap di depan wajah dan hampir tidak bergerak. Hanya ada sedikit goyangan alami tangan.',
@@ -1139,16 +1145,24 @@ const VB_FE10_TAIL=[
 const VB_FE10_SLOT=[null,
   {t:'Awal',r:'0–2,5 dtk',q:'Bagaimana video dibuka?',o:[
     {k:'a1',s:'1',l:'Rapikan bahu',text:'Detik 0-2,5: satu tangan memegang hp menutupi wajah. Tangan satunya merapikan sesuatu di dekat bahu, lalu turun. Karakter melangkah sedikit mendekat ke cermin, badan miring sedikit.'},
-    {k:'a2',s:'2',l:'Mundur dulu',text:'Detik 0-2,5: Karakter berdiri dekat cermin, satu tangan memegang hp menutupi wajah, tangan satunya turun di samping. Karakter mundur sedikit supaya outfit bagian bawah kelihatan lebih penuh.'}]},
+    {k:'a2',s:'2',l:'Mundur dulu',text:'Detik 0-2,5: Karakter berdiri dekat cermin, satu tangan memegang hp menutupi wajah, tangan satunya turun di samping. Karakter mundur sedikit supaya outfit bagian bawah kelihatan lebih penuh.'},
+    {k:'a3',s:'3',l:'Langkah pelan',text:'Detik 0-2,5: Karakter berdiri tegak di depan cermin, satu tangan memegang hp menutupi wajah, tangan satunya memegang bagian pinggangnya. Karakter melangkah pelan mendekat ke cermin, memperlihatkan atasan.'},
+    {k:'a4',s:'4',so:1,l:'Rapikan lengan',text:'Detik 0-2,5: Karakter duduk menghadap cermin, satu tangan memegang hp menutupi wajah, tangan satunya di pangkuan. Tangan bebas lalu naik pelan merapikan lengan baju.'}]},
   {t:'Tengah 1',r:'2,5–5 dtk',q:'Pose apa di bingkai kedua?',o:[
     {k:'b1',s:'1',l:'Sentuh pinggang',text:'Detik 2,5-5: Karakter berdiri menghadap cermin, tangan bebas menyentuh pinggang atau perut, lalu turun ke samping. Badan sedikit miring sambil memperlihatkan outfit dari depan.'},
-    {k:'b2',s:'2',l:'Kaki terbuka',text:'Detik 2,5-5: Karakter berdiri menghadap cermin dengan kaki sedikit terbuka. Tangan bebas di samping dan badan sedikit miring, memperlihatkan outfit dari atas sampai bawah.'}]},
+    {k:'b2',s:'2',l:'Kaki terbuka',text:'Detik 2,5-5: Karakter berdiri menghadap cermin dengan kaki sedikit terbuka. Tangan bebas di samping dan badan sedikit miring, memperlihatkan outfit dari atas sampai bawah.'},
+    {k:'b3',s:'3',l:'Miring tunduk',text:'Detik 2,5-5: badan miring sedikit ke samping. lalu karakter menunduk melihat outfit, memperlihatkan outfitnya.'},
+    {k:'b4',s:'4',so:1,l:'Sentuh dada',text:'Detik 2,5-5: Tangan bebas naik merapikan bagian di samping kepala, lalu turun menyentuh dada dan bagian leher baju.'}]},
   {t:'Tengah 2',r:'5–7,5 dtk',q:'Pose apa di bingkai ketiga?',o:[
     {k:'c1',s:'1',l:'Bersandar',text:'Detik 5-7,5: Karakter memutar badan ke samping dan bersandar sedikit ke dinding, memperlihatkan outfit dari samping, hp tetap menutupi wajah.'},
-    {k:'c2',s:'2',l:'Melangkah',text:'Detik 5-7,5: Karakter melangkah mendekat ke cermin. Tangan bebas menyentuh pinggang atau outfit bawah.'}]},
+    {k:'c2',s:'2',l:'Melangkah',text:'Detik 5-7,5: Karakter melangkah mendekat ke cermin. Tangan bebas menyentuh pinggang atau outfit bawah.'},
+    {k:'c3',s:'3',l:'Mundur pelan',text:'Detik 5-7,5: Karakter mundur pelan menjauh dari cermin, memperlihatkan outfit dari atas sampai bawah.'},
+    {k:'c4',s:'4',so:1,l:'Rentang tangan',text:'Detik 5-7,5: Tangan bebas direntangkan ke samping memperlihatkan lengan baju, lalu kembali ke dekat dada.'}]},
   {t:'Akhir',r:'7,5–10 dtk',q:'Bagaimana video ditutup?',o:[
     {k:'d1',s:'1',l:'Ayun tangan',text:'Detik 7,5-10: Karakter berbalik menghadap cermin lagi, tangan bebas mengayun pelan lalu turun dan diam.'},
-    {k:'d2',s:'2',l:'Dekati cermin',text:'Detik 7,5-10: Tangan bebas menyentuh ujung bawah outfit dan pinggang outfit. Badan sedikit miring memperlihatkan potongan outfit dan Karakter mendekat ke cermin dan kedua tangan memegang hp dekat wajah. Wajah tetap tertutup hp sampai video berakhir.'}]}
+    {k:'d2',s:'2',l:'Dekati cermin',text:'Detik 7,5-10: Tangan bebas menyentuh ujung bawah outfit dan pinggang outfit. Badan sedikit miring memperlihatkan potongan outfit dan Karakter mendekat ke cermin dan kedua tangan memegang hp dekat wajah. Wajah tetap tertutup hp sampai video berakhir.'},
+    {k:'d3',s:'3',l:'Full badan',text:'Detik 7,5-10: Karakter mundur lagi sampai seluruh badan terlihat dari kepala sampai kaki. Badan sedikit miring dan bergerak pelan supaya kain outfitnya jatuh natural.'},
+    {k:'d4',s:'4',so:1,l:'Sentuh perut',text:'Detik 7,5-10: Tangan bebas menyentuh lengan dan perut secara bergantian. Badan sedikit miring, bergerak pelan sambil memperlihatkan outfit.'}]}
 ];
 // ── Versi FACELESS (26 Nov 2026) ──────────────────────────────────────────────
 // Dua versi di durasi 10 detik: 'mirror' (HEAD/TAIL/SLOT di atas, tidak diubah) dan 'faceless' (di bawah, teks dari user ditempel APA ADANYA).
@@ -1175,7 +1189,12 @@ const VB_FE10_FL_SLOT=[null,
 ];
 let VB_FE10_VER='mirror'; // 'mirror' | 'faceless'
 function vbFe10Slot(){return VB_FE10_VER==='faceless'?VB_FE10_FL_SLOT:VB_FE10_SLOT;}
-function vbFe10Head(){return VB_FE10_VER==='faceless'?VB_FE10_FL_HEAD:VB_FE10_HEAD;}
+function vbFe10Head(){
+  if(VB_FE10_VER==='faceless')return VB_FE10_FL_HEAD;
+  // semua 4 bingkai dari set 4 (duduk) -> paragraf pembuka versi duduk
+  let sit=[1,2,3,4].every(function(n){let o=VB_FE10_SEL[n]?vbFe10Opt(n,VB_FE10_SEL[n]):null;return !!o&&o.s==='4';});
+  return sit?VB_FE10_SIT_HEAD:VB_FE10_HEAD;
+}
 function vbFe10Tail(){return VB_FE10_VER==='faceless'?VB_FE10_FL_TAIL:VB_FE10_TAIL;}
 // ── Satu Set (Nov 2026): isi 4 bingkai sekaligus dengan 1 set opsi, berlaku di kedua versi ──
 function vbFe10SetIds(){
@@ -1282,7 +1301,7 @@ function vbFe10OpenSheet(n){
   let t=vbFe10Slot()[n],bk=document.getElementById('vb-fe-bk'),sh=document.getElementById('vb-fe-sheet');
   VB_FE_SHEET_N=n;VB_FE_SHEET_OPENER=document.getElementById('vb-fe10-fr-'+n);VB_FE_EDIT=null;VB_FE_NAMING=null;VB_FE_HOOKED=false;
   sh.setAttribute('aria-label',t.q);
-  sh.innerHTML='<h3>'+t.t+' · '+t.r+'</h3>'+t.o.map(function(o){
+  sh.innerHTML='<h3>'+t.t+' · '+t.r+'</h3>'+t.o.filter(function(o){return !o.so;}).map(function(o){
     return '<button type="button" class="vb-fe-row" aria-pressed="'+(VB_FE10_SEL[n]===o.k)+'" onclick="vbFe10Pick('+n+',\''+o.k+'\')"><span class="vb-fe-rd"></span>'+o.l+'</button>';
   }).join('');
   bk.hidden=sh.hidden=false;
