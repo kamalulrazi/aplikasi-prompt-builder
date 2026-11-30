@@ -4157,6 +4157,34 @@ const st={up:[],busy:false,stop:false,idx:null,names:{},seq:0},$m=id=>document.g
 const to=(p,ms)=>{let t;return Promise.race([p,new Promise((_,no)=>{t=setTimeout(()=>no(new Error('timeout')),ms)})]).finally(()=>clearTimeout(t))};
 const pj=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);try{return JSON.parse(m[0])}catch(e){return{}}};
 const tick=()=>new Promise(r=>setTimeout(r));
+/* v18.89 · 30 Nov 2026: FOTO YANG SAMA HARUS SELALU KETEMU. Foto yang sama persis dengan foto di album (mis. album 033) bisa tetap berakhir "tidak ada yang pasti cocok": semua pengecekan lewat AI dengan ambang sangat ketat (album 1 foto wajib keyakinan >= 0.9 di 4 pengecekan berturut-turut), dan jawaban AI yang kosong/terpotong diam-diam dianggap "tidak cocok". Perbaikan: (1) CEK FOTO SAMA TANPA AI: tiap foto album diberi sidik jari gambar 16x16 (dHash, 3 variasi pangkas tepi) yang disimpan di IndexedDB 'os_dup_v1'. Foto upload dibandingkan dengan SEMUA foto di SEMUA album (bukan hanya sampul); jarak <= DUPD berarti foto yang sama (tahan diperkecil, dikompres ulang, tepi sedikit terpotong) dan langsung dicocokkan tanpa AI. (2) Jawaban AI yang kosong/terpotong diulang sekali, lalu jadi pesan "Gagal" + tombol Coba lagi (bukan "tidak cocok"); batas token jawaban 600 -> 1500. (3) Tanpa API key, foto yang sama tetap dikenali. Ambang AI untuk foto yang BEDA tidak diubah (tetap seketat v18.84). */
+const DUPD=16,FPV=1,FPI=[0,.04,.08];let FPC=null;
+const fpPc=w=>{w=w-((w>>>1)&0x55555555);w=(w&0x33333333)+((w>>>2)&0x33333333);return Math.imul((w+(w>>>4))&0x0F0F0F0F,0x01010101)>>>24};
+const fpHd=(a,b)=>{let s=0;for(let i=0;i<8;i++)s+=fpPc(a[i]^b[i]);return s};
+const fpOk=a=>{let s=0;for(let i=0;i<8;i++)s+=fpPc(a[i]);return s>=40&&s<=216};
+function fpOf(bm){const W=bm.width,H=bm.height;if(!FPC){FPC=document.createElement('canvas');FPC.width=136;FPC.height=128}
+ const g=FPC.getContext('2d',{willReadFrequently:true}),h=[];g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+ for(const f of FPI){g.fillStyle='#fff';g.fillRect(0,0,136,128);g.drawImage(bm,W*f,H*f,Math.max(1,W*(1-2*f)),Math.max(1,H*(1-2*f)),0,0,136,128);
+  const d=g.getImageData(0,0,136,128).data,L=new Float32Array(272);
+  for(let y=0;y<128;y++)for(let x=0;x<136;x++){const i=(y*136+x)*4;L[(y>>3)*17+(x>>3)]+=d[i]*.299+d[i+1]*.587+d[i+2]*.114}
+  const w=new Uint32Array(8);for(let y=0;y<16;y++)for(let x=0;x<16;x++)if(L[y*17+x]>L[y*17+x+1]){const k=y*16+x;w[k>>5]|=1<<(k&31)}
+  h.push(Array.from(w))}
+ return{ar:W/H,h}}
+let dxdb=null;const dxd=()=>dxdb||(dxdb=new Promise((ok,no)=>{const r=indexedDB.open('os_dup_v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('h',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{dxdb=null;no(r.error)}}));
+const dxall=()=>dxd().then(d=>new Promise((ok,no)=>{const q=d.transaction('h').objectStore('h').getAll();q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)}));
+const dxput=a=>dxd().then(d=>new Promise((ok,no)=>{const t=d.transaction('h','readwrite'),o=t.objectStore('h');a.forEach(x=>o.put(x));t.oncomplete=()=>ok();t.onabort=()=>no(t.error)}));
+const dxdel=a=>a.length?dxd().then(d=>new Promise((ok,no)=>{const t=d.transaction('h','readwrite'),o=t.objectStore('h');a.forEach(k=>o.delete(k));t.oncomplete=()=>ok();t.onabort=()=>no(t.error)})):Promise.resolve();
+async function dupBuild(ph){
+ const old=await dxall().catch(()=>[]),have=new Map(old.map(x=>[x.id,x])),P=ph.filter(p=>p.album&&p.album!=='a_panah'&&st.names[p.album]&&(p.thumb||p.blob)),keep=new Set(P.map(p=>p.id)),out=[];let buf=[],n=0;
+ dxdel(old.filter(x=>!keep.has(x.id)).map(x=>x.id)).catch(()=>{});
+ for(const p of P){if(st.stop)break;let r=have.get(p.id);
+  if(!r||r.v!==FPV||r.sz!==p.size){try{const bm=await createImageBitmap(p.thumb||p.blob),f=fpOf(bm);bm.close&&bm.close();r={id:p.id,v:FPV,sz:p.size,ar:f.ar,h:f.h};buf.push(r)}catch(e){continue}
+   if(buf.length>=100){await dxput(buf).catch(()=>{});buf=[]}
+   if(++n%10===0){say('Membaca sidik jari foto album ('+n+')…');await tick()}}
+  out.push({id:r.id,al:p.album,ar:r.ar,h:r.h})}
+ if(buf.length)await dxput(buf).catch(()=>{});
+ return out}
+function dupFind(f,list){const o=[];for(const r of list){if(!(Math.abs(Math.log(f.ar/r.ar))<=.12))continue;let b=999;for(const x of f.h){if(!fpOk(x))continue;for(const y of r.h){if(fpOk(y)){const d=fpHd(x,y);if(d<b)b=d}}}if(b<=DUPD)o.push({al:r.al,id:r.id,d:b})}return o.sort((p,q)=>p.d-q.d)}
 /* ---- tanda warna (cepat, tanpa AI): 3 pita atas-tengah-bawah x 20 kelompok warna ---- */
 const hist=d=>{const h=new Float32Array(20);let n=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),dl=mx-Math.min(r,g,b);let k;if(mx<.15||dl/mx<.18)k=16+Math.min(3,mx*4|0);else{const u=mx===r?((g-b)/dl+6)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;k=Math.min(15,u/6*16|0)}h[k]++;n++}return Array.from(h,v=>Math.round(v/n*255))};
 function sigOf(bm,x0,x1){const W=bm.width,H=bm.height,sw=W*(x1-x0),px=sw*.15,c=document.createElement('canvas');c.width=30;c.height=60;const g=c.getContext('2d',{willReadFrequently:true});g.drawImage(bm,W*x0+px,0,Math.max(1,sw-2*px),H,0,0,30,60);let o=[];for(let i=0;i<3;i++)o=o.concat(hist(g.getImageData(0,i*20,30,20).data));return o}
@@ -4171,6 +4199,7 @@ const sdel=a=>a.length?sd().then(d=>new Promise((ok,no)=>{const t=d.transaction(
 async function build(){
  const [ph,al,old]=await Promise.all([run('photos','readonly',t=>t.objectStore('photos').getAll()),run('albums','readonly',t=>t.objectStore('albums').getAll()),sall().catch(()=>[])]);
  st.names={};al.forEach(a=>st.names[a.id]=a.name);
+ try{st.dup=await dupBuild(ph)}catch(e){st.dup=[]}
  const have=new Map(old.map(x=>[x.id,x])),by=new Map(),cmp=(a,b)=>(!!b.thumb-!!a.thumb)||(b.at-a.at)||((a.o||0)-(b.o||0));
  for(const p of ph){if(!p.album||p.album==='a_panah'||!st.names[p.album]||!(p.thumb||p.blob))continue;const o=by.get(p.album);if(!o||cmp(p,o)<0)by.set(p.album,p)}
  const P=[...by.values()],keep=new Set(P.map(p=>p.id)),todo=P.filter(p=>!have.has(p.id)||have.get(p.id).al!==p.album);let buf=[];
@@ -4201,7 +4230,9 @@ async function cand(c){try{const r=await run('photos','readonly',t=>t.objectStor
 async function verify(it,cs){
  const parts=[{text:ASK},{text:'FOTO UPLOAD:'},{inline_data:{mime_type:'image/jpeg',data:it.b64}}];
  cs.forEach((c,i)=>parts.push({text:'KANDIDAT '+(i+1)+':'},{inline_data:{mime_type:'image/jpeg',data:c.b64}}));
- const r=pj(await to(OSAI.vision(parts,SYS,600),60000)),m=parseInt(r.match,10),L=x=>(typeof x==='string'?x.split(/\s*[;,]\s*/):[].concat(x||[])).map(String).filter(s=>!NIL.test(s.replace(/^\s*\p{L}[\p{L} ]{0,20}:\s*/u,'')));
+ let r=null;for(let k=0;k<2&&!r;k++){const t=String(await to(OSAI.vision(parts,SYS,1500),60000)||''),j=t.match(/\{[\s\S]*\}/);try{r=JSON.parse(j[0])}catch(e){r=null}}
+ if(!r)throw new Error('balasan AI kosong atau terpotong');
+ const m=parseInt(r.match,10),L=x=>(typeof x==='string'?x.split(/\s*[;,]\s*/):[].concat(x||[])).map(String).filter(s=>!NIL.test(s.replace(/^\s*\p{L}[\p{L} ]{0,20}:\s*/u,'')));
  return{m:m>=1&&m<=cs.length?m:0,cf:cfv(r.confidence),sama:L(r.sama),beda:L(r.beda),ring:String(r.ringkasan||'')}}
 /* v18.83: CEK SILANG dengan foto LAIN di album yang sama. Dipakai setelah duel lolos: upload dibandingkan 1-lawan-1 dengan sampai SIL foto lain (bukan sampul). Ditolak hanya bila SEMUA foto lain itu jelas beda di atasan/bawahan (tanda sampul album itu salah taruh). */
  async function silang(it,c){
@@ -4211,7 +4242,11 @@ async function verify(it,cs){
   for(const p of o){const x=await cand({id:p.id,al:c.al});if(!x)continue;n++;const w=await verify(it,[x]);if(good(w,CONF))ok++;else if(!w.m&&w.beda.some(q=>CORE.test(q)))bd++}
   return{n,ok,bad:n>0&&(ok===0||bd>ok)}}
  async function work(it){
- if(!it.rk){const bm=await createImageBitmap(it.f);it.u=sigs(bm).f;bm.close&&bm.close();it.b64=await jpg(it.f,768);it.rk=rank(it.u);it.pos=0;it.lim=LIM}
+ if(!it.rk){const bm=await createImageBitmap(it.f);it.u=sigs(bm).f;try{it.fp=fpOf(bm)}catch(e){it.fp=null}bm.close&&bm.close();it.b64=await jpg(it.f,768);it.rk=rank(it.u);it.pos=0;it.lim=LIM}
+ {const dp=it.fp?dupFind(it.fp,st.dup||[]):[];
+  if(dp.length){const b=dp[0],an=x=>st.names[x]||'Album',als=[...new Set(dp.map(x=>x.al))],rc=await run('photos','readonly',t=>t.objectStore('photos').get(b.id)).catch(()=>null);
+   it.hit={al:b.al,name:an(b.al),url:URL.createObjectURL((rc&&(rc.thumb||rc.blob))||it.f),cf:1-b.d/256,sama:[],beda:[],ring:'Foto ini sama atau sangat mirip dengan foto yang sudah ada di album “'+an(b.al)+'”'+(als.length>1?'. Foto yang sama juga ada di album '+als.slice(1,4).map(x=>'“'+an(x)+'”').join(', '):'')+'.',cek:0,ok:0,n:0,dup:1};
+   it.state='ok';it.err='';paint(it);return}}
  it.state='run';it.err='';it.amb=it.amb||[];paint(it);
  const nm=x=>st.names[x.al]||'Album';let fl=0;
  try{
@@ -4240,7 +4275,7 @@ async function verify(it,cs){
  }catch(e){it.err=aiErr(e);it.state='err';paint(it);return}
  it.state=st.stop?'stop':it.pos>=it.rk.length?'none':'more';paint(it)}
 async function runAll(){
- if(st.busy)return;if(!(OSAI.ready())){toast('Isi API key Gemini Outfit Studio dulu (di halaman awal, bagian bawah)');return}
+ if(st.busy)return;if(!OSAI.ready())toast('API key Gemini belum diisi: hanya foto yang sama persis dengan foto album yang bisa dikenali. Isi key di halaman awal, bagian bawah');
  st.busy=true;st.stop=false;btn();
  try{say('Menyiapkan daftar album…');st.idx=await build();if(!st.idx){say('Dihentikan.');return}
   if(!st.idx.length){say('Belum ada foto di album untuk dicocokkan.');return}
@@ -4253,6 +4288,7 @@ const say=t=>{const e=$m('mtx');if(e)e.textContent=t};
 const TX={wait:'Menunggu giliran',stop:'Dihentikan. Tekan Mulai untuk lanjut'};
 function stat(it){const h=it.hit,mr=it.amb&&it.amb.length?' Mirip tapi belum yakin: '+it.amb.map(n=>'“'+n+'”').join(', ')+'. Cek manual.':'';
  if(it.state==='run')return'Mengecek album '+(it.pos||0)+' dari '+(it.rk?it.rk.length:'…');
+ if(it.state==='ok'&&h.dup)return'Sama atau sangat mirip dengan foto di album “'+h.name+'” (kemiripan '+Math.round(h.cf*100)+'%). Dikenali langsung tanpa AI.';
  if(it.state==='ok')return(h.n?'Cocok':'Kemungkinan cocok')+' dengan album “'+h.name+'” ('+Math.round(h.cf*100)+'%), lolos '+h.cek+' pengecekan'+(h.ok?', dikuatkan '+h.ok+' foto lain di album':h.n?', foto lain di album tidak bertentangan':', album ini hanya punya 1 foto, jadi lihat sendiri dulu sebelum menaruh foto')+(mr?'.'+mr:'');
  if(it.state==='more')return'Sudah cek '+it.pos+' album, belum ada yang pasti cocok.'+mr;
  if(it.state==='none')return'Semua '+it.rk.length+' album sudah dicek, tidak ada yang pasti cocok.'+mr;
@@ -4276,7 +4312,7 @@ function clk(e){const b=e.target.closest('[data-mt]');if(!b)return;const k=b.dat
  else if(k==='more'&&it){it.state='wait';it.lim=(it.pos||0)+LIM;if(it.err)it.err='';paint(it);runAll()}
  else if(k==='open'&&it&&it.hit){$m('mt').classList.remove('show');S.aid=it.hit.al;go('album')}}
 function ensure(){let e=$m('mt');if(e)return e;e=document.createElement('div');e.id='mt';e.setAttribute('role','dialog');e.setAttribute('aria-label','Cocokkan foto ke album');
- e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Tiap album diwakili 1 foto saja, yaitu foto sampulnya. Foto dianggap cocok hanya bila lolos beberapa pengecekan AI: perbandingan langsung, dua kali duel melawan album lain yang mirip, lalu cek silang dengan foto lain di album yang sama. Kalau ragu, album yang mirip ditandai supaya kamu cek sendiri.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
+ e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Foto yang sama persis dengan foto di album (di mana pun letaknya) langsung dikenali tanpa AI. Untuk foto lain, tiap album diwakili 1 foto saja, yaitu foto sampulnya, dan foto dianggap cocok hanya bila lolos beberapa pengecekan AI: perbandingan langsung, dua kali duel melawan album lain yang mirip, lalu cek silang dengan foto lain di album yang sama. Kalau ragu, album yang mirip ditandai supaya kamu cek sendiri.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
  app.appendChild(e);e.addEventListener('click',clk);$m('mtf').addEventListener('change',ev=>{const fs=[...ev.target.files];ev.target.value='';add(fs)});return e}
 window.MT={open(){ensure().classList.add('show');list()}};
 ACT2.mtch=()=>MT.open();
