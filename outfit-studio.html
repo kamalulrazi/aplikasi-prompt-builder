@@ -302,8 +302,11 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 </div>
 <div class="toast" id="ts" role="status"></div>
 </div>
-<style id="osai-css">#osg .gkr{margin-top:12px}#osg .gkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}#osg .gks{font-size:12px;opacity:.75;text-align:right}#osg .gks.on{color:#2e9e5b;opacity:1}#osg .gks.bad{color:#d9534f;opacity:1}#osg .gbar{height:6px;border-radius:3px;background:rgba(127,127,127,.22);margin-top:8px;overflow:hidden}#osg .gbar i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .4s}#osg .gbar i.w{background:#e0a020}#osg .gbar i.b{background:#d9534f}#osg .gku{text-align:left;margin:6px 0 0;font-size:12px}</style>
+<style id="osai-css">#osg .gkr{margin-top:12px}#osg .gkh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px;font-size:13px}#osg .gks{font-size:12px;opacity:.75;text-align:right}#osg .gks.on{color:#2e9e5b;opacity:1}#osg .gks.bad{color:#d9534f;opacity:1}#osg .gbar{height:6px;border-radius:3px;background:rgba(127,127,127,.22);margin-top:8px;overflow:hidden}#osg .gbar i{display:block;height:100%;width:0;background:#2e9e5b;transition:width .4s}#osg .gbar i.w{background:#e0a020}#osg .gbar i.b{background:#d9534f}#osg .gku{text-align:left;margin:6px 0 0;font-size:12px}#osg .or{display:flex;gap:8px;align-items:center}#osg .or .inp{min-width:0}#osg .or .btn{height:44px}#osg .gkt{margin:6px 0 0;font-size:12px;line-height:1.5;overflow-wrap:anywhere}#osg .gkt.ok,#osgres li.ok b{color:#3fb872}#osg .gkt.bad,#osgres li.bad b{color:var(--red)}#osg .gkt.unk,#osgres li.unk b{color:#e0a020}#osg .gkt.run,#osg .gkt.wait{color:var(--muted)}#osgres .gsum{margin:14px 0 6px;font-weight:600}#osgres ul{list-style:none;margin:0;padding:0}#osgres li{padding:8px 0;border-top:1px solid var(--border);font-size:12px;line-height:1.55;overflow-wrap:anywhere}#osgres li b{display:block;font-weight:600}#osgres li span{display:block;color:var(--muted)}</style>
 <script id="osai-script">
+/* v18.88: (1) key "jatah 0" / saldo prabayar habis (429 berisi teks "limit: 0" atau "prepay") dulu ikut ditandai 'menit' (badge "coba lagi ±1 menit") padahal menunggu tidak membantu - sekarang ditandai tersendiri (why 'habis', kode tampilan 'quota') selama 7 hari sekali seperti key ditolak, sampai dites ulang lewat "Tes semua key". (2) tanda "ditolak"/"habis" tidak lagi ikut terbawa ke key baru yang 8 huruf akhirnya kebetulan sama dengan key lama: dihapus begitu teks key diketik ulang (lihat handler input di osai-ui). */
+/* v18.87: pindah dari jalur "kompatibel OpenAI" (header Authorization: Bearer) ke jalur resmi Gemini generateContent dengan header x-goog-api-key. Key format baru "AQ." jalan di jalur ini; di jalur lama banyak dilaporkan ditolak (400/401). Format awalan key TIDAK divalidasi: biar Google yang menentukan.
+   Tes semua key mengembalikan alasan gagal yang jelas (lihat why()). */
 /* v18.86: API KEY AI KHUSUS OUTFIT STUDIO (Gemini), BANYAK KEY. Outfit Studio memanggil Google langsung dengan key miliknya sendiri, tidak lewat Worker/key index.html.
    Key disimpan di 'os_gm_keys' (maks 20; urutan = prioritas). Kena batas (HTTP 429) -> key ditandai ('os_gm_ex') lalu otomatis pindah ke key berikutnya:
    batas harian sampai reset 00.00 waktu Pasifik (Google mereset kuota harian di jam itu), batas per menit sesuai retryDelay dari Google (default 60 dtk). Key salah/ditolak ditandai 7 hari atau sampai dites ulang.
@@ -312,10 +315,10 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 window.OSAI=(()=>{
 const LS=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k)||'';localStorage.setItem(k,v)}catch(e){}return''};
 const J=(k,d)=>{try{const v=JSON.parse(LS(k)||'null');return v==null?d:v}catch(e){return d}};
-const MAXK=20,DEF='gemini-3.5-flash-lite',EP='https://generativelanguage.googleapis.com/v1beta/openai/chat/completions';
+const MAXK=20,DEF='gemini-3.5-flash-lite',EP='https://generativelanguage.googleapis.com/v1beta/models/';
 const KK='os_gm_keys',KX='os_gm_ex',KU='os_gm_use',KL='os_gm_lim',KC='os_gm_cur',KM='os_gemini_model_v1',KO='os_gemini_key_v1';
 const hooks=[],emit=(t,d)=>hooks.forEach(h=>{try{h(t,d)}catch(e){}});
-const clean=v=>String(v==null?'':v).trim().replace(/^Bearer\s+/i,'').replace(/\s+/g,'');
+const clean=v=>String(v==null?'':v).replace(/[\u200B-\u200D\u2060\uFEFF"'`\u2018\u2019\u201C\u201D]/g,'').trim().replace(/^(?:(?:x-goog-api-key|GEMINI_API_KEY|GOOGLE_API_KEY|key)\s*[:=]\s*|Bearer\s+)/i,'').replace(/\s+/g,'').replace(/[,;]+$/,'');
 const keys=()=>{const a=J(KK,[]);return(Array.isArray(a)?a:[]).slice(0,MAXK).map(clean)};
 const keysSet=a=>LS(KK,JSON.stringify(a.slice(0,MAXK).map(clean)));
 const kid=k=>k?k.slice(-8):'';
@@ -327,6 +330,8 @@ const day=()=>{try{return new Date().toLocaleDateString('en-CA',{timeZone:'Ameri
 const ptReset=()=>{const n=new Date();try{const p=new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour12:false,hour:'numeric',minute:'numeric',second:'numeric'}).formatToParts(n),g=t=>+p.find(x=>x.type===t).value;return n.getTime()+(86400-((g('hour')%24)*3600+g('minute')*60+g('second')))*1000}catch(e){const d=new Date();d.setUTCHours(8,0,0,0);if(d<=n)d.setUTCDate(d.getUTCDate()+1);return d.getTime()}};
 /* migrasi key tunggal versi v18.85 */
 (()=>{const o=clean(LS(KO));if(o&&!keys().some(Boolean))keysSet([o]);if(o)LS(KO,'')})();
+/* v18.87: tanda "ditolak" peninggalan jalur lama dihapus sekali, supaya key AQ. yang sempat ditolak langsung dicoba lagi (tanda batas kuota tidak diubah) */
+(()=>{if(LS('os_gm_ep')==='native')return;const o=J(KX,{})||{};for(const k in o)if(o[k]&&o[k].why==='ditolak')delete o[k];LS(KX,JSON.stringify(o));LS('os_gm_ep','native')})();
 /* tanda habis/ditolak (per perangkat) + tanda dari perangkat lain (rEx, hanya di memori) */
 let rEx={};
 function exLoad(){const o=J(KX,{})||{},n=Date.now();let ch=0;for(const k in o)if(!(o[k]&&o[k].until>n)){delete o[k];ch=1}if(ch)LS(KX,JSON.stringify(o));return o}
@@ -342,41 +347,71 @@ function stat(id){const u=use(),e=u.k[id]||{r:0,t:0,x:0},o=(oth.d===u.d&&oth.k[i
 function pct(id){const l=lim(),s=stat(id);return Math.max(l.rpd?s.rAll/l.rpd:0,l.tpm?s.min/l.tpm:0)}
 function rec(id,us){const u=use(),e=u.k[id]||(u.k[id]={r:0,t:0,x:0}),pin=us&&+us.prompt_tokens||0,tot=us&&(+us.total_tokens||(pin+(+us.completion_tokens||0)))||0;e.r++;e.t+=tot;LS(KU,JSON.stringify(u));win.push([Date.now(),pin,id]);emit('use',{id});const p=pct(id);if(p>=.9&&!warned[id+u.d]){warned[id+u.d]=1;emit('warn',{id,pct:p})}}
 /* status key. soft = penuh menurut batas yang diisi user (bukan penolakan dari Google) */
-function base(k){if(!k)return{code:'empty'};const id=kid(k),x=exAny(id);if(x)return{code:x.why==='ditolak'?'rejected':(x.why==='harian'?'daily':'minute'),until:x.until};const l=lim(),s=stat(id);if(l.rpd&&s.rAll>=l.rpd)return{code:'daily',until:ptReset(),soft:1};if(l.tpm&&s.min>=l.tpm)return{code:'minute',until:Date.now()+30000,soft:1};return{code:'ok'}}
+function base(k){if(!k)return{code:'empty'};const id=kid(k),x=exAny(id);if(x)return{code:x.why==='ditolak'?'rejected':(x.why==='harian'?'daily':(x.why==='habis'?'quota':'minute')),until:x.until};const l=lim(),s=stat(id);if(l.rpd&&s.rAll>=l.rpd)return{code:'daily',until:ptReset(),soft:1};if(l.tpm&&s.min>=l.tpm)return{code:'minute',until:Date.now()+30000,soft:1};return{code:'ok'}}
 function order(){const seen=new Set(),a=keys().filter(k=>k&&!seen.has(kid(k))&&seen.add(kid(k)));if(!a.length)return a;const c=LS(KC);let i=a.findIndex(k=>kid(k)===c);if(i<0)i=0;return a.slice(i).concat(a.slice(0,i))}
 function cands(){const o=order(),ok=o.filter(k=>base(k).code==='ok');return ok.length?ok:o.filter(k=>base(k).soft)}
 function state(k){const b=base(k);if(b.code==='ok'){const c=cands()[0];if(c&&kid(c)===kid(k))b.code='cur'}return b}
-function build(parts,sys,max){const msgs=[];if(sys)msgs.push({role:'system',content:sys});const content=[];let n=0,img=false;
- (parts||[]).forEach(p=>{const d=p&&(p.inline_data||p.inlineData);if(d){if(n>=16)return;n++;img=true;content.push({type:'image_url',image_url:{url:'data:'+(d.mime_type||d.mimeType||'image/jpeg')+';base64,'+d.data}})}else content.push({type:'text',text:(p&&p.text)||''})});
- msgs.push({role:'user',content:img?content:content.map(c=>c.text).join('\n\n')});
- return JSON.stringify({model:model(),max_completion_tokens:Math.min(16384,max||600),messages:msgs})}
-async function call(k,body){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),90000);
- try{let r;try{r=await fetch(EP,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','Authorization':'Bearer '+k},body})}catch(e){throw new Error(e&&e.name==='AbortError'?'AI timeout':'Tidak bisa tersambung ke Google ('+String((e&&e.message)||e).slice(0,60)+')')}
+function build(parts,sys,max){const out=[];let n=0;
+ (parts||[]).forEach(p=>{const d=p&&(p.inline_data||p.inlineData);if(d){if(n>=16)return;n++;out.push({inline_data:{mime_type:d.mime_type||d.mimeType||'image/jpeg',data:d.data}})}else if(p&&p.text)out.push({text:p.text})});
+ const b={contents:[{role:'user',parts:out}],generationConfig:{maxOutputTokens:Math.min(16384,max||600)}};if(sys)b.systemInstruction={parts:[{text:sys}]};
+ return JSON.stringify(b)}
+async function call(k,body,ms){if(/[^\x21-\x7e]/.test(k))return{ok:false,status:400,text:'API key not valid: ada karakter yang tidak sah'};
+ const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms||90000),url=EP+encodeURIComponent(model().replace(/^models\//,''))+':generateContent';
+ try{let r;try{r=await fetch(url,{method:'POST',signal:ctl.signal,headers:{'Content-Type':'application/json','x-goog-api-key':k},body})}catch(e){throw new Error(e&&e.name==='AbortError'?'AI timeout':'Tidak bisa tersambung ke Google ('+String((e&&e.message)||e).slice(0,60)+')')}
   const tx=await r.text().catch(()=>'');if(!r.ok)return{ok:false,status:r.status,text:tx};let j=null;try{j=JSON.parse(tx)}catch(e){}
-  const c=j&&j.choices&&j.choices[0]&&j.choices[0].message&&j.choices[0].message.content;
-  return{ok:true,text:typeof c==='string'?c:(Array.isArray(c)?c.map(x=>(x&&x.text)||'').join(''):''),usage:j&&j.usage}}finally{clearTimeout(tm)}}
-/* true = key ditandai (429 / ditolak) dan boleh lanjut ke key berikutnya */
-function fail(k,r){const id=kid(k),t=r.text||'';
- if(r.status===429){const dy=/PerDay|per day|daily/i.test(t);let until;if(dy)until=ptReset();else{const m=/retry(?:Delay)?["\s:in]*?(\d+(?:\.\d+)?)\s*s/i.exec(t);until=Date.now()+((m?Math.ceil(+m[1]):60)+3)*1000}
-  exSet(id,dy?'harian':'menit',until);const u=use(),e=u.k[id]||(u.k[id]={r:0,t:0,x:0});e.x=(e.x||0)+1;LS(KU,JSON.stringify(u));emit('limit',{id,why:dy?'harian':'menit'});return true}
- if(r.status===401||r.status===403||(r.status===400&&/API[ _]?key/i.test(t))){exSet(id,'ditolak',Date.now()+7*864e5);emit('limit',{id,why:'ditolak'});return true}
+  const c=j&&j.candidates&&j.candidates[0],u=(j&&j.usageMetadata)||{};
+  return{ok:true,text:((c&&c.content&&c.content.parts)||[]).filter(p=>p&&!p.thought).map(p=>p.text||'').join(''),
+   usage:{prompt_tokens:+u.promptTokenCount||0,completion_tokens:(+u.candidatesTokenCount||0)+(+u.thoughtsTokenCount||0),total_tokens:+u.totalTokenCount||0}}}finally{clearTimeout(tm)}}
+/* terjemahkan balasan error Google jadi alasan yang bisa ditindaklanjuti. code: key | limit | model | server | other */
+const jam=ms=>new Date(ms).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'});
+function why(r){let e=null;try{let j=JSON.parse(r.text||'');if(Array.isArray(j))j=j[0];e=j&&j.error}catch(x){}
+ const s=r.status,gm=String((e&&e.message)||r.text||'').replace(/\s+/g,' ').trim(),rs=((e&&Array.isArray(e.details)&&e.details)||[]).map(d=>d&&d.reason).filter(Boolean).join(' '),
+  all=gm+' '+rs+' '+(r.text||''),kode=' ['+s+(rs?' '+rs:'')+']',W=(code,msg)=>({code,msg});
+ if(s===429){
+  if(/prepay|credits? (are |is )?depleted/i.test(all))return W('limit','saldo prabayar proyek key ini habis. Cek billing di AI Studio.');
+  if(/limit:\s*0(?!\d)/i.test(all))return W('limit','jatah proyek key ini untuk model '+model()+' adalah 0. Cek paket atau billing di AI Studio.');
+  return W('limit',/PerDay|per day|daily/i.test(all)?'kena batas harian. Key-nya dikenali, bisa dipakai lagi jam '+jam(ptReset())+'.':'kena batas per menit. Key-nya dikenali, tes lagi sebentar.')}
+ if(/location is not supported/i.test(all))return W('other','Gemini API tidak tersedia di lokasi jaringan ini. Matikan VPN atau ganti jaringan.');
+ if(s===400&&/API[ _]?key/i.test(all))return W('key',(/expired/i.test(all)?'key sudah kedaluwarsa. Buat key baru di AI Studio.':'key salah atau sudah dihapus. Salin ulang lengkap dari AI Studio.')+kode);
+ if(s===401)return W('key','Google tidak menerima key ini. Salin ulang key secara lengkap, atau buat key baru di AI Studio.'+kode);
+ if(s===403)return W('key',(/leaked/i.test(all)?'diblokir Google karena terdeteksi bocor. Buat key baru.':
+   /SERVICE_DISABLED|has not been used|it is disabled/i.test(all)?'Gemini API belum aktif di proyek key ini. Buat key lewat AI Studio.':
+   /HTTP_REFERRER|referr?er/i.test(all)?'key dibatasi untuk website tertentu. Ubah "Application restrictions" key ini.':
+   /IP_ADDRESS|ANDROID_APP|IOS_APP/i.test(all)?'key dibatasi untuk IP atau aplikasi tertentu. Ubah "Application restrictions" key ini.':
+   /API_KEY_SERVICE_BLOCKED|are blocked/i.test(all)?'key ini tidak diizinkan untuk Gemini API (mis. key Vertex/Agent Platform). Buat key di AI Studio.':
+   /suspended/i.test(all)?'proyek key ini ditangguhkan Google.':
+   'key tidak punya izin memakai Gemini API.')+kode);
+ if(s===404)return W('model','model '+model()+' tidak tersedia untuk key ini.'+kode);
+ if(s>=500)return W('server','server Google sedang sibuk. Tes lagi beberapa saat lagi.'+kode);
+ return W('other',(/billing/i.test(all)?'proyek key ini perlu billing. ':'')+'error '+s+': '+gm.slice(0,140))}
+/* true = key ditandai (429 / ditolak) dan boleh lanjut ke key berikutnya. quiet = sedang dites, jangan munculkan toast "pindah key".
+   429 dengan teks limit:0 atau prepay (jatah/saldo proyek ini habis) ditandai 'habis' selama 7 hari seperti ditolak, BUKAN 'menit': menunggu tidak membantu di kasus ini, hanya billing/paket yang diperbaiki yang membantu. */
+function fail(k,r,quiet){const id=kid(k),t=r.text||'';
+ if(r.status===429){
+  const habis=/prepay|credits? (are |is )?depleted/i.test(t)||/limit:\s*0(?!\d)/i.test(t);
+  const dy=!habis&&/PerDay|per day|daily/i.test(t),why429=habis?'habis':(dy?'harian':'menit');
+  let until;if(habis)until=Date.now()+7*864e5;else if(dy)until=ptReset();else{const m=/retry(?:Delay)?["\s:in]*?(\d+(?:\.\d+)?)\s*s/i.exec(t);until=Date.now()+((m?Math.ceil(+m[1]):60)+3)*1000}
+  exSet(id,why429,until);const u=use(),e=u.k[id]||(u.k[id]={r:0,t:0,x:0});e.x=(e.x||0)+1;LS(KU,JSON.stringify(u));emit('limit',{id,why:why429,quiet});return true}
+ if(why(r).code==='key'){exSet(id,'ditolak',Date.now()+7*864e5);emit('limit',{id,why:'ditolak',quiet});return true}
  return false}
-function nextFree(){let m=0;for(const k of order()){const b=base(k);if(b.until&&(!m||b.until<m))m=b.until}return m}
+function nextFree(){let m=0;for(const k of order()){const b=base(k);if(b.code!=='rejected'&&b.code!=='quota'&&b.until&&(!m||b.until<m))m=b.until}return m}
 async function vision(parts,sys,max){if(!order().length)throw new Error('API key Gemini Outfit Studio belum diisi');
  const body=build(parts,sys,max),tried=new Set();
  for(;;){const k=cands().find(x=>!tried.has(kid(x)));if(!k)break;tried.add(kid(k));
   const r=await call(k,body);
   if(r.ok){LS(KC,kid(k));rec(kid(k),r.usage);return r.text}
   if(fail(k,r))continue;
-  throw new Error('AI '+r.status+(r.text?': '+r.text.slice(0,160):''))}
+  throw new Error('AI '+r.status+': '+why(r).msg.replace(/^error \d+: /,''))}
  const nf=nextFree();
- throw new Error('Semua API key Gemini kena batas atau ditolak'+(nf?', paling cepat dipakai lagi '+new Date(nf).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'')+'. Tambah key lain di halaman awal.')}
-/* tes 1 key: hapus tanda lama, kirim permintaan kecil */
-async function test(k){const id=kid(k);exDel(id);const r=await call(k,build([{text:'Balas satu kata: OK'}],'',20));
- if(r.ok){rec(id,r.usage);return'OK'}
- if(fail(k,r)){const b=base(k);return b.code==='rejected'?'ditolak Google (key salah)':b.code==='daily'?'kena batas harian':'kena batas per menit'}
- return'error '+r.status}
-return{MAXK,keys,keysSet,clean,id:kid,lim,limSet,model,day,ptReset,state,stat,pct,cands,vision,test,
+ throw new Error('Semua API key Gemini kena batas atau ditolak'+(nf?', paling cepat dipakai lagi '+new Date(nf).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'}):'')+'. Tekan "Tes semua key" di halaman awal untuk lihat sebabnya, atau tambah key lain.')}
+/* tes 1 key dengan permintaan kecil sungguhan ke model yang dipakai aplikasi. Balikan {ok, code, msg}; code: ok | key | limit | model | server | net | other.
+   Tanda lama hanya dihapus kalau key lolos (atau diganti tanda baru), jadi gangguan jaringan tidak "memutihkan" key yang memang ditolak. */
+async function test(k){const id=kid(k);let r;
+ try{r=await call(k,build([{text:'Balas satu kata: OK'}],'',20),30000)}catch(e){const m=String((e&&e.message)||e);return{ok:false,code:'net',msg:(m==='AI timeout'?'Google tidak menjawab (waktu habis)':m)+'. Cek internet, lalu tes lagi.'}}
+ if(r.ok){exDel(id);rec(id,r.usage);return{ok:true,code:'ok',msg:''}}
+ const w=why(r);if(w.code==='key'||w.code==='limit'){exDel(id);fail(k,r,true)}
+ return{ok:false,code:w.code,msg:w.msg}}
+return{MAXK,keys,keysSet,clean,id:kid,lim,limSet,model,day,ptReset,state,stat,pct,cands,vision,test,exDel,
  ready:()=>keys().some(Boolean),on:h=>hooks.push(h),myUse:use,exDaily,
  setOthers:o=>{oth=o&&o.k?o:{d:'',k:{}};emit('view',{})},setRemoteEx:m=>{rEx=m||{};emit('view',{})}}})();
 </script>
@@ -3653,11 +3688,11 @@ const local=()=>({keys:O.keys().filter(Boolean),lim:O.lim()});
 const norm=d=>({keys:(Array.isArray(d&&d.keys)?d.keys:[]).map(O.clean).filter(Boolean),lim:{rpd:+(d&&d.lim&&d.lim.rpd)||0,tpm:+(d&&d.lim&&d.lim.tpm)||0},at:d&&d.at});
 const dirty=()=>{LS('os_gm_dirty',Date.now()+Math.random().toString(36).slice(2,6));clearTimeout(S.tm);S.tm=setTimeout(()=>sync(1),2500)};
 /* ---------- tampilan ---------- */
-function listHTML(){const a=O.keys();if(!a.length)a.push('');return a.map((k,i)=>`<div class="gkr"><div class="gkh"><b>API key ${i+1}${i?' (cadangan)':' (utama)'}</b><span class="gks" data-gs="${i}"></span></div><div class="or"><input class="inp" data-gk="k" data-i="${i}" type="password" value="${esc(k)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel API key Gemini (AIza...)" style="flex:1"><button type="button" class="btn ghost sm fit" data-a="gkdel" data-i="${i}" aria-label="Hapus API key">✕</button></div><div class="gbar"><i data-gb="${i}"></i></div><p class="hint gku" data-gu="${i}"></p></div>`).join('')}
+function listHTML(){const a=O.keys();if(!a.length)a.push('');return a.map((k,i)=>`<div class="gkr"><div class="gkh"><b>API key ${i+1}${i?' (cadangan)':' (utama)'}</b><span class="gks" data-gs="${i}"></span></div><div class="or"><input class="inp" data-gk="k" data-i="${i}" type="password" value="${esc(k)}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Tempel API key Gemini (AQ. atau AIza)" style="flex:1"><button type="button" class="btn ghost sm fit" data-a="gkdel" data-i="${i}" aria-label="Hapus API key">✕</button></div><p class="gkt" data-gt="${i}" style="display:none"></p><div class="gbar"><i data-gb="${i}"></i></div><p class="hint gku" data-gu="${i}"></p></div>`).join('')}
 const relist=()=>{const e=$('osgl');if(e)e.innerHTML=listHTML()};
 function limfill(){const l=O.lim();['rpd','tpm'].forEach(g=>{const e=document.querySelector('#osg [data-gk="'+g+'"]');if(e&&document.activeElement!==e)e.value=l[g]||''})}
-function card(){setTimeout(()=>{sync();usageDown()},400);const l=O.lim();
- return `<div class="card" id="osg" style="margin-top:18px"><div class="lb">API key AI Outfit Studio (Gemini)</div><p class="hint" id="osgst" style="text-align:left;margin:0 0 4px">${esc(S.st)}</p><div id="osgl">${listHTML()}</div><button type="button" class="btn ghost sm" style="margin-top:10px" data-a="gkadd">+ Tambah API key cadangan</button><div class="lb" style="margin-top:16px">Batas pemakaian (untuk bar di atas)</div><div class="or"><input class="inp" data-gk="rpd" inputmode="numeric" placeholder="Permintaan / hari" value="${l.rpd||''}" style="flex:1"><input class="inp" data-gk="tpm" inputmode="numeric" placeholder="Token input / menit" value="${l.tpm||''}" style="flex:1"></div><p class="hint" style="text-align:left">Google tidak memberi tahu sisa kuota, jadi bar dihitung dari pemakaian di aplikasi ini dibanding angka batas yang kamu isi (lihat angkanya di aistudio.google.com/rate-limit). Kosongkan kalau tidak mau bar. Kuota Google dihitung per <b>proyek</b>, bukan per key: pakai key dari proyek Google Cloud yang berbeda supaya jatahnya benar-benar bertambah. Kuota harian reset jam ${hm(O.ptReset())} (00.00 waktu Pasifik). Key tersimpan di akun Gmail yang login, jadi sama di semua perangkat.</p><button type="button" class="btn" style="width:100%;flex:none;margin-top:6px" data-a="gktest">Tes semua key</button></div>`}
+function card(){setTimeout(()=>{sync();usageDown()},400);setTimeout(paint,0);const l=O.lim();
+ return `<div class="card" id="osg" style="margin-top:18px"><div class="lb">API key AI Outfit Studio (Gemini)</div><p class="hint" id="osgst" style="text-align:left;margin:0 0 4px">${esc(S.st)}</p><div id="osgl">${listHTML()}</div><button type="button" class="btn ghost sm" style="margin-top:10px" data-a="gkadd">+ Tambah API key cadangan</button><p class="hint" style="text-align:left">Ambil key di aistudio.google.com/api-keys. Key baru berawalan <b>AQ.</b> dan itu normal. Key lama AIza yang tanpa pembatasan sudah ditolak Google.</p><div class="lb" style="margin-top:16px">Batas pemakaian (untuk bar di atas)</div><div class="or"><input class="inp" data-gk="rpd" inputmode="numeric" placeholder="Permintaan / hari" value="${l.rpd||''}" style="flex:1"><input class="inp" data-gk="tpm" inputmode="numeric" placeholder="Token input / menit" value="${l.tpm||''}" style="flex:1"></div><p class="hint" style="text-align:left">Google tidak memberi tahu sisa kuota, jadi bar dihitung dari pemakaian di aplikasi ini dibanding angka batas yang kamu isi (lihat angkanya di aistudio.google.com/rate-limit). Kosongkan kalau tidak mau bar. Kuota Google dihitung per <b>proyek</b>, bukan per key: pakai key dari proyek Google Cloud yang berbeda supaya jatahnya benar-benar bertambah. Kuota harian reset jam ${hm(O.ptReset())} (00.00 waktu Pasifik). Key tersimpan di akun Gmail yang login, jadi sama di semua perangkat.</p><button type="button" class="btn" style="width:100%;flex:none;margin-top:6px" data-a="gktest">Tes semua key</button><div id="osgres" aria-live="polite"></div></div>`}
 function paint(){const root=$('osg');if(!root)return;const a=O.keys(),l=O.lim();
  root.querySelectorAll('[data-gs]').forEach(s=>{const i=+s.dataset.gs,k=a[i]||'',st=O.state(k),id=O.id(k);let t='',c='',bar=0,bc='',bad=false;
   if(st.code==='empty')t='kosong';
@@ -3665,29 +3700,49 @@ function paint(){const root=$('osg');if(!root)return;const a=O.keys(),l=O.lim();
   else if(st.code==='ok')t='siap';
   else if(st.code==='daily'){t='kena batas harian, dipakai lagi '+hm(st.until)+(st.soft?' (sesuai batas yang kamu isi)':'');c='bad';bad=true}
   else if(st.code==='minute'){t='kena batas per menit, coba lagi '+Math.max(1,Math.ceil((st.until-Date.now())/1000))+' dtk';c='bad';bad=true}
+  else if(st.code==='quota'){t='jatah/saldo proyek ini habis (cek billing AI Studio)';c='bad';bad=true}
   else if(st.code==='rejected'){t='ditolak Google (cek key)';c='bad';bad=true}
+   const tr=k?TS.res.get(k):null;
+   if(tr){if(tr.k==='run'){t='dites…';c=''}else if((tr.k==='bad'||tr.k==='unk')&&(st.code==='ok'||st.code==='cur')){t=tr.k==='bad'?'gagal dites':'belum bisa dicek';c=tr.k==='bad'?'bad':''}}
+   const tl=root.querySelector('[data-gt="'+i+'"]');
+   if(tl){const x=tr?ICON[tr.k]+' '+LBL[tr.k]+(tr.msg?': '+tr.msg:''):'',cn='gkt'+(tr?' '+tr.k:'');if(tl.textContent!==x)tl.textContent=x;if(tl.className!==cn)tl.className=cn;tl.style.display=tr?'':'none'}
   if(s.textContent!==t)s.textContent=t;if(s.className!=='gks '+c)s.className='gks '+c;
   const u=k?O.stat(id):null,p=k?(bad?1:O.pct(id)):0;bar=Math.min(100,Math.round(p*100));bc=p>=.9?'b':p>=.7?'w':'';
   const b=root.querySelector('[data-gb="'+i+'"]'),g=root.querySelector('[data-gu="'+i+'"]');
   if(b){const show=!!k&&(l.rpd||l.tpm||bad);if(b.parentNode.style.display!==(show?'':'none'))b.parentNode.style.display=show?'':'none';const w=bar+'%';if(b.style.width!==w)b.style.width=w;if(b.className!==bc)b.className=bc}
-  if(g){const tx=u?'Hari ini: '+u.rAll+(l.rpd?' / '+l.rpd:'')+' permintaan · '+fmt(u.tAll)+' token · Menit ini: '+fmt(u.min)+(l.tpm?' / '+fmt(l.tpm):'')+' token input'+(u.x?' · '+u.x+'x kena batas':''):'';if(g.textContent!==tx)g.textContent=tx}})}
+  if(g){const tx=u?'Hari ini: '+u.rAll+(l.rpd?' / '+l.rpd:'')+' permintaan · '+fmt(u.tAll)+' token · Menit ini: '+fmt(u.min)+(l.tpm?' / '+fmt(l.tpm):'')+' token input'+(u.x?' · '+u.x+'x kena batas':''):'';if(g.textContent!==tx)g.textContent=tx}});
+  const box=root.querySelector('#osgres');if(box){const h=resHTML();if(box._h!==h){box._h=h;box.innerHTML=h}}
+  const tb=root.querySelector('[data-a="gktest"]');if(tb){tb.disabled=TS.busy;const bt=TS.busy?'Mengetes '+TS.i+' dari '+TS.n+'…':'Tes semua key';if(tb.textContent!==bt)tb.textContent=bt}}
+/* ---------- hasil tes (hanya di memori, per isi key; hilang kalau key diubah) ---------- */
+const TS={busy:false,i:0,n:0,at:0,res:new Map()};
+const ICON={ok:'✓',bad:'✕',unk:'?',run:'…',wait:'…'},LBL={ok:'Berfungsi',bad:'Gagal',unk:'Belum bisa dicek',run:'Sedang dites',wait:'Menunggu giliran'};
+function resHTML(){const rows=[],c={ok:0,bad:0,unk:0,run:0,wait:0};
+  O.keys().forEach((k,i)=>{const r=k&&TS.res.get(k);if(!r)return;c[r.k]++;rows.push(`<li class="${r.k}"><b>${ICON[r.k]} Key ${i+1} (…${esc(k.slice(-4))}): ${LBL[r.k]}</b>${r.msg?'<span>'+esc(r.msg.charAt(0).toUpperCase()+r.msg.slice(1))+'</span>':''}</li>`)});
+  if(!rows.length)return'';
+  const head=TS.busy?`Mengetes key ${TS.i} dari ${TS.n}…`:`Hasil tes ${hm(TS.at)}: ${c.ok} berfungsi, ${c.bad} gagal`+(c.unk?`, ${c.unk} belum bisa dicek`:'');
+  return`<p class="gsum">${head}</p><ul>${rows.join('')}</ul>`}
 /* ---------- aksi ---------- */
 document.addEventListener('input',e=>{const t=e.target,g=t&&t.dataset&&t.dataset.gk;if(!g)return;
- if(g==='k'){const i=+t.dataset.i,a=O.keys();while(a.length<=i)a.push('');a[i]=t.value;O.keysSet(a)}
+ /* v18.88: tanda ditolak/habis dulu melekat ke 8 huruf akhir key (lihat kid di osai-script) dan tidak ikut terhapus kalau isi kolom diganti key lain yang suffix-nya sama - key baru jadi ikut dianggap ditolak sampai 7 hari walau belum pernah dites. Hapus tanda key LAMA begitu teksnya diubah (idempotent: tidak masalah kalau sudah tidak ada tanda). */
+ if(g==='k'){const i=+t.dataset.i,a=O.keys();while(a.length<=i)a.push('');const old=a[i];a[i]=t.value;O.keysSet(a);if(old)O.exDel(O.id(old))}
  else if(g==='rpd'||g==='tpm'){const l=O.lim();l[g]=t.value;O.limSet(l)}else return;
  dirty();paint()});
 ACT2.gkadd=function(){const a=O.keys();if(a.length&&!a[a.length-1])return toast('Isi key yang kosong dulu');if(a.length>=MAXK)return toast('Maksimal '+MAXK+' API key');if(!a.length)a.push('');a.push('');O.keysSet(a);relist();paint();const n=document.querySelectorAll('#osg [data-gk="k"]');if(n.length)n[n.length-1].focus()};
 ACT2.gkdel=function(el,e,d,id,i){const a=O.keys();if(!(i>=0&&i<Math.max(a.length,1)))return;const k=a[i]||'';
  if(k&&!(S.del&&S.del.i===i&&Date.now()-S.del.at<3000)){S.del={i,at:Date.now()};el.textContent='Hapus?';setTimeout(()=>{if(el.isConnected&&el.textContent==='Hapus?')el.textContent='✕'},3000);return}
  S.del=null;a.splice(i,1);O.keysSet(a);relist();paint();dirty()};
-ACT2.gktest=async function(el){const a=O.keys().filter(Boolean);if(!a.length)return toast('Isi API key dulu');if(el.disabled)return;el.disabled=true;const res=[];
- try{for(let i=0;i<a.length;i++){say('Mengetes key '+(i+1)+' dari '+a.length+'...');const r=await O.test(a[i]);res.push('key '+(O.keys().indexOf(a[i])+1)+': '+r);paint()}say('Tes selesai · '+res.join(' · '))}
- catch(e){say('Tes gagal: '+String((e&&e.message)||e).slice(0,100))}finally{el.disabled=false;paint()}};
+ACT2.gktest=async function(){if(TS.busy)return;const list=[...new Set(O.keys().filter(Boolean))];if(!list.length)return toast('Isi API key dulu');
+  TS.busy=true;TS.i=0;TS.n=list.length;TS.res.clear();list.forEach(k=>TS.res.set(k,{k:'wait'}));let ok=0;
+  try{for(const k of list){TS.i++;TS.res.set(k,{k:'run'});paint();
+    let r;try{r=await O.test(k)}catch(e){r={ok:false,code:'other',msg:String((e&&e.message)||e).slice(0,140)}} /* satu key error tidak menghentikan tes key lain */
+    if(r.ok)ok++;TS.res.set(k,{k:r.ok?'ok':(r.code==='net'||r.code==='server'?'unk':'bad'),msg:r.msg});paint()}}
+  finally{TS.busy=false;TS.at=Date.now();paint()}
+  toast(ok+' dari '+list.length+' API key berfungsi');const b=$('osgres');b&&b.scrollIntoView({block:'nearest',behavior:'smooth'})};
 O.on((t,d)=>{
- if(t==='use'){usageUpLater();paint()}
- else if(t==='view')paint()
- else if(t==='limit'){usageUpLater();const n=O.keys().findIndex(k=>O.id(k)===d.id)+1,rest=O.cands().length;toast('API key '+n+(d.why==='ditolak'?' ditolak Google':' kena batas '+d.why)+(rest?', pindah ke key berikutnya':', semua key kena batas'));paint()}
- else if(t==='warn'){const n=O.keys().findIndex(k=>O.id(k)===d.id)+1;toast('API key '+n+' hampir kena batas ('+Math.round(d.pct*100)+'%)')}});
+  if(t==='use'){if(!TS.busy)for(const[k,r]of TS.res)if(O.id(k)===d.id&&r.k!=='ok')TS.res.delete(k);usageUpLater();paint()}
+  else if(t==='view')paint()
+  else if(t==='limit'){usageUpLater();if(d.quiet)return paint();for(const k of[...TS.res.keys()])if(O.id(k)===d.id)TS.res.delete(k);const n=O.keys().findIndex(k=>O.id(k)===d.id)+1,rest=O.cands().length;toast('API key '+n+(d.why==='ditolak'?' ditolak Google':d.why==='habis'?' jatah/saldonya habis':' kena batas '+d.why)+(rest?', pindah ke key berikutnya':', semua key kena batas'));paint()}
+  else if(t==='warn'){const n=O.keys().findIndex(k=>O.id(k)===d.id)+1;toast('API key '+n+' hampir kena batas ('+Math.round(d.pct*100)+'%)')}});
 /* ---------- sinkron key ke Gmail ---------- */
 function apply(d){O.keysSet(d.keys.slice(0,MAXK));O.limSet(d.lim);if(!typing()){relist();limfill()}paint()}
 function sync(force){if(S.busy){if(force)S.again=1;return S.busy}
