@@ -1949,53 +1949,43 @@ html.vb-gen-wait #vb-multi-output,html.vb-gen-wait #vb-order-flow{visibility:hid
 .desc-text{font-size:var(--fs-sm);color:var(--muted);line-height:1.65;}
 .info-card{background:var(--surface2);border-radius:var(--radius-md);padding:12px;display:flex;align-items:flex-start;gap:12px;}
 
-/* ── LOGIN GATE — layar penuh yang menutup app sampai user login dengan
-   Google. z-index paling tinggi di seluruh app (nav & step-jump-overlay
-   ada di 2xxx-an) supaya benar-benar menutupi semuanya termasuk nav yang
-   fixed di luar .app-shell. */
+/* ── LOGIN GATE — tampilan "Login V2 Hairline" (persis dari login-v2-hairline.html).
+   Variabel & aturan di-scope ke .login-gate supaya bagian lain app tidak terpengaruh.
+   Gerbang selalu gelap (tidak ikut tema app). z-index paling tinggi di seluruh app. */
 .login-gate{
+  --bg:#09090B;--ink:#F1ECE1;--mut:#7E796F;--g1:#F0D9A0;--g2:#B8965F;--glow:rgba(240,217,160,.18);
   position:fixed;inset:0;z-index:999999;
-  background:var(--bg);
-  display:flex;align-items:center;justify-content:center;
-  padding:24px;
-  padding-top:calc(24px + var(--safe-t,0px));
-  padding-bottom:calc(24px + var(--safe-b,0px));
+  display:grid;place-items:center;
+  padding:max(24px,env(safe-area-inset-top)) 20px max(24px,env(safe-area-inset-bottom));
+  overflow:hidden;
+  font-family:'Hanken Grotesk',system-ui,sans-serif;
+  color:var(--ink);-webkit-font-smoothing:antialiased;
+  background:radial-gradient(45% 35% at 50% 38%,rgba(184,150,95,.1),transparent 70%),var(--bg);
 }
 .login-gate.hidden{display:none;}
-.login-card{
-  width:100%;max-width:340px;
-  display:flex;flex-direction:column;align-items:center;
-  text-align:center;
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:var(--radius-lg);
-  padding:32px 24px 28px;
-  box-shadow:var(--shadow-lg);
-}
-.login-logo{width:56px;height:56px;margin-bottom:16px;}
-.login-title{font-size:var(--fs-xl);font-weight:600;color:var(--text);margin-bottom:6px;}
-.login-desc{font-size:var(--fs-sm);color:var(--muted);line-height:1.65;margin-bottom:24px;}
-.login-btn-slot{display:flex;justify-content:center;min-height:44px;}
-.login-btn-native{
-  display:inline-flex;align-items:center;justify-content:center;gap:10px;
-  width:100%;max-width:260px;height:44px;
-  background:#131314;color:#e3e3e3;
-  border:1px solid #8e918f;border-radius:999px;
-  font-family:var(--font-body,inherit);font-size:14.5px;font-weight:450;
-  cursor:pointer;
-}
-.login-btn-native:active{background:#1a1a1b;}
-.login-btn-native svg{width:18px;height:18px;flex-shrink:0;}
+.login-gate:before{content:"";position:absolute;inset:max(14px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom));border:1px solid rgba(184,150,95,.3);pointer-events:none}
+.login-card{width:min(320px,100%);animation:pbLoginReveal 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes pbLoginReveal{from{opacity:0;filter:blur(8px);transform:translateY(8px)}}
+.login-logo{display:block;margin:0 auto;filter:drop-shadow(0 6px 24px var(--glow));height:84px;aspect-ratio:350/475}
+.login-title{text-align:center;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:28px;font-weight:300;letter-spacing:.06em;line-height:normal;margin:28px 0 22px}
+.login-rule{width:36px;height:1px;margin:0 auto 34px;background:linear-gradient(90deg,var(--g1),var(--g2))}
+.login-btn-slot{display:flex;justify-content:center}
+.login-btn-slot:empty{display:none}
+.login-btn-native{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;font:inherit;font-size:15px;font-weight:500;color:inherit;background:none;cursor:pointer;border:1px solid rgba(240,217,160,.5);border-radius:999px;transition:.3s}
+.login-btn-native .gi{width:20px;height:20px;flex-shrink:0}
+.login-btn-native:hover{background:linear-gradient(135deg,var(--g1),var(--g2));color:#17120A;border-color:transparent}
 .login-btn-native.hidden{display:none;}
-.login-error{
-  margin-top:16px;font-size:var(--fs-xs2);color:var(--red);
-  background:var(--red-dim);border-radius:var(--radius-xs);
-  padding:8px 10px;line-height:1.55;
-}
-.login-error.hidden{display:none;}
-.login-footnote{margin-top:20px;font-size:var(--fs-2xs);color:var(--muted2);line-height:1.65;}
-.login-legal{margin-top:14px;font-size:var(--fs-2xs);color:var(--muted2);line-height:1.7;}
-.login-legal a{color:inherit;text-decoration:underline;}
+.login-btn-native.ld{pointer-events:none}
+.login-btn-native.ld .gi{display:none}
+.login-btn-native.ld:before{content:"";width:18px;height:18px;border:2px solid currentColor;border-right-color:transparent;border-radius:50%;animation:pbLoginSpin .7s linear infinite}
+@keyframes pbLoginSpin{to{transform:rotate(1turn)}}
+.login-error{font-size:13px;color:#E58B8B;text-align:center;margin-top:12px}
+.login-error:empty,.login-error.hidden{display:none}
+.login-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));padding:0 32px}
+.login-legal a{color:var(--mut);text-decoration:none;transition:color .2s}
+.login-legal a:hover{color:var(--ink)}
+.login-gate :focus-visible{outline:2px solid var(--g1);outline-offset:3px}
+@media(prefers-reduced-motion:reduce){.login-gate,.login-gate *{animation:none!important;transition:none!important}}
 /* ============================================================
    ONBOARDING TOUR — spotlight tour untuk user pertama kali buka
    app, fokus ke Builder Prompt Foto. Muncul otomatis sekali (flag
@@ -4579,8 +4569,7 @@ body #f1-strip,body #f1-strip-sub,body:is(:not(.pb-tour-active),.pb-tour-pfa) #f
 /* ── [25/41] <style id="typo-b"> · index.html lama baris 38690 ── */
 /* Tipografi opsi B (Majalah) */
 body{font-kerning:normal;text-rendering:optimizeLegibility;font-optical-sizing:auto}
-.login-title,.pb-tour-title,.upg-top h2{font-family:'Newsreader',Georgia,serif;font-weight:500}
-.login-title{font-size:26px;line-height:1.15;letter-spacing:-.015em}
+.pb-tour-title,.upg-top h2{font-family:'Newsreader',Georgia,serif;font-weight:500}
 .upg-top h2{letter-spacing:-.015em}
 h1,h2,h3,.pbw-h,.login-title,.pb-tour-title{text-wrap:balance}
 p{text-wrap:pretty}
