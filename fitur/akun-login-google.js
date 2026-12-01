@@ -28,6 +28,9 @@
   function pbShowLoginError(msg){
     var el = document.getElementById('login-error');
     if(el){ el.textContent = msg; el.classList.remove('hidden'); }
+    // Tampilan Login V2 Hairline: hentikan spinner di tombol native kalau login gagal/dibatalkan.
+    var _nb = document.getElementById('login-btn-native');
+    if(_nb) _nb.classList.remove('ld');
   }
 
   function pbApplyUserToHeader(user){
@@ -84,6 +87,9 @@
       pbShowLoginError('Fitur login native belum terpasang di app ini.');
       return;
     }
+    // Tampilan Login V2 Hairline: spinner di tombol selama proses login berjalan.
+    var _nb2 = document.getElementById('login-btn-native');
+    if(_nb2) _nb2.classList.add('ld');
     plugin.login().then(function(result){
       // FITUR SINKRON CLOUD: idToken dipakai buat login Firebase juga,
       // supaya data bisa disinkron antar perangkat. Plugin Kotlin yang
