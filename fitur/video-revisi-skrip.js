@@ -1163,12 +1163,14 @@ function _vbBuildEditableCard(idx,label,initialScript,produkNamaForHistory,skipI
     lokasiBtn.onclick=(function(ii){return function(){vbToggleLokasiPanel(ii);};})(idx);
     copyWrap.appendChild(lokasiBtn);
   }
+  // (1 Des 2026, permintaan user) Simpan ke Album Skripku dari kolom skrip = ikon kecil di kartu CTA (semua jalur).
+  // Ikon & gaya (.pb-ms-savebtn) satu paket dengan video-skrip-referensi-milik-user.js.
   if(typeof idx==='number'&&idx%3===2&&typeof pbSaveScriptFromCard==='function'){
      let svBtn=document.createElement('button');
-     svBtn.type='button';svBtn.id='vb-save-script-'+idx;svBtn.className='copy-btn';
-     svBtn.style.cssText='font-size:var(--fs-2xs);padding:3px 8px;flex-shrink:0;';
-     svBtn.textContent='Simpan skrip';
-     svBtn.title='Simpan skrip produk ini ke tab Akun sebagai contoh referensi';
+     svBtn.type='button';svBtn.id='vb-save-script-'+idx;svBtn.className='copy-btn pb-ms-savebtn';
+     svBtn.innerHTML='<svg class="icon" aria-hidden="true"><use href="#ic-album-skrip"></use></svg>';
+     svBtn.title='Simpan skrip ke Album Skripku';
+     svBtn.setAttribute('aria-label','Simpan skrip ke Album Skripku');
      svBtn.onclick=(function(ii){return function(){pbSaveScriptFromCard(ii);};})(idx);
      copyWrap.appendChild(svBtn);
    }
