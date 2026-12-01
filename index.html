@@ -164,6 +164,8 @@
     <symbol id="ic-clock" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 4.8V8.2L10.4 9.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <symbol id="ic-save" viewBox="0 0 16 16"><path d="M4 2h6.5L13 4.5V13a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 2v3.2h4.2V2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.3 9.2h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M5.3 11.4h5.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
     <symbol id="ic-bookmark" viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <!-- Album Skripku: dipakai judul album + tombol simpan di kartu skrip (1 Des 2026) -->
+    <symbol id="ic-album-skrip" viewBox="0 0 24 24"><path d="M7 3h11a1 1 0 0 1 1 1v16a1 1 0 0 1-1 1H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M5 19a2 2 0 0 1 2-2h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M10.5 3v9l2.5-2.2 2.5 2.2V3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
     <!-- FIX: tombol show/hide API key (vaiToggleKeyVisibility) sebelumnya
          kosong total di semua state — ikutan migrasi emoji→SVG di atas tapi
          kelewat, jadi textContent-nya diset ke string kosong di kedua cabang.
@@ -215,7 +217,7 @@
     </svg>
   </div>
   <div class="splash-title" id="splash-title">Prompt Builder</div>
-  <div class="splash-version" id="splash-version">v18.34</div>
+  <div class="splash-version" id="splash-version">v18.36</div>
 </div>
 <script src="fitur/umum-splash-logo.js"></script>
 
@@ -1999,12 +2001,15 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
       <a href="kontak.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Kontak</a>
     </div>
   </div>
-  <!-- CONTOH SKRIP REFERENSI (permintaan user, Nov 2026): skrip simpanan user + pilihan sumber contoh (bawaan / skrip sendiri). Logika: blok #pb-refscript-js di akhir file. -->
-  <div id="pb-refscript-card" style="background:var(--surface2);border:1px solid var(--border-hi);border-radius:var(--radius-sm);padding:16px;margin-bottom:18px;">
-    <div class="sec-title" style="margin:0 0 4px;">Contoh Skrip Referensi</div>
-    <div style="font-size:var(--fs-sm);color:var(--muted);">Pilih contoh yang dipakai AI saat kamu memilih "Kami Bantu Isi".</div>
-    <div id="pb-refscript-body"></div>
-  </div>
+  <!-- BIKIN SKRIP MU SENDIRI (permintaan user, 30 Nov 2026): satu-satunya pintu ke fitur skrip buatan user. Halaman, Album Skripku, dan gayanya dibuat fitur/video-skrip-referensi-milik-user.js. -->
+  <button type="button" id="pb-refscript-card" class="pb-ms-entry" onclick="pbMySkripBuka()">
+    <span class="pb-ms-entry-ic" aria-hidden="true"><svg class="icon"><use href="#ic-edit"></use></svg></span>
+    <span class="pb-ms-entry-tx">
+      <b>Bikin Skrip Mu Sendiri</b>
+      <small>Isi skrip dialognya, nanti kami akan pelajari strukturnya supaya skrip yang dihasilkan bakalan sesuai dengan yang kamu mau.</small>
+    </span>
+    <svg class="pb-ms-entry-go" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 6 15 12 9 18"/></svg>
+  </button>
   <!-- LIMIT HARIAN (permintaan user, Okt 2026): dulu widget melayang di atas nav bawah, sekarang kartu tetap di tab Panduan.
        ID dlb-* tetap sama karena dipakai dlRenderBar(). -->
   <div id="daily-limit-bar" style="display:none;">
@@ -2103,7 +2108,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
          selisihnya. Aturan yang SAMA PERSIS ini diulang di baris paling
          atas & paling bawah file — lihat itu kalau entah kenapa baris ini
          terlewat saat file dibuka sebagian. -->
-    <div style="font-size:var(--fs-2xs);color:var(--muted);opacity:0.65;letter-spacing:0.5px;">v18.34 &middot; by Kamalul Razi</div>
+    <div style="font-size:var(--fs-2xs);color:var(--muted);opacity:0.65;letter-spacing:0.5px;">v18.36 &middot; by Kamalul Razi</div>
   </div>
 </div>
 </div>
