@@ -2505,6 +2505,19 @@ const POSES_NO_PRODUK={
   ],
 };
 
+/* Des 2026 (permintaan user): 2 pose mirror selfie dengan wajah tertutup HP. Isi prompt JANGAN ditambah/dikurangi.
+   Tanpa titik di akhir karena penyusun prompt sudah menambahkan titik sesudah teks pose. */
+[POSES_WITH_PRODUK,POSES_NO_PRODUK].forEach(function(group){
+  var extra=[
+    ['Sitting and taking a mirror selfie, but the face is covered by the phone held by the character, with only one hand holding the phone','Mirror Selfie Duduk Tutup Wajah'],
+    ['Standing and taking a mirror selfie, but the face is covered by the phone held by the character, with only one hand holding the phone','Mirror Selfie Berdiri Tutup Wajah']
+  ];
+  Object.keys(group).forEach(function(subj){
+    var lists=Array.isArray(group[subj])?[group[subj]]:Object.keys(group[subj]).map(function(k){return group[subj][k];});
+    lists.forEach(function(list){Array.prototype.push.apply(list,extra);});
+  });
+});
+
 // STEP 6: FRAMING KAMERA — per subjek
 const KAMERA_CHIPS={
   hijab:[
