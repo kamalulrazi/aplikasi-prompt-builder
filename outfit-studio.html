@@ -241,6 +241,15 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 #kl .kcqt{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:2px}
 #kl .kcqt b{font-size:var(--fs-md)}#kl .kcqt small{color:var(--muted);font-size:var(--fs-xs2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kl.kcqm [data-pc="back"],#kl.kcqm .kzb:has([data-pf]){display:none}
+#bgp{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:60;display:none;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--surface2,#1b1b20);border:1px solid var(--border-hi,#3a3a42);box-shadow:0 6px 24px rgba(0,0,0,.45);pointer-events:none;font-size:var(--fs-xs2,12px);color:var(--text,#eee)}
+#bgp.on{display:flex}
+#bgp .bgs{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid var(--border-hi,#444);border-top-color:var(--accent,#D9B876);animation:bgr .8s linear infinite}
+#bgp .bgt{flex:1;min-width:0}
+#bgp b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bgp small{display:block;color:var(--muted,#999);margin-top:2px}
+#bgp .bgb{display:block;height:3px;border-radius:3px;background:var(--surface3,#2a2a30);margin-top:6px;overflow:hidden}
+#bgp .bgb u{display:block;height:100%;width:0;background:var(--accent,#D9B876);text-decoration:none;transition:width .25s}
+@keyframes bgr{to{transform:rotate(360deg)}}
 </style><style id="jc-style">
 /* Font bawaan fitur Teks Cover, lisensi SIL Open Font License 1.1 (https://openfontlicense.org):
    "OSJudul Serif" = turunan Cardo, (c) 2002-2011 David J. Perry.
@@ -1033,7 +1042,7 @@ const ACT2={
   inspCari(nd,1)},
  /* v18.44: GANTI MODEL DARI ALBUM. Tombol "Ganti model" di tiap foto Album (kecuali Album Panah): foto masuk ke Template teks & ganti model (Kolase > Foto) sebagai foto model, latar dihapus otomatis. Foto dibaca lewat fvAsli, cadangan thumbnail. */
  /* v18.46: layar tunggu menyala begitu tombol ditekan (membaca foto asli bisa beberapa detik) dan dilepas setelah KL.templat memegangnya sendiri */
- async ptpl(el,e,d,id){const p=S.pics.find(x=>x.id===id);if(!p)return;markLast(p.album);const g=KL.busyOn('Membuka foto…');try{let b=null;try{b=await fvAsli(p)}catch(x){}KL.templat(b||p.blob,p.thumb)}finally{KL.busyOff(g)}},
+ async ptpl(el,e,d,id){const p=S.pics.find(x=>x.id===id);if(!p)return;markLast(p.album);const g=KL.busyOn('Membuka foto…');try{let b=null;try{b=await fvAsli(p)}catch(x){}KL.templat(b||p.blob,p.thumb,{no:((((S.albums.find(x=>x.id===p.album)||{}).name)||'').match(/\d+/)||[''])[0]})}finally{KL.busyOff(g)}},
  dlp(el,e,d,id){const p=S.pics.find(x=>x.id===(id||S.zid));if(!p)return;const al=S.albums.find(x=>x.id===p.album),ty=p.type||'',ext=/jpe?g/i.test(ty)?'jpg':/webp/i.test(ty)?'webp':'png',bad=[92,34,60,62,47,58,42,63,124],an=al&&al.name?al.name.split('').map(c=>(bad.includes(c.charCodeAt(0))||c.charCodeAt(0)<32)?'-':c).join('').trim():'',fn=an?an+'.'+ext:(p.name||'gambar.png');busyDl(el,async say=>{say('Mengunduh…');const r=await dlBlob(p.blob,fn);if(r==='dl')toast('Gambar diunduh');return r!=='abort'})},
  saveto(el,e,d,id){const a=S.albums.find(x=>x.id===id);if(a)saveTo(a)},
  async newsave(){const x=await mkAlb($('na').value);if(x)saveTo(x)},
@@ -1734,7 +1743,7 @@ kl.addEventListener('click',e=>{const el=e.target.closest('[data-kc]');if(!el)re
  else if(c==='acx'){if(ADLR){ADLR.cx=true;ADLR.kx();toast('Membatalkan…')}}
  else if(c==='osa')drOpen();else if(c==='adela')ask('Hapus Album '+AV+' beserta semua fotonya?',async()=>{try{await aq('readwrite',x=>{x.index('al').openKeyCursor(IDBKeyRange.only(AV)).onsuccess=ev=>{const k=ev.target.result;if(k){x.delete(k.primaryKey);k.continue()}}});AM.dn=AM.dn.filter(n=>n!==AV);asv();AV=AM.cur;ar();abadge();toast('Album dihapus')}catch(x){toast('Gagal menghapus album')}},'Ya, hapus')});
 /* v17.7: TEMPLATE TEKS + GANTI MODEL — poster seperti contoh (tulisan besar di kiri, model di kanan). Foto model baru dipotong dari latarnya dengan MediaPipe (dimuat dari CDN saat pertama dipakai); kalau gagal/offline, foto dipakai utuh. Tulisan bisa diedit & digeser; teks tersimpan di localStorage 'pb_kol_z_v1'. */
-const ZK='pb_kol_z_v1',ZF='Anton,Impact,"Arial Narrow",sans-serif',ZV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',zdef=()=>({t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',h:'@namaakun',q:'Simpan untuk nanti',c:'#111111',ts:100,ss:100,tx:8.5,ty:17.8,hx:10,hy:3.4,qx:null,qy:null,ms:100,mx:73,my:99.5,cut:true,ed:8,sp:'klasik',mc:null,mn:null});
+const ZK='pb_kol_z_v1',ZF='Anton,Impact,"Arial Narrow",sans-serif',ZV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',zdef=()=>({t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',h:'@namaakun',q:'Simpan untuk nanti',c:'#111111',ts:100,ss:100,tx:8.5,ty:17.8,hx:10,hy:3.4,qx:null,qy:null,ms:100,mx:73,my:99.5,cut:true,ed:8,sp:'klasik',mc:null,mn:null,th:0,no:'',ti:'Choco Harmony',ph:'Semuanya ada di link bio dengan nomor:',lb:''});
 /* v18.47: GAYA TULISAN ESTETIK. Pilihan gaya (font + warna + contoh teks) untuk Template teks; semua font sudah dimuat di <head>. Gaya terpilih (z.sp), Ukuran model (ms), Rapatkan tepi (ed), posisi model (mc = mode potong, mn = tanpa potong) dan centang Hapus latar (zcp) ikut disimpan di localStorage ZK, jadi jadi default saat fitur dibuka lagi. */
 const ZS=[
 {id:'klasik',n:'Klasik',f:ZF,w:400,i:0,u:0,lh:1.1,c:'#111111',t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',q:'Simpan untuk nanti'},
@@ -1765,17 +1774,97 @@ function fillZ(){kl.querySelectorAll('[data-zp]').forEach(el=>{const v=z[el.data
 const zrg=(l,p,a,b)=>KR(l,"data-zp",p,a,b,1);
 const zui=()=>`<label class="kauto" data-kp="2" style="margin-top:10px"><input type="file" accept="image/*" hidden data-zf="1"><b>Template teks &amp; ganti model</b><small>Pilih foto model. Hasilnya poster bertulisan di kiri, modelnya diganti foto ini</small></label>
 <div class="kg kz"><h3>Template teks</h3><p class="hint" style="text-align:left">Geser tulisan atau model langsung di gambar.</p><p class="hint" id="kzs" style="text-align:left;color:var(--accent-2)"></p>
-<div class="kf">Gaya tulisan estetik<div class="zsty">${ZS.map(p=>`<button type="button" class="zsb" data-zs="${p.id}" aria-pressed="false" style='font-family:${p.f};font-weight:${p.w};font-style:${p.i?'italic':'normal'}'><b>Aa</b><span>${p.n}</span></button>`).join('')}</div></div>
-<label class="kf">Tulisan utama (1 baris = 1 baris di gambar)<textarea class="inp" rows="5" maxlength="160" data-zp="t"></textarea></label>
-<label class="kf">Nama akun (kiri atas)<input class="inp" maxlength="40" data-zp="h"></label>
-<label class="kf">Tulisan kecil di bawah<input class="inp" maxlength="40" data-zp="q"></label>
+<label class="kck"><input type="checkbox" data-zp="th">Tema Choco Harmony (latar &amp; tulisan seperti contoh)</label><div class="zthf">
+<label class="kf">Judul tema (dibuat AI sesuai outfit; kata pertama = tulisan miring)<input class="inp" maxlength="40" data-zp="ti"></label><div class="kzb"><button type="button" class="btn ghost sm" id="zttl">Judul baru (AI)</button></div>
+<label class="kf">Label item (1 baris = 1 label, terisi otomatis dari nomor album)<textarea class="inp" rows="3" maxlength="120" data-zp="lb"></textarea></label>
+<label class="kf">Tulisan sebelum nomor<input class="inp" maxlength="60" data-zp="ph"></label>
+<label class="kf">Nomor<input class="inp" maxlength="12" data-zp="no"></label></div>
+<div class="kf zold">Gaya tulisan estetik<div class="zsty">${ZS.map(p=>`<button type="button" class="zsb" data-zs="${p.id}" aria-pressed="false" style='font-family:${p.f};font-weight:${p.w};font-style:${p.i?'italic':'normal'}'><b>Aa</b><span>${p.n}</span></button>`).join('')}</div></div>
+<label class="kf zold">Tulisan utama (1 baris = 1 baris di gambar)<textarea class="inp" rows="5" maxlength="160" data-zp="t"></textarea></label>
+<label class="kf zold">Nama akun (kiri atas)<input class="inp" maxlength="40" data-zp="h"></label>
+<label class="kf zold">Tulisan kecil di bawah<input class="inp" maxlength="40" data-zp="q"></label>
 ${zrg('Ukuran tulisan utama','ts',40,160)}${zrg('Ukuran tulisan kecil','ss',60,220)}
-<label class="kf">Warna tulisan<input type="color" data-zp="c"></label>
+<label class="kf zold">Warna tulisan<input type="color" data-zp="c"></label>
 <label class="kck"><input type="checkbox" data-zp="cut">Hapus latar foto model</label>
 <div class="kzb" style="margin-top:8px"><button type="button" class="btn ghost sm" data-zc="edit">Rapikan latar (kuas)</button><button type="button" class="btn ghost sm" data-zc="ai">Potong ulang (AI)</button></div>
 ${zrg('Rapatkan tepi model','ed',0,100)}${zrg('Ukuran model','ms',50,250)}
 <div class="kzb"><label class="btn ghost sm"><input type="file" accept="image/*" hidden data-zf="1">Ganti foto</label><button type="button" class="btn ghost sm" data-zc="back">Kembali ke kolase</button></div></div>`;
-function drawZ(){const x=cx,rx=Math.round(W*.46);x.fillStyle='#fff';x.fillRect(0,0,W,H);
+/* v18.72: TEMA CHOCO HARMONY. Dipakai saat "Ganti model" dari Album: latar dihapus, model diberi garis putih (stiker), latar krem-taupe + garis titik, judul miring, label item (dicari dari nomor album di link koleksi, tanpa harga) dan tulisan "Semuanya ada di link bio dengan nomor: 003". Bisa dimatikan lewat kotak "Tema Choco Harmony". */
+let zlt=0,chF=0,chK=null,zti0='Choco Harmony';
+try{const s=document.createElement('style');s.textContent='#kl .zthf{display:none}#kl.zth .zthf{display:block}#kl.zth .zold{display:none}';document.head.appendChild(s)}catch(e){}
+const chDots=(x,a,b,c,d,g,r)=>{const n=Math.max(1,Math.floor(Math.hypot(c-a,d-b)/g));for(let i=0;i<=n;i++){x.beginPath();x.arc(a+(c-a)*i/n,b+(d-b)*i/n,r,0,6.3);x.fill()}},
+chBlob=(x,c0,c1,rx,ry,j,col)=>{const n=j.length,P=j.map((v,i)=>{const a=i/n*6.2832;return[c0+Math.cos(a)*rx*v,c1+Math.sin(a)*ry*v]});x.beginPath();x.moveTo(P[0][0],P[0][1]);for(let i=0;i<n;i++){const a=P[(i+n-1)%n],b=P[i],c=P[(i+1)%n],d=P[(i+2)%n];x.bezierCurveTo(b[0]+(c[0]-a[0])/6,b[1]+(c[1]-a[1])/6,c[0]-(d[0]-b[0])/6,c[1]-(d[1]-b[1])/6,c[0],c[1])}x.closePath();x.fillStyle=col;x.fill()},
+chStar=(x,a,b,r)=>{x.beginPath();for(let i=0;i<8;i++){const t=i*Math.PI/4-Math.PI/2,d=i%2?r*.26:r;x.lineTo(a+Math.cos(t)*d,b+Math.sin(t)*d)}x.closePath()},
+chRR=(x,a,b,w,h,r)=>{x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()},
+chWrap=(x,s,mw)=>{const o=[];let l='';s.split(/\s+/).forEach(w=>{const t=l?l+' '+w:w;if(l&&x.measureText(t).width>mw){o.push(l);l=w}else l=t});if(l)o.push(l);return o};
+/* v18.73: WARNA & JUDUL TEMA MENGIKUTI OUTFIT. Warna dominan outfit dibaca dari foto yang sudah dipotong (kulit diabaikan); latar, panel, bentuk, label, garis titik dan tulisan dihitung dari warna itu supaya serasi. Judul dibuat AI dari foto outfit (cadangan: nama warna + Harmony); judul yang sudah diketik sendiri tidak ditimpa. */
+const chHSL=(r,g,b)=>{r/=255;g/=255;b/=255;const M=Math.max(r,g,b),m=Math.min(r,g,b),l=(M+m)/2,d=M-m;if(!d)return[0,0,l];const s=Math.min(1,d/(1-Math.abs(2*l-1)));let h=M===r?((g-b)/d)%6:M===g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,s,l]},
+chName=(h,l,neu,sa)=>{if(neu)return l>.8?'Pearl':l<.25?'Noir':'Misty';if(h<15||h>=345)return l<.35?'Maroon':l>.68?'Blush':'Rosy';if(h<45)return l<.4?'Choco':l<.66?'Mocha':'Cream';if(h<68)return l<.5?'Mustard':'Butter';if(h<165)return l<.3?'Forest':(sa<.4||l>.6)?'Sage':'Olive';if(h<200)return l<.4?'Teal':'Mint';if(h<255)return l<.35?'Navy':'Sky';if(h<300)return l<.5?'Plum':'Lilac';return l<.5?'Berry':'Pink'},
+chCh=o=>Math.max(o.r,o.g,o.b)-Math.min(o.r,o.g,o.b);
+function chPal(zc){const b=zc.b,k=Math.min(1,110/Math.max(b.w,b.h)),w=Math.max(1,Math.round(b.w*k)),h=Math.max(1,Math.round(b.h*k)),c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d',{willReadFrequently:true});t.drawImage(zc.c,b.x,b.y,b.w,b.h,0,0,w,h);
+ let d;try{d=t.getImageData(0,0,w,h).data}catch(e){return null}
+ const A={},B={};let tot=0,nb=0;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<220)continue;tot++;const r=d[i],g=d[i+1],bl=d[i+2],q=(r>>5)<<6|(g>>5)<<3|(bl>>5),[hh,ss,ll]=chHSL(r,g,bl),sk=hh>=5&&hh<=38&&ss>=.18&&ss<=.7&&ll>=.38&&ll<=.85;
+  [A,sk?null:B].forEach(M=>{if(!M)return;const o=M[q]||(M[q]={n:0,r:0,g:0,b:0});o.n++;o.r+=r;o.g+=g;o.b+=bl});if(!sk)nb++}
+ const S=Object.values(nb>=tot*.08?B:A).sort((p,q)=>q.n-p.n).slice(0,30).map(o=>{const r=o.r/o.n,g=o.g/o.n,b2=o.b/o.n,[hh,ss,ll]=chHSL(r,g,b2);return{n:o.n,r,g,b:b2,h:hh,s:ss,l:ll}}),pk=[];
+ for(const o of S){if(pk.length>2)break;if(pk.every(p=>Math.hypot(p.r-o.r,p.g-o.g,p.b-o.b)>70))pk.push(o)}
+ if(!pk.length)return null;
+ const m=pk.slice().sort((p,q)=>q.n*(.05+chCh(q)/255)-p.n*(.05+chCh(p)/255)),a=m[0],a2=m.find(o=>o!==a&&chCh(o)>30)||a,neu=chCh(a)<25;
+ return{h:neu?30:a.h,s:neu?.2:a.s,h2:neu?30:a2.h,name:chName(a.h,a.l,neu,a.s)}}
+const chCol=p=>{const h=p?p.h:20,s=p?p.s:.45,h2=p?p.h2:h,c=(v,a,b)=>Math.max(a,Math.min(b,v)),f=(H,S,L,A)=>'hsla('+Math.round(H)+','+Math.round(S*100)+'%,'+Math.round(L*1000)/10+'%,'+(A==null?1:A)+')';
+ return{ink:f(h,c(s*.75,.18,.45),.21),bgA:f(h,c(s*.9,.25,.6),.955),bgB:f(h2,c(s*.9,.25,.6),.91),pnA:f(h,c(s*.4,.1,.3),.7),pnB:f(h,c(s*.4,.1,.3),.77),bl1:f(h,c(s*.5,.12,.35),.85),bl2:f(h2,c(s*.45,.1,.32),.72,.7),pill:f(h,c(s*.5,.12,.35),.79,.96),brush:f(h,c(s*.35,.1,.3),.5,.42)}};
+function chPalOf(){if(!z.cut||!zcut||!zimg)return null;if(!chK||chK.img!==zimg)chK={img:zimg,pal:chPal(zcut),tq:0,n:0};return chK}
+function chSet(t){z.ti=zti0=t;const e=kl.querySelector('[data-zp="ti"]');if(e)e.value=t;sched()}
+function chAuto(K,re){if(z.ti!==zti0)return;const p=K.pal||{name:'Choco'};chSet(p.name+' '+['Harmony','Mood','Vibes','Dream','Story'][K.n%5]);
+ if(!OSAI.ready()){if(re)toast('AI belum siap, judul dibuat dari warna outfit');return}chAI(re)}
+function chRe(){if(!chK||!zcut){toast('Foto model belum siap');return}zti0=z.ti;chK.n++;chAuto(chK,1)}
+document.addEventListener('click',e=>{if(e.target&&e.target.closest&&e.target.closest('#zttl'))chRe()});
+async function chAI(re){const zc=zcut,zi=zimg,prev=z.ti;if(!zc)return;try{const b=zc.b,k=Math.min(1,520/b.h),w=Math.max(1,Math.round(b.w*k)),h=Math.max(1,Math.round(b.h*k)),c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d');t.fillStyle='#fff';t.fillRect(0,0,w,h);t.drawImage(zc.c,b.x,b.y,b.w,b.h,0,0,w,h);
+ const r=lnJson(await lnTo(OSAI.vision([{text:'Foto ini menunjukkan sebuah outfit. Buat JUDUL tema poster yang estetik, 2 kata, seperti "Choco Harmony". Kata pertama: nama warna atau suasana outfit dalam bahasa Inggris (contoh: Choco, Mocha, Sage, Blush, Navy, Cream, Olive, Lilac). Kata kedua: kata penutup yang manis (contoh: Harmony, Mood, Vibes, Story, Dream, Touch). Sesuaikan dengan warna dan gaya outfit yang dipakai.'+(re?' Beri judul yang BERBEDA dari "'+prev+'".':'')+' Balas HANYA JSON: {"judul":"Sage Mood"}'},{inline_data:{mime_type:'image/jpeg',data:c.toDataURL('image/jpeg',.8).split(',')[1]}}],'Kamu penulis judul poster fashion. Balas HANYA satu objek JSON, tanpa teks lain.',120),25000)),
+  ti=String((r&&r.judul)||'').replace(/[^A-Za-z\s'-]/g,' ').replace(/\s+/g,' ').trim().split(' ').slice(0,3).map(q=>q.charAt(0).toUpperCase()+q.slice(1).toLowerCase()).join(' ');
+ if(ti.length<3||ti.length>28||zimg!==zi||z.ti!==prev)return;chSet(ti)}catch(e){console.warn('Judul AI gagal',e)}}
+function chSpr(dw,dh,S){const b=zcut.b,r=Math.max(8,Math.round(dw*.024)),key=Math.round(dw)+'_'+Math.round(dh)+'_'+S;if(zcut.spk===key)return zcut.sp;
+ if(!zcut.sil){const s=document.createElement('canvas');s.width=b.w;s.height=b.h;const t=s.getContext('2d');t.drawImage(zcut.c,b.x,b.y,b.w,b.h,0,0,b.w,b.h);t.globalCompositeOperation='source-in';t.fillStyle='#fff';t.fillRect(0,0,b.w,b.h);zcut.sil=s}
+ const c=document.createElement('canvas');c.width=Math.ceil((dw+2*r)*S);c.height=Math.ceil((dh+2*r)*S);const t=c.getContext('2d');t.imageSmoothingQuality='high';t.scale(S,S);
+ [r,r*.6,r*.25].forEach(q=>{for(let i=0;i<28;i++){const a=i/28*6.2832;t.drawImage(zcut.sil,r+Math.cos(a)*q,r+Math.sin(a)*q,dw,dh)}});
+ t.drawImage(zcut.c,b.x,b.y,b.w,b.h,r,r,dw,dh);zcut.sp=c;zcut.spk=key;zcut.sr=r;return c}
+function drawCH(){const K=chPalOf();if(K&&!K.tq){K.tq=1;chAuto(K)}const P=chCol(K&&K.pal),x=cx,SC=Math.max(1,(cx.getTransform&&cx.getTransform().a)||1),BR=P.ink,sc=z.ts/100,ss=z.ss/100;zb={};zl=null;
+ if(!chF){chF=1;try{Promise.all(['700 100px "Dancing Script"','600 100px Caveat','500 100px "Hanken Grotesk"'].map(f=>document.fonts.load(f))).then(()=>sched(),()=>{})}catch(e){}}
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,P.bgA);g.addColorStop(1,P.bgB);x.fillStyle=g;x.fillRect(0,0,W,H);
+ const pw=W*.38,g2=x.createLinearGradient(0,0,pw,0);g2.addColorStop(0,P.pnA);g2.addColorStop(1,P.pnB);x.fillStyle=g2;x.fillRect(0,0,pw,H);
+ x.fillStyle=P.brush;x.beginPath();x.moveTo(W*.085,H*.082);x.quadraticCurveTo(W*.13,H*.03,W*.2,H*.045);x.quadraticCurveTo(W*.15,H*.075,W*.085,H*.082);x.fill();x.beginPath();x.moveTo(W*.07,H*.09);x.quadraticCurveTo(W*.09,H*.062,W*.13,H*.06);x.quadraticCurveTo(W*.1,H*.085,W*.07,H*.09);x.fill();
+ x.fillStyle=BR;chDots(x,pw-3,0,pw-3,H,22,4.5);chDots(x,W*.78,0,W,H*.23,24,4.5);
+ chBlob(x,W*.7,H*.7,W*.31,H*.25,[1,.93,1.04,.96,1,.92,1.05,.95],P.bl1);chBlob(x,W*.77,H*.76,W*.23,H*.19,[1,1.05,.94,1,1.06,.95,1,.93],P.bl2);
+ if(!zimg)ph(x,0,pw,'Foto model',P.pnB);
+ else if(z.cut&&zcut){const b=zcut.b,k=Math.min(H*.97/b.h,W*.5/b.w)*z.ms/100,dw=b.w*k,dh=b.h*k;
+  let px=W*(z.mx-49)/100-dw/2,py=H*z.my/100-dh;if(!isFinite(px)||!isFinite(py)||px+dw<W*.12||px>W*.5||py+dh<H*.1||py>H*.9){z.mx=73;z.my=99.5;px=W*.24-dw/2;py=H*.995-dh}
+  const sp=chSpr(dw,dh,SC),r=zcut.sr;x.save();x.shadowColor='rgba(60,35,25,.32)';x.shadowBlur=28*SC;x.shadowOffsetY=8*SC;x.drawImage(sp,px-r,py-r,sp.width/SC,sp.height/SC);x.restore()}
+ else{const k=Math.max(pw/zimg.width,H/zimg.height),dw=zimg.width*k,dh=zimg.height*k;x.save();x.beginPath();x.rect(0,0,pw,H);x.clip();x.drawImage(zimg,(pw-dw)/2,(H-dh)/2,dw,dh);x.restore()}
+ x.textAlign='left';x.textBaseline='alphabetic';x.fillStyle=BR;
+ const T=(z.ti||'').trim().split(/\s+/).filter(Boolean),t1=T[0]||'',t2=T.slice(1).join(' ').toUpperCase();
+ if(t1){x.font='700 100px "Dancing Script",cursive';const w1=x.measureText(t1).width,fs=Math.min(215,100*W*.52/w1)*sc,tw=w1*fs/100,by=H*.158;x.font='700 '+fs+'px "Dancing Script",cursive';x.fillText(t1,W*.44,by);
+  if(t2){let f2=fs*.2,sp=f2*.28,w2=0;x.font='500 '+f2+'px "Hanken Grotesk",Arial,sans-serif';for(const ch of t2)w2+=x.measureText(ch).width+sp;w2-=sp;const r2=Math.min(1,W*.5/w2);f2*=r2;sp*=r2;w2*=r2;x.font='500 '+f2+'px "Hanken Grotesk",Arial,sans-serif';let a=Math.min(W*.44+tw*.68,W*.94-w2);for(const ch of t2){x.fillText(ch,a,by+f2*1.45);a+=x.measureText(ch).width+sp}}}
+ x.strokeStyle=BR;x.lineWidth=2.5;chStar(x,W*.8,H*.075,26);x.stroke();chStar(x,W*.845,H*.1,12);x.stroke();
+ const L=(z.lb||'').split('\n').map(q=>q.trim()).filter(Boolean).slice(0,5).map(q=>q.length>18?q.slice(0,17)+'…':q),hh=60*ss,xs=[.55,.68,.5,.62,.5];
+ x.font='600 '+hh*.74+'px Caveat,cursive';x.textBaseline='middle';
+ L.forEach((q,i)=>{const w=x.measureText(q).width+hh*1.2,X=Math.min(W*xs[i],W*.965-w),Y=H*.265+i*H*.062;
+  x.save();x.shadowColor='rgba(80,55,40,.25)';x.shadowBlur=10*SC;x.shadowOffsetY=4*SC;x.fillStyle=P.pill;chRR(x,X,Y,w,hh,hh/2);x.fill();x.restore();
+  x.lineWidth=2.5;x.strokeStyle='rgba(255,255,255,.65)';x.stroke();x.fillStyle=BR;x.fillText(q,X+hh*.78,Y+hh/2+3);
+  x.strokeStyle=BR;x.lineWidth=2.5;chStar(x,X+hh*.06,Y+hh*.34,hh*.3);x.stroke();chStar(x,X+hh*.34,Y+hh*.08,hh*.14);x.stroke()});
+ const pt0=(z.ph||'').trim(),no=(z.no||'').trim(),mX=W*.7;let y=H*.585;x.textAlign='center';x.textBaseline='middle';x.fillStyle=BR;
+ if(pt0){const f=58*ss;x.font='600 '+f+'px Caveat,cursive';const Ls=chWrap(x,pt0,W*.44);Ls.forEach((q,i)=>x.fillText(q,mX,y+i*f*1.05));y+=Ls.length*f*1.05+f*.1}
+ if(no){x.font='700 100px "Dancing Script",cursive';const w=x.measureText(no).width,fs=Math.min(300,100*W*.44/w)*sc,hw=w*fs/200;x.font='700 '+fs+'px "Dancing Script",cursive';y+=fs*.42;
+  x.save();x.shadowColor='rgba(60,35,25,.25)';x.shadowBlur=14*SC;x.shadowOffsetY=5*SC;x.lineJoin='round';x.lineWidth=fs*.1;x.strokeStyle='#fffaf2';x.strokeText(no,mX,y);x.restore();x.fillText(no,mX,y);
+  x.strokeStyle=BR;x.lineWidth=2.5;chStar(x,mX+hw+30,y-fs*.38,22);x.stroke();chStar(x,mX-hw-24,y+fs*.28,14);x.stroke()}
+ return true}
+async function zlab(no){no=String(no||'').replace(/\D/g,'');let u='';try{u=(localStorage.getItem('pb_kol_link_v1')||'').trim()}catch(e){}const my=++zlt,say=m=>{const e=$('kzs');if(e)e.textContent=m||''};
+ if(!no||!u){say(!no?'Nama album tidak berisi nomor. Isi Label item manual.':'Link koleksi belum diisi. Isi Label item manual.');return}
+ if(!/^https?:\/\//i.test(u))u='https://'+u;say('Mencari item nomor '+no+'…');
+ try{const r=await inspItems(u,no,()=>{});if(my!==zlt||!z.th)return;
+  if(!r||!r.items||!r.items.length){say((r&&r.msg)||'Item tidak ketemu. Isi Label item manual.');return}
+  z.lb=r.items.slice(0,5).map(q=>String(q).replace(/\s+/g,' ').trim().replace(/(^|\s)\S/g,c=>c.toUpperCase())).join('\n');fillZ();sched();say('Label item terisi dari nomor '+no+'.')}
+ catch(e){if(my===zlt)say('Gagal mencari item: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Isi Label item manual.')}}
+function drawZ(){if(kl.classList.toggle('zth',!!z.th)&&drawCH())return;const x=cx,rx=Math.round(W*.46);x.fillStyle='#fff';x.fillRect(0,0,W,H);
  if(!zimg)ph(x,rx,W-rx,'Foto model','#f3efe9');
  else if(z.cut&&zcut){const b=zcut.b,k=Math.min(H*.97/b.h,W*.5/b.w)*z.ms/100,dw=b.w*k,dh=b.h*k;let px=W*z.mx/100-dw/2,py=H*z.my/100-dh;if(!isFinite(px)||!isFinite(py)||px+dw<W*.1||px>W*.9||py+dh<H*.1||py>H*.9){z.mx=73;z.my=99.5;px=W*.73-dw/2;py=H*.995-dh;zsv()}x.drawImage(zcut.c,b.x,b.y,b.w,b.h,px,py,dw,dh)}
  else{const rw=W-rx,k=panelScale(zimg,rw,H)*z.ms/100,dw=zimg.width*k,dh=zimg.height*k,px=rx+(rw-dw)*z.mx/100,py=(H-dh)*z.my/100;x.save();x.beginPath();x.rect(rx,0,rw,H);x.clip();edgeFill(x,zimg,rx,rw,H,px,py,dw,dh);x.drawImage(zimg,px,py,dw,dh);x.restore();zl={dw,dh}}
@@ -2925,7 +3014,7 @@ async function cqExport(L,prog){if(CQ.on)throw new Error('Editor masih terbuka')
   if(prog(L.length,L.length,'Menggabungkan jadi ZIP…')===false)throw new Error('cancel');
   const zip=await pkZip(out,i=>out[i].name);return{zip,files:out.map(o=>o.blob)}
  }finally{pexp=0;if(pon)pexit();pa.a=[];pa.s=-1;CQ.on=0;CQ.mode=''}}
-return{cart:{auto:cqAuto,edit:cqEdit,zip:cqExport,close:cqClose},/* v18.46: layar tunggu hapus latar, dipakai ACT2.ptpl (Ganti model dari Album) */busyOn:zbOn,busyOff:zbOff,/* v18.29: dari album: foto album masuk ke fitur Panah, Nomor = angka di nama album, lalu pencarian & panah otomatis (kalau link koleksi sudah tersimpan) */panah(b,n,th){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();pa.a=[];pa.s=-1;ptop=null;set('num',n);lnInit();const blank=c=>{try{const k=document.createElement('canvas');k.width=k.height=24;const x=k.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,al=0;for(let i=0;i<d.length;i+=4){al=Math.max(al,d[i+3]);lo=Math.min(lo,d[i],d[i+1],d[i+2])}return al<12||lo>246}catch(e){return false}},go=()=>{const i=$('kpln');if(i&&(i.value||'').trim())pnGo($('kplb'));else pns('Nomor '+n+' diambil dari nama album. Tempel link koleksi di kolom link, lalu tekan Isi otomatis.')},bad='Foto album ini terbaca putih/kosong. Coba tambah ulang fotonya ke album, atau pilih foto lewat tab Foto.';ponLoad(b,()=>{if(pimg&&blank(pimg)){if(th)ponLoad(th,()=>{if(pimg&&blank(pimg))pns(bad);else go()});else pns(bad)}else go()});sched()},/* v18.44: dari album: foto masuk ke Template teks & ganti model, Hapus latar dipaksa aktif jadi latar langsung dipotong */templat(b,th){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();z.cut=true;zload(b,()=>{if(th){zload(th);toast('Foto asli gagal dibuka, dipakai versi kecil')}})},pkDel(id){const d=pkdl();d.push(id);pkds(d);pksync()},pkSync:()=>pksync(),boot:pkboot,open(){if(!built)build();kl.classList.add('show');sched()},thumb:()=>`<svg viewBox="0 0 120 150" style="display:block;width:100%;aspect-ratio:4/5" aria-hidden="true"><rect width="120" height="150" fill="#fff"/><rect x="43" width="77" height="150" fill="#d9cfc4"/><circle cx="83" cy="34" r="11" fill="#7a3434"/><path d="M68 50h30l5 26H63zM66 76h34l12 70H54z" fill="#f4efe6"/><path d="M12 44h26l5 20H7z" fill="#f2e6a0"/><path d="M9 64h32l8 66H1z" fill="#f4f2ee" stroke="#e2ded6"/><rect x="9" y="12" width="26" height="4" rx="2" fill="#222"/><rect x="8" y="136" width="28" height="9" rx="4.5" fill="#111"/></svg>`}
+return{cart:{auto:cqAuto,edit:cqEdit,zip:cqExport,close:cqClose},/* v18.46: layar tunggu hapus latar, dipakai ACT2.ptpl (Ganti model dari Album) */busyOn:zbOn,busyOff:zbOff,/* v18.29: dari album: foto album masuk ke fitur Panah, Nomor = angka di nama album, lalu pencarian & panah otomatis (kalau link koleksi sudah tersimpan) */panah(b,n,th){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();pa.a=[];pa.s=-1;ptop=null;set('num',n);lnInit();const blank=c=>{try{const k=document.createElement('canvas');k.width=k.height=24;const x=k.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,al=0;for(let i=0;i<d.length;i+=4){al=Math.max(al,d[i+3]);lo=Math.min(lo,d[i],d[i+1],d[i+2])}return al<12||lo>246}catch(e){return false}},go=()=>{const i=$('kpln');if(i&&(i.value||'').trim())pnGo($('kplb'));else pns('Nomor '+n+' diambil dari nama album. Tempel link koleksi di kolom link, lalu tekan Isi otomatis.')},bad='Foto album ini terbaca putih/kosong. Coba tambah ulang fotonya ke album, atau pilih foto lewat tab Foto.';ponLoad(b,()=>{if(pimg&&blank(pimg)){if(th)ponLoad(th,()=>{if(pimg&&blank(pimg))pns(bad);else go()});else pns(bad)}else go()});sched()},/* v18.44: dari album: foto masuk ke Template teks & ganti model, Hapus latar dipaksa aktif jadi latar langsung dipotong */templat(b,th,ex){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();z.cut=true;z.th=ex?1:0;if(ex){z.no=ex.no||'';z.lb='';z.ti=zti0='';chK=null;zlab(ex.no)}fillZ();zload(b,()=>{if(th){zload(th);toast('Foto asli gagal dibuka, dipakai versi kecil')}})},pkDel(id){const d=pkdl();d.push(id);pkds(d);pksync()},pkSync:()=>pksync(),boot:pkboot,open(){if(!built)build();kl.classList.add('show');sched()},thumb:()=>`<svg viewBox="0 0 120 150" style="display:block;width:100%;aspect-ratio:4/5" aria-hidden="true"><rect width="120" height="150" fill="#fff"/><rect x="43" width="77" height="150" fill="#d9cfc4"/><circle cx="83" cy="34" r="11" fill="#7a3434"/><path d="M68 50h30l5 26H63zM66 76h34l12 70H54z" fill="#f4efe6"/><path d="M12 44h26l5 20H7z" fill="#f2e6a0"/><path d="M9 64h32l8 66H1z" fill="#f4f2ee" stroke="#e2ded6"/><rect x="9" y="12" width="26" height="4" rx="2" fill="#222"/><rect x="8" y="136" width="28" height="9" rx="4.5" fill="#111"/></svg>`}
 })();
 ACT2.kolo=()=>KL.open();KL.boot();
 
@@ -2938,7 +3027,7 @@ const tdl=()=>{try{const j=JSON.parse(localStorage.getItem(DK)||'[]');return Arr
 let stAct=0,nTry=0,emptyN=0;
 const msg=e=>String(e&&e.message||e||'tidak diketahui').slice(0,120);
 const stHTML=()=>{const t=String(st).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));return stAct?t+' <button type="button" class="btn sm fit" data-cs="connect" style="margin-top:6px">Hubungkan Gmail / Drive</button>':t};
-const setSt=(s,act)=>{st=s;stAct=act?1:0;const e=document.getElementById('cst');if(e)e.innerHTML=stHTML()};
+const setSt=(s,act)=>{st=s;stAct=act?1:0;try{window.BGP&&(s==='Menyinkronkan…'?BGP.set('sy','Menyinkronkan ke Drive…',0,0,900):BGP.end('sy'))}catch(e){}const e=document.getElementById('cst');if(e)e.innerHTML=stHTML()};
 const mr=async(a,b,f)=>{mute++;try{return await run(a,b,f)}finally{mute--}};
 const mk=()=>{const s=atob(PNG),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Blob([u],{type:'image/png'})};
 const enc=a=>a.map(x=>encodeURIComponent(String(x==null?'':x))).join('|'),dec=s=>{try{return String(s||'').split('|').map(decodeURIComponent)}catch(e){return[]}};
@@ -2988,7 +3077,8 @@ async function pass(){
   await mr('photos','readwrite',t=>t.objectStore('photos').put({id:pid,album:al,name:q[3]||'gambar',type:ty,size:b.size,at:x.at||Date.now(),o:parseInt(q[2],10)||0,blob:b,thumb:th,sy:1}));touched.add(al);ch=1}
  for(const id of touched){mute++;try{await sync(id)}finally{mute--}}
  setSt(bad?'Sebagian foto belum tersinkron ('+bad+' gagal: '+lastErr+'). Akan dicoba lagi.':'Tersinkron dengan akun Gmail kamu.');
- if(ch){try{if(S.v==='album'&&S.aid!=='a_panah'&&!la.has(S.aid))go('home');else if(S.v==='home'||S.v==='album')loadView();if(DR.on)drLoad(DR.aid)}catch(e){}}
+ if(ch){try{if(S.v==='album'&&S.aid!=='a_panah'&&!la.has(S.aid))go('home');else if(S.v==='home'||S.v==='album')loadView();if(DR.on)drLoad(DR.aid)}catch(e){}
+  setTimeout(()=>{try{repairAll().catch(()=>{})}catch(e){}},1200)}
  if(bad)return 'retry'}
 const go2=()=>{if(job){again=1;return job}job=(async()=>{let r='';try{do{again=0;r=await pass()}while(again);if(r!=='retry'&&r!=='wait')nTry=0}catch(e){if(/izin Drive|Drive 401/.test(msg(e))){r='noauth';setSt('Izin Drive habis (berlaku ±1 jam). Ketuk Hubungkan lagi.',1)}else{r='retry';setSt('Sinkron gagal: '+msg(e)+'. Dicoba lagi otomatis.')}}finally{job=null}
  if(r==='noauth')sched(10000);else if(r==='noapi')sched(30000);else if(r==='wait')sched(15000);else if(r==='retry'){nTry=Math.min(nTry+1,6);sched(Math.min(60000,5000*nTry))}})();return job};
@@ -3157,7 +3247,56 @@ async function ctClick(ev){const b=ev.target.closest('[data-ct]');if(!b)return;c
  if(c==='zip')ctZip()}
 ctLoad();
 
+/* v18.90: PEMULIHAN FOTO OTOMATIS SEMUA ALBUM + LOADING LATAR. Dulu foto yang thumbnail-nya rusak (tampil gelap) baru dipulihkan setelah album itu dibuka (repairPics), dan "Cocokkan foto" tidak bisa memakainya. Sekarang begitu aplikasi dibuka, SEMUA foto di SEMUA album diperiksa dan yang rusak dipulihkan di latar belakang, dipecah per irisan 24 ms dengan jeda supaya layar tidak beku. BGP = kapsul loading kecil di bawah layar (putaran, keterangan, jumlah foto, bar); pointer-events:none sehingga semua tombol tetap bisa disentuh selama loading. Hasil pemeriksaan disimpan di localStorage (os_thok_v1, os_thlost_v1) supaya buka berikutnya cepat. */
+window.BGP=(()=>{let el=null;const jobs=new Map();
+ const mk=()=>el||(el=(()=>{const e=document.createElement('div');e.id='bgp';e.setAttribute('role','status');e.innerHTML='<i class="bgs"></i><div class="bgt"><b></b><small></small><span class="bgb"><u></u></span></div>';document.body.appendChild(e);return e})());
+ const show=()=>{const now=Date.now(),L=[...jobs.values()].filter(j=>j.at<=now),j=L[L.length-1],e=mk();if(!j){e.classList.remove('on');return}
+  e.classList.add('on');e.querySelector('b').textContent=j.t;e.querySelector('small').textContent=(j.n?j.d+' dari '+j.n+' foto · ':'')+'Layar tetap bisa dipakai';e.querySelector('u').style.width=(j.n?Math.min(100,Math.round(j.d/j.n*100)):0)+'%';e.querySelector('.bgb').style.display=j.n?'block':'none'};
+ return{set(k,t,d,n,delay){const o=jobs.get(k),at=o?o.at:Date.now()+(delay||0);jobs.set(k,{t,d:d||0,n:n||0,at,ts:Date.now()});
+   if(at>Date.now())setTimeout(show,at-Date.now()+20);else show();
+   if(!o){const chk=()=>{const j=jobs.get(k);if(!j)return;if(Date.now()-j.ts>=120000){jobs.delete(k);show()}else setTimeout(chk,30000)};setTimeout(chk,30000)}},
+  end(k){if(jobs.delete(k))show()}}})();
+async function fixPhoto(p){
+ const rec=await run('photos','readonly',t=>t.objectStore('photos').get(p.id));
+ if(!rec)return -1;if(!rec.blob)return 0;
+ let buf=null;try{buf=await new Response(rec.blob).arrayBuffer()}catch(e){}
+ if(!buf||!buf.byteLength)return 0;
+ let good=null;const cv=document.createElement('canvas');
+ for(const ty of [rec.blob.type||rec.type||'','image/jpeg','image/png','image/webp']){const b=new Blob([buf],{type:ty||'image/jpeg'});try{await fvLukis(cv,b,()=>true);good=b;break}catch(e){}}
+ if(!good)return 0;
+ const k=Math.min(1,360/Math.max(cv.width,cv.height)),tcv=document.createElement('canvas');tcv.width=Math.max(1,Math.round(cv.width*k));tcv.height=Math.max(1,Math.round(cv.height*k));tcv.getContext('2d').drawImage(cv,0,0,tcv.width,tcv.height);
+ let th=await new Promise(r=>tcv.toBlob(r,'image/webp',.8));if(!th||th.type!=='image/webp')th=await new Promise(r=>tcv.toBlob(r,'image/jpeg',.85));
+ cv.width=cv.height=tcv.width=tcv.height=1;
+ if(!th)return 0;
+ let ok=0;await run('photos','readwrite',t=>{const s=t.objectStore('photos');s.get(p.id).onsuccess=e=>{const c=e.target.result;if(c){c.blob=good;c.type=good.type;c.thumb=th;s.put(c);ok=1}}});
+ return ok?th.size:-1}
+async function repairAll(){
+ if(S.rall){S.rallAgain=1;return}S.rall=1;const T0=performance.now();let shown=0,fixed=0,lost=0;const aff=new Set();
+ const lsg=k=>{try{return JSON.parse(localStorage.getItem(k)||'{}')||{}}catch(e){return{}}},lss=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+ const slice=(()=>{let t=performance.now();return async()=>{if(performance.now()-t>24){await new Promise(r=>setTimeout(r,10));t=performance.now()}}})();
+ try{
+  const okm=lsg('os_thok_v1'),lm=lsg('os_thlost_v1'),all=await run('photos','readonly',t=>t.objectStore('photos').getAll()),bad=[];
+  const todo=all.filter(p=>!(p.thumb&&okm[p.id]===p.thumb.size)&&!(lm[p.id]!==undefined&&lm[p.id]===(p.blob?p.blob.size:-1)));let dn=0;
+  for(const p of todo){
+   if(!shown&&performance.now()-T0>500)shown=1;
+   if(shown)BGP.set('rp','Memeriksa foto album…',dn,todo.length);
+   let good=false;if(p.thumb){try{const bm=await createImageBitmap(p.thumb);good=bm.width>0;bm.close&&bm.close()}catch(e){}}
+   if(good)okm[p.id]=p.thumb.size;else bad.push(p);
+   dn++;await slice()}
+  for(let i=0;i<bad.length;i++){const p=bad[i];BGP.set('rp','Memulihkan foto album…',i,bad.length);
+   let r=0;try{r=await fixPhoto(p)}catch(e){}
+   if(r>0){fixed++;aff.add(p.album);okm[p.id]=r}else if(r===0){lost++;lm[p.id]=p.blob?p.blob.size:-1}
+   await slice()}
+  const ids=new Set(all.map(p=>p.id));for(const m of [okm,lm])Object.keys(m).forEach(k=>{if(!ids.has(k))delete m[k]});
+  lss('os_thok_v1',okm);lss('os_thlost_v1',lm)
+ }catch(e){}finally{S.rall=0;BGP.end('rp')}
+ if(fixed){for(const a of aff){try{await sync(a)}catch(e){}}
+  const ae=document.activeElement,typing=ae&&/^(INPUT|TEXTAREA)$/.test(ae.tagName);
+  if((S.v==='album'&&aff.has(S.aid))||(S.v==='home'&&!typing))loadView()}
+ if(S.rallAgain){S.rallAgain=0;setTimeout(()=>{repairAll().catch(()=>{})},500)}
+ if(fixed||lost)toast(fixed?fixed+' foto dipulihkan'+(lost?', '+lost+' tidak bisa dipulihkan. Tambahkan ulang dari galeri.':''):lost+' foto rusak dan tidak bisa dipulihkan. Tambahkan ulang dari galeri.')}
 render();loadView();
+setTimeout(()=>{repairAll().catch(()=>{})},1500);
 
 /* ===== v18.73: INSPIRASI MODE 2 (otomatis, Cloudflare langsung) =====
    Tombol "Inspirasi" di foto Album menawarkan dua mode.
@@ -4178,12 +4317,13 @@ async function dupBuild(ph){
  const old=await dxall().catch(()=>[]),have=new Map(old.map(x=>[x.id,x])),P=ph.filter(p=>p.album&&p.album!=='a_panah'&&st.names[p.album]&&(p.thumb||p.blob)),keep=new Set(P.map(p=>p.id)),out=[];let buf=[],n=0;
  dxdel(old.filter(x=>!keep.has(x.id)).map(x=>x.id)).catch(()=>{});
  for(const p of P){if(st.stop)break;let r=have.get(p.id);
-  if(!r||r.v!==FPV||r.sz!==p.size){try{const bm=await createImageBitmap(p.thumb||p.blob),f=fpOf(bm);bm.close&&bm.close();r={id:p.id,v:FPV,sz:p.size,ar:f.ar,h:f.h};buf.push(r)}catch(e){continue}
+  if(!r||r.v!==FPV||r.sz!==p.size){try{const bm=await bmOf(p),f=fpOf(bm);bm.close&&bm.close();r={id:p.id,v:FPV,sz:p.size,ar:f.ar,h:f.h};buf.push(r)}catch(e){continue}
    if(buf.length>=100){await dxput(buf).catch(()=>{});buf=[]}
-   if(++n%10===0){say('Membaca sidik jari foto album ('+n+')…');await tick()}}
+   if(++n%5===0){say('Membaca sidik jari foto album ('+n+')…');await tick()}}
   out.push({id:r.id,al:p.album,ar:r.ar,h:r.h})}
  if(buf.length)await dxput(buf).catch(()=>{});
  return out}
+const bmOf=async p=>{if(p.thumb){try{return await createImageBitmap(p.thumb)}catch(e){}}return createImageBitmap(p.blob)};
 function dupFind(f,list){const o=[];for(const r of list){if(!(Math.abs(Math.log(f.ar/r.ar))<=.12))continue;let b=999;for(const x of f.h){if(!fpOk(x))continue;for(const y of r.h){if(fpOk(y)){const d=fpHd(x,y);if(d<b)b=d}}}if(b<=DUPD)o.push({al:r.al,id:r.id,d:b})}return o.sort((p,q)=>p.d-q.d)}
 /* ---- tanda warna (cepat, tanpa AI): 3 pita atas-tengah-bawah x 20 kelompok warna ---- */
 const hist=d=>{const h=new Float32Array(20);let n=0;for(let i=0;i<d.length;i+=4){const r=d[i]/255,g=d[i+1]/255,b=d[i+2]/255,mx=Math.max(r,g,b),dl=mx-Math.min(r,g,b);let k;if(mx<.15||dl/mx<.18)k=16+Math.min(3,mx*4|0);else{const u=mx===r?((g-b)/dl+6)%6:mx===g?(b-r)/dl+2:(r-g)/dl+4;k=Math.min(15,u/6*16|0)}h[k]++;n++}return Array.from(h,v=>Math.round(v/n*255))};
@@ -4205,7 +4345,7 @@ async function build(){
  const P=[...by.values()],keep=new Set(P.map(p=>p.id)),todo=P.filter(p=>!have.has(p.id)||have.get(p.id).al!==p.album);let buf=[];
  sdel(old.filter(x=>!keep.has(x.id)).map(x=>x.id)).catch(()=>{});
  for(let i=0;i<todo.length&&!st.stop;i++){const p=todo[i];
-  try{const bm=await createImageBitmap(p.thumb||p.blob),s=sigs(bm);bm.close&&bm.close();const r={id:p.id,al:p.album,...s};have.set(p.id,r);buf.push(r)}catch(e){}
+  try{const bm=await bmOf(p),s=sigs(bm);bm.close&&bm.close();const r={id:p.id,al:p.album,...s};have.set(p.id,r);buf.push(r)}catch(e){}
   if(buf.length>=100){await sput(buf).catch(()=>{});buf=[]}
   if(i%8===0){say('Membaca '+(i+1)+' dari '+todo.length+' foto album baru…');await tick()}}
  if(buf.length)await sput(buf).catch(()=>{});
@@ -4296,13 +4436,23 @@ function stat(it){const h=it.hit,mr=it.amb&&it.amb.length?' Mirip tapi belum yak
  return(TX[it.state]||'')+(it.state==='stop'?mr:'')}
 function card(it){const h=it.hit;let x=`<div class="mc" id="mi${it.n}"><div class="mh"><img src="${it.url}" alt=""><div><b>${esc(it.f.name||'Foto '+(it.n+1))}</b><span class="hint" style="text-align:left;margin:2px 0 0;display:block">${esc(stat(it))}</span></div><button type="button" class="mx" data-mt="del" data-n="${it.n}" aria-label="Hapus foto"${st.busy?' disabled':''}>${ic('x',16)}</button></div>`;
  if(it.state==='run'&&it.rk)x+=`<div class="mp"><i style="width:${Math.min(100,it.pos/Math.min(it.rk.length,it.lim)*100)}%"></i></div>`;
- if(h)x+=`<div class="mv"><figure><img src="${it.url}" alt=""><figcaption>Foto upload</figcaption></figure><figure><img src="${h.url}" alt=""><figcaption>Album: ${esc(h.name)}</figcaption></figure></div><div class="md">${h.ring?`<p>${esc(h.ring)}</p>`:''}${h.sama.length?`<p class="ok">Sama: ${esc(h.sama.join(', '))}</p>`:''}${h.beda.length?`<p class="df">Beda: ${esc(h.beda.join('; '))}</p>`:'<p class="ok">Tidak ada perbedaan yang terlihat.</p>'}</div><button type="button" class="btn sm ghost fit" style="margin-top:8px" data-mt="open" data-n="${it.n}">Buka album</button>`;
+ if(h)x+=`<div class="mv"><figure><img src="${it.url}" alt=""><figcaption>Foto upload</figcaption></figure><figure><img src="${h.url}" alt=""><figcaption>Album: ${esc(h.name)}</figcaption></figure></div><div class="md">${h.ring?`<p>${esc(h.ring)}</p>`:''}${h.sama.length?`<p class="ok">Sama: ${esc(h.sama.join(', '))}</p>`:''}${h.beda.length?`<p class="df">Beda: ${esc(h.beda.join('; '))}</p>`:'<p class="ok">Tidak ada perbedaan yang terlihat.</p>'}</div><div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:8px"><button type="button" class="btn sm fit" data-mt="addto" data-n="${it.n}"${it.added||it.adding?' disabled':''}>${it.added?'✓ Sudah dimasukkan ke album':it.adding?'Memasukkan…':it.conf?'Foto ini sudah ada di album. Ketuk lagi untuk tetap memasukkan':'Masukkan ke album “'+esc(h.name)+'”'}</button><button type="button" class="btn sm ghost fit" data-mt="open" data-n="${it.n}">Buka album</button></div>`;
  if(it.state==='more'||it.state==='err')x+=`<button type="button" class="btn sm ghost fit" style="margin-top:10px" data-mt="more" data-n="${it.n}">${it.state==='err'?'Coba lagi':'Lanjut cek album berikutnya'}</button>`;
  return x+'</div>'}
 const paint=it=>{const e=$m('mi'+it.n);if(e)e.outerHTML=card(it)};
 function list(){const l=$m('mtl');if(!l)return;l.innerHTML=st.up.map(card).join('');const c=$m('mtc');if(c)c.textContent=st.up.length?st.up.length+' dari '+MAXF+' foto dipilih. Ketuk untuk menambah':'Maksimal '+MAXF+' foto sekaligus';btn()}
 function btn(){const g=$m('mtg'),s=$m('mts');if(!g)return;g.disabled=st.busy||!st.up.some(x=>x.state==='wait');g.textContent=st.busy?'Sedang mencocokkan…':'Mulai cocokkan';s.style.display=st.busy?'':'none';const c=$m('mtk');if(c)c.disabled=st.busy||!st.up.length}
 function add(fs){fs=fs.filter(f=>/^image\//.test(f.type)||!f.type);const room=MAXF-st.up.length;if(fs.length>room)toast(room>0?'Maksimal '+MAXF+' foto. '+(fs.length-room)+' foto tidak ikut':'Sudah '+MAXF+' foto. Hapus sebagian dulu');fs.slice(0,Math.max(0,room)).forEach(f=>st.up.push({n:st.seq++,f,url:URL.createObjectURL(f),state:'wait'}));list()}
+/* v18.91: tombol "Masukkan ke album" di kartu hasil cocok. Foto upload dimasukkan ke album yang cocok HANYA saat tombol diketuk (tidak otomatis), memakai langkah simpan yang sama dengan "Tambah gambar" (flatPic, solidPic, thumbOf, sync). Kalau hasilnya "foto sama" (sudah ada di album), ketukan pertama meminta ketuk sekali lagi supaya tidak terduplikasi tanpa sengaja. */
+async function addTo(it){const h=it.hit;if(!h||it.added||it.adding)return;
+ if(h.dup&&!it.conf){it.conf=1;paint(it);return}
+ it.adding=1;paint(it);
+ try{if(!await run('albums','readonly',t=>t.objectStore('albums').get(h.al)))throw Object.assign(new Error('album'),{hilang:1});markLast(h.al);let f=await flatPic(it.f);f=await solidPic(f);if(!f)throw new Error('bad');const th=await thumbOf(f);
+  await run('photos','readwrite',t=>t.objectStore('photos').add({id:uid2('p'),album:h.al,name:f.name||'gambar',type:f.type,size:f.size,at:Date.now(),o:0,blob:f,thumb:th}));
+  await sync(h.al);if(S.v==='home'||(S.v==='album'&&S.aid===h.al))loadView();
+  it.added=1;toast('Foto dimasukkan ke album “'+h.name+'”')}
+ catch(e){it.conf=0;toast(e&&e.hilang?'Album itu sudah tidak ada':e&&e.name==='QuotaExceededError'?'Penyimpanan perangkat penuh':'Foto tidak bisa dimasukkan, coba lagi')}
+ it.adding=0;paint(it)}
 function clk(e){const b=e.target.closest('[data-mt]');if(!b)return;const k=b.dataset.mt,it=st.up.find(x=>x.n===+b.dataset.n);
  if(k==='back')$m('mt').classList.remove('show');
  else if(k==='go')runAll();
@@ -4310,6 +4460,7 @@ function clk(e){const b=e.target.closest('[data-mt]');if(!b)return;const k=b.dat
  else if(k==='clear'){if(st.busy)return;st.up.forEach(x=>{URL.revokeObjectURL(x.url);if(x.hit)URL.revokeObjectURL(x.hit.url)});st.up=[];list()}
  else if(k==='del'&&it&&!st.busy){URL.revokeObjectURL(it.url);if(it.hit)URL.revokeObjectURL(it.hit.url);st.up=st.up.filter(x=>x!==it);list()}
  else if(k==='more'&&it){it.state='wait';it.lim=(it.pos||0)+LIM;if(it.err)it.err='';paint(it);runAll()}
+ else if(k==='addto'&&it&&it.hit)addTo(it);
  else if(k==='open'&&it&&it.hit){$m('mt').classList.remove('show');S.aid=it.hit.al;go('album')}}
 function ensure(){let e=$m('mt');if(e)return e;e=document.createElement('div');e.id='mt';e.setAttribute('role','dialog');e.setAttribute('aria-label','Cocokkan foto ke album');
  e.innerHTML=`<div class="mb"><button type="button" data-mt="back">${ic('back',18)}Kembali</button><b>Cocokkan foto ke album</b></div><div class="ms"><p class="hint" style="text-align:left;margin:0">Pilih sampai ${MAXF} foto. Aplikasi mencari album yang outfitnya sama, lalu menunjukkan perbedaan foto kamu dengan foto di album. Foto yang sama persis dengan foto di album (di mana pun letaknya) langsung dikenali tanpa AI. Untuk foto lain, tiap album diwakili 1 foto saja, yaitu foto sampulnya, dan foto dianggap cocok hanya bila lolos beberapa pengecekan AI: perbandingan langsung, dua kali duel melawan album lain yang mirip, lalu cek silang dengan foto lain di album yang sama. Kalau ragu, album yang mirip ditandai supaya kamu cek sendiri.</p><label class="dz" style="margin-top:12px"><input type="file" accept="image/*" multiple hidden id="mtf">${ic('img',26)}<b>Pilih foto</b><small id="mtc"></small></label><div class="row" style="margin-top:12px;gap:8px"><button type="button" class="btn" id="mtg" data-mt="go">Mulai cocokkan</button><button type="button" class="btn ghost" id="mts" data-mt="stop" style="display:none">Berhenti</button><button type="button" class="btn ghost" id="mtk" data-mt="clear">Kosongkan</button></div><p class="hint" id="mtx" style="text-align:left"></p><div id="mtl"></div></div>`;
