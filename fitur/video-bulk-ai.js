@@ -344,6 +344,14 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
     }
   }catch(eGuard){console.warn('[_vbCallBulkBatch] pengaman skrip nyasar dilewati:',eGuard);}
   try{_vbDraftPush(arr,_byNo);}catch(_eDp){} // skrip AI sudah masuk -> kotak skrip muncul & langsung tampil (cepat), perbaikan kata menyusul real-time
+  // 2 Des 2026 (permintaan user): CEK AI apakah skrip menyontek contoh referensi (produk "daster" tapi isinya storage box). Jalan SETELAH skrip masuk
+  // dan SEBELUM perbaikan kata; produk yang nyasar dibuat ulang sekali. Lihat _vbRefCheckStep di video-prompt-sistem-dan-perbaikan-skrip.js.
+  // Berlaku di semua jalur karena semuanya lewat fungsi ini. Gagal apa pun = skrip dipakai apa adanya.
+  try{
+    if(await _vbRefCheckStep(arr,batch,_byNo,{refPlan:_vbRefPlan,extraNote:extraNote,targetAudience:targetAudience,onWait:onWait,usedHooks:usedHooks,cacheSystem:cacheSystem,totalProdukInSesi:totalProdukInSesi})){
+      try{_vbDraftPush(arr,_byNo);}catch(_eDp2){} // ada panggilan buat-ulang (ikut mengisi kotak skrip dengan data sebagian) -> segarkan lagi dengan hasil akhir
+    }
+  }catch(eRefChk){console.warn('[_vbCallBulkBatch] cek contoh referensi dilewati:',eRefChk);}
   if(fixShort)await _vbApplyShortFix(arr,_byNo?arr.map(function(o){return batch[o._bi];}):batch,range,onWait,{system:_vbEffectiveSystemPrompt,text:(_promptParts&&_promptParts[0]&&_promptParts[0].text)||''});
 
   for(let pi=0;pi<arr.length;pi++){

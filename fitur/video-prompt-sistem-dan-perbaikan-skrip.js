@@ -558,6 +558,220 @@ function _vbPostChecks(arr,batch){
   if(nClaim)msgs.push('klaim di luar keunggulan ('+nClaim+')');
   // 21 Okt 2026 (permintaan user): toast "Perlu dicek" dimatikan; kartu skrip cuma menandai lewat warna angka.
 }
+// ── 2 Des 2026 (permintaan user): CEK AI "SKRIP MENYONTEK CONTOH REFERENSI" — jalan SEBELUM perbaikan kata ─────────────
+// Kasus pemicu: produknya "daster", tapi skrip dari Gemini malah membahas storage box (isi contoh referensi yang tidak diganti).
+// Alur di _vbCallBulkBatch (berlaku untuk SEMUA jalur karena semuanya lewat fungsi itu: Bulk, 1 produk, revisi, Atur Mode Produk,
+// 1 Suara 16/24 detik, dan 2 Suara):
+//   skrip jadi dari Gemini -> pengaman kata lokal (_vbOffTopicWords) -> CEK AI INI -> perbaikan jumlah kata (_vbApplyShortFix).
+// 1 panggilan AI kecil (teks saja, tanpa foto) untuk SEMUA produk di batch: tiap skrip dibandingkan dengan contoh referensi yang dipakainya.
+// Vonis per produk: ok | copied (membawa isi contoh: produk, benda, orang, tempat, atau masalah milik contoh) | off_topic (tidak membahas produknya).
+// copied / off_topic -> hanya produk itu dibuat ulang SEKALI (contoh baru), sama seperti pengaman nyasar yang lama.
+// Meniru irama, gaya, atau struktur contoh BUKAN pelanggaran (itu memang tugas contoh referensi).
+// Gagal apa pun (API error, balasan tak terbaca, semua model gagal, lewat batas waktu) = skrip dipakai apa adanya. Satu-satunya error yang
+// dilempar ke pemanggil adalah error sesi login (pbAuthSession); pemanggil membungkusnya dengan try/catch.
+// Dilewati: sakelar mati, tur panduan, panggilan retry nyasar (anti-rekursi), daftar contoh kosong, produk tanpa contoh.
+// Biaya panggilan ini tercatat sebagai jenis 'fix' di statistik pemakaian (jenis khusus belum ada di pencatat statistik).
+var VB_REFCHECK_ENABLED=true;                                             // sakelar: false = TIDAK ada panggilan AI cek contoh referensi
+var VB_REFCHECK_CHAIN=[{key:'gemini',extraTok:0},{key:'groq',extraTok:0}]; // urutan model, 1 panggilan per model (kalau generate utama datang dari model cadangan, rantai cadangan _vbFixChainOverride dipakai sebagai gantinya)
+var VB_REFCHECK_CHUNK=20;                                                 // maksimal produk per panggilan cek
+var VB_REFCHECK_MAX_MS=45000;                                             // batas total waktu cek (semua model); lewat dari ini skrip langsung dipakai tanpa cek
+var VB_REFCHECK_RETRY_NOTE='OFF-TOPIC RETRY: the previous draft copied something that belongs to the sample (its product, objects, people, place or problem) or did not talk about the product at all. Write ONLY about the product on each line of the list, using its own name and its own daily problem. From the sample take structure, rhythm and voice only.'; // awalan "OFF-TOPIC RETRY" WAJIB: dipakai _vbCallBulkBatch untuk melewati pengecekan (anti-rekursi) dan memilih contoh baru
+var VB_REFCHECK_SYSTEM=[
+  'You check Indonesian short-video ad scripts for ONE problem: a script that copied the SAMPLE it was given instead of being about its own product.',
+  'Each item has a PRODUCT, the SAMPLE it used (a finished script for a DIFFERENT product, given only as a model for structure, rhythm and voice) and the SCRIPT to check.',
+  'Verdict per item:',
+  '"ok" = the SCRIPT is about the PRODUCT (its kind, what it is used for, an everyday situation that fits it).',
+  '"copied" = the SCRIPT carries over the SAMPLE\'s own subject: the sample\'s product or product type, its objects, people, place, problem or scenario, or a line that only makes sense for the sample\'s product.',
+  '"off_topic" = the SCRIPT is about neither: another product, or nothing that fits the PRODUCT.',
+  'These are NOT problems: the SAMPLE\'s sentence rhythm, structure, filler words, slang, sentence openers, camera cue form and the invitation to check the price. Anything stated in the PRODUCT line or in the USER NOTE is allowed even if the SAMPLE has it too. If the PRODUCT is the same kind of product as the SAMPLE\'s product, details that fit both are fine.',
+  'Flag only a clear mismatch. When unsure, answer "ok".',
+  'Reply ONLY with a JSON array, one object per item in order, copy "no" exactly. "why" = at most 10 words, empty string when ok:',
+  '[{"no":1,"verdict":"ok","why":""}]'
+].join('\n');
+function _vbRefCheckClean(s,max){
+  s=String(s==null?'':s).replace(/[\r\n\t]+/g,' ').replace(/\s{2,}/g,' ').trim();
+  return s.length>max?s.slice(0,max):s;
+}
+// Daftar model untuk cek ini: rantai cadangan kalau generate utama datang dari model cadangan, selain itu VB_REFCHECK_CHAIN. Satu langkah per model.
+function _vbRefCheckPlan(){
+  var src=(_vbFixChainOverride&&_vbFixChainOverride.length)?_vbFixChainOverride:VB_REFCHECK_CHAIN,plan=[],seen={};
+  src.forEach(function(st){
+    if(!st||!PB_AI_MODELS[st.key]||seen[st.key])return;
+    seen[st.key]=1;
+    plan.push({key:st.key,extraTok:st.extraTok||0});
+  });
+  return plan;
+}
+// Catatan revisi dari user (tanpa skrip lama) supaya permintaan user tidak dianggap "menyontek contoh".
+function _vbRefCheckUserNote(extraNote){
+  var t=String(extraNote||'');
+  if(!t.trim()||t.indexOf('OFF-TOPIC RETRY')===0)return '';
+  t=t.split(/\n\s*\nCURRENT SCRIPT/)[0];
+  return t.replace(/\s+/g,' ').trim().slice(0,400);
+}
+// Produk yang akan dicek: yang punya skrip DAN contoh referensi yang dipakai prompt-nya (refPlan[indeks produk di batch] = indeks di _vbRefOpts()).
+function _vbRefCheckItems(arr,batch,byNo,refPlan){
+  var items=[],opts=[];
+  try{opts=_vbRefOpts()||[];}catch(eOpts){opts=[];}
+  if(!opts.length||!refPlan||!refPlan.length)return items;
+  var key=_vbRefKey(VB.pitch||VB.pitchLabel,VB.accent||VB.accentLabel); // kunci yang sama dengan blok REFERENCE di system prompt
+  for(var oi=0;oi<arr.length;oi++){
+    var p=arr[oi];
+    if(!p||(!p.hook&&!p.cta))continue;
+    var bi=byNo?p._bi:(arr.length===batch.length?oi:null);
+    var bp=(bi!=null)?batch[bi]:null;
+    var si=(bi!=null)?refPlan[bi]:null;
+    var opt=(si!=null&&si>=0)?opts[si]:null;
+    if(!bp||!opt)continue;
+    var sampleText=_vbRefText(opt,key);
+    if(!sampleText)continue;
+    var script=['hook','story','cta'].filter(function(k){return p[k];}).map(function(k){
+      return k+': '+String(p[k]).replace(/\s*\r?\n+\s*/g,' | ').trim();
+    }).join('\n');
+    items.push({
+      oi:oi,bi:bi,bp:bp,
+      sampleName:String(opt.nama||('Sample '+(si+1))),sampleText:sampleText,
+      prod:_vbRefCheckClean(bp.nama,160)+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):''),
+      script:script
+    });
+  }
+  return items;
+}
+// Pesan untuk AI pengecek: tiap contoh ditulis SEKALI (hemat token), tiap produk menyebut contoh yang dipakainya.
+function _vbRefCheckMessage(items,note){
+  var byText={},used={},samples=[];
+  items.forEach(function(it){
+    if(byText[it.sampleText]==null){
+      var label=it.sampleName;
+      if(used[label]){var n=2;while(used[label+' #'+n])n++;label=label+' #'+n;} // dua contoh beda yang kebetulan senama
+      used[label]=1;byText[it.sampleText]=label;
+      samples.push('['+label+']\n'+it.sampleText);
+    }
+    it.sampleLabel=byText[it.sampleText];
+  });
+  var out=['SAMPLES (finished scripts for OTHER products, models only):'].concat(samples);
+  if(note)out.push('\nUSER NOTE (anything it asks for is allowed): '+note);
+  out.push('\nITEMS:');
+  items.forEach(function(it,k){
+    out.push('[no: '+(k+1)+']\nPRODUCT: '+it.prod+'\nSAMPLE USED: '+it.sampleLabel+'\nSCRIPT:\n'+it.script+'\n');
+  });
+  out.push('Check '+items.length+' item'+(items.length>1?'s':'')+'. Output the JSON array only.');
+  return out.join('\n');
+}
+// Baca balasan AI: array {no,verdict,why}. Kalau JSON terpotong/rusak, selamatkan object yang lengkap. null = tidak terbaca.
+function _vbRefCheckParse(rawText){
+  var text=_vbFixReplyText(rawText);
+  if(!text)return null;
+  text=text.replace(/^```json\s*/i,'').replace(/^```\s*/,'').replace(/\s*```$/,'').trim();
+  try{text=_vbSanitizeJsonText(text);}catch(eSan){}
+  var res=null;
+  try{res=JSON.parse(text);}catch(e1){
+    var a=text.indexOf('['),b=text.lastIndexOf(']');
+    if(a!==-1&&b>a){try{res=JSON.parse(text.substring(a,b+1));}catch(e2){res=null;}}
+  }
+  if(!Array.isArray(res)){
+    res=[];
+    var re=/\{\s*"no"\s*:\s*"?(\d+)"?\s*,\s*"verdict"\s*:\s*"([A-Za-z_\- ]+)"(?:\s*,\s*"why"\s*:\s*"((?:[^"\\]|\\.)*)")?/g,m;
+    while((m=re.exec(text)))res.push({no:parseInt(m[1],10),verdict:m[2],why:m[3]||''});
+  }
+  return res.filter(function(r){return r&&typeof r==='object';});
+}
+// 1 langkah = 1 panggilan AI ke 1 model. {apiFail,status,res}: apiFail=true kalau gagal di level API; res = array vonis atau null (tak terbaca).
+async function _vbRefCheckRunStep(step,msg,maxTok,onWait){
+  var m=PB_AI_MODELS[step.key],out=null;
+  _vbUsageKindOverride='fix'; // statistik pemakaian: dicatat sebagai 'fix'
+  try{
+    // failFast=true: tidak ada retry di dalam; percobaan ulang & pindah model diatur _vbRefCheckCall.
+    out=await _vbStreamClaudeJSONWithRetryModel(m.id,[{text:msg}],undefined,onWait,VB_REFCHECK_SYSTEM,false,Math.min(8192,maxTok+(step.extraTok||0)),15000,true);
+  }catch(eCall){
+    if(eCall&&eCall.pbAuthSession)throw eCall;
+    out=null;
+  }finally{_vbUsageKindOverride='';}
+  if(!out||!out.resp||!out.resp.ok)return{apiFail:true,status:(out&&out.resp&&out.resp.status)||0,res:null};
+  return{apiFail:false,status:out.resp.status||200,res:_vbRefCheckParse(out.rawText)};
+}
+// Satu panggilan cek untuk satu potongan produk. Model gagal / balasan tak terbaca -> model berikutnya. null = tidak ada hasil.
+async function _vbRefCheckCall(chunk,ctx,deadline){
+  var msg=_vbRefCheckMessage(chunk,_vbRefCheckUserNote(ctx.extraNote));
+  var maxTok=Math.min(4096,400+chunk.length*70);
+  var plan=_vbRefCheckPlan();
+  for(var si=0;si<plan.length;si++){
+    for(var attempt=0;attempt<2;attempt++){
+      if(Date.now()>deadline)return null;
+      var out=await _vbRefCheckRunStep(plan[si],msg,maxTok,ctx.onWait);
+      if(!out.apiFail){
+        if(Array.isArray(out.res)&&out.res.length)return out.res;
+        break; // balasan tak terbaca -> model berikutnya
+      }
+      var st=out.status;
+      // error sementara (5xx / koneksi putus) -> coba ulang SEKALI di model yang sama; 429 (limit) & lainnya -> langsung model berikutnya
+      if(attempt===0&&(st===500||st===502||st===503||st===504||st===529||st===0)){
+        await new Promise(function(r){setTimeout(r,1500);});
+        continue;
+      }
+      break;
+    }
+  }
+  return null;
+}
+// Pintu masuk, dipanggil _vbCallBulkBatch. Mengubah hook/story/cta di `arr` (produk yang nyasar diganti hasil buat ulang).
+// ctx = {refPlan, extraNote, targetAudience, onWait, usedHooks, cacheSystem, totalProdukInSesi}.
+// Mengembalikan true kalau ada panggilan buat-ulang (walau tidak ada teks yang akhirnya diganti): panggilan itu ikut memperbarui kotak skrip dengan
+// data sebagian, jadi pemanggil WAJIB menyegarkan kotak skrip lagi. false = tidak ada yang berubah sama sekali.
+async function _vbRefCheckStep(arr,batch,byNo,ctx){
+  if(!VB_REFCHECK_ENABLED)return false;
+  if(typeof pbTourVideoScriptActive!=='undefined'&&pbTourVideoScriptActive)return false; // tur panduan: tanpa panggilan tambahan
+  if(typeof ctx.extraNote==='string'&&ctx.extraNote.indexOf('OFF-TOPIC RETRY')===0)return false; // panggilan buat-ulang: jangan mengecek lagi (anti-rekursi)
+  var items=_vbRefCheckItems(arr,batch,byNo,ctx.refPlan);
+  if(!items.length)return false;
+  var verdicts=new Array(items.length),deadline=Date.now()+VB_REFCHECK_MAX_MS;
+  for(var c=0;c<items.length;c+=VB_REFCHECK_CHUNK){
+    if(Date.now()>deadline)break;
+    var chunk=items.slice(c,c+VB_REFCHECK_CHUNK);
+    var res=await _vbRefCheckCall(chunk,ctx,deadline);
+    if(!res)continue;
+    res.forEach(function(r){
+      var n=parseInt(r.no,10);
+      if(n>=1&&n<=chunk.length)verdicts[c+n-1]={verdict:String(r.verdict||'').toLowerCase().trim().replace(/[\s\-]+/g,'_'),why:String(r.why||'')};
+    });
+  }
+  if(!verdicts.some(Boolean)){
+    console.warn('[_vbRefCheckStep] cek contoh referensi tidak mendapat hasil (semua model gagal, balasan tak terbaca, atau waktu habis): skrip dipakai apa adanya');
+    return false;
+  }
+  var bad=[];
+  items.forEach(function(it,k){
+    var v=verdicts[k];
+    if(v&&(v.verdict==='copied'||v.verdict==='off_topic')){
+      bad.push(it);
+      console.warn('[_vbRefCheckStep] "'+it.bp.nama+'" -> '+v.verdict+' (contoh: '+it.sampleLabel+')'+(v.why?': '+v.why:''));
+    }
+  });
+  console.log('[_vbRefCheckStep] cek contoh referensi: '+items.length+' produk dicek, '+bad.length+' bermasalah');
+  if(!bad.length)return false;
+  // Buat ulang SEKALI, hanya produk yang bermasalah (contoh baru dipilih otomatis karena catatan berawalan OFF-TOPIC RETRY).
+  var prods=bad.map(function(it){return it.bp;}),changed=0;
+  var _saveMode=_vbCurrentCallMode,_savePC=_vbCurrentCallProdukCount,_saveFC=_vbCurrentCallFotoCount;
+  try{
+    var rr=await _vbCallBulkBatch(prods,ctx.targetAudience,VB_REFCHECK_RETRY_NOTE+(ctx.extraNote?' '+String(ctx.extraNote):''),ctx.onWait,undefined,ctx.usedHooks,ctx.cacheSystem,ctx.totalProdukInSesi);
+    var aligned=!!rr&&rr.length===prods.length;
+    (rr||[]).forEach(function(o,j){
+      if(!o||!o.hook||(!_vb16()&&!o.story)||!o.cta)return;
+      if(o._bi==null&&!aligned)return; // posisi hasil tidak bisa dipastikan (ada produk yang hilang): jangan menempel ke produk yang salah
+      var it=bad[o._bi!=null?o._bi:j];
+      if(!it||!arr[it.oi])return;
+      if(_vbOffTopicWords(o,it.bp,ctx.extraNote).length)return; // hasil baru masih nyasar: skrip lama dipakai apa adanya
+      arr[it.oi].hook=o.hook;arr[it.oi].story=o.story;arr[it.oi].cta=o.cta;changed++;
+    });
+  }catch(eRe){
+    if(eRe&&eRe.pbAuthSession)throw eRe;
+    console.warn('[_vbRefCheckStep] buat ulang skrip yang menyontek contoh dilewati:',eRe);
+  }finally{
+    _vbCurrentCallMode=_saveMode;_vbCurrentCallProdukCount=_savePC;_vbCurrentCallFotoCount=_saveFC; // panggilan rekursif menimpa penghitung statistik global
+  }
+  console.log('[_vbRefCheckStep] '+bad.length+' skrip dibuat ulang, '+changed+' berhasil diganti');
+  return true;
+}
 async function _vbExtendShortScriptsOnce(arr,batch,range,onWait){
   // v11.26: kalau setelah 1 panggilan masih ada bagian di bawah min DAN perbaikan terarah (rantai model) tidak aktif
   // (mis. model Sonnet dilewati), ulangi SEKALI. Kalau perbaikan terarah aktif, rantainya sudah menangani retry.
