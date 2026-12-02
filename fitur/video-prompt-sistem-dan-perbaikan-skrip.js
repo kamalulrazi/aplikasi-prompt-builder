@@ -570,7 +570,7 @@ function _vbPostChecks(arr,batch){
 // Gagal apa pun (API error, balasan tak terbaca, semua model gagal, lewat batas waktu) = skrip dipakai apa adanya. Satu-satunya error yang
 // dilempar ke pemanggil adalah error sesi login (pbAuthSession); pemanggil membungkusnya dengan try/catch.
 // Dilewati: sakelar mati, tur panduan, panggilan retry nyasar (anti-rekursi), daftar contoh kosong, produk tanpa contoh.
-// Biaya panggilan ini tercatat sebagai jenis 'fix' di statistik pemakaian (jenis khusus belum ada di pencatat statistik).
+// Biaya panggilan ini tercatat sebagai jenis 'cek' (baris "Cek Contoh" di statistik pemakaian, lihat video-pemakaian-ai.js), terpisah dari generate dan perbaikan kata.
 var VB_REFCHECK_ENABLED=true;                                             // sakelar: false = TIDAK ada panggilan AI cek contoh referensi
 var VB_REFCHECK_CHAIN=[{key:'gemini',extraTok:0},{key:'groq',extraTok:0}]; // urutan model, 1 panggilan per model (kalau generate utama datang dari model cadangan, rantai cadangan _vbFixChainOverride dipakai sebagai gantinya)
 var VB_REFCHECK_CHUNK=20;                                                 // maksimal produk per panggilan cek
@@ -679,7 +679,7 @@ function _vbRefCheckParse(rawText){
 // 1 langkah = 1 panggilan AI ke 1 model. {apiFail,status,res}: apiFail=true kalau gagal di level API; res = array vonis atau null (tak terbaca).
 async function _vbRefCheckRunStep(step,msg,maxTok,onWait){
   var m=PB_AI_MODELS[step.key],out=null;
-  _vbUsageKindOverride='fix'; // statistik pemakaian: dicatat sebagai 'fix'
+  _vbUsageKindOverride='cek'; // statistik pemakaian: baris sendiri "Cek Contoh" (bukan generate / perbaikan kata)
   try{
     // failFast=true: tidak ada retry di dalam; percobaan ulang & pindah model diatur _vbRefCheckCall.
     out=await _vbStreamClaudeJSONWithRetryModel(m.id,[{text:msg}],undefined,onWait,VB_REFCHECK_SYSTEM,false,Math.min(8192,maxTok+(step.extraTok||0)),15000,true);
