@@ -1970,10 +1970,15 @@ html.vb-gen-wait #vb-multi-output,html.vb-gen-wait #vb-order-flow{visibility:hid
 .login-title{text-align:center;font-family:'Hanken Grotesk',system-ui,sans-serif;font-size:28px;font-weight:300;letter-spacing:.06em;line-height:normal;margin:28px 0 22px}
 .login-rule{width:36px;height:1px;margin:0 auto 34px;background:linear-gradient(90deg,var(--g1),var(--g2))}
 .login-btn-slot{display:flex;justify-content:center}
-.login-btn-slot:empty{display:none}
+/* Selama tombol native masih disembunyikan (jalur browser/GIS, atau sebelum pbInitLogin jalan), sisakan ruang setinggi tombol
+   file 5 (52px) agar tata letak sama persis dengan file 5 dan tidak melompat saat tombol Google/native muncul. */
+.login-btn-native.hidden + .login-btn-slot{min-height:52px;align-items:center}
 .login-btn-native{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;height:52px;font:inherit;font-size:15px;font-weight:500;color:inherit;background:none;cursor:pointer;border:1px solid rgba(240,217,160,.5);border-radius:999px;transition:.3s}
 .login-btn-native .gi{width:20px;height:20px;flex-shrink:0}
-.login-btn-native:hover{background:linear-gradient(135deg,var(--g1),var(--g2));color:#17120A;border-color:transparent}
+/* Hover = persis file 5, tapi hanya untuk perangkat yang punya hover (mouse). Di layar sentuh hover suka "nyangkut" setelah ketukan,
+   jadi di sana tampilan emas yang sama dipakai sebagai umpan balik saat ditekan (:active). */
+.login-btn-native:active{background:linear-gradient(135deg,var(--g1),var(--g2));color:#17120A;border-color:transparent}
+@media(hover:hover){.login-btn-native:hover{background:linear-gradient(135deg,var(--g1),var(--g2));color:#17120A;border-color:transparent}}
 .login-btn-native.hidden{display:none;}
 .login-btn-native.ld{pointer-events:none}
 .login-btn-native.ld .gi{display:none}
@@ -1983,9 +1988,17 @@ html.vb-gen-wait #vb-multi-output,html.vb-gen-wait #vb-order-flow{visibility:hid
 .login-error:empty,.login-error.hidden{display:none}
 .login-legal{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;font-size:12px;position:absolute;left:0;right:0;bottom:calc(36px + env(safe-area-inset-bottom));padding:0 32px}
 .login-legal a{color:var(--mut);text-decoration:none;transition:color .2s}
-.login-legal a:hover{color:var(--ink)}
+@media(hover:hover){.login-legal a:hover{color:var(--ink)}}
 .login-gate :focus-visible{outline:2px solid var(--g1);outline-offset:3px}
 @media(prefers-reduced-motion:reduce){.login-gate,.login-gate *{animation:none!important;transition:none!important}}
+/* Layar sangat pendek (mis. HP landscape): di file 5 tautan legal menempel di dasar layar dan bisa menimpa
+   tombol login (menangkap ketukan). Di tinggi <=380px tautan dipindah ke bawah kartu dan layar boleh di-scroll.
+   Layar normal TIDAK terpengaruh. */
+@media(max-height:380px){
+  .login-gate{display:flex;flex-direction:column;align-items:center;overflow-y:auto}
+  .login-card{margin-top:auto;flex-shrink:0}
+  .login-legal{position:static;margin:20px 0 auto;padding:0 12px;flex-shrink:0}
+}
 /* ============================================================
    ONBOARDING TOUR — spotlight tour untuk user pertama kali buka
    app, fokus ke Builder Prompt Foto. Muncul otomatis sekali (flag
