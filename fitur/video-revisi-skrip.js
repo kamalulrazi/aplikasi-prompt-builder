@@ -1697,7 +1697,7 @@ const VB_ACCENT_VIDEO_MAP={
   'casual Jakarta accent':'casual Jakarta accent, fast bright clipped tempo, quick light lift on particles like sih, dong and deh, stress on intensifiers like banget, short phrases, no drawn-out vowels',
   'light Javanese accent':'Javanese accent, unhurried tempo, gliding phrases ending in a falling tone, final vowels slightly lengthened, even stress',
   'light Sundanese accent':'Sundanese accent, lively sing-song lilt, melody rising then falling, particles like teh, atuh, mah and pisan lightly drawn out, playful, even stress',
-  'light Medan accent':'Medan accent of a native Medan speaker, brisk, direct and punchy rhythm, short clipped phrases, firm falling endings, strong stress on emphasis words like kali and lah, assertive and straight to the point',
+  'light Medan accent':'Medan city accent of a native Medan speaker (everyday Medan Indonesian, not Batak), fast loud open delivery, brisk direct and punchy rhythm, short clipped phrases with crisp consonants, firm falling endings, sharp stress on emphasis words like kali, lah and pulak, kau said short and blunt, assertive and straight to the point, never sing-song and never drawn out',
   'light Malaysian accent':'Malaysian accent, relaxed sing-song Malay cadence, smooth even rhythm, less clipped than Jakarta slang, lah and je at phrase ends carry a light lift, easy to understand'
 };
 // BARIS DELIVERY (v17.7): gaya khas aksen yang dipilih user + aturan prioritas alunan. Ikut ke prompt video (dulu hanya ke AI penulis skrip).
