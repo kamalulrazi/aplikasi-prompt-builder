@@ -327,7 +327,7 @@ const VB_MODE4_PROMPT_TEXT='Now we will create a motion control video. First, fo
 // Tombol "Isi Teks Hook" di semua storyboard Fashion Editorial (8 detik, 10 detik Mirror Selfie & Faceless).
 // Mati secara bawaan. Kalau dinyalakan, kalimat di bawah ditempel PALING AKHIR prompt, dan teksnya tampil di dalam tanda kutip.
 // Pilihan: teks siap pakai (VB_FE_HOOK_PRESETS, tambah {k,l,text} di sini untuk preset baru) atau "Isi sendiri" (wajib diisi).
-const VB_FE_HOOK_LEAD='pada detik 1-3 muncul tulisan yang estetik ala fashion style, tulisan yang muncul: ';
+const VB_FE_HOOK_LEAD='pada detik 0-3 muncul tulisan estetik untuk visual hook, tulisan yang muncul: ';
 const VB_FE_HOOK_PRESETS=[
   {k:'p1',l:'Rekomendasi one set kondangan',text:'rekomendasi one set kondangan.'}
 ];
@@ -365,8 +365,8 @@ function vbFeHookDraw(){
   VB_FE_HOOKED=false;
   sh.setAttribute('aria-label','Teks Hook');
   let m=VB_FE_HOOK.mode;
-  sh.innerHTML='<h3>Teks Hook · detik 1-3</h3>'+
-    '<p class="vb-fe-note">Tulisan estetik ala fashion style yang muncul di video pada detik 1-3. Tulisannya tampil di dalam tanda kutip di prompt.</p>'+
+  sh.innerHTML='<h3>Teks Hook · detik 0-3</h3>'+
+    '<p class="vb-fe-note">Tulisan estetik untuk visual hook yang muncul di video pada detik 0-3. Tulisannya tampil di dalam tanda kutip di prompt.</p>'+
     '<button type="button" class="vb-fe-row" aria-pressed="'+(m==='off')+'" onclick="vbFeHookPick(\'off\')"><span class="vb-fe-rd"></span>Tanpa teks hook</button>'+
     VB_FE_HOOK_PRESETS.map(function(p){
       return '<button type="button" class="vb-fe-row" aria-pressed="'+(m==='preset'&&VB_FE_HOOK.k===p.k)+'" onclick="vbFeHookPick(\'preset\',\''+p.k+'\')"><span class="vb-fe-rd"></span>'+esc(p.l)+'</button>';
@@ -383,7 +383,7 @@ function vbFeHookOwnOpen(){
   if(!sh)return;
   VB_FE_HOOKED=true;
   sh.innerHTML='<h3>Teks Hook · Isi sendiri</h3>'+
-    '<label class="vb-fe-lb" for="vb-fe-hk">Tulisan yang muncul di detik 1-3 <small>(wajib diisi)</small></label>'+
+    '<label class="vb-fe-lb" for="vb-fe-hk">Tulisan yang muncul di detik 0-3 <small>(wajib diisi)</small></label>'+
     '<input id="vb-fe-hk" class="inp" maxlength="80" placeholder="Contoh: rekomendasi one set kondangan." value="'+esc(VB_FE_HOOK.own||'')+'" onkeydown="if(event.key===\'Enter\'){event.preventDefault();vbFeHookOwnSubmit();}" />'+
     '<p class="vb-fe-note">Tulisanmu akan tampil di dalam tanda kutip pada prompt.</p>'+
     '<div class="vb-fe-ed-act"><button type="button" class="copy-btn" onclick="vbFeHookDraw()">← Kembali</button><button type="button" class="btn sm" onclick="vbFeHookOwnSubmit()" style="width:auto;padding:8px 18px;">Pakai</button></div>';
