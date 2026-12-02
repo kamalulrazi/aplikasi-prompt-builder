@@ -3116,9 +3116,12 @@ var VB_LOGAT_SCRIPT_GUIDE={
   'light Medan accent':'real everyday Medan speech like a native from Medan, written so EVERY sentence has at least one clear Medan marker and the whole text feels Medan on the page: kali as the intensifier instead of banget (enak kali, murah kali), lah and pulak at phrase ends, tengok instead of lihat, cemana instead of gimana, cemana pulak as a rhetorical how come or how on earth question meaning bagaimana, kek mana as another way to say how, kek instead of kayak, dah instead of udah, kau instead of kamu or lo (with aku as the matching I), kalen instead of kalian, yok instead of ayo, paten kali or gila kali as praise, alah at the start of a sentence as a dismissive or disbelieving reaction, pala bapak kau as a blunt exclamation of disbelief or annoyance used at most once per script and only where the tone is blunt; put kali right after the adjective it strengthens and never use banget, sih, nih, dong, deh, gue or lo; NEVER write the word bah, not at the start and not anywhere in the text; everyday Medan city Indonesian only, it is not Batak, so no regional-language words (no lae, amang, inang, ito, horas)',
   'light Malaysian accent':'light Malay words (tak, dah, je, lah, nak, jom, kat, sikit, weh, awak instead of kamu or lo, saya instead of aku or gue, korang for plural), understandable to Indonesians; avoid Malay false friends (no butuh, percuma, bisa, kereta, budak) and keep the phrase keranjang bawah as is'
 };
+// 2 Des 2026 (permintaan user): panduan logat Sunda khusus durasi 16 detik (bukan mode 2 Suara). Durasi lain tetap memakai VB_LOGAT_SCRIPT_GUIDE biasa.
+var VB_LOGAT_SCRIPT_GUIDE_SUNDA_16='Sundanese-flavored everyday Indonesian of a native Bandung speaker that most Indonesians still understand, written so EVERY sentence has at least one clear Sundanese marker and the whole text feels Sundanese on the page even in Indonesian spelling: teh right after the topic word (kamu teh, ini teh), mah as the contrast or topic particle after aku or kamu (aku mah), atuh at the end of a suggestion (coba atuh), pisan instead of banget after an adjective (murah pisan), meni before an adjective (meni cantik), teu instead of gak or tidak, aya instead of ada, naon instead of apa, kumaha instead of gimana, nu as a light alternative to yang, hayu instead of ayo, ieu instead of ini, heula instead of dulu (cek heula), wae instead of aja; use aku and kamu; keep it light, never deep Sundanese, never rude words (no maneh), at most 2 Sundanese words in a row and at most 2 particles in one sentence; the tone stays direct, lively and bouncy, never soft, sweet or overly polite; never use banget, sih, nih, dong, deh, gue or lo, and no words from other regions';
+function _vbSunda16(val){try{return String(val==null?'':val).trim()==='light Sundanese accent'&&_vb16()&&!_vbIsDua();}catch(e){return false;}}
 function _vbAccentScriptText(val){
   val=String(val==null?'':val).trim();
-  var g=VB_LOGAT_SCRIPT_GUIDE[val];
+  var g=_vbSunda16(val)?VB_LOGAT_SCRIPT_GUIDE_SUNDA_16:VB_LOGAT_SCRIPT_GUIDE[val];
   return g?val+': '+g:val;
 }
 // GAYA PER LOGAT (permintaan user, 3 Okt 2026): baris "GAYA" & "Contoh irama" di system prompt mengikuti logat yang dipilih.
@@ -3205,6 +3208,7 @@ function _vbNadaLine(pitch){
 function _vbGayaForLogat(accent){
   var k=String(accent==null?'':accent).trim();
   var g=VB_GAYA_BY_LOGAT[k];
+  if(_vbSunda16(k))return {gaya:'Lively, playful and melodic like chatting with a friend from Bandung, flowing comma-linked sentences that end with a light particle (mah, atuh, pisan), with a friendly question or suggestion using atuh or kumaha in every script. Never soft, sweet or overly polite. Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'.'};
   if(g)return g;
   return {
     gaya:'Follow the Accent line in DATA. Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'. Max 2 particles or signature words per part.'

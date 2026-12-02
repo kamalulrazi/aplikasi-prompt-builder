@@ -1700,6 +1700,13 @@ const VB_ACCENT_VIDEO_MAP={
   'light Medan accent':'Medan city accent of a native Medan speaker (everyday Medan Indonesian, not Batak), fast loud open delivery, brisk direct and punchy rhythm, short clipped phrases with crisp consonants, firm falling endings, sharp stress on emphasis words like kali, lah and pulak, kau said short and blunt, assertive and straight to the point, never sing-song and never drawn out',
   'light Malaysian accent':'Malaysian accent, relaxed sing-song Malay cadence, smooth even rhythm, less clipped than Jakarta slang, lah and je at phrase ends carry a light lift, easy to understand'
 };
+// 2 Des 2026 (permintaan user): teks aksen Sunda di prompt video khusus durasi 16 detik (bukan mode 2 Suara); durasi lain tetap VB_ACCENT_VIDEO_MAP.
+const VB_ACCENT_VIDEO_SUNDA_16='Sundanese accent of a native Bandung speaker (Indonesian with a Sundanese lilt), lively bouncy sing-song melody that rises then falls inside each phrase, soft rounded consonants, final vowels gently lengthened, particles teh, atuh, mah, pisan and meni lightly drawn out with a rising lift, playful flowing rhythm, energetic and cheerful but never sweet or breathy';
+function _vbAccentVideoText(a){
+  a=String(a==null?'':a).trim();
+  if(typeof _vbSunda16==='function'&&_vbSunda16(a))return VB_ACCENT_VIDEO_SUNDA_16;
+  return VB_ACCENT_VIDEO_MAP[a]||(a);
+}
 // BARIS DELIVERY (v17.7): gaya khas aksen yang dipilih user + aturan prioritas alunan. Ikut ke prompt video (dulu hanya ke AI penulis skrip).
 function _vbAccentDelivery(a){
   a=String(a==null?'':a).trim();
@@ -1793,7 +1800,7 @@ const VB_PRODUK_REF_SUFFIX_ID=' yang terlihat didalam foto referensi'; // mode P
 function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverride,fotoCountOverride,idx){
   if(_vbIsDua())return _vbBuildDuaJson(scriptText,produkOverride,idx);
   let _acVal=_vbCharVal(idx,'accent');
-  let accentFull=VB_ACCENT_VIDEO_MAP[_acVal]||(_acVal);
+  let accentFull=_vbAccentVideoText(_acVal);
   let _dl=_vbAccentDelivery(_acVal);
   let instructionText;
   if(VB.refMode==='kp'){
