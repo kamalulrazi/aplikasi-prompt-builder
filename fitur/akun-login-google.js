@@ -48,6 +48,9 @@
   function pbShowApp(user){
     var gate = document.getElementById('login-gate');
     if(gate) gate.classList.add('hidden');
+    // Tampilan Login V2 Hairline: pastikan spinner tombol native tidak tertinggal kalau gerbang dibuka lagi nanti.
+    var _nbS = document.getElementById('login-btn-native');
+    if(_nbS) _nbS.classList.remove('ld');
     // FIX (Sept 2026): pasang tier akun ini dari cache lokal SEKARANG juga
     // (sebelum jaringan) — kalau akun ini pernah dikonfirmasi premium di
     // perangkat ini, tema/tampilan premium langsung muncul begitu gerbang
@@ -89,8 +92,21 @@
     }
     // Tampilan Login V2 Hairline: spinner di tombol selama proses login berjalan.
     var _nb2 = document.getElementById('login-btn-native');
-    if(_nb2) _nb2.classList.add('ld');
-    plugin.login().then(function(result){
+    if(_nb2){
+      _nb2.classList.add('ld');
+      // Jaring pengaman: kalau plugin native tidak pernah membalas (mis. app sempat ke background), tombol tidak boleh
+      // mati selamanya (saat .ld tombol tidak bisa diketuk). Setelah 60 dtk tombol dikembalikan. Token mencegah timer
+      // percobaan lama mematikan spinner percobaan yang baru.
+      var _tok = (_nb2._ldTok = (_nb2._ldTok || 0) + 1);
+      setTimeout(function(){ if(_nb2._ldTok === _tok) _nb2.classList.remove('ld'); }, 60000);
+    }
+    var _er2 = document.getElementById('login-error');
+    if(_er2) _er2.textContent = '';
+    var _loginP;
+    try{ _loginP = plugin.login(); }
+    catch(e){ window.pbNativeLoginError((e && e.message) || 'Login Google gagal, coba lagi.'); return; }
+    if(!_loginP || typeof _loginP.then !== 'function'){ window.pbNativeLoginError('Login Google gagal, coba lagi.'); return; }
+    _loginP.then(function(result){
       // FITUR SINKRON CLOUD: idToken dipakai buat login Firebase juga,
       // supaya data bisa disinkron antar perangkat. Plugin Kotlin yang
       // ada SEKARANG (GoogleAuthNativePlugin.java) BELUM mengirim
