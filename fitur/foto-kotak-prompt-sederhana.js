@@ -17,19 +17,25 @@ window.pbLokPose=function(){try{
  if(cond&&/mobil/i.test(String(FS.lokasiLabel||FS.lokasi||''))){FS.lokasi='';FS.lokasiLabel='';FS.lokasiDesc='';FS.kamera='';var ga=document.getElementById('f-gen-area');if(ga)ga.classList.add('hidden');if(typeof showCard==='function')showCard('f5')}
 }catch(e){}};
 /* ===== KOTAK PROMPT SEDERHANA (pengganti Panggung; 4 Des 2026, permintaan user: Opsi B) =====
-   Satu kotak di atas layar Prompt Foto AI: tiap pilihan user jadi kartu bulat + kata sambung, mis.
-   Karakter [memakai] Outfit [menampilkan] Produk. HANYA tampilan: tidak mengubah FS, prompt hasil, draf, atau riwayat.
+   Satu kotak di atas layar Prompt Foto AI. HANYA tampilan: tidak mengubah FS, prompt hasil, draf, atau riwayat.
+   - Tertutup (bawaan) = satu baris ala desain "C - Satu Baris": "Prompt kamu", jumlah bahan, bahan terakhir,
+     tombol Lihat/Tutup, dan garis isian per jenis bahan.
+   - Dibuka = kalimat berikon: bahan (Karakter, Outfit, Produk, Pose, dst.) HANYA ikon tanpa tulisan, kata sambung
+     ("memakai", "di", "dengan", dst.) tetap tulisan. Nama bahan disimpan di aria-label/title.
    - Foto di bulatan = foto "gambaran" yang tampil di ikon chip Foto Referensi (dibaca dari DOM #ftb-<tipe> .mc-mini,
      jadi selalu sama dengan chip; fotonya dibuat foto-dua-karakter.js). Tanpa foto -> ikon.
-   - Ikon Pose/Lokasi/Cahaya/Sudut/Mood = ikon bulat chip yang sedang terpilih (<use href="#lk-...">).
+   - Ikon Pose/Lokasi/Cahaya/Sudut/Mood = ikon bulat chip yang sedang terpilih (<use href="#lk-...">);
+     isian sendiri (tanpa chip) -> ikon umum di IC.
    - Dipanggil lewat window.pstSync (nama lama dipertahankan, dipanggil refresh() di foto-ringkasan-dan-panel-live.js dan pstPreview).
    - Kotak menempel di #foto tepat sesudah #pfa-bar; tampil/sembunyi lewat CSS (.kps-* di app.css). */
 var $=function(i){return document.getElementById(i)};
-var IC={char:'i-char',outfit:'i-shirt',produk:'i-bag',pose:'i-pose',lokasi:'i-pin'};
+var IC={char:'i-char',outfit:'i-shirt',produk:'i-bag',pose:'i-pose',lokasi:'i-pin',cahaya:'i-light',angle:'i-cam',mood:'i-mood'};
 var CH={pose:'#f4-chips',lokasi:'#f5',cahaya:'#f7',angle:'#f8-normal-panel',mood:'#f9-chips'};
-var prev={};
+/* garis isian di bawah baris: satu garis per jenis bahan (mode produk saja / POV tidak punya karakter, outfit, pose) */
+var SLOT=['char','outfit','produk','pose','lokasi','cahaya','angle','mood'],SLOT_P=['produk','lokasi','cahaya','angle','mood'];
+var DOK='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 9v1.8h8V11zm0 4v1.8h8V15z"/></svg>';
+var prev={},akhir='',buka=false;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function cut(s,n){s=String(s||'').trim();return s.length>n?s.slice(0,n-1)+'\u2026':s}
 function fotos(t){
  var m=document.querySelector('#ftb-'+t+' .f1ic .mc-mini'),a=[];
  if(m)[].forEach.call(m.children,function(i){a.push(i.classList.contains('mc-e')?'':(i.style.backgroundImage||''))});
@@ -73,20 +79,49 @@ function build(){
  if(mL){Wd('bernuansa');T('mood',mL,'',ico('mood'))}
  return s;
 }
+function kunci(x){return x.k+'|'+x.l+'|'+(x.p?1:0)}
+/* satu bahan = ikon saja. Angka kecil dipakai saat Karakter/Outfit lebih dari satu, "AI" untuk Outfit AI. */
+function bahan(x,j,cls){
+ var m=(x.k==='char'||x.k==='outfit')&&String(x.l).match(/ (\d+|AI)$/);
+ return'<b class="'+cls+(m?' kps-num':'')+'" data-j="'+j+'" role="img" aria-label="'+esc(x.l)+'" title="'+esc(x.l)+'"><span class="kps-ik"><svg viewBox="0 0 32 32"><use href="#'+esc(x.i||IC[x.k]||'i-spark')+'"/></svg></span>'+(m?'<i class="kps-no" aria-hidden="true">'+m[1]+'</i>':'')+'</b>';
+}
+function setBuka(on){
+ var w=$('kps-w'),h=w&&w.querySelector('.kps-head'),b=$('kps-body');if(!h||!b)return;
+ buka=!!on;b.hidden=!buka;h.setAttribute('aria-expanded',buka?'true':'false');
+ w.querySelector('.kps-act').textContent=buka?'Tutup':'Lihat';
+ if(!buka)[].forEach.call(b.querySelectorAll('.kps-new'),function(e){e.classList.remove('kps-new')});
+}
+function kerangka(w){
+ w.innerHTML='<div class="kps-wrap"><button type="button" class="kps-head" aria-expanded="false" aria-controls="kps-body">'
+  +'<span class="kps-sq" aria-hidden="true">'+DOK+'</span><span class="kps-tx"><span class="kps-ttl">Prompt kamu</span><span class="kps-sub"></span></span>'
+  +'<span class="kps-act">Lihat</span><svg class="kps-chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'
+  +'<div class="kps-bar" aria-hidden="true"></div><div class="kps-box" id="kps-body" hidden></div></div>';
+ w.querySelector('.kps-head').addEventListener('click',function(){setBuka(!buka)});
+}
 function render(){
  var w=$('kps-w');if(!w||typeof FS==='undefined')return;
  if(window.pbLokPose)window.pbLokPose();
- var a=build(),sig=a.map(function(x){return x.w||[x.k,x.l,x.i,x.p?x.p.length+x.p.slice(-16):''].join('|')}).join('~');
+ var a=build(),po=!!FS.povProduk||pvo('subjek',FS.subjek)==='produk',
+ sig=(po?'p!':'')+a.map(function(x){return x.w||[x.k,x.l,x.i,x.p?x.p.length+x.p.slice(-16):''].join('|')}).join('~');
  if(w.dataset.sig===sig)return;w.dataset.sig=sig;
- var now={},n=0,row=a.map(function(x,j){
+ if(!w.firstElementChild)kerangka(w);
+ var now={},isi={},n=0,baru='',idx=-1,row=a.map(function(x,j){
   if(x.w)return' '+esc(x.w)+' ';
-  n++;var id=x.k+'|'+x.l+'|'+(x.p?1:0);now[id]=1;
-  return'<b class="kps-tk'+(prev[id]?'':' kps-new')+'" data-j="'+j+'"><span class="kps-ik"><svg viewBox="0 0 32 32"><use href="#'+esc(x.i||IC[x.k]||'i-spark')+'"/></svg></span>'+esc(cut(x.l,22))+'</b>';
- }).join('');
+  var id=kunci(x);n++;isi[x.k]=1;now[id]=1;if(!prev[id])baru=id;
+  return bahan(x,j,'kps-tk'+(buka&&!prev[id]?' kps-new':''));
+ });
  prev=now;
- w.innerHTML='<div class="kps-box"><div class="kps-hd"><svg viewBox="0 0 32 32"><use href="#i-spark"/></svg>Prompt kamu<span>'+n+' bahan</span></div>'
-  +(a.length?'<div class="kps-s">'+row.replace(/\s+$/,'')+'\u2060.</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>')+'</div>';
- [].forEach.call(w.querySelectorAll('.kps-tk'),function(e){var x=a[+e.dataset.j];if(x&&x.p){var c=e.firstChild;c.style.backgroundImage=x.p;c.textContent='';c.classList.add('ph')}});
+ /* "terakhir" = bahan yang paling baru berubah; kalau bahan itu sudah dibatalkan, pakai bahan paling ujung kalimat */
+ if(baru)akhir=baru;
+ a.forEach(function(x,j){if(!x.w&&kunci(x)===akhir)idx=j});
+ if(idx<0){a.forEach(function(x,j){if(!x.w)idx=j});akhir=idx<0?'':kunci(a[idx])}
+ w.querySelector('.kps-sub').innerHTML=n?n+' bahan \u00b7 terakhir:'+bahan(a[idx],idx,'kps-last'+(baru?' kps-new':'')):'Belum ada bahan';
+ w.querySelector('.kps-bar').innerHTML=(po?SLOT_P:SLOT).map(function(k){return'<i'+(isi[k]?' class="on"':'')+'></i>'}).join('');
+ /* titik akhir dikunci ke bahan terakhir supaya tidak menggantung sendirian di baris baru */
+ var ujung=a.length>0&&!a[a.length-1].w;
+ if(ujung)row[row.length-1]='<span class="kps-nw">'+row[row.length-1]+'.</span>';
+ $('kps-body').innerHTML=a.length?'<div class="kps-s">'+row.join('').replace(/\s+$/,'')+(ujung?'':'.')+'</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>';
+ [].forEach.call(w.querySelectorAll('[data-j]'),function(e){var x=a[+e.dataset.j];if(x&&x.p){var c=e.firstChild;c.style.backgroundImage=x.p;c.textContent='';c.classList.add('ph')}});
 }
 window.pstSync=render;
 var kf=$('foto'),kb=$('pfa-bar'),kw=$('kps-w');
