@@ -85,7 +85,7 @@ function render(){
  }).join('');
  prev=now;
  w.innerHTML='<div class="kps-box"><div class="kps-hd"><svg viewBox="0 0 32 32"><use href="#i-spark"/></svg>Prompt kamu<span>'+n+' bahan</span></div>'
-  +(a.length?'<div class="kps-s">'+row+'.</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>')+'</div>';
+  +(a.length?'<div class="kps-s">'+row.replace(/\s+$/,'')+'\u2060.</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>')+'</div>';
  [].forEach.call(w.querySelectorAll('.kps-tk'),function(e){var x=a[+e.dataset.j];if(x&&x.p){var c=e.firstChild;c.style.backgroundImage=x.p;c.textContent='';c.classList.add('ph')}});
 }
 window.pstSync=render;
