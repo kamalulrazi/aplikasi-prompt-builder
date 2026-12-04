@@ -234,6 +234,18 @@ input[type=range]{width:100%;accent-color:var(--accent);margin-top:8px}input[typ
 #ctp .ctpc{width:min(100%,340px);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:18px;display:flex;flex-direction:column;gap:12px}
 #ctp .ctpb{height:10px;border-radius:5px;background:var(--surface2);overflow:hidden}#ctp .ctpb i{display:block;height:100%;background:var(--accent);transition:width .25s}
 #ctp .ctpm{font-size:var(--fs-sm)}
+#gmr{position:absolute;inset:0;z-index:25;background:var(--bg);display:none;flex-direction:column}
+#gmr.show{display:flex}
+#gmr .gh{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border)}
+#gmr .gh button{background:none;border:0;display:flex;align-items:center;color:var(--muted);padding:6px 8px 6px 0;font-size:var(--fs-sm);cursor:pointer}
+#gmr .gh b{margin-left:auto;font-weight:600;font-size:var(--fs-md)}
+#gmr .gv{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:12px 14px 0}
+#gmr .gv img{max-width:100%;max-height:100%;object-fit:contain;border-radius:12px}
+#gmr .gc{flex:none;margin:0;padding:8px 14px;text-align:center;font-size:var(--fs-xs2);color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#gmr .gf{flex:none;display:flex;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(8,8,10,.96)}
+#gmr .gf .btn{flex:1 1 0;min-width:0}
+#gmr .gf .gp{flex:none;width:54px;padding:0}
+#gmr .gf .btn:last-child{flex:1.5 1 0}
 #kl:not(.kcqm) .kcq{display:none}
 #kl.kcqm .kfoot{display:none}
 #kl .kcq{flex:none;display:flex;align-items:center;gap:8px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--border);background:rgba(8,8,10,.96)}
@@ -3043,7 +3055,24 @@ async function cqExport(L,prog){if(CQ.on)throw new Error('Editor masih terbuka')
   if(prog(L.length,L.length,'Menggabungkan jadi ZIP…')===false)throw new Error('cancel');
   const zip=await pkZip(out,i=>out[i].name);return{zip,files:out.map(o=>o.blob)}
  }finally{pexp=0;if(pon)pexit();pa.a=[];pa.s=-1;CQ.on=0;CQ.mode=''}}
-return{cart:{auto:cqAuto,edit:cqEdit,zip:cqExport,close:cqClose},/* v18.46: layar tunggu hapus latar, dipakai ACT2.ptpl (Ganti model dari Album) */busyOn:zbOn,busyOff:zbOff,/* v18.29: dari album: foto album masuk ke fitur Panah, Nomor = angka di nama album, lalu pencarian & panah otomatis (kalau link koleksi sudah tersimpan) */panah(b,n,th){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();pa.a=[];pa.s=-1;ptop=null;set('num',n);lnInit();const blank=c=>{try{const k=document.createElement('canvas');k.width=k.height=24;const x=k.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,al=0;for(let i=0;i<d.length;i+=4){al=Math.max(al,d[i+3]);lo=Math.min(lo,d[i],d[i+1],d[i+2])}return al<12||lo>246}catch(e){return false}},go=()=>{const i=$('kpln');if(i&&(i.value||'').trim())pnGo($('kplb'));else pns('Nomor '+n+' diambil dari nama album. Tempel link koleksi di kolom link, lalu tekan Isi otomatis.')},bad='Foto album ini terbaca putih/kosong. Coba tambah ulang fotonya ke album, atau pilih foto lewat tab Foto.';ponLoad(b,()=>{if(pimg&&blank(pimg)){if(th)ponLoad(th,()=>{if(pimg&&blank(pimg))pns(bad);else go()});else pns(bad)}else go()});sched()},/* v18.44: dari album: foto masuk ke Template teks & ganti model, Hapus latar dipaksa aktif jadi latar langsung dipotong */templat(b,th,ex){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();z.cut=true;z.th=ex?1:0;if(ex){z.no=ex.no||'';z.lb='';z.ti=zti0='';chK=null;zlabItem(ex.no)}fillZ();zload(b,()=>{if(th){zload(th);toast('Foto asli gagal dibuka, dipakai versi kecil')}})},pkDel(id){const d=pkdl();d.push(id);pkds(d);pksync()},pkSync:()=>pksync(),boot:pkboot,open(){if(!built)build();kl.classList.add('show');sched()},thumb:()=>`<svg viewBox="0 0 120 150" style="display:block;width:100%;aspect-ratio:4/5" aria-hidden="true"><rect width="120" height="150" fill="#fff"/><rect x="43" width="77" height="150" fill="#d9cfc4"/><circle cx="83" cy="34" r="11" fill="#7a3434"/><path d="M68 50h30l5 26H63zM66 76h34l12 70H54z" fill="#f4efe6"/><path d="M12 44h26l5 20H7z" fill="#f2e6a0"/><path d="M9 64h32l8 66H1z" fill="#f4f2ee" stroke="#e2ded6"/><rect x="9" y="12" width="26" height="4" rx="2" fill="#222"/><rect x="8" y="136" width="28" height="9" rx="4.5" fill="#111"/></svg>`}
+/* 30 Nov 2026: GANTI MODEL SEMUA (dari keranjang). Satu foto diproses persis seperti Ganti model dari Album (templat): latar model dihapus, tema Choco Harmony, nomor & label item, lalu digambar HD. Editor tidak dibuka, jadi bisa jalan satu per satu di belakang layar keranjang. */
+function gmLoad(f){return new Promise((ok,no)=>{const u=URL.createObjectURL(f),o=new Image();o.onerror=()=>{URL.revokeObjectURL(u);no(new Error('foto tidak bisa dibuka'))};o.onload=()=>{try{URL.revokeObjectURL(u);const m=Math.min(1,3200/Math.max(o.naturalWidth,o.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(o.naturalWidth*m);c.height=Math.round(o.naturalHeight*m);const q=c.getContext('2d');q.imageSmoothingQuality='high';q.fillStyle='#fff';q.fillRect(0,0,c.width,c.height);q.drawImage(o,0,0,c.width,c.height);if(zblank(c))throw new Error('foto kosong');zimg=c;zcut=null;zp=null;if(pon)pexit();zon=true;kl.classList.add('zm');zpos(false);zfl();fillZ();ok()}catch(e){no(e)}};o.src=u})}
+async function gmOne(b,th,num,again){
+ if(!built)build();
+ z.cut=true;z.th=1;z.no=String(num||'');z.lb='';z.ti=zti0='';chK=null;
+ const lab=zlabItem(num);
+ let got=false;
+ for(const f of [b,th]){if(!f)continue;try{await gmLoad(f);got=true;break}catch(e){}}
+ if(!got)throw new Error('foto tidak bisa dibuka');
+ await Promise.race([lab,new Promise(r=>setTimeout(r,25000))]);
+ try{await zcutoutRun(!!again)}catch(e){}
+ zon=true;
+ let out=null;
+ try{out=await hdBlob()}finally{zon=false;kl.classList.remove('zm')}
+ if(!out)throw new Error('gagal membuat gambar');
+ return out;
+}
+return{gmOne,showAll:showAllView,cart:{auto:cqAuto,edit:cqEdit,zip:cqExport,close:cqClose},/* v18.46: layar tunggu hapus latar, dipakai ACT2.ptpl (Ganti model dari Album) */busyOn:zbOn,busyOff:zbOff,/* v18.29: dari album: foto album masuk ke fitur Panah, Nomor = angka di nama album, lalu pencarian & panah otomatis (kalau link koleksi sudah tersimpan) */panah(b,n,th){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();pa.a=[];pa.s=-1;ptop=null;set('num',n);lnInit();const blank=c=>{try{const k=document.createElement('canvas');k.width=k.height=24;const x=k.getContext('2d');x.drawImage(c,0,0,24,24);const d=x.getImageData(0,0,24,24).data;let lo=255,al=0;for(let i=0;i<d.length;i+=4){al=Math.max(al,d[i+3]);lo=Math.min(lo,d[i],d[i+1],d[i+2])}return al<12||lo>246}catch(e){return false}},go=()=>{const i=$('kpln');if(i&&(i.value||'').trim())pnGo($('kplb'));else pns('Nomor '+n+' diambil dari nama album. Tempel link koleksi di kolom link, lalu tekan Isi otomatis.')},bad='Foto album ini terbaca putih/kosong. Coba tambah ulang fotonya ke album, atau pilih foto lewat tab Foto.';ponLoad(b,()=>{if(pimg&&blank(pimg)){if(th)ponLoad(th,()=>{if(pimg&&blank(pimg))pns(bad);else go()});else pns(bad)}else go()});sched()},/* v18.44: dari album: foto masuk ke Template teks & ganti model, Hapus latar dipaksa aktif jadi latar langsung dipotong */templat(b,th,ex){if(!built)build();kl.classList.add('show');const t=kl.querySelector('[data-kt="2"]');if(t)t.click();z.cut=true;z.th=ex?1:0;if(ex){z.no=ex.no||'';z.lb='';z.ti=zti0='';chK=null;zlabItem(ex.no)}fillZ();zload(b,()=>{if(th){zload(th);toast('Foto asli gagal dibuka, dipakai versi kecil')}})},pkDel(id){const d=pkdl();d.push(id);pkds(d);pksync()},pkSync:()=>pksync(),boot:pkboot,open(){if(!built)build();kl.classList.add('show');sched()},thumb:()=>`<svg viewBox="0 0 120 150" style="display:block;width:100%;aspect-ratio:4/5" aria-hidden="true"><rect width="120" height="150" fill="#fff"/><rect x="43" width="77" height="150" fill="#d9cfc4"/><circle cx="83" cy="34" r="11" fill="#7a3434"/><path d="M68 50h30l5 26H63zM66 76h34l12 70H54z" fill="#f4efe6"/><path d="M12 44h26l5 20H7z" fill="#f2e6a0"/><path d="M9 64h32l8 66H1z" fill="#f4f2ee" stroke="#e2ded6"/><rect x="9" y="12" width="26" height="4" rx="2" fill="#222"/><rect x="8" y="136" width="28" height="9" rx="4.5" fill="#111"/></svg>`}
 })();
 ACT2.kolo=()=>KL.open();KL.boot();
 
@@ -3141,8 +3170,8 @@ async function ctAdd(p,q){if(!p||!p.blob){if(!q)toast('Foto ini belum bisa dimas
  const al=(S.albums||[]).find(x=>x.id===p.album),it={id:uid2('k'),pid:p.id,alb:p.album,an:al?al.name:'',num:'',at:Date.now()+CART.items.length,s:0,ok:0,ar:[],n:0,err:''};it.num=ctNum(it);
  try{await ctRun('readwrite',s=>{const{blob,th,...m}=it;s.put(m);return s.put({id:'b:'+it.id,blob:p.blob,th:p.thumb||null})})}catch(e){if(!q)toast('Gagal menyimpan ke keranjang');return false}
  it.blob=p.blob;it.th=p.thumb||null;CART.items.push(it);CART.ids.add(p.id);ctBadge();if(!q){toast('Masuk keranjang ('+CART.items.length+')');ctMarks()}return true}
-async function ctDel(id){const it=CART.items.find(x=>x.id===id);if(!it)return;try{await ctRun('readwrite',s=>{s.delete(id);s.delete('b:'+id)})}catch(e){}CART.items=CART.items.filter(x=>x.id!==id);CART.ids.delete(it.pid)}
-async function ctClearAll(){try{await ctRun('readwrite',s=>s.clear())}catch(e){}CART.items=[];CART.ids=new Set();IA.S={};ctBadge();ctMarks();ctRender();toast('Keranjang dikosongkan')}
+async function ctDel(id){const it=CART.items.find(x=>x.id===id);if(!it)return;try{await ctRun('readwrite',s=>{s.delete(id);s.delete('b:'+id)})}catch(e){}CART.items=CART.items.filter(x=>x.id!==id);CART.ids.delete(it.pid);GMS.delete(it.pid)}
+async function ctClearAll(){try{await ctRun('readwrite',s=>s.clear())}catch(e){}CART.items=[];CART.ids=new Set();IA.S={};GMS.clear();ctBadge();ctMarks();ctRender();toast('Keranjang dikosongkan')}
 ACT2.copen=()=>{ctEl().classList.add('show');ctRender()};
 ACT2.cadd=async(el,e,d,id)=>{const p=(S.pics||[]).find(x=>x.id===id);if(!p)return;if(CART.ids.has(id)){const it=CART.items.find(x=>x.pid===id);if(it)await ctDel(it.id);ctBadge();toast('Dikeluarkan dari keranjang')}else await ctAdd(p);ctMarks()};
 ACT2.cadda=async()=>{let n=0;for(const p of(S.pics||[])){if(!CART.ids.has(p.id)&&await ctAdd(p,1))n++}ctBadge();ctMarks();toast(n?n+' foto masuk keranjang ('+CART.items.length+')':'Semua foto sudah ada di keranjang')};
@@ -3153,12 +3182,14 @@ function ctRender(){const e=$('cart');if(!e||!e.classList.contains('show'))retur
  CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[];
  const rows=L.map((it,i)=>{let u='';try{u=URL.createObjectURL(it.th||it.blob);CART.us.push(u)}catch(x){}
   const num=ctNum(it),st=!it.s?['Menunggu nama &amp; harga','']:it.err?['Item perlu diisi manual: '+esc(it.err),'er']:[it.n+' item terisi'+(it.ok?' · sudah diedit':' · belum diedit'),it.ok?'ok':''];
-  return `<div class="ci"><img alt="" src="${u}"><div class="t"><b>${esc(it.an||'Album')}</b><small>Nomor ${num?esc(num):'tidak ada'}</small><em class="${st[1]}">${st[0]}</em><button type="button" class="btn ghost ins" data-ct="insp" data-id="${it.pid}">Inspirasi</button></div><div class="x">${it.s&&!T.w?`<button type="button" class="btn ghost" data-ct="go" data-i="${i}">Edit</button>`:''}<button type="button" class="btn ghost dng" data-ct="rm" data-id="${it.id}" aria-label="Keluarkan dari keranjang">${ic('x',16)}</button></div></div>`}).join('');
+  return `<div class="ci"><img alt="" src="${u}"><div class="t"><b>${esc(it.an||'Album')}</b><small>Nomor ${num?esc(num):'tidak ada'}</small><em class="${st[1]}">${st[0]}</em>${GMS.has(it.pid)?'<em class="ok">Ganti model sudah jadi</em>':''}<button type="button" class="btn ghost ins" data-ct="insp" data-id="${it.pid}">Inspirasi</button></div><div class="x">${it.s&&!T.w?`<button type="button" class="btn ghost" data-ct="go" data-i="${i}">Edit</button>`:''}<button type="button" class="btn ghost dng" data-ct="rm" data-id="${it.id}" aria-label="Keluarkan dari keranjang">${ic('x',16)}</button></div></div>`}).join('');
  let f='',ia=T.n?`<button type="button" class="btn all" data-ct="inspall">Inspirasi semua (${T.n} foto)</button>`:'';
+ const nG=L.filter(it=>GMS.has(it.pid)).length;let gm='';
+ if(T.n){if(nG<T.n)gm+=`<button type="button" class="btn all" data-ct="gmall">${nG?'Lanjutkan ganti model ('+(T.n-nG)+' lagi)':'Ganti model semua ('+T.n+' foto)'}</button>`;if(nG)gm+=`<button type="button" class="btn ghost" data-ct="gmcek">Cek satu per satu (${nG})</button><button type="button" class="btn" data-ct="gmzip">${ic('dl',16)}Unduh ganti model (${nG})</button>`}
  if(T.w)f=`<button type="button" class="btn" data-ct="auto">Nama &amp; harga (${T.w} foto)</button>`;
  else if(T.n&&!T.done)f=`<button type="button" class="btn ghost" data-ct="redo">Ulangi isi otomatis</button><button type="button" class="btn" data-ct="edit">Edit satu per satu (${T.r})</button>`;
  else if(T.done)f=`<button type="button" class="btn ghost" data-ct="edit">Edit lagi</button><button type="button" class="btn" data-ct="zip">${ic('dl',16)}Unduh semua (ZIP)</button>`;
- e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP. Tombol Inspirasi di tiap foto langsung membuka Mode 2 dan membuat gambar item (klein-9b dulu; kalau gagal otomatis klein-4b). Tombol Inspirasi semua memproses semua foto sekali klik; lalu kamu cek satu per satu (Lanjut / kembali). Tombol Selesai di foto terakhir mengunduh semuanya jadi satu file ZIP.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${ia+f?`<div class="cf">${ia}${f}</div>`:''}`}
+ e.innerHTML=`<div class="cb"><button type="button" data-ct="back">${ic('back',18)}Kembali</button><b>Keranjang${L.length?' ('+L.length+')':''}</b>${L.length?'<button type="button" class="cbx" data-ct="clear">Kosongkan</button>':''}</div><div class="cs">${L.length?`<div class="lb">Link koleksi</div><input class="inp" id="ctln" type="url" inputmode="url" autocomplete="off" placeholder="https://collshp.com/namakamu" value="${esc(link)}"><p class="hint" style="text-align:left">Nomor pencarian diambil dari nama album asal tiap foto. Alur: 1) Nama &amp; harga otomatis, 2) edit satu per satu dengan tombol kiri/kanan, 3) unduh semua jadi ZIP. Tombol Inspirasi di tiap foto langsung membuka Mode 2 dan membuat gambar item (klein-9b dulu; kalau gagal otomatis klein-4b). Tombol Inspirasi semua memproses semua foto sekali klik; lalu kamu cek satu per satu (Lanjut / kembali). Tombol Selesai di foto terakhir mengunduh semuanya jadi satu file ZIP. Tombol Ganti model semua memasang model baru di semua foto keranjang sekali klik; hasilnya dicek satu per satu, lalu tekan Unduh ganti model.</p>${rows}`:`<div class="empty">Keranjang masih kosong.<br>Di dalam album, tekan “+ Keranjang” di bawah foto.</div>`}</div>${gm+ia+f?`<div class="cf">${gm}${ia}${f}</div>`:''}`}
 const ctHooks={save:ctSave,upd(){if(!CART.run)ctRender()},
  done(k){if(k==='auto'){const L=CART.items;let i=L.findIndex(x=>x.err);if(i<0)i=L.findIndex(x=>!x.ok);if(i<0)i=0;const bad=L.filter(x=>x.err).length;toast(bad?bad+' foto belum ketemu itemnya, isi manual. Lanjut dengan tombol kanan':'Nama & harga terisi. Edit satu per satu, lanjut dengan tombol kanan');CART.run=1;KL.cart.edit(L,i,ctHooks);return}
   CART.run=0;if(k==='cx'){KL.cart.close();toast('Dihentikan. Foto yang sudah selesai tetap tersimpan')}
@@ -3179,7 +3210,7 @@ async function ctZip(){if(CART.run||!CART.items.length)return;CART.run=1;CART.cx
   ctProg({t:'Mengunduh ZIP',p:1,m:L.length+' foto digabung jadi 1 file'});
   const r=await ctSaveZip(R.zip,nm);ctProg(null);
   if(r==='abort')toast('Dibatalkan');
-  else if(r==='fail'){toast('ZIP tidak bisa diunduh di perangkat ini. Foto ditampilkan satu per satu');showAllView(R.files)}
+  else if(r==='fail'){toast('ZIP tidak bisa diunduh di perangkat ini. Foto ditampilkan satu per satu');KL.showAll(R.files)}
   else ask('ZIP berisi '+L.length+' foto sudah diunduh. Kosongkan keranjang sekarang?',ctClearAll,'Ya, kosongkan')
  }catch(e){ctProg(null);toast(e&&e.message==='cancel'?'Dibatalkan':'Gagal membuat ZIP: '+(e&&e.message?e.message:'coba lagi'))}
  finally{CART.run=0;ctRender()}}
@@ -3233,7 +3264,7 @@ async function iaGo(){if(IA.fin)return;IA.fin=1;CART.run=1;const out=[],n=IA.L.l
   else{ctProg({t:'Mengunduh ZIP',p:1,m:out.length+' foto digabung jadi 1 file'});
    const z=await ctZipB(out),r=await ctSaveZip(z,'inspirasi-keranjang-'+new Date().toISOString().slice(0,10)+'-'+Date.now().toString(36).slice(-4)+'.zip');
    if(r==='abort')msg='ZIP dibatalkan.';
-   else if(r==='fail'){msg='ZIP tidak bisa diunduh di perangkat ini, foto ditampilkan satu per satu.';try{showAllView(out.map(o=>o.blob))}catch(e){}}
+   else if(r==='fail'){msg='ZIP tidak bisa diunduh di perangkat ini, foto ditampilkan satu per satu.';try{KL.showAll(out.map(o=>o.blob))}catch(e){}}
    else msg='ZIP berisi '+out.length+' foto sudah diunduh'+(bad?' ('+bad+' dilewati)':'')+'.'}
  }catch(e){msg='Gagal membuat ZIP: '+(e&&e.message?e.message:'coba lagi')}
  finally{ctProg(null);IA.fin=0;IA.on=0;CART.run=0;om2Close();ctRender();if(msg)toast(msg)}}
@@ -3260,10 +3291,85 @@ async function ctInspAll(){
  toast((ok?ok+' foto selesai'+(hm?' ('+hm+' pakai hemat)':'')+'. ':'')+(bad.length?'Gagal: '+bad.join(', ')+'. ':'')+(stop?stop+'. ':'')+(rv?'Cek satu per satu, lalu tekan Selesai.':''));
  if(rv){IA.i=0;IA.on=1;IA.fin=0;await iaLoad(0,1)}}finally{CART.run=0;if(OM2.on&&!IA.on)om2Close();ctRender()}}
 function ctInsp(id){if(!ctPic(id))return toast('Foto ini sudah tidak ada di keranjang');OM2.fbNext=1;om2Start(null,null,null,id)}
+/* 30 Nov 2026: GANTI MODEL SEMUA DI KERANJANG. Tiap foto keranjang diproses lewat KL.gmOne (sama dengan Ganti model dari Album). Hasil disimpan di GMS (selama aplikasi terbuka saja). Lalu dicek satu per satu di layar #gmr (Sebelumnya / Lanjut / Ulangi), dan Unduh ganti model menyimpan semuanya jadi 1 ZIP. */
+const GMS=new Map(),GMR={L:[],i:0,u:null};
+const gmList=()=>CART.items.filter(it=>GMS.has(it.pid));
+const gmName=s=>String(s||'').replace(/[\\\/:*?"<>|\x00-\x1f]+/g,'-').replace(/\s+/g,' ').trim().slice(0,40);
+const gmTag=it=>(it.an||'Album')+(ctNum(it)?' · No '+ctNum(it):'');
+async function gmRun(it,again){try{const src=await fvAsli({id:it.pid,blob:it.blob});GMS.set(it.pid,{blob:await KL.gmOne(src,it.th,ctNum(it),again)});return true}catch(e){console.warn('Ganti model gagal',e);return false}}
+async function gmAll(){
+ if(CART.run||!CART.items.length)return;
+ const L=CART.items.slice(),n=L.length,bt='<button type="button" class="btn ghost" data-ctp="cx">Batalkan</button>',bad=[];
+ let ok=0;CART.run=1;CART.cx=0;
+ try{
+  for(let k=0;k<n;k++){
+   const it=L[k];
+   if(GMS.has(it.pid)){ok++;continue}
+   ctProg({t:'Ganti model '+(k+1)+' / '+n,p:k/n,m:gmTag(it)+'. Memotong latar & memasang model…',b:bt});
+   if(await gmRun(it))ok++;else bad.push(gmTag(it));
+   if(CART.cx)break;
+   await new Promise(r=>setTimeout(r,0));
+  }
+ }finally{
+  const cancel=!!CART.cx;
+  ctProg(null);CART.run=0;ctRender();
+  const msg=(ok?ok+' foto sudah jadi. ':'')+(bad.length?'Gagal: '+bad.join(', ')+'. ':'')+(cancel?'Dibatalkan, yang sudah jadi tetap tersimpan.':(ok?'Cek satu per satu, lalu unduh.':''));
+  if(msg)toast(msg);
+  if(ok&&!cancel)gmShowRev(0);
+ }
+}
+function gmShowRev(i){
+ const L=gmList();
+ if(!L.length){toast('Belum ada hasil ganti model');return}
+ GMR.L=L;GMR.i=Math.max(0,Math.min(i||0,L.length-1));
+ let e=$('gmr');
+ if(!e){e=document.createElement('div');e.id='gmr';e.setAttribute('role','dialog');e.setAttribute('aria-modal','true');e.setAttribute('aria-label','Cek hasil ganti model');app.appendChild(e);e.addEventListener('click',gmClick)}
+ if(GMR.u)URL.revokeObjectURL(GMR.u);
+ const it=L[GMR.i],n=L.length,last=GMR.i>=n-1;
+ GMR.u=URL.createObjectURL(GMS.get(it.pid).blob);
+ e.innerHTML=`<div class="gh"><button type="button" data-gm="close">${ic('back',18)}Kembali</button><b>${GMR.i+1} / ${n}</b></div><div class="gv"><img alt="" src="${GMR.u}"></div><p class="gc">${esc(gmTag(it))}</p><div class="gf"><button type="button" class="btn ghost gp" data-gm="prev" aria-label="Foto sebelumnya"${GMR.i?'':' disabled'}>${ic('back',18)}</button><button type="button" class="btn ghost" data-gm="redo">Ulangi foto ini</button>${last?`<button type="button" class="btn" data-gm="zip">${ic('dl',16)}Unduh semua (${n})</button>`:`<button type="button" class="btn" data-gm="next">Lanjut${ic('chev',16)}</button>`}</div>`;
+ e.classList.add('show');
+}
+function gmClick(ev){
+ const b=ev.target.closest('[data-gm]');if(!b||b.disabled)return;
+ const c=b.dataset.gm;
+ if(c==='close'){gmHideRev();return}
+ if(CART.run)return;
+ if(c==='prev')gmShowRev(GMR.i-1);
+ else if(c==='next')gmShowRev(GMR.i+1);
+ else if(c==='redo')gmRedo();
+ else if(c==='zip')gmZip();
+}
+function gmHideRev(){const e=$('gmr');if(e)e.classList.remove('show');if(GMR.u){URL.revokeObjectURL(GMR.u);GMR.u=null}ctRender()}
+async function gmRedo(){
+ const it=GMR.L[GMR.i];if(!it||CART.run)return;
+ CART.run=1;CART.cx=0;
+ ctProg({t:'Ulangi ganti model',p:.5,m:gmTag(it)+'. Memproses ulang…',b:''});
+ let ok=false;
+ try{ok=await gmRun(it,true)}finally{ctProg(null);CART.run=0}
+ if(ok)gmShowRev(GMR.i);else toast('Gagal mengulang. Hasil sebelumnya tetap dipakai');
+}
+async function gmZip(){
+ const L=gmList();if(CART.run||!L.length)return;
+ CART.run=1;CART.cx=0;
+ const out=L.map((it,k)=>({blob:GMS.get(it.pid).blob,name:String(k+1).padStart(2,'0')+'-'+(gmName(it.an)||'album')+(ctNum(it)?'-no'+ctNum(it):'')}));
+ let msg='';
+ try{
+  ctProg({t:'Menyiapkan ZIP',p:1,m:out.length+' foto digabung jadi 1 file'});
+  const zb=await ctZipB(out),r=await ctSaveZip(zb,'ganti-model-keranjang-'+new Date().toISOString().slice(0,10)+'-'+Date.now().toString(36).slice(-4)+'.zip');
+  if(r==='abort')msg='ZIP dibatalkan.';
+  else if(r==='fail'){msg='ZIP tidak bisa diunduh di perangkat ini, foto ditampilkan satu per satu.';try{KL.showAll(out.map(o=>o.blob))}catch(e){}}
+  else msg='ZIP berisi '+out.length+' foto sudah diunduh.';
+ }catch(e){msg='Gagal membuat ZIP: '+(e&&e.message?e.message:'coba lagi')}
+ finally{ctProg(null);CART.run=0;ctRender();if(msg)toast(msg)}
+}
 async function ctClick(ev){const b=ev.target.closest('[data-ct]');if(!b)return;const c=b.dataset.ct;if(CART.run)return;
  if(c==='back'){$('cart').classList.remove('show');CART.us.forEach(u=>URL.revokeObjectURL(u));CART.us=[];ctBadge();ctMarks();return}
  if(c==='rm'){await ctDel(b.dataset.id);ctBadge();ctMarks();ctRender();return}
  if(c==='inspall'){ctInspAll();return}
+ if(c==='gmall'){gmAll();return}
+ if(c==='gmcek'){gmShowRev(0);return}
+ if(c==='gmzip'){gmZip();return}
  if(c==='insp'){ctInsp(b.dataset.id);return}
  if(c==='clear'){ask('Kosongkan keranjang? Nama & harga yang sudah diisi ikut hilang. Foto di album tidak terhapus.',ctClearAll,'Ya, kosongkan');return}
  if(c==='auto'||c==='redo'){
