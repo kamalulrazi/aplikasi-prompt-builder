@@ -124,22 +124,9 @@ function thumbs(){
     try{setIco(c,HLDICO[k])}catch(x){}
   });
 }
-/* lencana pose di panggung (seperti file preview) */
-var PK=[[/mirror/,'mirror','Mirror'],[/selfie/,'selfie','Selfie'],[/duduk.*condong|condong.*duduk/,'lean-sit','Duduk condong'],[/condong/,'lean-stand','Condong'],[/duduk/,'sit','Duduk'],[/berdiri/,'stand','Berdiri']];
-function poseBadge(){
-  var st=document.getElementById('pst');if(!st||typeof FS==='undefined')return;
-  var z=document.getElementById('pst-pz');
-  if(!z){z=document.createElement('div');z.className='pz';z.id='pst-pz';z.setAttribute('aria-hidden','true');z.innerHTML='<svg viewBox="0 0 48 48"><use href="#pfa-p-stand"/></svg><span></span>';st.appendChild(z)}
-  var _pp=window.pstPv?window.pstPv('pose'):undefined,t=String(_pp!==undefined?_pp:(FS.poseLabel||FS.pose||'')).toLowerCase(),hit=null;
-  if(t&&FS.subjek&&FS.subjek!=='produk')for(var i=0;i<PK.length;i++)if(PK[i][0].test(t)){hit=PK[i];break}
-  z.classList.toggle('on',!!hit);
-  if(hit){z.querySelector('use').setAttribute('href','#pfa-p-'+hit[1]);z.querySelector('span').textContent=hit[2]}
-}
-var _ps=window.pstSync;
-if(typeof _ps==='function')window.pstSync=function(){var r=_ps.apply(this,arguments);try{poseBadge()}catch(x){}return r};
 var raf=0,sched=function(){if(raf)return;raf=requestAnimationFrame(function(){raf=0;thumbs()})};
 var f=document.getElementById('foto');
 if(f&&window.MutationObserver)new MutationObserver(sched).observe(f,{childList:true,subtree:true});
 var _po=window.pfaOpen;if(typeof _po==='function')window.pfaOpen=function(){var r=_po.apply(this,arguments);thumbs();return r};
-thumbs();try{poseBadge()}catch(x){}
+thumbs();
 })();
