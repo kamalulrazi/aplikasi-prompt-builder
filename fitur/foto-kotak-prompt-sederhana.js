@@ -79,14 +79,13 @@ function render(){
  var a=build(),sig=a.map(function(x){return x.w||[x.k,x.l,x.i,x.p?x.p.length+x.p.slice(-16):''].join('|')}).join('~');
  if(w.dataset.sig===sig)return;w.dataset.sig=sig;
  var now={},n=0,row=a.map(function(x,j){
-  if(x.w)return'<span class="kps-cn">'+esc(x.w)+'</span>';
+  if(x.w)return' '+esc(x.w)+' ';
   n++;var id=x.k+'|'+x.l+'|'+(x.p?1:0);now[id]=1;
-  return'<span class="kps-tk'+(prev[id]?'':' kps-new')+'" data-j="'+j+'"><span class="kps-ic"><svg viewBox="0 0 32 32"><use href="#'+esc(x.i||IC[x.k]||'i-spark')+'"/></svg></span><span class="kps-lb">'+esc(cut(x.l,22))+'</span></span>';
+  return'<b class="kps-tk'+(prev[id]?'':' kps-new')+'" data-j="'+j+'"><span class="kps-ik"><svg viewBox="0 0 32 32"><use href="#'+esc(x.i||IC[x.k]||'i-spark')+'"/></svg></span>'+esc(cut(x.l,22))+'</b>';
  }).join('');
  prev=now;
- w.innerHTML='<div class="kps-box"><div class="kps-hd"><b>Prompt kamu</b><span>'+n+' bahan</span></div>'
-  +(a.length?'<div class="kps-row" aria-hidden="true">'+row+'</div><div class="kps-plain">'+esc(a.map(function(x){return x.w||x.l}).join(' '))+'</div>'
-   :'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>')+'</div>';
+ w.innerHTML='<div class="kps-box"><div class="kps-hd"><svg viewBox="0 0 32 32"><use href="#i-spark"/></svg>Prompt kamu<span>'+n+' bahan</span></div>'
+  +(a.length?'<div class="kps-s">'+row+'.</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>')+'</div>';
  [].forEach.call(w.querySelectorAll('.kps-tk'),function(e){var x=a[+e.dataset.j];if(x&&x.p){var c=e.firstChild;c.style.backgroundImage=x.p;c.textContent=''}});
 }
 window.pstSync=render;
