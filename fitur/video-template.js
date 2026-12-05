@@ -31,7 +31,7 @@
 
    START FRAME (5 Des 2026, permintaan user): bawaan 16 detik, gaya bicara "Suka bercanda", aksen
    Jakarta (bisa diubah). Tanpa Lokasi & Cahaya karena ikut Foto AI. Skrip: pilih "Isi sendiri" atau
-   "Kami bantu isi". "Kami bantu isi" memakai mesin yang SAMA dengan wizard (_vbCallBulkBatch),
+   "Dibantu AI". "Dibantu AI" memakai mesin yang SAMA dengan wizard (_vbCallBulkBatch),
    memotong 1 jatah generate harian (dlCheckBeforeCall / dlIncrement), dan skripnya dicatat ke Riwayat
    video. Selama menunggu balasan AI state VB dipinjam; window.PB_VB_DIPINJAM membuat
    umum-draft-otomatis.js tidak menyimpan draft wizard dengan state pinjaman itu.
@@ -49,7 +49,7 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
    video      = contoh video. '' = belum ada (tampil kotak kosong); kalau videonya sudah jadi, isi alamat filenya di sini.
    bahan      = foto yang disiapkan user: contoh gambar, label kecil di galeri, judul + keterangan di halaman isian.
    awal       = nilai bawaan saat template pertama dibuka.
-   suasana    = tanya Lokasi & Cahaya.  pilihSkrip = ada pilihan "Isi sendiri / Kami bantu isi". */
+   suasana    = tanya Lokasi & Cahaya.  pilihSkrip = ada pilihan "Isi sendiri / Dibantu AI". */
 var TEMPLATES=[
   {key:'raw',nama:'Raw Asset Cepat',mode:'kp',video:VIDEO,
    desk:'Cara tercepat, tidak perlu bikin foto AI dulu.',
@@ -76,18 +76,18 @@ var LOKASI=[['ruang tamu mewah','Ruang tamu mewah'],['kamar tidur estetik','Kama
 var LIGHTING=[['cahaya ruangan natural','Ruangan natural'],['golden hour sore hari','Golden hour sore'],['cahaya lampu hangat malam hari','Lampu hangat malam'],['cahaya jendela pagi hari','Jendela pagi']];
 var GAYA=[['ramah','Ramah'],['bercanda','Suka bercanda'],['gaul','Gaul'],['toxic','Toxic']];
 var AKSEN=[['neutral standard accent','Netral'],['casual Jakarta accent','Jakarta'],['light Sundanese accent','Sunda'],['light Medan accent','Medan'],['light Malaysian accent','Malaysia']];
-var CARA=[['manual','Isi sendiri','Kamu tulis ucapannya'],['ai','Kami bantu isi','Dibuatkan seperti biasanya']];
-// penonton untuk "Kami bantu isi": nilainya sama dengan preset Target Audience di wizard
+var CARA=[['manual','Isi sendiri','Kamu tulis ucapannya'],['ai','Dibantu AI','AI yang isi']];
+// penonton untuk "Dibantu AI": nilainya sama dengan preset Target Audience di wizard
 var TARGET=[['Gen Z women','Gen Z perempuan'],['bunda','Bunda-bunda']];
 var SENDIRI='__sendiri';
 
 /* ── isian wajib: nama pendek (di bar bawah), pesan kalau kosong, dan pembagian per bagian ── */
 var NAMA={produk:'Nama produk',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi skrip',target:'Penonton',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA'};
-var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau kami bantu isi',target:'Pilih penontonnya, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
+var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih penontonnya, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
 var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta']};
 
 /* ── state: tiap template punya isian sendiri, jadi pindah template tidak saling menimpa ── */
-var SIMPAN={},SIBUK=false; // SIBUK = "Kami bantu isi" sedang berjalan
+var SIMPAN={},SIBUK=false; // SIBUK = "Dibantu AI" sedang berjalan
 function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].key===key)return TEMPLATES[i];return TEMPLATES[0];}
 function baru(t){return {tpl:t.key,produk:'',dur:t.awal.dur,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,hook:'',story:'',cta:'',
   sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
@@ -214,8 +214,9 @@ function bidangSkrip(k){
     +'<textarea class="inp pb-tp-ta" rows="3" data-f="'+k+'">'+esc(S[k])+'</textarea></label>'
     +'<div class="pb-tp-bawah">'+pesan(k)+'<span class="pb-tp-kata" data-kata></span></div></div>';
 }
-function bagian(no,judul,isi){
-  return '<section class="pb-tp-sek"><h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>'+isi+'</section>';
+// polos = tanpa judul bernomor (Start Frame)
+function bagian(no,judul,isi,polos){
+  return '<section class="pb-tp-sek">'+(polos?'':'<h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>')+isi+'</section>';
 }
 /* mode wizard lama: kartunya mengikuti chip yang ada di wizard (chip disembunyikan = kartunya ikut tidak ada) */
 var MODE=[
@@ -275,27 +276,48 @@ function isianBantuIsi(){
       +'<label class="pb-tp-up-pilih"><span data-up>Pilih foto</span><input type="file" accept="image/*" data-file="foto"></label>'
       +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" hidden>Hapus</button></div>');
 }
+/* Start Frame: jenis kelamin berupa bulatan lambang dan usia berupa skala titik, sama seperti wizard (gaya .pcs-* di app.css) */
+function pilihanBulat(){
+  return '<div class="pb-tp-bulat" role="group" aria-label="'+esc(NAMA.gender)+'">'
+    +GENDER.map(function(o){return '<button type="button" data-set="gender" data-v="'+o[0]+'" aria-pressed="false"><i aria-hidden="true">'+(o[0]==='male'?'\u2642\uFE0E':'\u2640\uFE0E')+'</i>'+esc(o[1])+'</button>';}).join('')+'</div>';
+}
+function skalaUsia(){
+  return '<div class="pb-tp-usia"><div class="pcs-rd" aria-live="polite"><div class="pcs-nm" data-usia-nama></div><div class="pcs-rg" data-usia-rentang></div></div>'
+    +'<div class="pcs-sc" role="group" aria-label="'+esc(NAMA.age)+'"><u></u><s></s>'
+    +USIA.map(function(o){return '<button type="button" data-set="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false"></button>';}).join('')+'</div>'
+    +'<div class="pcs-n" aria-hidden="true">'+USIA.map(function(o){return '<span>'+esc(o[2].split('\u2013')[0])+'</span>';}).join('')+'</div></div>';
+}
+function segarBulat(pg){
+  [].forEach.call(pg.querySelectorAll('.pb-tp-bulat button'),function(b){b.setAttribute('aria-pressed',S.gender===b.getAttribute('data-v')?'true':'false');});
+  var w=pg.querySelector('.pb-tp-usia');if(!w)return;
+  var i=-1;USIA.forEach(function(o,j){if(o[0]===S.age)i=j;});
+  [].forEach.call(w.querySelectorAll('button'),function(b,j){b.className=i<0?'':j===i?'on':j<i?'pa':'';b.setAttribute('aria-pressed',j===i?'true':'false');});
+  w.querySelector('.pcs-sc s').style.width=i<0?'0':i*100/(USIA.length-1)+'%';
+  w.querySelector('[data-usia-nama]').textContent=i<0?'Pilih usia':USIA[i][1];
+  w.querySelector('[data-usia-rentang]').textContent=i<0?'ketuk salah satu titik':USIA[i][2];
+}
 function tampilForm(){
   var t=T();
   var h=tampilAlur();
   h+=bagian(1,'Produk',
      bidang('produk','Nama produk','<input class="inp pb-tp-in" data-f="produk" maxlength="80" aria-label="Nama produk" placeholder="Contoh: Cover kulkas anti debu" value="'+esc(S.produk)+'">')
-    +bidang('dur','Panjang video',pilihan('dur',DURASI,2)));
+    +bidang('dur','Panjang video',t.rumah?pilihan('dur',DURASI.slice(0,1),1):pilihan('dur',DURASI,2)),t.rumah);
   h+=bagian(2,t.suasana?'Karakter dan suasana':'Karakter',
-     (t.suasana?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
-    +bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))
-    +bidang('age','Usia karakter',pilihan('age',USIA,3))
+     (t.suasana||t.rumah?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
+    +(t.rumah
+      ?bidang('gender','Jenis Kelamin',pilihanBulat())+bidang('age','Usia Karakter',skalaUsia())
+      :bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))+bidang('age','Usia karakter',pilihan('age',USIA,3)))
     +(t.suasana
       ?bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
        +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
       :'')
     +'<details class="pb-tp-lanjut"><summary><span>Gaya bicara dan aksen<small data-ringkas></small></span><em></em></summary>'
     +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
-    +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>');
+    +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>',t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
-    ?bidang('cara','Skripnya mau gimana?',pilihan('cara',CARA,2))
+    ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
      +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
-    :isianSkripSendiri());
+    :isianSkripSendiri(),t.rumah);
   h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
     +'<button type="button" class="pb-tp-sisa" data-aksi="lompat"><b></b><small></small></button>'
@@ -341,7 +363,8 @@ function segarIsian(){
     b.setAttribute('aria-pressed',on?'true':'false');
   });
   Object.keys(S.sendiri).forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=!S.sendiri[k];});
-  // template dengan pilihan skrip: kolom mengikuti pilihan "Isi sendiri / Kami bantu isi"
+  segarBulat(pg);
+  // template dengan pilihan skrip: kolom mengikuti pilihan "Isi sendiri / Dibantu AI"
   var am=pg.querySelector('[data-area="manual"]'),aa=pg.querySelector('[data-area="ai"]');
   if(am)am.hidden=!skripManual();
   if(aa){aa.hidden=!skripAI();segarFoto(pg);}
@@ -462,7 +485,7 @@ function salin(teks,ok){
 // gulir ke isian yang kosong (hanya dipanggil dari ketukan user)
 function tunjuk(k){
   var b=$page('[data-bid="'+k+'"]');if(!b)return;
-  var f=b.querySelector('textarea,input:not([hidden])')||b.querySelector('.pb-tp-pil');
+  var f=b.querySelector('textarea,input:not([hidden])')||b.querySelector('[data-set]');
   if(f){try{f.focus({preventScroll:true});}catch(e){}}
   var s=document.getElementById('app-shell')||document.scrollingElement;
   if(s)s.scrollTop+=b.getBoundingClientRect().top-Math.round(window.innerHeight*.2);
@@ -489,7 +512,7 @@ function buat(tombol){
   catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
 }
 
-/* ───────── "Kami bantu isi": skrip ditulis mesin yang sama dengan wizard, 1 produk = 1 jatah generate ───────── */
+/* ───────── "Dibantu AI": skrip ditulis mesin yang sama dengan wizard, 1 produk = 1 jatah generate ───────── */
 function mesinSkripSiap(){
   return typeof _vbCallBulkBatch==='function'&&typeof dlCheckBeforeCall==='function'&&typeof dlIncrement==='function'
     &&typeof _vbGuardGenerating==='function'&&typeof startGenLogoBtn==='function'&&typeof VAI!=='undefined';
@@ -609,7 +632,7 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-mode'))bukaMode(b.getAttribute('data-mode'));
     else if(aksi==='ke-wizard'){var n2=document.getElementById('ntab-video');if(n2)switchPage('video',n2);}
     else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));ke('form');}
-    else if(b.classList.contains('pb-tp-pil'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
+    else if(b.hasAttribute('data-set'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
     else if(aksi==='buat')buat(b);
     else if(aksi==='lompat'){var k=daftarWajib().filter(kosong)[0];if(k)tunjuk(k);else buat($page('.pb-tp-buat'));}
     else if(aksi==='hapus-foto'){S.foto=null;segarIsian();}
@@ -815,6 +838,13 @@ function css(){
     '.pb-tp-pil small{font-size:var(--fs-2xs);line-height:1.4;color:var(--muted);}',
     '.pb-tp-g3>.pb-tp-pil{align-items:center;padding:8px 6px;text-align:center;}',
     '.pb-tp-pil-sendiri{border-style:dashed;}',
+    '.pb-tp-bulat{display:flex;justify-content:center;gap:34px;}',
+    '#pb-tp-page .pb-tp-bulat button{display:flex;flex-direction:column;align-items:center;gap:12px;width:auto;margin:0;padding:0;border:0;background:none;color:var(--muted);font:inherit;font-size:14.5px;letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;}',
+    '.pb-tp-bulat i{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:1px solid var(--border-hi);font:400 40px/1 "Newsreader",Georgia,serif;background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.07),transparent 60%);transition:.3s;}',
+    '#pb-tp-page .pb-tp-bulat button[aria-pressed="true"]{color:var(--accent-2);}',
+    '.pb-tp-bulat button[aria-pressed="true"] i{border-color:var(--accent);box-shadow:0 0 0 6px rgba(var(--pulse-rgb),.08),0 0 34px -4px rgba(var(--pulse-rgb),.5);}',
+    '.pb-tp-bid[data-bid="gender"]:has(.pb-tp-bulat)>.pb-tp-lbl,.pb-tp-bid:has(.pb-tp-usia)>.pb-tp-lbl,.pb-tp-bid:has(.pb-tp-bulat)>.pb-tp-err,.pb-tp-bid:has(.pb-tp-usia)>.pb-tp-err{text-align:center;}',
+    '.pb-tp-salah .pb-tp-bulat i{border-color:rgba(248,113,113,.6);}',
     '.pb-tp-pil[aria-pressed="true"]{border-style:solid;border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:rgba(var(--pulse-rgb),.16);color:var(--accent-2);font-weight:600;}',
     '.pb-tp-pil[aria-pressed="true"] small{color:var(--text);font-weight:400;}',
     '.pb-tp-pil[aria-pressed="true"]::before{content:"";position:absolute;top:-6px;right:-5px;width:18px;height:18px;border-radius:50%;background:var(--accent);}',
@@ -882,7 +912,7 @@ function css(){
     '.pb-tp-kosong-isi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}',
     '.pb-tp-alur .pb-tp-kosong-isi{inset:5px;gap:5px;padding:3px;border-radius:9px;font-size:var(--fs-2xs);}',
     '.pb-tp-alur.pb-tp-alur-1{grid-template-columns:minmax(0,128px) 36px minmax(0,128px);justify-content:center;}',
-    /* "Kami bantu isi" */
+    /* "Dibantu AI" */
     '.inp.pb-tp-ta.pb-tp-ta-pendek{min-height:72px;}',
     '.pb-tp-up{display:flex;align-items:center;gap:10px;}',
     '.pb-tp-up-img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi);}',
