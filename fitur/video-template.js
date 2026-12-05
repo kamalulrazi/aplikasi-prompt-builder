@@ -60,7 +60,7 @@ var TEMPLATES=[
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false},
   {key:'start',nama:'Start Frame',rumah:true,mode:'satu',video:'',
-   desk:'Video dibuat dari satu Foto AI, jadi tampilannya konsisten.',
+   desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
