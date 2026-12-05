@@ -403,10 +403,19 @@ function gambar(){
   siapVideo();
 }
 /* layar pilihan tab Video: jalan ke mode lain, dan kembali ke wizard kalau tadi ada yang sedang dikerjakan di sana */
-function wizardBerjalan(){var c=document.getElementById('v1');return !!c&&c.classList.contains('done');}
+function wizardBerjalan(){
+  var c=document.getElementById('v1');if(!c)return false;
+  /* Fashion Editorial & POV Produk tidak menandai kartu 1 "selesai": setelah "Lanjut" daftar modenya dikunci */
+  return c.classList.contains('done')||c.classList.contains('vb-fe-locked')||c.classList.contains('vb-ui-locked');
+}
 function tampilPintu(){
   return '<div class="pb-tp-pintu"><button type="button" data-aksi="ke-template">Mode video lainnya</button>'
     +(wizardBerjalan()?'<button type="button" data-aksi="ke-wizard">Lanjutkan yang tadi</button>':'')+'</div>';
+}
+/* draft wizard bisa baru dipulihkan SESUDAH layar pilihan digambar (app dibuka lagi): tombolnya ikut diperbarui */
+function segarPintu(){
+  var el=$page('.pb-tp-pintu');if(!el)return;
+  if(!!el.querySelector('[data-aksi="ke-wizard"]')!==wizardBerjalan())el.outerHTML=tampilPintu();
 }
 function ke(v){var pg=$page();if(!pg)return;pg.setAttribute('data-view',v);gambar();gulirKe(0);}
 
@@ -617,6 +626,8 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
   });
   pg.addEventListener('keydown',function(e){
+    /* Enter di kolom isian cuma menutup keyboard. Tanpa ini pintasan global (umum-alat-bantu.js) ikut mengklik "Buat prompt" dan jatah generate terpakai */
+    if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.type!=='file'){e.preventDefault();e.stopPropagation();e.target.blur();return;}
     if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pb-tp-vid')){e.preventDefault();bunyikan(e.target);}
   });
   pg.addEventListener('input',function(e){
@@ -703,6 +714,8 @@ function pasangTukar(){
   var asli=window.switchPage,tadi='';
   try{tadi=localStorage.getItem(KUNCI_TAMPIL)||'';}catch(e){}
   if(typeof asli!=='function')return;
+  var v1=document.getElementById('v1');
+  if(v1&&window.MutationObserver)new MutationObserver(segarPintu).observe(v1,{attributes:true,attributeFilter:['class']});
   window.switchPage=function(id){
     if(DI==='video'||id==='video')lepas();
     var r=asli.apply(this,arguments);
