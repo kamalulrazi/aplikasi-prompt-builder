@@ -1017,7 +1017,15 @@ function _vbWaitReasonLabel(status){
   if(status==='thinking')return'kami sedang menyusun hasilnya';
   if(status===429)return'server membatasi permintaan sementara, menunggu lalu mencoba lagi';
   if(status===529||status===503)return'server kami lagi padat';
-  if(status===0)return'koneksi sempat putus, mencoba lagi';
+  // status 0 = belum ada hasil utuh, sebabnya macam-macam. Jangan bilang "koneksi putus" kalau HP masih online.
+  if(status===0){
+    if(typeof navigator!=='undefined'&&navigator.onLine===false)return'HP sedang tidak tersambung internet, mencoba lagi';
+    var sebab=typeof window!=='undefined'?window._vbSebabPutus:'';
+    if(sebab==='timeout')return'server terlalu lama menjawab, mencoba lagi';
+    if(sebab==='terpotong')return'balasan server terpotong, mencoba lagi';
+    if(sebab==='jaringan')return'gagal menghubungi server, mencoba lagi';
+    return'ada kendala saat mengirim permintaan, mencoba lagi';
+  }
   if(status===403)return'koneksi ke server ditolak sesaat, mencoba lagi';
   return'server kami belum merespons dengan benar';
 }

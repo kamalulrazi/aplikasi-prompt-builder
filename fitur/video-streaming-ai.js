@@ -293,6 +293,8 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
         try{_vbTrackUsage(usageInfo,{model:model,interrupted:true,outEstTok:_vbEstInterruptedOutTok(usageInfo,textBuf.length,thinkChars,maxTokensWithThinking)});}catch(e2){}
       }
       netDown=!resp&&!timedOut&&!!e&&e.name==='TypeError';
+      // sebab sebenarnya untuk label tunggu (_vbWaitReasonLabel), dicatat SEBELUM streamOk/resp direset
+      window._vbSebabPutus=timedOut?'timeout':streamOk?'terpotong':(e&&e.name==='TypeError')?'jaringan':'lain';
       streamOk=false;
       resp=null;
       // Simpan pesan error asli (nama + pesan) sebelum hilang. Kalau abort
@@ -341,6 +343,7 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
       try{if(_vbHasInterruptedUsage(usageInfo,_isGroq,textBuf.length))_vbTrackUsage(usageInfo,{model:model,interrupted:true,outEstTok:_vbEstInterruptedOutTok(usageInfo,textBuf.length,thinkChars,maxTokensWithThinking)});}catch(e){}
       resp={ok:false,status:0};
       netErrMsg='koneksi terputus sebelum hasil selesai diterima';
+      window._vbSebabPutus='terpotong';
       rawText=netErrMsg;
     }
     if(streamOk){
