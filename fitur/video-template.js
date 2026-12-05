@@ -241,7 +241,7 @@ function kartuMode(){
 function kartuTemplate(rumah){
   return TEMPLATES.filter(function(t){return !!t.rumah===rumah;}).map(function(t){
     return '<article class="pb-tp-kartu">'+kotakVideo(t.video)
-      +'<div class="pb-tp-kartu-isi"><h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>'
+      +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
       +'<p class="pb-tp-desk">'+esc(t.desk)+'</p>'
       +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
       +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')+'</div>'
