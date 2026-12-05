@@ -246,7 +246,7 @@ function kartuTemplate(rumah){
       +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
       +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')+'</div>'
       +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
-      +'<p class="pb-tp-cat">'+esc(t.catatan)+'</p></article>';
+      +(rumah?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
   }).join('');
 }
 function tampilGaleri(){

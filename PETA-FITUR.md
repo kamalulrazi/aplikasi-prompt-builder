@@ -337,3 +337,4 @@ Kalau user bilang "peta belum diperbarui", kerjakan langkah di atas lebih dulu s
 - **5 Des 2026** — **Tombol "Mode video lainnya" di tab Video dihapus** (permintaan user). `video-template.js`: tombol dan aksi `ke-template` dihapus; tombol "Lanjutkan yang tadi" tetap. Mode video lain dibuka lewat tab Panduan → Template. Versi app v18.44.
 - **5 Des 2026 (2)** — **Deskripsi kartu Start Frame diganti** (permintaan user), `video-template.js`. Versi app v18.45.
 - **5 Des 2026 (3)** — **Judul "Start Frame" di kartu tab Video dihapus** (permintaan user), `video-template.js` (`kartuTemplate`; judul halaman isian tetap). Versi app v18.46.
+- **5 Des 2026 (4)** — **Catatan di bawah kartu tab Video dihapus** (permintaan user), `video-template.js` (`kartuTemplate`). Versi app v18.47.
