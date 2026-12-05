@@ -307,7 +307,7 @@
   // R4: simpan SEKARANG tanpa syarat timer (dipanggil saat app ke background/pagehide/freeze/appStateChange).
   window.pbSaveNow=function(){
     try{
-      if(restoring||!_bootDone||window._pbLoggingOut) return;
+      if(restoring||!_bootDone||window._pbLoggingOut||window.PB_VB_DIPINJAM) return; // PB_VB_DIPINJAM: state VB sedang dipinjam Template (video-template.js)
       if(document.body.classList.contains('pb-tour-active')) return;
       if(timer){ clearTimeout(timer); timer=null; }
       if(Date.now()-_lastSaveAt<700) return; // baru saja disimpan (mis. oleh handler visibilitychange lain) — jangan serialisasi dua kali
@@ -321,7 +321,7 @@
   }
 
   function pushSnapshot(){
-    if(restoring) return;
+    if(restoring||window.PB_VB_DIPINJAM) return; // jangan memotret wizard selagi state VB dipinjam Template (draft user bisa tertimpa)
     var snap = snapshotNow();
     // buang cabang "masa depan" kalau user sempat undo lalu bikin aksi baru
     if(pointer < stack.length-1) stack = stack.slice(0,pointer+1);

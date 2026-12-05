@@ -4,40 +4,63 @@
    -> halaman #pb-tp-page (dibangun di sini).
 
    Alur: Galeri kartu video -> (ketuk "Pakai template ini") -> Satu halaman isian -> Hasil prompt.
-   Saat ini baru satu template: RAW ASSET. Template lain nanti tinggal ditambah ke daftar TEMPLATES.
+   Template: RAW ASSET (2 foto) dan START FRAME (1 Foto AI). Semua beda antar template (bahan, nilai
+   bawaan, isian yang ditanya) diatur di daftar TEMPLATES; template baru tinggal ditambah ke sana.
 
    Susunan layar (permintaan user, 3 Des 2026: lebih mudah dimengerti, enak dipakai, to the point):
    - Galeri: video di kiri, keterangan + tombol di kanan, jadi tombol langsung kelihatan.
-   - Isian: baris "Foto 1 + Foto 2 = Hasilnya", lalu 3 bagian bernomor (Produk, Karakter dan suasana,
-     Skrip). Nomor berubah jadi centang kalau bagiannya lengkap. Skrip punya penghitung kata. Bar
-     "Buat prompt" menempel di bawah layar dan menyebut isian berikutnya yang masih kosong.
+   - Isian: baris "bahan = Hasilnya", lalu 3 bagian bernomor (Produk, Karakter, Skrip). Nomor berubah
+     jadi centang kalau bagiannya lengkap. Skrip punya penghitung kata. Bar "Buat prompt" menempel di
+     bawah layar dan menyebut isian berikutnya yang masih kosong.
    - Hasil: satu kartu per klip. Yang sudah disalin ditandai, tombol Salin berikutnya disorot.
    Memilih opsi TIDAK menggambar ulang halaman (video tidak mengulang, layar tidak lompat); hanya
    elemen yang berubah diperbarui lewat segarIsian() / segarHasil().
-   Layar hanya digulir otomatis saat user sendiri mengetuk "Buat prompt" (masih ada yang kosong) atau
-   keterangan "Berikutnya". scrollIntoView() tidak dipakai karena dimatikan app.
+   Layar hanya digulir otomatis saat user sendiri mengetuk "Buat prompt" (masih ada yang kosong),
+   keterangan "Berikutnya", atau "Edit skrip". scrollIntoView() tidak dipakai karena dimatikan app.
 
    Wizard Prompt Video yang lama TIDAK diubah dan tidak dipakai di sini. Yang dipakai ulang hanya
    mesin penyusun prompt, _vbBuildFlowText() (video-revisi-skrip.js), supaya hasilnya sama persis
-   dengan Raw Asset di wizard. Pemanggilannya DIISOLASI: state wizard (VB dan peta per-kartu)
+   dengan mode yang sama di wizard. Pemanggilannya DIISOLASI: state wizard (VB dan peta per-kartu)
    diganti sementara dengan state bersih lalu dipulihkan, jadi progres wizard user tidak terganggu
    dan sisa pengaturan wizard tidak bocor ke prompt Template.
 
-   Script Hook / Cerita / CTA di halaman ini ditulis sendiri oleh user (belum ada tombol "dibantu AI").
+   START FRAME (5 Des 2026, permintaan user): bawaan 16 detik, gaya bicara "Suka bercanda", aksen
+   Jakarta (bisa diubah). Tanpa Lokasi & Cahaya karena ikut Foto AI. Skrip: pilih "Isi sendiri" atau
+   "Kami bantu isi". "Kami bantu isi" memakai mesin yang SAMA dengan wizard (_vbCallBulkBatch),
+   memotong 1 jatah generate harian (dlCheckBeforeCall / dlIncrement), dan skripnya dicatat ke Riwayat
+   video. Selama menunggu balasan AI state VB dipinjam; window.PB_VB_DIPINJAM membuat
+   umum-draft-otomatis.js tidak menyimpan draft wizard dengan state pinjaman itu.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg';
 
-/* ── daftar template (baru Raw Asset) ── */
+/* ── daftar template ──
+   mode       = VB.refMode yang dipakai mesin prompt.
+   video      = contoh video. '' = belum ada (tampil kotak kosong); kalau videonya sudah jadi, isi alamat filenya di sini.
+   bahan      = foto yang disiapkan user: contoh gambar, label kecil di galeri, judul + keterangan di halaman isian.
+   awal       = nilai bawaan saat template pertama dibuka.
+   suasana    = tanya Lokasi & Cahaya.  pilihSkrip = ada pilihan "Isi sendiri / Kami bantu isi". */
 var TEMPLATES=[
-  {key:'raw',nama:'Raw Asset',video:VIDEO,
+  {key:'raw',nama:'Raw Asset',mode:'kp',video:VIDEO,
    desk:'Cara tercepat, tidak perlu bikin foto AI dulu.',
-   bahan:[[FOTO1,'Karakter','pb-tp-sheet'],[FOTO2,'Produk','']],
-   catatan:'Kurang cocok untuk produk fashion dan aksesori kecil dengan detail rumit.'}
+   bahan:[{src:FOTO1,mini:'Karakter',judul:'Foto 1',ket:'Karakter Sheet',kelas:'pb-tp-sheet'},
+          {src:FOTO2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+   catatan:'Kurang cocok untuk produk fashion dan aksesori kecil dengan detail rumit.',
+   unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
+   awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
+   suasana:true,pilihSkrip:false},
+  {key:'start',nama:'Start Frame',mode:'satu',video:'',
+   desk:'Video dibuat dari satu Foto AI, jadi tampilannya konsisten.',
+   bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
+   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true}
 ];
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
@@ -48,52 +71,89 @@ var LOKASI=[['ruang tamu mewah','Ruang tamu mewah'],['kamar tidur estetik','Kama
 var LIGHTING=[['cahaya ruangan natural','Ruangan natural'],['golden hour sore hari','Golden hour sore'],['cahaya lampu hangat malam hari','Lampu hangat malam'],['cahaya jendela pagi hari','Jendela pagi']];
 var GAYA=[['ramah','Ramah'],['bercanda','Suka bercanda'],['gaul','Gaul'],['toxic','Toxic']];
 var AKSEN=[['neutral standard accent','Netral'],['casual Jakarta accent','Jakarta'],['light Sundanese accent','Sunda'],['light Medan accent','Medan'],['light Malaysian accent','Malaysia']];
-var DEFAULT_GAYA='ramah',DEFAULT_AKSEN='neutral standard accent',SENDIRI='__sendiri';
+var CARA=[['manual','Isi sendiri','Kamu tulis ucapannya'],['ai','Kami bantu isi','Dibuatkan seperti biasanya']];
+// penonton untuk "Kami bantu isi": nilainya sama dengan preset Target Audience di wizard
+var TARGET=[['Gen Z women','Gen Z perempuan'],['bunda','Bunda-bunda']];
+var SENDIRI='__sendiri';
 
 /* ── isian wajib: nama pendek (di bar bawah), pesan kalau kosong, dan pembagian per bagian ── */
-var NAMA={produk:'Nama produk',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA'};
-var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
-var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['hook','story','cta']};
+var NAMA={produk:'Nama produk',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi skrip',target:'Penonton',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA'};
+var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau kami bantu isi',target:'Pilih penontonnya, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
+var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta']};
 
-var S=baru();
-function baru(){return {tpl:'raw',produk:'',dur:24,gender:'',age:'',lokasi:'',lighting:'',pitch:DEFAULT_GAYA,accent:DEFAULT_AKSEN,hook:'',story:'',cta:'',
-  sendiri:{lokasi:false,lighting:false},teks:{lokasi:'',lighting:''}};}
-var HASIL=[],SUDAH=[];
+/* ── state: tiap template punya isian sendiri, jadi pindah template tidak saling menimpa ── */
+var SIMPAN={},SIBUK=false; // SIBUK = "Kami bantu isi" sedang berjalan
+function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].key===key)return TEMPLATES[i];return TEMPLATES[0];}
+function baru(t){return {tpl:t.key,produk:'',dur:t.awal.dur,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,hook:'',story:'',cta:'',
+  sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
+  cara:'',target:'',keunggulan:'',foto:null,fotoKe:0,ai:null,idRiwayat:'',namaRiwayat:'',
+  hasil:[],sudah:[],dariAI:false};}
+function isianUntuk(key){return SIMPAN[key]||(SIMPAN[key]=baru(dataTemplate(key)));}
+var S=isianUntuk(TEMPLATES[0].key);
+function T(){return dataTemplate(S.tpl);}
 
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(m,t){try{if(typeof showToast==='function')showToast(m,t||'info');}catch(e){}}
 function $page(sel){var p=document.getElementById('pb-tp-page');return p?(sel?p.querySelector(sel):p):null;}
 
-/* ───────── isolasi pemanggilan mesin prompt ───────── */
+/* ───────── isolasi pemanggilan mesin prompt & mesin skrip ───────── */
+// ganti state wizard dengan state bersih milik template; nilai baliknya = fungsi untuk memulihkan
+function pinjamState(){
+  var sVB=VB,sC=VB_CHAR_OVR,sH=VB_HOOK_OVERLAY,sT=VB_CARD_TAMPIL,sL=VB_CARD_LOKASI,sF=VB_PRODUCT_FOTOCOUNT,t=T();
+  VB={age:S.age,ageLabel:'',gender:S.gender,genderLabel:'',pitch:S.pitch,pitchLabel:'',motion:'',
+      accent:S.accent,accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',
+      refMode:t.mode,mode3Produk:S.produk,mode3Lokasi:t.suasana?S.lokasi:'',mode3LokasiLabel:'',
+      mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
+      produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
+  VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
+  return function(){VB=sVB;VB_CHAR_OVR=sC;VB_HOOK_OVERLAY=sH;VB_CARD_TAMPIL=sT;VB_CARD_LOKASI=sL;VB_PRODUCT_FOTOCOUNT=sF;};
+}
 function isolasi(fn){
-  var sVB=VB,sC=VB_CHAR_OVR,sH=VB_HOOK_OVERLAY,sT=VB_CARD_TAMPIL,sL=VB_CARD_LOKASI,sF=VB_PRODUCT_FOTOCOUNT;
+  var pulih=pinjamState();
+  try{return fn();}finally{pulih();}
+}
+/* Panggilan AI butuh waktu (async), jadi state pinjaman bertahan sampai balasan datang. Selama itu draft wizard tidak
+   disimpan (PB_VB_DIPINJAM), sapaan wizard dikosongkan, dan kartu skrip wizard tidak ikut ditulisi (_vbLive*). */
+async function isolasiAI(target,fn){
+  var sSapa=VB_SAPAAN,sLI=_vbLiveItems,sLA=_vbLiveArr,sLX=_vbLiveIdx,pulih=pinjamState();
+  window.PB_VB_DIPINJAM=true;
   try{
-    VB={age:S.age,ageLabel:'',gender:S.gender,genderLabel:'',pitch:S.pitch,pitchLabel:'',motion:'',
-        accent:S.accent,accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',
-        refMode:'kp',mode3Produk:S.produk,mode3Lokasi:S.lokasi,mode3LokasiLabel:'',
-        mode3Lighting:S.lighting,mode3LightingLabel:'',bulkTargetAudience:'',
-        produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
-    VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
-    return fn();
+    VB.bulkTargetAudience=target;
+    VB_SAPAAN='';_vbLiveItems=null;_vbLiveArr=null;_vbLiveIdx=null;
+    return await fn();
   }finally{
-    VB=sVB;VB_CHAR_OVR=sC;VB_HOOK_OVERLAY=sH;VB_CARD_TAMPIL=sT;VB_CARD_LOKASI=sL;VB_PRODUCT_FOTOCOUNT=sF;
+    pulih();VB_SAPAAN=sSapa;_vbLiveItems=sLI;_vbLiveArr=sLA;_vbLiveIdx=sLX;
+    window.PB_VB_DIPINJAM=false;
   }
 }
-function susunKartu(){
+function susunKartu(skrip){
   // 24 detik = Hook, Cerita, CTA (indeks 0,1,2). 16 detik = Hook dan CTA saja (Cerita tidak dipakai), sama seperti wizard.
   var daftar=S.dur===16?[['Hook',0,'hook'],['CTA',2,'cta']]:[['Hook',0,'hook'],['Cerita',1,'story'],['CTA',2,'cta']];
   return isolasi(function(){
     return daftar.map(function(d){
-      var i=infoSkrip(d[2]),ucapan=S[d[2]].trim();
+      var i=infoSkrip(d[2]),ucapan=String(skrip[d[2]]||'').trim();
       return {label:d[0],judul:i.judul,waktu:i.waktu,ucapan:ucapan,text:_vbBuildFlowText(ucapan,S.produk.trim(),'','',1,d[1])};
     });
   });
 }
 
 /* ───────── aturan isian ───────── */
-function daftarWajib(){return ['produk','gender','age','lokasi','lighting','hook','story','cta'].filter(function(k){return !(k==='story'&&S.dur===16);});}
+function kolomSkrip(){return S.dur===16?['hook','cta']:['hook','story','cta'];}
+function skripManual(){return !T().pilihSkrip||S.cara==='manual';}
+function skripAI(){return T().pilihSkrip&&S.cara==='ai';}
+function daftarWajib(){
+  var t=T(),d=['produk','gender','age'];
+  if(t.suasana)d.push('lokasi','lighting');
+  if(t.pilihSkrip)d.push('cara');
+  if(skripManual())d=d.concat(kolomSkrip());
+  else if(skripAI())d.push('target');
+  return d;
+}
 function kosong(k){return !String(S[k]||'').trim();}
 function labelDari(daftar,v){for(var i=0;i<daftar.length;i++)if(daftar[i][0]===v)return daftar[i][1];return '';}
+// penanda isian yang memengaruhi skrip AI: selama sama, skrip yang sudah jadi ditampilkan lagi tanpa memotong jatah
+function tandaAI(){return JSON.stringify([S.dur,S.produk.trim(),S.gender,S.age,S.pitch,S.accent,S.target.trim(),S.keunggulan.trim(),S.foto?S.fotoKe:0]);}
+function adaSkripAI(){return !!(S.ai&&S.ai.tanda===tandaAI());}
 // rentang kata sama dengan kartu skrip di wizard (VB_FIXED_WORD_RANGE); isi dalam kurung tidak dihitung
 function rentang(){try{if(VB_FIXED_WORD_RANGE&&VB_FIXED_WORD_RANGE.min)return VB_FIXED_WORD_RANGE;}catch(e){}return {min:24,max:27};}
 function infoKata(t){
@@ -115,7 +175,10 @@ function infoSkrip(k){
 
 /* ───────── tampilan ───────── */
 var IKON_BISU='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>';
+var IKON_VIDEO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="12.5" height="12" rx="2.5"/><path d="M15.5 10.5L21 7.5v9l-5.5-3"/></svg>';
+var KOTAK_GALAT='<div class="pb-tp-galat" role="alert" hidden></div>';
 function kotakVideo(src){
+  if(!src)return '<div class="pb-tp-vid pb-tp-kosong"><span class="pb-tp-kosong-isi">'+IKON_VIDEO+'<span>Video contoh menyusul</span></span></div>';
   return '<div class="pb-tp-vid" data-sound="0" role="button" tabindex="0" aria-label="Contoh video, ketuk untuk bunyi">'
     +'<video muted loop playsinline preload="none" data-src="'+esc(src)+'"></video>'
     +'<span class="pb-tp-snd" aria-hidden="true">'+IKON_BISU+'<span>Ketuk untuk bunyi</span></span></div>';
@@ -156,63 +219,102 @@ function tampilGaleri(){
       +'<div class="pb-tp-kartu-isi"><h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>'
       +'<p class="pb-tp-desk">'+esc(t.desk)+'</p>'
       +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
-      +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b[0],b[1],'',b[2]);}).join('')+'</div>'
+      +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')+'</div>'
       +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
       +'<p class="pb-tp-cat">'+esc(t.catatan)+'</p></article>';
   }).join('')+'<p class="pb-tp-segera">Template lain menyusul.</p></div>';
 }
-function tampilForm(){
+// baris "Foto 1 + Foto 2 = Hasilnya" (jumlah fotonya mengikuti template)
+function tampilAlur(){
+  var t=T();
+  function tanda(x){return '<span class="pb-tp-tanda" aria-hidden="true">'+x+'</span>';}
+  return '<div class="pb-tp-alur'+(t.bahan.length<2?' pb-tp-alur-1':'')+'">'
+    +t.bahan.map(function(b){return foto(b.src,b.judul,b.ket,b.kelas);}).join(tanda('+'))
+    +tanda('=')+'<figure>'+kotakVideo(t.video)+'<figcaption><b>Hasilnya</b>Video promosi</figcaption></figure></div>';
+}
+function isianSkripSendiri(){
   var r=rentang();
-  var h='<div class="pb-tp-alur">'
-    +foto(FOTO1,'Foto 1','Karakter Sheet','pb-tp-sheet')
-    +'<span class="pb-tp-tanda" aria-hidden="true">+</span>'
-    +foto(FOTO2,'Foto 2','Produk')
-    +'<span class="pb-tp-tanda" aria-hidden="true">=</span>'
-    +'<figure>'+kotakVideo(VIDEO)+'<figcaption><b>Hasilnya</b>Video promosi</figcaption></figure></div>';
+  return '<p class="pb-tp-ket">Tulis ucapan karakternya. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>'
+    +bidangSkrip('hook')+bidangSkrip('story')+bidangSkrip('cta');
+}
+function isianBantuIsi(){
+  return '<p class="pb-tp-ket">Skripnya kami tuliskan, mengikuti gaya bicara dan aksen di atas. Sekali buat memakai 1 jatah generate harian.</p>'
+    +bidang('target','Siapa penontonnya?',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'))
+    +bidang('keunggulan','Keunggulan produk (boleh kosong)','<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" maxlength="400" data-f="keunggulan" aria-label="Keunggulan produk" placeholder="Contoh: bahannya tebal, ada kantong samping, gampang dipasang">'+esc(S.keunggulan)+'</textarea>')
+    +bidang('foto','Foto produk (boleh kosong)','<div class="pb-tp-up"><img class="pb-tp-up-img" alt="Foto produk yang dipilih" hidden>'
+      +'<label class="pb-tp-up-pilih"><span data-up>Pilih foto</span><input type="file" accept="image/*" data-file="foto"></label>'
+      +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" hidden>Hapus</button></div>');
+}
+function tampilForm(){
+  var t=T();
+  var h=tampilAlur();
   h+=bagian(1,'Produk',
      bidang('produk','Nama produk','<input class="inp pb-tp-in" data-f="produk" maxlength="80" aria-label="Nama produk" placeholder="Contoh: Cover kulkas anti debu" value="'+esc(S.produk)+'">')
     +bidang('dur','Panjang video',pilihan('dur',DURASI,2)));
-  h+=bagian(2,'Karakter dan suasana',
-     bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))
+  h+=bagian(2,t.suasana?'Karakter dan suasana':'Karakter',
+     (t.suasana?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
+    +bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))
     +bidang('age','Usia karakter',pilihan('age',USIA,3))
-    +bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
-    +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
+    +(t.suasana
+      ?bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
+       +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
+      :'')
     +'<details class="pb-tp-lanjut"><summary><span>Gaya bicara dan aksen<small data-ringkas></small></span><em></em></summary>'
     +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
     +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>');
-  h+=bagian(3,'Skrip',
-     '<p class="pb-tp-ket">Tulis ucapan karakternya. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>'
-    +bidangSkrip('hook')+bidangSkrip('story')+bidangSkrip('cta'));
+  h+=bagian(3,'Skrip',t.pilihSkrip
+    ?bidang('cara','Skripnya mau gimana?',pilihan('cara',CARA,2))
+     +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
+    :isianSkripSendiri());
+  h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
     +'<button type="button" class="pb-tp-sisa" data-aksi="lompat"><b></b><small></small></button>'
     +'<button type="button" class="btn pb-tp-buat" data-aksi="buat">Buat prompt</button></div></div>';
   return h;
 }
 function tampilHasil(){
-  var h='<div class="pb-tp-petunjuk"><div class="pb-tp-minis">'+foto(FOTO1,'Foto 1','','pb-tp-sheet')+foto(FOTO2,'Foto 2','','')+'</div>'
-    +'<p>Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.</p></div>';
-  h+=HASIL.map(function(k,i){
+  var t=T();
+  var h='<div class="pb-tp-petunjuk"><div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.judul,'',b.kelas);}).join('')+'</div>'
+    +'<p>'+t.unggah+'</p></div>';
+  h+=S.hasil.map(function(k,i){
     return '<article class="pb-tp-out" data-i="'+i+'">'
       +'<div class="pb-tp-out-atas"><span class="pb-tp-no">'+(i+1)+'</span><h3>'+esc(k.judul)+'<small>'+esc(k.waktu)+'</small></h3></div>'
       +'<p class="pb-tp-ucap"></p>'
       +'<button type="button" class="btn pb-tp-salin" data-salin="'+i+'"></button>'
       +'<details class="pb-tp-isiprompt"><summary>Lihat isi prompt</summary><pre class="pb-tp-pre"></pre></details></article>';
   }).join('');
+  h+=KOTAK_GALAT;
   h+='<div class="pb-tp-aksi"><button type="button" class="btn ghost" data-aksi="salin-semua">Salin semua</button>'
-    +'<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button></div>';
+    +'<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>'
+    +(S.dariAI?'<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
+      +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>':'')
+    +'</div>';
+  if(S.dariAI)h+='<p class="pb-tp-segera pb-tp-info">Skrip ini tersimpan di Riwayat. "Buat skrip baru" memakai 1 jatah generate lagi.</p>';
   return h;
 }
 
 /* ───────── perbarui isian tanpa menggambar ulang ───────── */
+function segarFoto(pg){
+  var img=pg.querySelector('.pb-tp-up-img');if(!img)return;
+  var src=S.foto?'data:'+S.foto.mime+';base64,'+S.foto.base64:'';
+  img.hidden=!src;
+  if(src&&img.getAttribute('src')!==src)img.src=src;
+  pg.querySelector('[data-up]').textContent=src?'Ganti foto':'Pilih foto';
+  pg.querySelector('.pb-tp-up-hapus').hidden=!src;
+}
 function segarIsian(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='form')return;
   [].forEach.call(pg.querySelectorAll('.pb-tp-pil'),function(b){
     var g=b.getAttribute('data-set'),v=b.getAttribute('data-v'),on;
-    if(g==='lokasi'||g==='lighting')on=S.sendiri[g]?v===SENDIRI:S[g]===v;
+    if(S.sendiri.hasOwnProperty(g))on=S.sendiri[g]?v===SENDIRI:S[g]===v;
     else on=String(S[g])===v;
     b.setAttribute('aria-pressed',on?'true':'false');
   });
-  ['lokasi','lighting'].forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=!S.sendiri[k];});
+  Object.keys(S.sendiri).forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=!S.sendiri[k];});
+  // template dengan pilihan skrip: kolom mengikuti pilihan "Isi sendiri / Kami bantu isi"
+  var am=pg.querySelector('[data-area="manual"]'),aa=pg.querySelector('[data-area="ai"]');
+  if(am)am.hidden=!skripManual();
+  if(aa){aa.hidden=!skripAI();segarFoto(pg);}
   // kolom skrip mengikuti durasi (16 detik: kolom Cerita disembunyikan, isinya tetap tersimpan)
   ['hook','story','cta'].forEach(function(k){
     var b=pg.querySelector('[data-bid="'+k+'"]');if(!b)return;
@@ -230,16 +332,17 @@ function segarIsian(){
     el.classList.toggle('pb-tp-beres',!BAGIAN[no].some(function(k){return sisa.indexOf(k)>-1;}));
   });
   pg.querySelector('.pb-tp-prog i').style.width=Math.round(terisi/wajib.length*100)+'%';
-  var s=pg.querySelector('.pb-tp-sisa');
+  var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
-  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+NAMA[sisa[0]]:'Siap dibuat';
+  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+NAMA[sisa[0]]:(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Pakai 1 jatah generate'));
+  if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Buat prompt';
   pg.querySelector('[data-ringkas]').textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
-  var berikut=-1;for(var i=0;i<HASIL.length;i++){if(!SUDAH[i]){berikut=i;break;}}
+  var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]){berikut=i;break;}}
   [].forEach.call(pg.querySelectorAll('.pb-tp-out'),function(a){
-    var n=+a.getAttribute('data-i'),b=a.querySelector('.pb-tp-salin'),ok=!!SUDAH[n];
+    var n=+a.getAttribute('data-i'),b=a.querySelector('.pb-tp-salin'),ok=!!S.sudah[n];
     a.classList.toggle('pb-tp-sudah',ok);
     a.querySelector('.pb-tp-no').classList.toggle('pb-tp-beres',ok);
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
@@ -254,12 +357,13 @@ function gambar(){
   var judul=pg.querySelector('.pb-tp-judul'),desk=pg.querySelector('.pb-tp-desk-atas');
   var p=document.getElementById('panduan');if(p)p.setAttribute('data-pb-tp',v);
   if(v==='galeri'){judul.textContent='Template video';desk.textContent='Tonton contohnya. Kalau cocok, langsung pakai.';isi.innerHTML=tampilGaleri();}
-  else if(v==='form'){judul.textContent='Raw Asset';desk.textContent='Siapkan 2 foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
+  else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
-    judul.textContent='Prompt siap dipakai';desk.textContent=HASIL.length+' prompt untuk video '+S.dur+' detik.';isi.innerHTML=tampilHasil();
+    judul.textContent='Prompt siap dipakai';desk.textContent=S.hasil.length+' prompt untuk video '+S.dur+' detik.';isi.innerHTML=tampilHasil();
     [].forEach.call(isi.querySelectorAll('.pb-tp-out'),function(a){
-      var k=HASIL[+a.getAttribute('data-i')];
-      a.querySelector('.pb-tp-ucap').textContent=k.ucapan;
+      var k=S.hasil[+a.getAttribute('data-i')],u=a.querySelector('.pb-tp-ucap');
+      u.textContent=k.ucapan;
+      if(S.dariAI)u.classList.add('pb-tp-penuh'); // skrip dari AI belum pernah dibaca user: tampilkan utuh
       a.querySelector('.pb-tp-pre').textContent=k.text;
     });
     segarHasil();
@@ -315,30 +419,129 @@ function tunjuk(k){
   var s=document.getElementById('app-shell')||document.scrollingElement;
   if(s)s.scrollTop+=b.getBoundingClientRect().top-Math.round(window.innerHeight*.2);
 }
-function buat(){
+function tampilGalat(teks){
+  var g=$page('.pb-tp-galat');if(!g)return;
+  g.textContent=teks||'';g.hidden=!teks;
+}
+function tampilkanHasil(skrip,dariAI){
+  S.hasil=susunKartu(skrip);
+  S.sudah=dariAI?S.ai.sudah:[]; // tanda "tersalin" skrip AI diingat selama skripnya sama
+  S.dariAI=!!dariAI;
+  ke('hasil');
+}
+function buat(tombol){
   var sisa=daftarWajib().filter(kosong);
   if(sisa.length){
     sisa.forEach(function(k){var b=$page('[data-bid="'+k+'"]');if(b)b.classList.add('pb-tp-salah');});
     tunjuk(sisa[0]);return;
   }
   if(typeof _vbBuildFlowText!=='function'||typeof VB==='undefined'){toast('Mesin prompt belum siap, muat ulang halaman','error');return;}
-  try{HASIL=susunKartu();}catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');return;}
-  SUDAH=[];
-  ke('hasil');
+  if(skripAI()&&!adaSkripAI()){buatSkripAI(tombol);return;}
+  try{tampilkanHasil(skripAI()?S.ai.skrip:S,skripAI());}
+  catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
 }
+
+/* ───────── "Kami bantu isi": skrip ditulis mesin yang sama dengan wizard, 1 produk = 1 jatah generate ───────── */
+function mesinSkripSiap(){
+  return typeof _vbCallBulkBatch==='function'&&typeof dlCheckBeforeCall==='function'&&typeof dlIncrement==='function'
+    &&typeof _vbGuardGenerating==='function'&&typeof startGenLogoBtn==='function'&&typeof VAI!=='undefined';
+}
+async function buatSkripAI(tombol){
+  if(SIBUK)return;
+  if(!mesinSkripSiap()){toast('Mesin skrip belum siap, muat ulang halaman','error');return;}
+  var antre='Tunggu proses sebelumnya selesai dulu ya';
+  if(_vbGuardGenerating()){toast(antre,'error');return;}
+  SIBUK=true;tampilGalat('');
+  try{
+    // punya skrip di Album Skripku: tanya dulu mau pakai yang mana, sama seperti wizard (false = Batal)
+    if(typeof window.pbPilihSumberSkrip==='function'&&!(await window.pbPilihSumberSkrip([String(S.dur)])))return;
+    if(_vbGuardGenerating()){toast(antre,'error');return;}
+    var jatah=dlCheckBeforeCall(1);
+    if(!jatah.ok){tampilGalat(jatah.message);toast(jatah.message,'error');return;}
+    await mintaSkrip(tombol);
+  }finally{
+    SIBUK=false;segarIsian();
+  }
+}
+async function mintaSkrip(tombol){
+  var tanda=tandaAI(),target=S.target.trim(),hookLama=S.ai?[S.ai.skrip.hook]:[];
+  var produk={nama:S.produk.trim(),keunggulan:S.keunggulan.trim(),topik:'',hookType:'',hookCustom:'',pitch:'',accent:'',
+    fotoBase64:S.foto?S.foto.base64:'',fotoMime:S.foto?S.foto.mime:''};
+  var layar=null,beres=false;
+  VAI._isGenerating=true;VAI._lastGenTime=Date.now();
+  try{
+    if(typeof _vbAcquireWakeLock==='function')_vbAcquireWakeLock();
+    layar=startGenLogoBtn(tombol,'Menulis skrip...');
+    var arr=await isolasiAI(target,function(){
+      if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
+      return _vbCallBulkBatch([produk],target,undefined,function(tungguMs,percobaan,status){
+        var alasan=typeof _vbWaitReasonLabel==='function'?_vbWaitReasonLabel(status):'Menunggu server';
+        updateGenLogoLabel(layar,status==='thinking'?'🤔 '+alasan+'...':'⏳ '+alasan+' (~'+Math.ceil(tungguMs/1000)+'dtk)...');
+      },undefined,hookLama,false,1,true);
+    });
+    dlIncrement(Math.max(1,arr.length)); // jatah dipotong setelah skripnya benar-benar jadi
+    beres=pakaiSkrip(arr[0],tanda);
+    if(!beres)throw new Error('Skrip belum berhasil dibuat, coba lagi.');
+  }catch(e){
+    console.error('[template] gagal membuat skrip:',e);
+    // hasil yang sudah terlanjur jadi sebelum error tetap dipakai (dan dihitung jatahnya), sama seperti wizard
+    if(e&&Array.isArray(e.partialResults)&&e.partialResults.length){
+      try{dlIncrement(e.partialResults.length);beres=pakaiSkrip(e.partialResults[0],tanda);}catch(x){console.warn('[template] hasil sebagian tidak terpakai:',x);}
+    }
+    if(!beres){
+      var m='Gagal membuat skrip: '+((e&&(e.toastMsg||e.message))||'coba lagi');
+      tampilGalat(m);toast(m,'error');
+    }
+  }finally{
+    stopGenLogoBtn(tombol,layar,beres?'ok':'err');
+    VAI._isGenerating=false;
+    try{_vbReleaseWakeLock();}catch(x){}
+  }
+}
+// true = skripnya terpakai (layar sudah diperbarui)
+function pakaiSkrip(balasan,tanda){
+  if(!balasan)return false;
+  function rapi(t){return String(t||'').replace(/\s+/g,' ').trim();}
+  var d16=S.dur===16,sk={hook:rapi(balasan.hook),story:d16?'':rapi(balasan.story),cta:rapi(balasan.cta)};
+  if(sk.hook&&sk.cta&&(d16||sk.story)){
+    S.ai={tanda:tanda,skrip:sk,sudah:[]};
+    catatRiwayat();
+    tampilkanHasil(sk,true);
+    return true;
+  }
+  if(!(sk.hook||sk.story||sk.cta))return false;
+  // baru sebagian: taruh di kolom "Isi sendiri" supaya bagian yang sudah jadi tidak terbuang
+  S.hook=sk.hook;if(!d16)S.story=sk.story;S.cta=sk.cta;S.cara='manual';ke('form');
+  toast('Skripnya belum lengkap. Yang sudah jadi kami taruh di kolom, tinggal dilengkapi.','error');
+  return true;
+}
+// skrip dari AI dicatat ke Riwayat video (sama seperti wizard), jadi tidak hilang kalau aplikasi ditutup
+function catatRiwayat(){
+  try{
+    if(typeof _pbAutoUpsertMany!=='function')return;
+    var nama=S.produk.trim().slice(0,80),sk=S.ai.skrip;
+    if(!S.idRiwayat||S.namaRiwayat!==nama.toLowerCase()){S.idRiwayat=_pbAutoNewId();S.namaRiwayat=nama.toLowerCase();}
+    var items=[{nama:nama,cards:kolomSkrip().map(function(k){return {k:k.toUpperCase(),t:sk[k]};})}];
+    _pbAutoUpsertMany(PB_AUTO_VIDEO_KEY,PB_AUTO_VIDEO_MAX,[{id:_pbAutoNewId(),sid:S.idRiwayat,sig:'',h:_pbAutoHash('sid\u0001'+S.idRiwayat),
+      name:nama,ts:Date.now(),meta:T().nama+' · 1 produk · '+S.dur+' dtk',n:1,items:items,text:_pbAutoVideoText(items),vs:''}]);
+    pbAutoRender();
+  }catch(e){console.warn('[template] catat riwayat dilewati:',e);}
+}
+
 function pilih(g,v){
   if(g==='dur')S.dur=+v;
-  else if(g==='lokasi'||g==='lighting'){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
-  else if(g==='gender'||g==='age'||g==='pitch'||g==='accent')S[g]=v;
+  else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
+  else if(g==='gender'||g==='age'||g==='pitch'||g==='accent'||g==='cara')S[g]=v;
   else return;
+  tampilGalat('');
   segarIsian();
   if(v===SENDIRI){var i=$page('input[data-f="'+g+'"]');if(i)try{i.focus();}catch(e){}}
 }
 /* Saat keyboard HP terbuka, menyentuh tombol memindahkan fokus, lalu menu bawah dan bar langsung muncul lagi di tengah
    ketukan: jari "mendarat" di menu/bar dan tombolnya tidak jadi tertekan. Jadi fokus ditahan sampai ketukan selesai
    (mousedown), baru keyboard ditutup di handler klik. */
-var BISA_DIKETUK='button,summary,.pb-tp-vid';
-function sedangMengetik(){var a=document.activeElement,pg=$page();return !!(a&&pg&&pg.contains(a)&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'));}
+var BISA_DIKETUK='button,summary,.pb-tp-vid,.pb-tp-up-pilih';
+function sedangMengetik(){var a=document.activeElement,pg=$page();return !!(a&&pg&&pg.contains(a)&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&a.type!=='file')));}
 function pasangEvent(pg){
   pg.addEventListener('mousedown',function(e){
     /* pb-kb-open masih menempel sebentar sesudah keyboard diminta tutup: ketukan beruntun yang cepat juga dijaga */
@@ -349,31 +552,45 @@ function pasangEvent(pg){
     if(sedangMengetik()&&t.closest(BISA_DIKETUK))document.activeElement.blur();
     var vid=t.closest('.pb-tp-vid');
     if(vid){bunyikan(vid);return;}
-    var b=t.closest('button');if(!b||!pg.contains(b))return;
+    var b=t.closest('button');if(!b||!pg.contains(b)||SIBUK)return;
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
       if(cur==='hasil')ke('form');else if(cur==='form')ke('galeri');else window.pbTemplateTutup();
     }
-    else if(b.hasAttribute('data-pakai'))ke('form');
+    else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));ke('form');}
     else if(b.classList.contains('pb-tp-pil'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
-    else if(aksi==='buat')buat();
-    else if(aksi==='lompat'){var k=daftarWajib().filter(kosong)[0];if(k)tunjuk(k);else buat();}
+    else if(aksi==='buat')buat(b);
+    else if(aksi==='lompat'){var k=daftarWajib().filter(kosong)[0];if(k)tunjuk(k);else buat($page('.pb-tp-buat'));}
+    else if(aksi==='hapus-foto'){S.foto=null;segarIsian();}
     else if(aksi==='ubah')ke('form');
-    else if(aksi==='salin-semua')salin(HASIL.map(function(k,i){return (i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n'),function(){
-      HASIL.forEach(function(k,i){SUDAH[i]=true;});segarHasil();
+    else if(aksi==='edit-skrip'){
+      var sk=S.ai.skrip;S.hook=sk.hook;if(S.dur!==16)S.story=sk.story;S.cta=sk.cta;S.cara='manual';
+      ke('form');tunjuk('hook');
+    }
+    else if(aksi==='skrip-baru')buatSkripAI(b);
+    else if(aksi==='salin-semua')salin(S.hasil.map(function(k,i){return (i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n'),function(){
+      S.hasil.forEach(function(k,i){S.sudah[i]=true;});segarHasil();
       b.textContent='Semua tersalin';setTimeout(function(){b.textContent='Salin semua';},1600);
     });
-    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');salin(HASIL[n].text,function(){SUDAH[n]=true;segarHasil();});}
+    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
   });
   pg.addEventListener('keydown',function(e){
     if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pb-tp-vid')){e.preventDefault();bunyikan(e.target);}
   });
   pg.addEventListener('input',function(e){
     var el=e.target,f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
-    if(f==='lokasi'||f==='lighting'){S.teks[f]=el.value;S[f]=el.value.trim();}
-    else if(f==='produk'||f==='hook'||f==='story'||f==='cta')S[f]=el.value;
+    if(S.sendiri.hasOwnProperty(f)){S.teks[f]=el.value;S[f]=el.value.trim();}
+    else if(f==='produk'||f==='hook'||f==='story'||f==='cta'||f==='keunggulan')S[f]=el.value;
     segarIsian();
+  });
+  pg.addEventListener('change',function(e){
+    var el=e.target;if(!el.getAttribute||el.getAttribute('data-file')!=='foto')return;
+    var file=el.files&&el.files[0],isian=S;if(!file)return;
+    el.value='';
+    if(typeof _vbCompressImageFile!=='function'){toast('Foto belum bisa dibaca, muat ulang halaman','error');return;}
+    _vbCompressImageFile(file).then(function(r){isian.foto=r;isian.fotoKe++;segarIsian();})
+      .catch(function(err){toast(err&&err.message?err.message:'Gagal memuat foto','error');});
   });
 }
 
@@ -546,6 +763,24 @@ function css(){
     '#pb-tp-page .pb-tp-pre{max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:var(--fs-xs);line-height:1.65;color:var(--muted);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}',
     '.pb-tp-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}',
     '.pb-tp-aksi .btn{min-height:48px;margin:0;}',
+    '.pb-tp-out .pb-tp-ucap.pb-tp-penuh{display:block;-webkit-line-clamp:unset;color:var(--text);}',
+    '.pb-tp-info{margin-top:12px;line-height:1.6;}',
+    /* template yang contoh videonya belum ada */
+    '.pb-tp-vid.pb-tp-kosong{background:var(--surface2);cursor:default;}',
+    '.pb-tp-kosong-isi{position:absolute;inset:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:6px;border:1.5px dashed var(--border-hi);border-radius:12px;font-size:var(--fs-sm);line-height:1.45;text-align:center;color:var(--muted);}',
+    '.pb-tp-kosong-isi svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;}',
+    '.pb-tp-alur .pb-tp-kosong-isi{inset:5px;gap:5px;padding:3px;border-radius:9px;font-size:var(--fs-2xs);}',
+    '.pb-tp-alur.pb-tp-alur-1{grid-template-columns:minmax(0,128px) 36px minmax(0,128px);justify-content:center;}',
+    /* "Kami bantu isi" */
+    '.inp.pb-tp-ta.pb-tp-ta-pendek{min-height:72px;}',
+    '.pb-tp-up{display:flex;align-items:center;gap:10px;}',
+    '.pb-tp-up-img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi);}',
+    '#pb-tp-page .pb-tp-up-pilih,#pb-tp-page .pb-tp-up-hapus{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 16px;border-radius:12px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--text);font:inherit;font-size:var(--fs-base);letter-spacing:0;text-transform:none;cursor:pointer;}',
+    '#pb-tp-page .pb-tp-up-pilih{position:relative;flex:1;border-style:dashed;}',
+    '.pb-tp-up-pilih input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}',
+    '.pb-tp-up-pilih:focus-within{outline:2px solid var(--accent-2);outline-offset:2px;}',
+    '#pb-tp-page .pb-tp-up-hapus{color:var(--red);}',
+    '.pb-tp-galat{margin-top:18px;padding:11px 13px;border-radius:12px;border:1px solid rgba(248,113,113,.4);background:rgba(248,113,113,.1);font-size:var(--fs-sm);line-height:1.55;color:var(--red);}',
     '@media (prefers-reduced-motion:reduce){#panduan.pb-tp-on #pb-tp-page{animation:none;}.pb-tp-prog i{transition:none;}}'
   ].join('\n');
   document.head.appendChild(st);
