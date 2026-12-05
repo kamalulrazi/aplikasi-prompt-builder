@@ -402,14 +402,14 @@ function gambar(){
   }
   siapVideo();
 }
-/* layar pilihan tab Video: jalan ke mode lain, dan kembali ke wizard kalau tadi ada yang sedang dikerjakan di sana */
+/* layar pilihan tab Video: tombol kembali ke wizard kalau tadi ada yang sedang dikerjakan di sana */
 function wizardBerjalan(){
   var c=document.getElementById('v1');if(!c)return false;
   /* Fashion Editorial & POV Produk tidak menandai kartu 1 "selesai": setelah "Lanjut" daftar modenya dikunci */
   return c.classList.contains('done')||c.classList.contains('vb-fe-locked')||c.classList.contains('vb-ui-locked');
 }
 function tampilPintu(){
-  return '<div class="pb-tp-pintu"><button type="button" data-aksi="ke-template">Mode video lainnya</button>'
+  return '<div class="pb-tp-pintu">'
     +(wizardBerjalan()?'<button type="button" data-aksi="ke-wizard">Lanjutkan yang tadi</button>':'')+'</div>';
 }
 /* draft wizard bisa baru dipulihkan SESUDAH layar pilihan digambar (app dibuka lagi): tombolnya ikut diperbarui */
@@ -606,7 +606,6 @@ function pasangEvent(pg){
       if(cur==='hasil')ke('form');else if(cur==='form')ke('galeri');else window.pbTemplateTutup();
     }
     else if(b.hasAttribute('data-mode'))bukaMode(b.getAttribute('data-mode'));
-    else if(aksi==='ke-template'){var n1=document.getElementById('ntab-panduan');if(n1){switchPage('panduan',n1);window.pbTemplateBuka();}}
     else if(aksi==='ke-wizard'){var n2=document.getElementById('ntab-video');if(n2)switchPage('video',n2);}
     else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));ke('form');}
     else if(b.classList.contains('pb-tp-pil'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
@@ -747,6 +746,7 @@ function css(){
     '#pb-tp-page{display:none;}',
     '#video.pb-tp-on>:not(.wrap){display:none!important;}',
     '.pb-tp-pintu{display:flex;flex-wrap:wrap;gap:9px;margin-bottom:14px;}',
+    '.pb-tp-pintu:empty{display:none;}',
     '#pb-tp-page .pb-tp-pintu button{flex:1;min-width:140px;min-height:44px;margin:0;padding:0 14px;border-radius:999px;border:1px solid rgba(var(--pulse-rgb),.4);background:var(--surface2);color:var(--accent-2);font:inherit;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;cursor:pointer;}',
     '.pb-tp-kartu .btn.pb-tp-pakai.pb-tp-pakai-bawah{margin-top:auto;}',
     '.pb-tp-kelompok{margin-top:10px;font-size:var(--fs-md2);font-weight:600;}',
