@@ -3,8 +3,8 @@
    Pintu masuk: tab Panduan -> kartu "Template" (#pb-template-card di index.html)
    -> halaman #pb-tp-page (dibangun di sini).
 
-   POSISI (permintaan user, 5 Des 2026: ditukar): ikon Video di menu bawah membuka isian cepat START FRAME
-   (halaman yang sama, ditempel ke tab Video). Semua mode wizard Prompt Video lama dibuka lewat kartu mode
+   POSISI (permintaan user, 5 Des 2026: ditukar): ikon Video di menu bawah menampilkan layar pilihan berisi kartu
+   isian cepat START FRAME (halaman yang sama, ditempel ke tab Video); user sendiri yang memutuskan masuk. Semua mode wizard Prompt Video lama dibuka lewat kartu mode
    di Template (Panduan), bersama template Raw Asset Cepat. Panggilan switchPage('video') dari kode lain
    (Riwayat, tur, dll.) tetap menampilkan wizard lama.
 
@@ -238,8 +238,8 @@ function kartuMode(){
       +'<button type="button" class="btn pb-tp-pakai pb-tp-pakai-bawah" data-mode="'+m[0]+'"'+(kunci?' disabled':'')+'>'+(kunci?'Terkunci':'Buka mode ini')+'</button></div></article>';
   }).join('');
 }
-function tampilGaleri(){
-  return '<div class="pb-tp-galeri">'+kartuMode()+'<h3 class="pb-tp-kelompok">Isian cepat satu halaman</h3>'+TEMPLATES.filter(function(t){return !t.rumah;}).map(function(t){
+function kartuTemplate(rumah){
+  return TEMPLATES.filter(function(t){return !!t.rumah===rumah;}).map(function(t){
     return '<article class="pb-tp-kartu">'+kotakVideo(t.video)
       +'<div class="pb-tp-kartu-isi"><h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>'
       +'<p class="pb-tp-desk">'+esc(t.desk)+'</p>'
@@ -247,8 +247,13 @@ function tampilGaleri(){
       +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')+'</div>'
       +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
       +'<p class="pb-tp-cat">'+esc(t.catatan)+'</p></article>';
-  }).join('')+'</div>';
+  }).join('');
 }
+function tampilGaleri(){
+  return '<div class="pb-tp-galeri">'+kartuMode()+'<h3 class="pb-tp-kelompok">Isian cepat satu halaman</h3>'+kartuTemplate(false)+'</div>';
+}
+/* layar pertama ikon Video: belum masuk ke isian mana pun, user yang memilih */
+function tampilPilihan(){return '<div class="pb-tp-galeri">'+kartuTemplate(true)+tampilPintu()+'</div>';}
 // baris "Foto 1 + Foto 2 = Hasilnya" (jumlah fotonya mengikuti template)
 function tampilAlur(){
   var t=T();
@@ -381,9 +386,10 @@ function gambar(){
   var isi=pg.querySelector('.pb-tp-isi');if(!isi)return;
   var judul=pg.querySelector('.pb-tp-judul'),desk=pg.querySelector('.pb-tp-desk-atas');
   var p=pg.closest('.page'),rumah=DI==='video';if(p)p.setAttribute('data-pb-tp',v);
-  pg.querySelector('.pb-tp-kembali').hidden=rumah&&v==='form';
-  if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
-  else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=(rumah?tampilPintu():'')+tampilForm();segarIsian();}
+  pg.querySelector('.pb-tp-kembali').hidden=rumah&&v==='galeri';
+  if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='Mau bikin video yang mana? Pilih dulu.';isi.innerHTML=tampilPilihan();}
+  else if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
+  else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
     judul.textContent='Prompt siap dipakai';desk.textContent=S.hasil.length+' prompt untuk video '+S.dur+' detik.';isi.innerHTML=tampilHasil();
     [].forEach.call(isi.querySelectorAll('.pb-tp-out'),function(a){
@@ -396,7 +402,7 @@ function gambar(){
   }
   siapVideo();
 }
-/* tab Video: jalan ke mode lain, dan kembali ke wizard kalau tadi ada yang sedang dikerjakan di sana */
+/* layar pilihan tab Video: jalan ke mode lain, dan kembali ke wizard kalau tadi ada yang sedang dikerjakan di sana */
 function wizardBerjalan(){var c=document.getElementById('v1');return !!c&&c.classList.contains('done');}
 function tampilPintu(){
   return '<div class="pb-tp-pintu"><button type="button" data-aksi="ke-template">Mode video lainnya</button>'
@@ -632,7 +638,7 @@ function pasangEvent(pg){
 /* ───────── buka / tutup halaman ───────── */
 function gulirKe(y){var s=document.getElementById('app-shell')||document.scrollingElement;if(!s)return;var l=s.style.scrollBehavior;s.style.scrollBehavior='auto';s.scrollTop=y;s.style.scrollBehavior=l;}
 function posisiGulir(){var s=document.getElementById('app-shell')||document.scrollingElement;return s?s.scrollTop:0;}
-var _posisi=0,DI='panduan',VIEW_RUMAH='form',KUNCI_TAMPIL='pb_video_tampil_v1';
+var _posisi=0,DI='panduan',KUNCI_TAMPIL='pb_video_tampil_v1';
 function halaman(){
   var pg=$page();if(pg)return pg;
   var wrap=document.querySelector('#panduan > .wrap');if(!wrap)return null;
@@ -649,7 +655,6 @@ function $page(sel){var p=document.getElementById('pb-tp-page');return p?(sel?p.
 /* satu halaman, bisa ditempel di tab Panduan (galeri Template) atau tab Video (isian cepat) */
 function lepas(){
   var pg=$page(),p=pg&&pg.closest('.page');if(!p||!p.classList.contains('pb-tp-on'))return false;
-  if(DI==='video')VIEW_RUMAH=pg.getAttribute('data-view')==='hasil'?'hasil':'form';
   bungkamSemuaVideo();
   p.classList.remove('pb-tp-on');p.removeAttribute('data-pb-tp');
   return true;
@@ -671,7 +676,7 @@ function bukaRumah(){
   if(document.body.classList.contains('pb-tour-active'))return; // tur menjelaskan wizard lama
   if(sedangGenerate()&&!SIBUK)return; // wizard sedang menulis skrip: jangan tutupi prosesnya
   S=isianUntuk('start');
-  if(tempel('video',VIEW_RUMAH==='hasil'&&S.hasil.length?'hasil':'form'))ingatTampil('cepat');
+  if(tempel('video','galeri'))ingatTampil('cepat');
 }
 function bukaMode(m){
   var nav=document.getElementById('ntab-video'),c=chipMode(m);
