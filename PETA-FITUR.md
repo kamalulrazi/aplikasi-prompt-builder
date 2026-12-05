@@ -338,3 +338,4 @@ Kalau user bilang "peta belum diperbarui", kerjakan langkah di atas lebih dulu s
 - **5 Des 2026 (2)** — **Deskripsi kartu Start Frame diganti** (permintaan user), `video-template.js`. Versi app v18.45.
 - **5 Des 2026 (3)** — **Judul "Start Frame" di kartu tab Video dihapus** (permintaan user), `video-template.js` (`kartuTemplate`; judul halaman isian tetap). Versi app v18.46.
 - **5 Des 2026 (4)** — **Catatan di bawah kartu tab Video dihapus** (permintaan user), `video-template.js` (`kartuTemplate`). Versi app v18.47.
+- **5 Des 2026 (5)** — **Judul "Start Frame" dan deskripsinya di halaman isian dihapus** (permintaan user), `video-template.js` (`gambar`; template lain tetap berjudul). Versi app v18.48.
