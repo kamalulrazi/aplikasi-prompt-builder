@@ -158,8 +158,9 @@ function promptEditorial(produk,narasi){
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
     'Suara narator (off-screen):',
-    'Gender dan usia: Perempuan, dewasa muda, sekitar 20-30 tahun\n'
-    +'Nada: energik, ceria, dan jenaka; gaya bercanda cepat, ada senyum yang terdengar di suara, volume sedang-keras\n'
+    'Durasi video: 16 detik, rasio 9:16\n'
+    +'Gender dan usia: Perempuan, dewasa muda, sekitar 20-30 tahun\n'
+    +'Nada: suka bercanda, santai, ceria, dan jenaka; ada senyum yang terdengar di suara, volume sedang-keras\n'
     +'Aksen: Jakarta santai; tempo cepat, cerah, dan tegas; sedikit naik ringan pada partikel seperti "sih", "dong", "deh"; penekanan pada kata penguat seperti "banget"; kalimat pendek-pendek, tanpa vokal yang dipanjang-panjangkan\n'
     +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
     'Naskah narasi: "'+n+'"',
@@ -447,7 +448,7 @@ function tampilForm(){
   var h=tampilAlur();
   h+=bagian(1,'Produk',
      bidangProduk()
-    +(t.editorial?'':bidang('dur','Panjang video',t.rumah?pilihan('dur',DURASI.slice(0,1),1):pilihan('dur',DURASI,2))),t.rumah);
+    +bidang('dur','Panjang video',t.rumah?pilihan('dur',DURASI.slice(0,1),1):pilihan('dur',DURASI,2)),t.rumah);
   if(!t.editorial){
     h+=bagian(2,t.suasana?'Karakter dan suasana':'Karakter',
        (t.suasana||t.rumah?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
@@ -719,7 +720,7 @@ function gambar(){
   var p=pg.closest('.page'),rumah=DI==='video';if(p)p.setAttribute('data-pb-tp',v);
   pg.querySelector('.pb-tp-kembali').hidden=rumah&&v==='galeri';
   desk.hidden=v==='form'&&!!T().rumah; // isian template rumah: tanpa deskripsi
-  judul.hidden=v==='form'&&!!T().rumah&&!T().editorial; // Start Frame: tanpa judul; Produk Editorial tetap berjudul supaya jelas
+  judul.hidden=v==='form'&&!!T().rumah; // Start Frame & Produk Editorial: tanpa judul, sama seperti Frame
   if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='Mau bikin video yang mana? Pilih dulu.';isi.innerHTML=tampilPilihan();}
   else if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
   else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
@@ -761,7 +762,12 @@ function segarPintu(){
   var el=$page('.pb-tp-pintu');if(!el)return;
   if(!!el.querySelector('[data-aksi="ke-wizard"]')!==wizardBerjalan())el.outerHTML=tampilPintu();
 }
-function ke(v){var pg=$page();if(!pg)return;pg.setAttribute('data-view',v);gambar();gulirKe(0);}
+function ke(v){
+  var pg=$page();if(!pg)return;
+  if(LEMBAR&&v!=='form')tutupLembar();
+  if(v==='form'&&T().rumah&&!LEMBAR){bukaLembar();return;}
+  pg.setAttribute('data-view',v);gambar();gulirKe(0);
+}
 
 /* ── video: baru dimuat & diputar saat terlihat; berhenti saat tidak terlihat (hemat baterai & data) ── */
 var io=null;
@@ -807,6 +813,7 @@ function tunjuk(k){
   var b=$page('[data-bid="'+k+'"]');if(!b)return;
   var f=b.querySelector('textarea,input:not([hidden])')||b.querySelector('[data-set]');
   if(f){try{f.focus({preventScroll:true});}catch(e){}}
+  if(LEMBAR){var sl=LEMBAR.sec;sl.scrollTop+=b.getBoundingClientRect().top-sl.getBoundingClientRect().top-24;return;}
   var s=document.getElementById('app-shell')||document.scrollingElement;
   if(s)s.scrollTop+=b.getBoundingClientRect().top-Math.round(window.innerHeight*.2);
 }
@@ -995,7 +1002,7 @@ function pasangEvent(pg){
     }
     else if(b.hasAttribute('data-mode'))bukaMode(b.getAttribute('data-mode'));
     else if(aksi==='ke-wizard'){var n2=document.getElementById('ntab-video');if(n2)switchPage('video',n2);}
-    else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));ke('form');}
+    else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));if(T().rumah)bukaLembar();else ke('form');}
     else if(aksi==='pensil'){togglePanel('[data-pensil="'+b.getAttribute('data-i')+'"]');}
     else if(aksi==='pensil-reset'){var piR=+b.getAttribute('data-i');charReset(piR);segarPensilPanel(piR);terapkanCharUlang(piR);gambarKepalaProduk(piR);}
     else if(b.hasAttribute('data-pset')){
@@ -1071,6 +1078,78 @@ function halaman(){
   return pg;
 }
 function $page(sel){var p=document.getElementById('pb-tp-page');return p?(sel?p.querySelector(sel):p):null;}
+
+/* ───────── lembar isian: Frame & Produk Editorial (permintaan user, 6 Des 2026) ─────────
+   Ketuk \"Pakai template ini\" -> lembar dari bawah berisi SEMUA isian (produk, karakter, skrip) dan satu tombol
+   \"Pakai Template\" yang langsung membuat prompt. Halaman isian (#pb-tp-page) dipindah ke dalam lembar: handler
+   event-nya ikut terbawa. Saat prompt sudah jadi, atau lembar ditutup, halaman dikembalikan ke tempat semula. */
+var LEMBAR=null;
+function skripBeres(){
+  if(!S.cara)return false;
+  if(skripAI())return !kosong('target')&&adaSkripAI();
+  var k=daftarWajib().filter(function(x){return /^(hook|story|cta|narasi)\./.test(x);});
+  return k.length>0&&k.every(function(x){return !kosong(x);});
+}
+function segarCek(){
+  if(!LEMBAR)return;
+  var t=T(),baris=[];
+  baris.push(['Panjang video',true,S.dur+' detik']);
+  baris.push(['Gaya bicara',true,labelDari(GAYA,S.pitch)]);
+  baris.push(['Aksen',true,labelDari(AKSEN,S.accent)]);
+  var pOk=S.items.every(function(it){return it.produk.trim();});
+  baris.push(['Nama produk',pOk,pOk?S.items.map(function(it){return it.produk.trim();}).join(', '):'Perlu diisi']);
+  if(!t.editorial){var kOk=!kosong('gender')&&!kosong('age');baris.push(['Karakter',kOk,kOk?labelDari(GENDER,S.gender)+', '+labelDari(USIA,S.age).toLowerCase():'Perlu diisi']);}
+  var sOk=skripBeres();baris.push(['Skrip',sOk,sOk?(skripAI()?'Sudah dibuat':'Sudah diisi'):'Perlu diisi']);
+  var n=baris.length,ada=baris.filter(function(r){return r[1];}).length,h='<div class="pbi-prog" aria-hidden="true">';
+  for(var i=0;i<n;i++)h+='<i'+(i<ada?' class="d"':'')+'></i>';
+  h+='</div><p class="pbi-cnt">'+ada+' dari '+n+' sudah terisi</p><ol class="pbi-ol">';
+  baris.forEach(function(r){h+='<li class="'+(r[1]?'d':'n')+'"><span class="pbi-nd" aria-hidden="true">'+(r[1]?'\u2713':'')+'</span><span>'+esc(r[0])+'</span><b>'+esc(r[2])+'</b></li>';});
+  LEMBAR.cek.innerHTML=h+'</ol>';
+}
+function kunciLembar(e){
+  if(!LEMBAR)return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();batalLembar();}
+}
+function bukaLembar(){
+  var pg=halaman();if(!pg||!pg.parentNode)return;
+  if(LEMBAR)tutupLembar();
+  var el=document.createElement('div');el.id='pb-tp-isi-lembar';
+  el.innerHTML='<div class="pbi-scrim" data-tutup></div>'
+    +'<section class="pbi-sec" role="dialog" aria-modal="true" aria-label="'+esc(T().nama)+'">'
+    +'<div class="pbi-grab"></div>'
+    +'<div class="pbi-atas"><h2>'+esc(T().nama)+'</h2><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
+    +'<div class="pbi-cek"></div>'
+    +'<div class="pbi-badan"></div>'
+    +'<div class="pbi-bawah"><button type="button" class="btn pbi-go" data-go>Pakai Template</button></div>'
+    +'</section>';
+  document.body.appendChild(el);
+  LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-cek'),go:el.querySelector('[data-go]')};
+  el.querySelector('.pbi-badan').appendChild(pg);
+  el.addEventListener('click',function(e){
+    if(e.target.closest('[data-tutup]')){batalLembar();return;}
+    if(e.target.closest('[data-go]')&&LEMBAR)buat(LEMBAR.go);
+    segarCek();
+  });
+  el.addEventListener('input',segarCek);
+  document.addEventListener('keydown',kunciLembar,true);
+  pg.setAttribute('data-view','form');
+  gambar();segarCek();
+  LEMBAR.sec.scrollTop=0;
+}
+function tutupLembar(){
+  if(!LEMBAR)return null;
+  var L=LEMBAR;LEMBAR=null;
+  document.removeEventListener('keydown',kunciLembar,true);
+  if(L.next&&L.next.parentNode===L.asal)L.asal.insertBefore(L.pg,L.next);else L.asal.appendChild(L.pg);
+  if(L.el.parentNode)L.el.parentNode.removeChild(L.el);
+  return L.pg;
+}
+// ditutup dari X / scrim / Esc: isian tetap tersimpan, layar kembali ke galeri
+function batalLembar(){
+  if(!LEMBAR||SIBUK)return;
+  var pg=tutupLembar();
+  if(pg){pg.setAttribute('data-view','galeri');gambar();}
+}
 /* satu halaman, bisa ditempel di tab Panduan (galeri Template) atau tab Video (isian cepat) */
 function lepas(){
   var pg=$page(),p=pg&&pg.closest('.page');if(!p||!p.classList.contains('pb-tp-on'))return false;
@@ -1336,6 +1415,37 @@ function css(){
     '#pb-tp-page .pb-tp-pensil-reset{display:block;width:100%;min-height:44px;margin-top:16px;padding:0 14px;border-radius:12px;border:1px dashed var(--border-hi);background:none;color:var(--accent-2);font:inherit;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;}',
     '.pb-tp-revisi-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}',
     '.pb-tp-revisi-aksi .btn{min-height:44px;margin:0;}',
+    /* lembar isian Frame & Produk Editorial */
+    '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#e9edf7);}',
+    '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
+    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;height:90vh;height:90dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#151b2b);border:1px solid var(--border-hi,#252d45);border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-tp-isi-lembar .pbi-sec{overflow-y:auto;overscroll-behavior:contain;}',
+    '#pb-tp-isi-lembar .pbi-grab{width:40px;height:4px;margin:10px auto 12px;border-radius:9px;background:var(--border-hi,#252d45);}',
+    '#pb-tp-isi-lembar .pbi-atas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;}',
+    '#pb-tp-isi-lembar h2{margin:0;font-size:var(--fs-lg,19px);font-weight:600;letter-spacing:-.3px;text-transform:none;color:var(--text,#e9edf7);}',
+    '#pb-tp-isi-lembar .pbi-x{flex:none;display:grid;place-items:center;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted,#8b96b3);font:inherit;font-size:16px;letter-spacing:0;text-transform:none;cursor:pointer;}',
+    '#pb-tp-isi-lembar .pbi-cek{padding:6px 20px 0;}',
+    '#pb-tp-isi-lembar .pbi-prog{display:flex;gap:4px;margin:10px 0 8px;}',
+    '#pb-tp-isi-lembar .pbi-prog i{flex:1;height:4px;border-radius:9px;background:var(--surface3,#252d45);}',
+    '#pb-tp-isi-lembar .pbi-prog i.d{background:var(--green,#34d399);}',
+    '#pb-tp-isi-lembar .pbi-cnt{margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
+    '#pb-tp-isi-lembar .pbi-ol{list-style:none;position:relative;margin:6px 0 10px;padding:0;}',
+    '#pb-tp-isi-lembar .pbi-ol::before{content:"";position:absolute;left:10px;top:22px;bottom:22px;width:2px;background:var(--border-hi,#252d45);}',
+    '#pb-tp-isi-lembar .pbi-ol li{display:flex;align-items:center;gap:12px;padding:8px 0;}',
+    '#pb-tp-isi-lembar .pbi-ol li>span:nth-child(2){flex:1;min-width:0;color:var(--muted,#8b96b3);}',
+    '#pb-tp-isi-lembar .pbi-ol li b{font-weight:550;text-align:right;max-width:55%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-tp-isi-lembar .pbi-nd{position:relative;z-index:1;flex:none;display:grid;place-items:center;box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:var(--surface,#151b2b);font-size:12px;font-weight:700;}',
+    '#pb-tp-isi-lembar li.d .pbi-nd{background:var(--green,#34d399);color:#06130D;}',
+    '#pb-tp-isi-lembar li.n .pbi-nd{border:2px solid var(--warning,#ffb86b);}',
+    '#pb-tp-isi-lembar li.n b{color:var(--warning,#ffb86b);}',
+    '#pb-tp-isi-lembar .pbi-badan{padding:0 20px;}',
+    '#pb-tp-isi-lembar .pbi-badan #pb-tp-page{padding:0;}',
+    '#pb-tp-isi-lembar .pb-tp-kembali,#pb-tp-isi-lembar .pb-tp-judul,#pb-tp-isi-lembar .pb-tp-desk-atas,#pb-tp-isi-lembar .pb-tp-bar{display:none!important;}',
+    '#pb-tp-isi-lembar .pbi-bawah{position:sticky;bottom:0;padding:12px 20px calc(14px + var(--safe-b,0px));margin-top:18px;border-top:1px solid var(--border-hi,#252d45);background:var(--surface,#151b2b);}',
+    '#pb-tp-isi-lembar .btn.pbi-go{display:block;width:100%;min-height:52px;margin:0;font-size:var(--fs-md,16px);font-weight:600;}',
+    '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
+    '@keyframes pbiFade{from{opacity:0;}}',
+    '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pbi-sec,#pb-tp-isi-lembar .pbi-scrim{animation:none;}}',
     '@media (prefers-reduced-motion:reduce){.page.pb-tp-on #pb-tp-page{animation:none;}.pb-tp-prog i{transition:none;}}'
   ].join('\n');
   document.head.appendChild(st);

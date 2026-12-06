@@ -14,9 +14,7 @@
 'use strict';
 
 var KONFIG={
-  start:{nama:'Start Frame',
-    ada:[['Panjang video','16 detik'],['Gaya bicara','Suka bercanda'],['Aksen','Jakarta']],
-    perlu:['Nama produk','Karakter','Skrip']},
+  // start (Frame) & editorial: lembar isian sekarang ada di video-template.js (bukaLembar), tidak lewat sini
   raw:{nama:'Raw Asset Cepat',
     ada:[['Panjang video','24 detik'],['Gaya bicara','Ramah'],['Aksen','Netral']],
     perlu:['Nama produk','Karakter','Lokasi dan cahaya','Skrip']}
