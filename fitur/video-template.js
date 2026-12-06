@@ -1123,6 +1123,16 @@ function aturFokus(f,k){
   segarCek();
   if(k)tunjuk(k);
 }
+// bagian yang sedang dibuka sudah lengkap -> kembali ke daftar isian sendiri.
+// Skrip mode "Dibantu AI" cukup target penonton: skripnya dibuat lewat tombol Pakai Template di daftar.
+function cekFokusSelesai(){
+  if(!LEMBAR||!LEMBAR.fokus)return;
+  var f=LEMBAR.fokus,selesai;
+  if(f==='produk')selesai=S.items.every(function(it){return it.produk.trim();});
+  else if(f==='karakter')selesai=!kosong('gender')&&!kosong('age');
+  else selesai=skripAI()?!kosong('target'):skripBeres();
+  if(selesai)aturFokus(null);
+}
 function kunciLembar(e){
   if(!LEMBAR)return;
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();batalLembar();}
@@ -1149,8 +1159,11 @@ function bukaLembar(){
     if(baris&&LEMBAR){var k=baris.getAttribute('data-k');aturFokus(dasar(k)==='produk'?'produk':(k==='gender'||k==='age')?'karakter':'skrip',k);return;}
     if(e.target.closest('[data-go]')&&LEMBAR)buat(LEMBAR.go);
     segarCek();
+    cekFokusSelesai();
   });
   el.addEventListener('input',segarCek);
+  // kolom teks baru dianggap selesai saat fokus keluar (bukan tiap huruf), supaya tidak loncat di tengah mengetik
+  el.addEventListener('focusout',function(){setTimeout(cekFokusSelesai,150);});
   document.addEventListener('keydown',kunciLembar,true);
   pg.setAttribute('data-view','form');
   gambar();segarCek();
@@ -1469,6 +1482,7 @@ function css(){
     '#pb-tp-isi-lembar .pbi-kembali{flex:none;display:none;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#e9edf7);font:inherit;font-size:28px;line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-kembali{display:grid;place-items:center;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-cek{display:none;}',
+    '#pb-tp-isi-lembar[data-fokus] .pbi-bawah{display:none;}',
     '#pb-tp-isi-lembar[data-fokus="produk"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="2"],#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="3"],#pb-tp-isi-lembar[data-fokus="produk"] [data-bid="dur"]{display:none!important;}',
     '#pb-tp-isi-lembar[data-fokus="karakter"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="karakter"] [data-sek="1"],#pb-tp-isi-lembar[data-fokus="karakter"] [data-sek="3"]{display:none!important;}',
     '#pb-tp-isi-lembar[data-fokus="skrip"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="skrip"] [data-sek="1"],#pb-tp-isi-lembar[data-fokus="skrip"] [data-sek="2"]{display:none!important;}',
