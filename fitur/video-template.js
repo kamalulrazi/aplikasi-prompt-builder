@@ -36,6 +36,10 @@
    video. Selama menunggu balasan AI state VB dipinjam; window.PB_VB_DIPINJAM membuat
    umum-draft-otomatis.js tidak menyimpan draft wizard dengan state pinjaman itu.
 
+   "DIBANTU AI" (6 Des 2026, permintaan user): Keunggulan produk bersifat opsional, jadi disembunyikan di
+   dalam kotak lipat (tertutup bawaannya; otomatis terbuka kalau sudah ada isinya). Foto produk (opsional tapi
+   terpenting) dinaikkan tepat di bawah Target penonton, dengan kotak unggah yang lebih besar.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -272,12 +276,17 @@ function isianSkripSendiri(){
   return '<p class="pb-tp-ket">Tulis ucapan karakternya. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>'
     +bidangSkrip('hook')+bidangSkrip('story')+bidangSkrip('cta');
 }
+/* "Dibantu AI": Target penonton (wajib) -> Foto produk (opsional, tapi terpenting, jadi langsung kelihatan di bawah target)
+   -> Keunggulan produk (opsional, disembunyikan dalam kotak lipat; terbuka sendiri kalau sudah ada isinya) */
 function isianBantuIsi(){
   return bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'))
-    +bidang('keunggulan','Keunggulan produk (boleh kosong)','<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" maxlength="400" data-f="keunggulan" aria-label="Keunggulan produk" placeholder="Contoh: bahannya tebal, ada kantong samping, gampang dipasang">'+esc(S.keunggulan)+'</textarea>')
-    +bidang('foto','Foto produk (boleh kosong)','<div class="pb-tp-up"><img class="pb-tp-up-img" alt="Foto produk yang dipilih" hidden>'
+    +bidang('foto','Foto produk (opsional, tapi sangat membantu)',
+      '<p class="pb-tp-ket pb-tp-ket-foto">Dengan foto, AI tahu bentuk dan warna produkmu, jadi skripnya lebih pas.</p>'
+      +'<div class="pb-tp-up"><img class="pb-tp-up-img" alt="Foto produk yang dipilih" hidden>'
       +'<label class="pb-tp-up-pilih"><span data-up>Pilih foto</span><input type="file" accept="image/*" data-file="foto"></label>'
-      +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" hidden>Hapus</button></div>');
+      +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" hidden>Hapus</button></div>')
+    +'<details class="pb-tp-lanjut pb-tp-opsi"'+(S.keunggulan.trim()?' open':'')+'><summary><span>Keunggulan produk<small data-ringkas-k></small></span><em></em></summary>'
+    +'<div class="pb-tp-bid" data-bid="keunggulan"><textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" maxlength="400" data-f="keunggulan" aria-label="Keunggulan produk" placeholder="Contoh: bahannya tebal, ada kantong samping, gampang dipasang">'+esc(S.keunggulan)+'</textarea></div></details>';
 }
 /* Start Frame: jenis kelamin berupa bulatan lambang dan usia berupa skala titik, sama seperti wizard (gaya .pcs-* di app.css) */
 function pilihanBulat(){
@@ -394,6 +403,7 @@ function segarIsian(){
   s.querySelector('small').textContent=sisa.length?'Berikutnya: '+NAMA[sisa[0]]:(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Siap dibuat'));
   if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Buat prompt';
   var rk=pg.querySelector('[data-ringkas]');if(rk)rk.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
+  var rkk=pg.querySelector('[data-ringkas-k]');if(rkk)rkk.textContent=S.keunggulan.trim()?'Sudah diisi':'Boleh dikosongkan';
 }
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
@@ -865,6 +875,9 @@ function css(){
     '.pb-tp-lanjut summary em::after{content:"Ubah";}',
     '.pb-tp-lanjut[open] summary em::after{content:"Tutup";}',
     '.pb-tp-lanjut .pb-tp-bid{margin:0;padding:6px 14px 14px;}',
+    /* Keunggulan produk (opsional): kotak lipat bertombol "Tambah", terbuka sendiri kalau sudah ada isinya */
+    '.pb-tp-lanjut.pb-tp-opsi summary em::after{content:"Tambah";}',
+    '.pb-tp-lanjut.pb-tp-opsi[open] summary em::after{content:"Tutup";}',
     /* skrip */
     '.pb-tp-skrip{display:block;}',
     '.pb-tp-skrip .pb-tp-lbl{display:flex;align-items:baseline;justify-content:space-between;gap:8px;}',
@@ -918,10 +931,11 @@ function css(){
     '.pb-tp-alur.pb-tp-alur-1{grid-template-columns:minmax(0,128px) 36px minmax(0,128px);justify-content:center;}',
     /* "Dibantu AI" */
     '.inp.pb-tp-ta.pb-tp-ta-pendek{min-height:72px;}',
+    '.pb-tp-ket.pb-tp-ket-foto{margin:0 0 10px;}',
     '.pb-tp-up{display:flex;align-items:center;gap:10px;}',
-    '.pb-tp-up-img{flex:none;width:56px;height:56px;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi);}',
+    '.pb-tp-up-img{flex:none;width:72px;height:72px;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi);}',
     '#pb-tp-page .pb-tp-up-pilih,#pb-tp-page .pb-tp-up-hapus{display:inline-flex;align-items:center;justify-content:center;min-height:48px;margin:0;padding:0 16px;border-radius:12px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--text);font:inherit;font-size:var(--fs-base);letter-spacing:0;text-transform:none;cursor:pointer;}',
-    '#pb-tp-page .pb-tp-up-pilih{position:relative;flex:1;border-style:dashed;}',
+    '#pb-tp-page .pb-tp-up-pilih{position:relative;flex:1;min-height:64px;border-style:dashed;}',
     '.pb-tp-up-pilih input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none;}',
     '.pb-tp-up-pilih:focus-within{outline:2px solid var(--accent-2);outline-offset:2px;}',
     '#pb-tp-page .pb-tp-up-hapus{color:var(--red);}',
