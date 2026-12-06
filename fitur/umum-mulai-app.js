@@ -25,3 +25,12 @@ if(typeof csRenderAll==='function')csRenderAll();
 // Kosongkan container chip kamera yang ada chip statis di HTML
 // f6-kamera-chips sudah dihapus bersama card f6
 
+// Lembar "Pakai template ini" (desain C, 6 Des 2026): dimuat dari sini supaya index.html tidak perlu diubah.
+// Isinya ada di fitur/video-template-lembar.js. Kalau gagal dimuat, alur lama tetap jalan.
+(function(){
+  try{
+    var s=document.createElement('script');
+    s.src='fitur/video-template-lembar.js';
+    document.head.appendChild(s);
+  }catch(e){console.warn('[template] lembar tidak dimuat:',e);}
+})();
