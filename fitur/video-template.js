@@ -1450,6 +1450,7 @@ function css(){
     '#pb-tp-isi-lembar li[data-k]:active{opacity:.7;}',
     '#pb-tp-isi-lembar .pbi-badan{padding:0 20px;}',
     '#pb-tp-isi-lembar .pbi-badan #pb-tp-page{padding:0;}',
+    '#pb-tp-isi-lembar #pb-tp-page{display:block!important;animation:none;}', /* #pb-tp-page disembunyikan kecuali di dalam .page.pb-tp-on; di lembar harus tampil */
     '#pb-tp-isi-lembar .pb-tp-kembali,#pb-tp-isi-lembar .pb-tp-judul,#pb-tp-isi-lembar .pb-tp-desk-atas,#pb-tp-isi-lembar .pb-tp-bar{display:none!important;}',
     '#pb-tp-isi-lembar .pbi-bawah{position:sticky;bottom:0;padding:12px 20px calc(14px + var(--safe-b,0px));margin-top:18px;border-top:1px solid var(--border-hi,#252d45);background:var(--surface,#151b2b);}',
     '#pb-tp-isi-lembar .btn.pbi-go{display:block;width:100%;min-height:52px;margin:0;font-size:var(--fs-md,16px);font-weight:600;}',
