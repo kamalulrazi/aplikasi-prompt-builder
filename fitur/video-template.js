@@ -82,8 +82,8 @@ var TARGET=[['Gen Z women','Gen Z perempuan'],['bunda','Bunda-bunda']];
 var SENDIRI='__sendiri';
 
 /* ── isian wajib: nama pendek (di bar bawah), pesan kalau kosong, dan pembagian per bagian ── */
-var NAMA={produk:'Nama produk',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi skrip',target:'Penonton',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA'};
-var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih penontonnya, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
+var NAMA={produk:'Nama produk',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi skrip',target:'Target penonton',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA'};
+var PESAN={produk:'Isi nama produknya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih target penonton, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi'};
 var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta']};
 
 /* ── state: tiap template punya isian sendiri, jadi pindah template tidak saling menimpa ── */
@@ -93,7 +93,11 @@ function baru(t){return {tpl:t.key,produk:'',dur:t.awal.dur,gender:'',age:'',lok
   sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
   cara:'',target:'',keunggulan:'',foto:null,fotoKe:0,ai:null,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],dariAI:false};}
-function isianUntuk(key){return SIMPAN[key]||(SIMPAN[key]=baru(dataTemplate(key)));}
+function isianUntuk(key){
+  var t=dataTemplate(key),d=SIMPAN[key]||(SIMPAN[key]=baru(t));
+  if(t.rumah){d.pitch=t.awal.pitch;d.accent=t.awal.accent;} // gaya bicara & aksen terkunci di template rumah
+  return d;
+}
 var S=isianUntuk(TEMPLATES[0].key);
 function T(){return dataTemplate(S.tpl);}
 
@@ -269,8 +273,7 @@ function isianSkripSendiri(){
     +bidangSkrip('hook')+bidangSkrip('story')+bidangSkrip('cta');
 }
 function isianBantuIsi(){
-  return '<p class="pb-tp-ket">Skripnya kami tuliskan, mengikuti gaya bicara dan aksen di atas. Sekali buat memakai 1 jatah generate harian.</p>'
-    +bidang('target','Siapa penontonnya?',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'))
+  return bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'))
     +bidang('keunggulan','Keunggulan produk (boleh kosong)','<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" maxlength="400" data-f="keunggulan" aria-label="Keunggulan produk" placeholder="Contoh: bahannya tebal, ada kantong samping, gampang dipasang">'+esc(S.keunggulan)+'</textarea>')
     +bidang('foto','Foto produk (boleh kosong)','<div class="pb-tp-up"><img class="pb-tp-up-img" alt="Foto produk yang dipilih" hidden>'
       +'<label class="pb-tp-up-pilih"><span data-up>Pilih foto</span><input type="file" accept="image/*" data-file="foto"></label>'
@@ -311,9 +314,10 @@ function tampilForm(){
       ?bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
        +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
       :'')
-    +'<details class="pb-tp-lanjut"><summary><span>Gaya bicara dan aksen<small data-ringkas></small></span><em></em></summary>'
-    +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
-    +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>',t.rumah);
+    +(t.rumah?'' // Start Frame: gaya bicara & aksen dikunci ke nilai bawaan (t.awal), tidak bisa diubah user
+      :'<details class="pb-tp-lanjut"><summary><span>Gaya bicara dan aksen<small data-ringkas></small></span><em></em></summary>'
+       +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
+       +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>'),t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
     ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
      +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
@@ -341,7 +345,7 @@ function tampilHasil(){
     +(S.dariAI?'<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
       +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>':'')
     +'</div>';
-  if(S.dariAI)h+='<p class="pb-tp-segera pb-tp-info">Skrip ini tersimpan di Riwayat. "Buat skrip baru" memakai 1 jatah generate lagi.</p>';
+  if(S.dariAI)h+='<p class="pb-tp-segera pb-tp-info">Skrip ini tersimpan di Riwayat.</p>';
   return h;
 }
 
@@ -387,9 +391,9 @@ function segarIsian(){
   pg.querySelector('.pb-tp-prog i').style.width=Math.round(terisi/wajib.length*100)+'%';
   var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
-  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+NAMA[sisa[0]]:(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Pakai 1 jatah generate'));
+  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+NAMA[sisa[0]]:(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Siap dibuat'));
   if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Buat prompt';
-  pg.querySelector('[data-ringkas]').textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
+  var rk=pg.querySelector('[data-ringkas]');if(rk)rk.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
