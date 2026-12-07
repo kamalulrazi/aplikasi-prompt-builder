@@ -433,7 +433,7 @@ function pilihanBulat(){
 function skalaUsia(){
   return '<div class="pb-tp-usia"><div class="pcs-rd" aria-live="polite"><div class="pcs-nm" data-usia-nama></div><div class="pcs-rg" data-usia-rentang></div></div>'
     +'<div class="pcs-sc" role="group" aria-label="'+esc(NAMA.age)+'"><u></u><s></s>'
-    +USIA.map(function(o){return '<button type="button" data-set="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false"></button>';}).join('')+'</div>'
+    +USIA.map(function(o){return '<button type="button" data-set="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false">'+esc(o[2].split('\u2013')[0])+'</button>';}).join('')+'</div>'
     +'<div class="pcs-n" aria-hidden="true">'+USIA.map(function(o){return '<span>'+esc(o[2].split('\u2013')[0])+'</span>';}).join('')+'</div></div>';
 }
 function segarBulat(pg){
@@ -1503,6 +1503,21 @@ function css(){
     '#pb-tp-isi-lembar .inp,#pb-tp-isi-lembar .pb-tp-in,#pb-tp-isi-lembar .pb-tp-ta{width:100%;background:var(--surface2,#18181C);border:1px solid rgba(255,255,255,.07);border-radius:14px;color:var(--text,#F2F0EC);font:inherit;font-size:16px;padding:13px 14px;outline:none;}',
     '#pb-tp-isi-lembar .inp:focus,#pb-tp-isi-lembar .pb-tp-in:focus,#pb-tp-isi-lembar .pb-tp-ta:focus{border-color:var(--accent,#D9B876);}',
     '#pb-tp-isi-lembar .inp::placeholder,#pb-tp-isi-lembar .pb-tp-ta::placeholder{color:#55525c;}',
+    /* kartu Nama produk & Karakter: tanpa label/keterangan ganda, gaya sama dengan preview C */
+    '#pb-tp-isi-lembar .pb-tp-ket{display:none!important;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="1"]>.pb-tp-bid>.pb-tp-lbl{display:none;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rd,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rg,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-n{display:none!important;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid>.pb-tp-lbl{text-align:left;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid .pb-tp-err{text-align:left;}',
+    '#pb-tp-isi-lembar .pb-tp-bulat{display:grid;grid-template-columns:1fr 1fr;gap:10px;}',
+    '#pb-tp-isi-lembar .pb-tp-bulat button{width:auto;height:auto;aspect-ratio:auto;border-radius:14px;padding:13px 12px;margin:0;border:1px solid rgba(255,255,255,.14);background:var(--surface2,#18181C);box-shadow:none;color:var(--muted,#8B8892);font:inherit;font-size:14px;}',
+    '#pb-tp-isi-lembar .pb-tp-bulat i{display:none;}',
+    '#pb-tp-isi-lembar .pb-tp-bulat button[aria-pressed="true"]{border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));color:var(--accent-2,#F0D9A0);font-weight:600;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc{position:static;height:auto;display:flex;gap:8px;margin:6px 0 0;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc u,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc s{display:none!important;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button{position:static!important;transform:none!important;flex:1 1 0;min-width:0;width:auto;height:auto;padding:11px 0;margin:0;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:var(--surface2,#18181C);color:var(--muted,#8B8892);font:inherit;font-size:14px;box-shadow:none;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::before,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::after{content:none!important;display:none!important;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button.on,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button[aria-pressed="true"]{border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));color:var(--accent-2,#F0D9A0);font-weight:600;}',
     '#pb-tp-isi-lembar .btn.pbi-go{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);border-radius:16px;font-weight:600;}',
     '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbiFade{from{opacity:0;}}',
