@@ -66,6 +66,11 @@
      sama seperti batas revisi di wizard. Dipisah total dari VB_BULK_* milik wizard (vbRevisiProdukAI dkk tidak
      disentuh) — pakai ulang isolasiAI/pakaiSkrip/tandaItem yang sudah ada di tahap 1.
 
+   HASIL DI DALAM LEMBAR (7 Des 2026, permintaan user): untuk template rumah (Frame, p_2, Produk Editorial) hasil prompt TIDAK lagi
+   pindah ke halaman Video. Ketuk "Pakai Template" (Isi sendiri maupun Dibantu AI) -> isi lembar yang sama berganti jadi hasil prompt.
+   Bar bawah lembar berubah jadi "Ubah isian" (kembali ke kartu isian di lembar yang sama, kartu Skrip terbuka) + "Salin semua".
+   #pb-tp-page tetap di dalam lembar; yang berganti hanya data-view-nya (form / hasil), lihat ke() dan modeLembar().
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -699,11 +704,13 @@ function tampilHasil(){
       +'<details class="pb-tp-isiprompt"><summary>Lihat isi prompt</summary><pre class="pb-tp-pre"></pre></details></article>';
   }).join('');
   h+=KOTAK_GALAT;
-  h+='<div class="pb-tp-aksi"><button type="button" class="btn ghost" data-aksi="salin-semua">Salin semua</button>'
-    +'<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>'
-    +(S.dariAI?'<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
-      +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>':'')
-    +'</div>';
+  /* 7 Des 2026: di dalam lembar, "Salin semua" dan "Ubah isian" ada di bar bawah lembar (lihat bukaLembar); di sini tinggal alat skrip AI */
+  var aksi='';
+  if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="salin-semua">Salin semua</button>'
+    +'<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
+  if(S.dariAI)aksi+='<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
+    +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>';
+  if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   if(S.dariAI)h+='<p class="pb-tp-segera pb-tp-info">Skrip ini tersimpan di Riwayat.</p>';
   return h;
 }
@@ -830,8 +837,11 @@ function segarPintu(){
 }
 function ke(v){
   var pg=$page();if(!pg)return;
-  if(LEMBAR&&v!=='form')tutupLembar();
-  if(v==='form'&&T().rumah&&!LEMBAR){bukaLembar();return;}
+  /* 7 Des 2026 (permintaan user): selama lembar terbuka, isian DAN hasil sama-sama tampil di dalam lembar. Tidak ada lompat ke halaman lain;
+     hanya data-view halaman yang berganti, lalu bar bawah dan judul lembar menyesuaikan (modeLembar). */
+  if(LEMBAR&&v!=='galeri'){pg.setAttribute('data-view',v);gambar();modeLembar();return;}
+  if(LEMBAR)tutupLembar();
+  if(v==='form'&&T().rumah){bukaLembar();return;}
   pg.setAttribute('data-view',v);gambar();gulirKe(0);
 }
 
@@ -885,12 +895,20 @@ function salin(teks,ok){
   }
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(ok).catch(cadangan);else cadangan();
 }
+// salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
+function salinSemua(b){
+  var banyak=S.items.length>1;
+  salin(S.hasil.map(function(k,i){return (banyak?'Produk '+(k.pi+1)+' · '+k.produk+'\n':'')+(i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n'),function(){
+    S.hasil.forEach(function(k,i){S.sudah[i]=true;});segarHasil();
+    b.textContent='Semua tersalin';setTimeout(function(){b.textContent='Salin semua';},1600);
+  });
+}
 // gulir ke isian yang kosong (hanya dipanggil dari ketukan user)
 function tunjuk(k){
   var b=$page('[data-bid="'+k+'"]');if(!b)return;
   var f=b.querySelector('textarea,input:not([hidden])')||b.querySelector('[data-set]');
   if(f){try{f.focus({preventScroll:true});}catch(e){}}
-  if(LEMBAR){var sl=LEMBAR.sec;sl.scrollTop+=b.getBoundingClientRect().top-sl.getBoundingClientRect().top-24;return;}
+  if(LEMBAR){var sl=LEMBAR.el.querySelector('.pbi-badan');if(sl)sl.scrollTop+=b.getBoundingClientRect().top-sl.getBoundingClientRect().top-24;return;}
   var s=document.getElementById('app-shell')||document.scrollingElement;
   if(s)s.scrollTop+=b.getBoundingClientRect().top-Math.round(window.innerHeight*.2);
 }
@@ -1109,16 +1127,10 @@ function pasangEvent(pg){
         else{it.hook=sk.hook;if(S.dur!==16)it.story=sk.story;it.cta=sk.cta;}
       });
       S.cara='manual';
-      ke('form');tunjuk(kolomSkrip()[0]+'.0');
+      ke('form');bukaKartu(3);tunjuk(kolomSkrip()[0]+'.0');
     }
     else if(aksi==='skrip-baru')buatSkripAI(b,true);
-    else if(aksi==='salin-semua'){
-      var banyak=S.items.length>1;
-      salin(S.hasil.map(function(k,i){return (banyak?'Produk '+(k.pi+1)+' · '+k.produk+'\n':'')+(i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n'),function(){
-        S.hasil.forEach(function(k,i){S.sudah[i]=true;});segarHasil();
-        b.textContent='Semua tersalin';setTimeout(function(){b.textContent='Salin semua';},1600);
-      });
-    }
+    else if(aksi==='salin-semua')salinSemua(b);
     else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
   });
   pg.addEventListener('keydown',function(e){
@@ -1145,8 +1157,10 @@ function pasangEvent(pg){
 }
 
 /* ───────── buka / tutup halaman ───────── */
-function gulirKe(y){var s=document.getElementById('app-shell')||document.scrollingElement;if(!s)return;var l=s.style.scrollBehavior;s.style.scrollBehavior='auto';s.scrollTop=y;s.style.scrollBehavior=l;}
-function posisiGulir(){var s=document.getElementById('app-shell')||document.scrollingElement;return s?s.scrollTop:0;}
+// wadah yang digulir: di dalam lembar = badan lembar, di luar = app-shell
+function wadahGulir(){return LEMBAR?LEMBAR.el.querySelector('.pbi-badan'):(document.getElementById('app-shell')||document.scrollingElement);}
+function gulirKe(y){var s=wadahGulir();if(!s)return;var l=s.style.scrollBehavior;s.style.scrollBehavior='auto';s.scrollTop=y;s.style.scrollBehavior=l;}
+function posisiGulir(){var s=wadahGulir();return s?s.scrollTop:0;}
 var _posisi=0,DI='panduan',KUNCI_TAMPIL='pb_video_tampil_v1';
 function halaman(){
   var pg=$page();if(pg)return pg;
@@ -1165,7 +1179,8 @@ function $page(sel){var p=document.getElementById('pb-tp-page');return p?(sel?p.
 /* ───────── lembar isian: Frame & Produk Editorial (permintaan user, 6 Des 2026) ─────────
    Ketuk \"Pakai template ini\" -> lembar dari bawah berisi SEMUA isian (produk, karakter, skrip) dan satu tombol
    \"Pakai Template\" yang langsung membuat prompt. Halaman isian (#pb-tp-page) dipindah ke dalam lembar: handler
-   event-nya ikut terbawa. Saat prompt sudah jadi, atau lembar ditutup, halaman dikembalikan ke tempat semula. */
+   event-nya ikut terbawa. 7 Des 2026: hasil prompt juga tampil di lembar yang sama (bar bawah: Ubah isian + Salin semua).
+   Halaman dikembalikan ke tempat semula hanya saat lembar ditutup. */
 var LEMBAR=null;
 function skripBeres(){
   if(!S.cara)return false;
@@ -1193,6 +1208,7 @@ function nilaiKartu(n){
 // segarkan judul & nilai tiap kartu, buka/tutup sesuai pilihan, dan progres di bawah judul
 function segarCek(){
   if(!LEMBAR)return;
+  if(LEMBAR.pg.getAttribute('data-view')==='hasil'){LEMBAR.cek.innerHTML='<b>'+S.hasil.length+'</b> prompt siap';return;}
   var ada=0,total=0;
   [1,2,3].forEach(function(n){
     var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
@@ -1210,9 +1226,25 @@ function segarCek(){
 // kartu yang sedang terbuka sudah lengkap -> tutup, lalu buka kartu berikutnya yang belum lengkap
 function cekFokusSelesai(){
   if(!LEMBAR||!LEMBAR.buka)return;
+  if(LEMBAR.pg.getAttribute('data-view')!=='form')return; // sedang menampilkan hasil
   if(!sekSelesai(LEMBAR.buka))return;
   LEMBAR.buka=sekBelumLengkap();
   segarCek();
+}
+// buka kartu n di lembar (dipakai "Ubah isian" dan "Edit skrip" supaya kartu Skrip langsung terbuka)
+function bukaKartu(n){
+  if(!LEMBAR||!sekAda(n))return;
+  LEMBAR.buka=n;segarCek();
+}
+/* sesuaikan lembar dengan halaman yang sedang tampil di dalamnya: isian (kartu lipat + tombol "Pakai Template")
+   atau hasil (judul "N prompt siap" + tombol "Ubah isian" dan "Salin semua"). Selalu mulai dari atas. */
+function modeLembar(){
+  if(!LEMBAR)return;
+  var hasil=LEMBAR.pg.getAttribute('data-view')==='hasil';
+  LEMBAR.el.setAttribute('data-mode',hasil?'hasil':'form');
+  if(!hasil)LEMBAR.buka=sekBelumLengkap();
+  segarCek();
+  var badan=LEMBAR.el.querySelector('.pbi-badan');if(badan)badan.scrollTop=0;
 }
 function kunciLembar(e){
   if(!LEMBAR)return;
@@ -1222,14 +1254,16 @@ function bukaLembar(){
   var pg=halaman();if(!pg||!pg.parentNode)return;
   if(LEMBAR)tutupLembar();
   var t=T();
-  var el=document.createElement('div');el.id='pb-tp-isi-lembar';
+  var el=document.createElement('div');el.id='pb-tp-isi-lembar';el.setAttribute('data-mode','form');
   el.innerHTML='<div class="pbi-scrim" data-tutup></div>'
     +'<section class="pbi-sec" role="dialog" aria-modal="true" aria-label="'+esc(t.nama)+'">'
     +'<div class="pbi-grab"></div>'
     +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
     +'<p class="pbi-info">'+esc(S.dur+' detik \u00b7 '+labelDari(GAYA,S.pitch)+' \u00b7 '+labelDari(AKSEN,S.accent))+'</p>'
     +'<div class="pbi-badan"></div>'
-    +'<div class="pbi-bawah"><button type="button" class="btn pbi-go" data-go>Pakai Template</button></div>'
+    +'<div class="pbi-bawah"><button type="button" class="btn pbi-go" data-go>Pakai Template</button>'
+    +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
+    +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
   document.body.appendChild(el);
   LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-hitung'),go:el.querySelector('[data-go]'),buka:null};
@@ -1237,13 +1271,21 @@ function bukaLembar(){
   el.addEventListener('click',function(e){
     if(!LEMBAR)return;
     if(e.target.closest('[data-tutup]')){batalLembar();return;}
+    var lb=e.target.closest('[data-lb]');
+    if(lb){ // tombol bar bawah saat hasil tampil
+      if(SIBUK)return;
+      var al=lb.getAttribute('data-lb');
+      if(al==='ubah'){ke('form');bukaKartu(3);}
+      else if(al==='salin-semua')salinSemua(lb);
+      return;
+    }
     if(e.target.closest('[data-go]')){
       var kos=daftarWajib().filter(function(x){return kosong(x);}),nk=null;
       if(kos.length){for(var q=1;q<=3&&!nk;q++){if(BAGIAN[q]&&BAGIAN[q].indexOf(dasar(kos[0]))>-1&&sekAda(q))nk=q;}}
       LEMBAR.buka=nk||sekBelumLengkap();segarCek();   // kalau masih ada yang kosong, kartunya dibuka dulu
       buat(LEMBAR.go);return;
     }
-    var kep=e.target.closest('[data-kepala]');
+    var kep=e.target.closest('.pbi-kepala');
     if(kep){var n=+kep.parentNode.getAttribute('data-sek');LEMBAR.buka=LEMBAR.buka===n?null:n;segarCek();return;}
     var tb=e.target.closest('button');
     if(tb&&tb.closest('.pb-tp-sek'))setTimeout(cekFokusSelesai,0); // pilihan (jenis kelamin, usia, cara) selesai saat diketuk
@@ -1259,8 +1301,7 @@ function bukaLembar(){
   document.addEventListener('keydown',kunciLembar,true);
   pg.setAttribute('data-view','form');
   gambar();
-  LEMBAR.buka=sekBelumLengkap();
-  segarCek();
+  modeLembar();
   LEMBAR.sec.scrollTop=0;
 }
 function tutupLembar(){
@@ -1636,6 +1677,15 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::before,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::after{content:none!important;display:none!important;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button.on,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button[aria-pressed="true"]{border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));color:var(--accent-2,#F0D9A0);font-weight:600;}',
     '#pb-tp-isi-lembar .btn.pbi-go{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);border-radius:16px;font-weight:600;}',
+    /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
+    '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr 1.5fr;gap:10px;}',
+    '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
+    '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
+    '#pb-tp-isi-lembar .btn.pbi-act{display:block;width:100%;min-height:52px;margin:0;padding:12px 10px;border-radius:16px;font-size:16px;font-weight:600;}',
+    '#pb-tp-isi-lembar .btn.pbi-act-main{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);}',
+    '#pb-tp-isi-lembar .pb-tp-petunjuk{margin-top:4px;}',
+    '#pb-tp-isi-lembar .pb-tp-aksi{margin-bottom:6px;}',
+    '#pb-tp-isi-lembar .pb-tp-out:last-of-type{margin-bottom:12px;}',
     '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbiFade{from{opacity:0;}}',
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pbi-sec,#pb-tp-isi-lembar .pbi-scrim{animation:none;}}',
