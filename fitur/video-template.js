@@ -1124,8 +1124,7 @@ function segarCek(){
     nl.textContent=v.t;
     nl.classList.toggle('need',!v.ok);
   });
-  var h='';for(var i=0;i<total;i++)h+='<i'+(i<ada?' class="d"':'')+'></i>';
-  LEMBAR.cek.innerHTML='<div class="pbi-prog" aria-hidden="true">'+h+'</div><p class="pbi-cnt">'+ada+' dari '+total+' sudah terisi</p>';
+  LEMBAR.cek.innerHTML='<b>'+ada+'</b> dari '+total+' selesai';
 }
 // kartu yang sedang terbuka sudah lengkap -> tutup, lalu buka kartu berikutnya yang belum lengkap
 function cekFokusSelesai(){
@@ -1146,14 +1145,13 @@ function bukaLembar(){
   el.innerHTML='<div class="pbi-scrim" data-tutup></div>'
     +'<section class="pbi-sec" role="dialog" aria-modal="true" aria-label="'+esc(t.nama)+'">'
     +'<div class="pbi-grab"></div>'
-    +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
+    +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
     +'<p class="pbi-info">'+esc(S.dur+' detik \u00b7 '+labelDari(GAYA,S.pitch)+' \u00b7 '+labelDari(AKSEN,S.accent))+'</p>'
-    +'<div class="pbi-cek"></div>'
     +'<div class="pbi-badan"></div>'
     +'<div class="pbi-bawah"><button type="button" class="btn pbi-go" data-go>Pakai Template</button></div>'
     +'</section>';
   document.body.appendChild(el);
-  LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-cek'),go:el.querySelector('[data-go]'),buka:null};
+  LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-hitung'),go:el.querySelector('[data-go]'),buka:null};
   el.querySelector('.pbi-badan').appendChild(pg);
   el.addEventListener('click',function(e){
     if(!LEMBAR)return;
@@ -1494,6 +1492,18 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sek.open>:last-child{padding-bottom:18px;}',
     '#pb-tp-isi-lembar .pbi-bawah{flex:none;padding:12px 20px calc(14px + var(--safe-b,0px));border-top:1px solid rgba(255,255,255,.07);background:var(--surface,#121215);}',
     '#pb-tp-isi-lembar .btn.pbi-go{display:block;width:100%;min-height:52px;margin:0;font-size:16px;font-weight:600;}',
+    '#pb-tp-isi-lembar .pbi-hitung{margin-left:auto;font-size:12px;color:var(--muted,#8B8892);white-space:nowrap;}',
+    '#pb-tp-isi-lembar .pbi-hitung b{color:var(--accent-2,#F0D9A0);font-weight:600;}',
+    '#pb-tp-isi-lembar .pb-tp-lbl{display:block;margin:16px 0 8px;font-size:11px;font-weight:400;letter-spacing:.1em;text-transform:uppercase;color:var(--muted,#8B8892);}',
+    '#pb-tp-isi-lembar .pb-tp-grid{gap:10px;}',
+    '#pb-tp-isi-lembar .pb-tp-pil{min-height:0;padding:13px 12px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:var(--surface2,#18181C);color:var(--muted,#8B8892);font-size:14px;text-align:center;align-items:center;}',
+    '#pb-tp-isi-lembar .pb-tp-pil small{font-size:11.5px;color:#66636d;}',
+    '#pb-tp-isi-lembar .pb-tp-pil[aria-pressed="true"]{border-style:solid;border-color:var(--accent,#D9B876);box-shadow:none;background:var(--accent-dim-bg,rgba(217,184,118,.12));color:var(--accent-2,#F0D9A0);font-weight:600;}',
+    '#pb-tp-isi-lembar .pb-tp-pil-sendiri{border-style:solid;}',
+    '#pb-tp-isi-lembar .inp,#pb-tp-isi-lembar .pb-tp-in,#pb-tp-isi-lembar .pb-tp-ta{width:100%;background:var(--surface2,#18181C);border:1px solid rgba(255,255,255,.07);border-radius:14px;color:var(--text,#F2F0EC);font:inherit;font-size:16px;padding:13px 14px;outline:none;}',
+    '#pb-tp-isi-lembar .inp:focus,#pb-tp-isi-lembar .pb-tp-in:focus,#pb-tp-isi-lembar .pb-tp-ta:focus{border-color:var(--accent,#D9B876);}',
+    '#pb-tp-isi-lembar .inp::placeholder,#pb-tp-isi-lembar .pb-tp-ta::placeholder{color:#55525c;}',
+    '#pb-tp-isi-lembar .btn.pbi-go{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);border-radius:16px;font-weight:600;}',
     '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbiFade{from{opacity:0;}}',
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pbi-sec,#pb-tp-isi-lembar .pbi-scrim{animation:none;}}',
