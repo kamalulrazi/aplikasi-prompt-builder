@@ -1109,7 +1109,7 @@ function segarCek(){
   var n=baris.length,ada=baris.filter(function(r){return r[1];}).length,h='<div class="pbi-prog" aria-hidden="true">';
   for(var i=0;i<n;i++)h+='<i'+(i<ada?' class="d"':'')+'></i>';
   h+='</div><p class="pbi-cnt">'+ada+' dari '+n+' sudah terisi</p><ol class="pbi-ol">';
-  baris.forEach(function(r){h+='<li class="'+(r[1]?'d':'n')+'"'+(r[1]?'':' data-k="'+esc(r[3])+'" role="button" tabindex="0"')+'><span class="pbi-nd" aria-hidden="true">'+(r[1]?'\u2713':'')+'</span><span>'+esc(r[0])+'</span><b>'+esc(r[2])+'</b></li>';});
+  baris.forEach(function(r){h+='<li class="'+(r[1]?'d':'n')+'" data-k="'+esc(r[3])+'" role="button" tabindex="0"><span class="pbi-nd" aria-hidden="true">'+(r[1]?'\u2713':'')+'</span><span>'+esc(r[0])+'</span><b>'+esc(r[2])+'</b></li>';});
   LEMBAR.cek.innerHTML=h+'</ol>';
 }
 var NAMA_FOKUS={produk:'Nama produk',karakter:'Karakter',skrip:'Skrip'};
@@ -1163,7 +1163,11 @@ function bukaLembar(){
   });
   el.addEventListener('input',segarCek);
   // kolom teks baru dianggap selesai saat fokus keluar (bukan tiap huruf), supaya tidak loncat di tengah mengetik
-  el.addEventListener('focusout',function(){setTimeout(cekFokusSelesai,150);});
+  var badanEl=el.querySelector('.pbi-badan');
+  el.addEventListener('focusout',function(e){
+    if(e.relatedTarget&&badanEl.contains(e.relatedTarget))return; // pindah kolom dalam bagian yang sama
+    setTimeout(cekFokusSelesai,150);
+  });
   document.addEventListener('keydown',kunciLembar,true);
   pg.setAttribute('data-view','form');
   gambar();segarCek();
@@ -1483,6 +1487,9 @@ function css(){
     '#pb-tp-isi-lembar[data-fokus] .pbi-kembali{display:grid;place-items:center;}',
     '#pb-tp-isi-lembar:not([data-fokus]) .pbi-badan{display:none;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-cek{display:none;}',
+    // satu bagian dibuka: lembar setinggi layar, hanya isinya yang di-scroll (tidak terpotong di bawah)
+    '#pb-tp-isi-lembar[data-fokus] .pbi-sec{height:88vh;height:88dvh;max-height:none;overflow:hidden;}',
+    '#pb-tp-isi-lembar[data-fokus] .pbi-badan{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-bottom:28px;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-bawah{display:none;}',
     '#pb-tp-isi-lembar[data-fokus="produk"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="2"],#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="3"],#pb-tp-isi-lembar[data-fokus="produk"] [data-bid="dur"]{display:none!important;}',
     '#pb-tp-isi-lembar[data-fokus="karakter"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="karakter"] [data-sek="1"],#pb-tp-isi-lembar[data-fokus="karakter"] [data-sek="3"]{display:none!important;}',
