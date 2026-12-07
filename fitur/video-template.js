@@ -423,7 +423,7 @@ function tampilPilihan(){
   var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
     +'</div><div class="pb-tp-tiles">'
-    +daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar"><img src="'+esc(t.bahan[0].src)+'" alt=""></span><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span></button>';}).join('')
+    +daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="metadata" data-src="'+esc(t.video)+'"></video>':'<img src="'+esc(t.bahan[0].src)+'" alt="">')+'</span><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span></button>';}).join('')
     +'</div>';
   var pilih=daftar.filter(function(t){return t.key===TPL_PILIH;})[0];
   if(pilih)h+=kartuSatu(pilih,true);
@@ -847,9 +847,20 @@ function siapVideo(){
     });},{threshold:.25});
   }
   if(io)io.disconnect();
-  [].forEach.call(pg.querySelectorAll('video'),function(v){
+  [].forEach.call(pg.querySelectorAll('video:not(.pb-tp-tile-vid)'),function(v){
     if(io)io.observe(v);
     else{if(!v.getAttribute('src'))v.src=v.getAttribute('data-src');putar(v);}
+  });
+  segarTile();
+}
+/* Video di kotak kecil pilihan template: beku di gambar pertama; hanya yang dipilih (.on) yang jalan */
+function segarTile(){
+  var pg=$page();if(!pg)return;
+  [].forEach.call(pg.querySelectorAll('.pb-tp-tile-vid'),function(v){
+    var on=!!(v.closest('.pb-tp-tile')&&v.closest('.pb-tp-tile').classList.contains('on'));
+    if(!v.getAttribute('src')){var u=v.getAttribute('data-src');if(u)v.src=u+'#t=0.1';}
+    if(on){putar(v);}
+    else{try{v.pause();v.currentTime=0.1;}catch(e){}}
   });
 }
 function bungkamSemuaVideo(){var pg=$page();if(!pg)return;[].forEach.call(pg.querySelectorAll('video'),function(v){try{v.pause();}catch(e){}});}
@@ -1379,7 +1390,7 @@ function css(){
     '.pb-tp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}',
     '.pb-tp-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-align:center;}',
     '.pb-tp-tile-gambar{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi);background:var(--surface2);}',
-    '.pb-tp-tile-gambar img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '.pb-tp-tile-gambar img,.pb-tp-tile-gambar video{display:block;width:100%;height:100%;object-fit:cover;}',
     '.pb-tp-tile.on .pb-tp-tile-gambar{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}',
     '.pb-tp-tile-nama{font-size:11px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.pb-tp-tile.on .pb-tp-tile-nama{color:var(--accent-2);}',
