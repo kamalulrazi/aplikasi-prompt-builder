@@ -369,12 +369,19 @@ function kartuTemplate(rumah){
 function tampilGaleri(){
   return '<div class="pb-tp-galeri">'+kartuMode()+'<h3 class="pb-tp-kelompok">Isian cepat satu halaman</h3>'+kartuTemplate(false)+'</div>';
 }
-/* layar pertama ikon Video: dua bagian (Frame, Produk Editorial); belum masuk ke isian mana pun, user yang memilih */
+/* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
+var GRUP_KEY='frame',TPL_PILIH=null;
+var GRUP_VIDEO=[{id:'frame',nama:'Frame'},{id:'editorial',nama:'Produk Editorial'}];
 function tampilPilihan(){
-  var h='<div class="pb-tp-galeri">';
-  TEMPLATES.filter(function(t){return !!t.rumah;}).forEach(function(t){
-    h+='<h3 class="pb-tp-kelompok">'+esc(t.bagian||t.nama)+'</h3>'+kartuSatu(t,true);
-  });
+  var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
+  var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&t.bagian===g.nama;});
+  var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
+    +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
+    +'</div><div class="pb-tp-tiles">'
+    +daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar"><img src="'+esc(t.bahan[0].src)+'" alt=""></span><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span></button>';}).join('')
+    +'</div>';
+  var pilih=daftar.filter(function(t){return t.key===TPL_PILIH;})[0];
+  if(pilih)h+=kartuSatu(pilih,true);
   return h+tampilPintu()+'</div>';
 }
 // baris "Foto 1 + Foto 2 = Hasilnya" (jumlah fotonya mengikuti template)
@@ -433,7 +440,7 @@ function pilihanBulat(){
 function skalaUsia(){
   return '<div class="pb-tp-usia"><div class="pcs-rd" aria-live="polite"><div class="pcs-nm" data-usia-nama></div><div class="pcs-rg" data-usia-rentang></div></div>'
     +'<div class="pcs-sc" role="group" aria-label="'+esc(NAMA.age)+'"><u></u><s></s>'
-    +USIA.map(function(o){return '<button type="button" data-set="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false">'+esc(o[2].split('\u2013')[0])+'</button>';}).join('')+'</div>'
+    +USIA.map(function(o){return '<button type="button" data-set="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false">'+(T().rumah?esc(o[2].split('\u2013')[0]):'')+'</button>';}).join('')+'</div>'
     +'<div class="pcs-n" aria-hidden="true">'+USIA.map(function(o){return '<span>'+esc(o[2].split('\u2013')[0])+'</span>';}).join('')+'</div></div>';
 }
 function segarBulat(pg){
@@ -997,6 +1004,8 @@ function pasangEvent(pg){
     var vid=t.closest('.pb-tp-vid');
     if(vid){bunyikan(vid);return;}
     var b=t.closest('button');if(!b||!pg.contains(b)||SIBUK)return;
+    if(b.hasAttribute('data-grup')){GRUP_KEY=b.getAttribute('data-grup');TPL_PILIH=null;gambar();return;}
+    if(b.hasAttribute('data-tpl')){TPL_PILIH=b.getAttribute('data-tpl');gambar();return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
@@ -1157,7 +1166,9 @@ function bukaLembar(){
     if(!LEMBAR)return;
     if(e.target.closest('[data-tutup]')){batalLembar();return;}
     if(e.target.closest('[data-go]')){
-      LEMBAR.buka=sekBelumLengkap();segarCek();   // kalau masih ada yang kosong, kartunya dibuka dulu
+      var kos=daftarWajib().filter(function(x){return kosong(x);}),nk=null;
+      if(kos.length){for(var q=1;q<=3&&!nk;q++){if(BAGIAN[q]&&BAGIAN[q].indexOf(dasar(kos[0]))>-1&&sekAda(q))nk=q;}}
+      LEMBAR.buka=nk||sekBelumLengkap();segarCek();   // kalau masih ada yang kosong, kartunya dibuka dulu
       buat(LEMBAR.go);return;
     }
     var kep=e.target.closest('[data-kepala]');
@@ -1196,12 +1207,14 @@ function batalLembar(){
 }
 /* satu halaman, bisa ditempel di tab Panduan (galeri Template) atau tab Video (isian cepat) */
 function lepas(){
+  if(LEMBAR){var pl=tutupLembar();if(pl)pl.setAttribute('data-view','galeri');}
   var pg=$page(),p=pg&&pg.closest('.page');if(!p||!p.classList.contains('pb-tp-on'))return false;
   bungkamSemuaVideo();
   p.classList.remove('pb-tp-on');p.removeAttribute('data-pb-tp');
   return true;
 }
 function tempel(di,view){
+  if(LEMBAR){var pl=tutupLembar();if(pl)pl.setAttribute('data-view','galeri');}
   var pg=halaman(),p=document.getElementById(di),wrap=p&&p.querySelector(':scope > .wrap');if(!pg||!wrap)return false;
   lepas();DI=di;
   if(pg.parentNode!==wrap)wrap.appendChild(pg);
@@ -1304,6 +1317,16 @@ function css(){
     '.pb-tp-minis figcaption{margin-top:4px;font-size:var(--fs-2xs);color:var(--muted);}',
     /* galeri */
     '.pb-tp-galeri{display:flex;flex-direction:column;gap:14px;}',
+    '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--border-hi);border-radius:14px;}',
+    '.pb-tp-grup-b{background:none;border:0;border-radius:10px;padding:10px 6px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;}',
+    '.pb-tp-grup-b.on{background:var(--accent-dim-bg);color:var(--accent-2);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-dim);}',
+    '.pb-tp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}',
+    '.pb-tp-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-align:center;}',
+    '.pb-tp-tile-gambar{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi);background:var(--surface2);}',
+    '.pb-tp-tile-gambar img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '.pb-tp-tile.on .pb-tp-tile-gambar{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}',
+    '.pb-tp-tile-nama{font-size:11px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '.pb-tp-tile.on .pb-tp-tile-nama{color:var(--accent-2);}',
     '.pb-tp-kartu{display:grid;grid-template-columns:min(46%,220px) minmax(0,1fr);background:var(--surface);border:1px solid var(--border-hi);border-radius:18px;overflow:hidden;}',
     /* video di galeri minimal 9:16, dan ikut memanjang kalau kolom keterangan lebih tinggi (tidak ada celah di bawahnya) */
     '.pb-tp-kartu>.pb-tp-vid{aspect-ratio:auto;align-self:stretch;}',
