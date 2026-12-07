@@ -1451,7 +1451,7 @@ function css(){
     /* lembar isian Frame & Produk Editorial */
     '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#e9edf7);}',
     '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
-    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;height:90vh;height:90dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#151b2b);border:1px solid var(--border-hi,#252d45);border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#151b2b);border:1px solid var(--border-hi,#252d45);border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
     '#pb-tp-isi-lembar .pbi-sec{overflow-y:auto;overscroll-behavior:contain;}',
     '#pb-tp-isi-lembar .pbi-grab{width:40px;height:4px;margin:10px auto 12px;border-radius:9px;background:var(--border-hi,#252d45);}',
     '#pb-tp-isi-lembar .pbi-atas{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;}',
@@ -1481,6 +1481,7 @@ function css(){
     '#pb-tp-isi-lembar .btn.pbi-go{display:block;width:100%;min-height:52px;margin:0;font-size:var(--fs-md,16px);font-weight:600;}',
     '#pb-tp-isi-lembar .pbi-kembali{flex:none;display:none;width:40px;height:40px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#e9edf7);font:inherit;font-size:28px;line-height:1;letter-spacing:0;text-transform:none;cursor:pointer;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-kembali{display:grid;place-items:center;}',
+    '#pb-tp-isi-lembar:not([data-fokus]) .pbi-badan{display:none;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-cek{display:none;}',
     '#pb-tp-isi-lembar[data-fokus] .pbi-bawah{display:none;}',
     '#pb-tp-isi-lembar[data-fokus="produk"] .pb-tp-alur,#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="2"],#pb-tp-isi-lembar[data-fokus="produk"] [data-sek="3"],#pb-tp-isi-lembar[data-fokus="produk"] [data-bid="dur"]{display:none!important;}',
