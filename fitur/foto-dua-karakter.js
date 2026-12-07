@@ -323,6 +323,20 @@ function ensureUpBtn(){
     b.classList.toggle('open',open);
     b.setAttribute('aria-expanded',open?'true':'false');
   });
+  /* ketuk di mana saja di luar pemberitahuan -> pemberitahuan menutup (cukup dipasang sekali).
+     Fase capture supaya tetap jalan walau elemen lain menahan klik; ketukannya tidak diblok, jadi tombol yang diketuk tetap bekerja. */
+  if(!window.__mcUpTutup){
+    window.__mcUpTutup=1;
+    var tutupUp=function(e){
+      var t=$('mc-upbtn');
+      if(!t||!t.classList.contains('open'))return;
+      if(e.type==='keydown'){if(e.key!=='Escape')return;}
+      else if(t.contains(e.target))return;
+      t.classList.remove('open');t.setAttribute('aria-expanded','false');
+    };
+    document.addEventListener('click',tutupUp,true);
+    document.addEventListener('keydown',tutupUp,true);
+  }
   renderUpBtn();
 }
 function renderUpBtn(){
