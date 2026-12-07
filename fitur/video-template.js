@@ -82,6 +82,7 @@ var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
    awal       = nilai bawaan saat template pertama dibuka.
    suasana    = tanya Lokasi & Cahaya.  pilihSkrip = ada pilihan "Isi sendiri / Dibantu AI".
    rumah      = tampil di layar pilihan ikon Video; bagian = judul bagiannya di layar itu.
+   multicut   = gerakan kamera Multi Cut (pergantian scene) selalu aktif.
    banyak     = boleh banyak produk sekaligus.  editorial = alur Produk Editorial (1 narasi, tanpa karakter, prompt sendiri). */
 var TEMPLATES=[
   {key:'raw',nama:'Raw Asset Cepat',mode:'kp',video:VIDEO,
@@ -93,6 +94,15 @@ var TEMPLATES=[
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
   {key:'start',nama:'Start Frame',rumah:true,bagian:'Frame',mode:'satu',video:'',
+   desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
+   bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
+   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true},
+  /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
+     (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
+  {key:'p_2',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:'',
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -181,6 +191,10 @@ function pinjamState(nama,i){
       refMode:t.mode,mode3Produk:nama||'',mode3Lokasi:t.suasana?S.lokasi:'',mode3LokasiLabel:'',
       mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
       produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
+  /* 7 Des 2026 (permintaan user): di template Frame (Start Frame dan p_2) Tulisan Estetik, Sound Effect, dan Emotikon selalu aktif
+     (lewat nilai bawaan VB; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
+  if(t.rumah&&!t.editorial){VB.aesthetic='1';VB.sfx='1';VB.vis='1';}
+  if(t.multicut)VB.camMove='satu_cuts';
   VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
   return function(){VB=sVB;VB_CHAR_OVR=sC;VB_HOOK_OVERLAY=sH;VB_CARD_TAMPIL=sT;VB_CARD_LOKASI=sL;VB_PRODUCT_FOTOCOUNT=sF;};
 }
