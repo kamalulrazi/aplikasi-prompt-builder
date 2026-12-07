@@ -72,7 +72,7 @@
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p1-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -93,9 +93,9 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',nama:'Start Frame',rumah:true,bagian:'Frame',mode:'satu',video:'',
-   desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
-   bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+  {key:'start',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,
+   desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
+   bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
