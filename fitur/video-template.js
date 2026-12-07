@@ -71,6 +71,9 @@
    Bar bawah lembar berubah jadi "Ubah isian" (kembali ke kartu isian di lembar yang sama, kartu Skrip terbuka) + "Salin semua".
    #pb-tp-page tetap di dalam lembar; yang berganti hanya data-view-nya (form / hasil), lihat ke() dan modeLembar().
 
+   PENSIL HANYA AKSEN (8 Des 2026, permintaan user): panel ikon pensil di layar Hasil tinggal satu pengaturan, Aksen, dengan dua
+   pilihan: Jakarta dan Malaysia (AKSEN_PENSIL / panelPensil). Jenis kelamin, usia, dan gaya bicara tidak bisa diubah dari pensil.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -552,12 +555,12 @@ function skalaUsiaItem(i){
     +USIA.map(function(o){return '<button type="button" data-pset="age" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false"></button>';}).join('')+'</div>'
     +'<div class="pcs-n" aria-hidden="true">'+USIA.map(function(o){return '<span>'+esc(o[2].split('\u2013')[0])+'</span>';}).join('')+'</div></div>';
 }
+/* 8 Des 2026 (permintaan user): ikon pensil di layar Hasil HANYA mengatur Aksen, dan pilihannya cuma Jakarta dan Malaysia
+   (jenis kelamin, usia, dan gaya bicara tidak bisa diubah dari sini). Nilai aksen sama dengan AKSEN di atas. */
+var AKSEN_PENSIL=[['casual Jakarta accent','Jakarta'],['light Malaysian accent','Malaysia']];
 function panelPensil(i){
   return '<div class="pb-tp-pensil-panel" data-pensil="'+i+'" hidden>'
-    +'<div class="pb-tp-lbl">Jenis kelamin</div>'+pilihanBulatItem(i)
-    +'<div class="pb-tp-lbl">Usia</div>'+skalaUsiaItem(i)
-    +'<div class="pb-tp-lbl">Gaya bicara</div>'+pilihanItem('pitch',GAYA,2,i)
-    +'<div class="pb-tp-lbl">Aksen</div>'+pilihanItem('accent',AKSEN,3,i)
+    +'<div class="pb-tp-lbl">Aksen</div>'+pilihanItem('accent',AKSEN_PENSIL,2,i)
     +'<button type="button" class="pb-tp-pensil-reset" data-aksi="pensil-reset" data-i="'+i+'">Kembalikan default</button>'
     +'</div>';
 }
@@ -574,7 +577,7 @@ function blokKepalaProduk(pi,banyak){
   var it=S.items[pi],bisaPensil=!T().editorial,h='';
   var judul=banyak?'<span class="pb-tp-prod-nama">Produk '+(pi+1)+' \u00b7 '+esc(it.produk)+'</span>':'<span></span>';
   var tombol='';
-  if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Edit karakter produk ini">'+IKON_PENSIL+(frame()?'':'<span>Karakter</span>')+'</button>';
+  if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Atur aksen produk ini">'+IKON_PENSIL+(frame()?'':'<span>Aksen</span>')+'</button>';
   if(S.dariAI)tombol+='<button type="button" class="pb-tp-revisi" data-aksi="revisi-buka" data-i="'+pi+'">Revisi</button>';
   if(tombol||judul!=='<span></span>')h='<div class="pb-tp-prodh">'+judul+'<div class="pb-tp-prodh-aksi">'+tombol+'</div></div>';
   if(bisaPensil)h+=panelPensil(pi);
