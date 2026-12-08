@@ -111,7 +111,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,
+  {key:'start',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:'Gerakan kamera polos',
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -377,10 +377,13 @@ var IKON_VIDEO='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" wi
 var IKON_PENSIL='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
 var IKON_FOTO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 var KOTAK_GALAT='<div class="pb-tp-galat" role="alert" hidden></div>';
-function kotakVideo(src){
+// lencana (opsional) = tulisan kecil di pojok kiri atas video, tampilannya sama dengan catatan "Cocok untuk semua produk" di pratinjau mode
+var IKON_PERMATA='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11M15 4l2 5-5 11"/></svg>';
+function kotakVideo(src,lencana){
   if(!src)return '<div class="pb-tp-vid pb-tp-kosong"><span class="pb-tp-kosong-isi">'+IKON_VIDEO+'<span>Video contoh menyusul</span></span></div>';
   return '<div class="pb-tp-vid" data-sound="0" role="button" tabindex="0" aria-label="Contoh video, ketuk untuk bunyi">'
     +'<video muted loop playsinline preload="none" data-src="'+esc(src)+'"></video>'
+    +(lencana?'<span class="pb-tp-lencana" role="note">'+IKON_PERMATA+'<b>'+esc(lencana)+'</b></span>':'')
     +'<span class="pb-tp-snd" aria-hidden="true">'+IKON_BISU+'<span>Ketuk untuk bunyi</span></span></div>';
 }
 // kelas vbfoto-img = ketuk untuk memperbesar (ditangani video-builder-inti.js)
@@ -456,7 +459,7 @@ function kartuMode(){
   }).join('');
 }
 function kartuSatu(t,rumah){
-  return '<article class="pb-tp-kartu">'+kotakVideo(t.video)
+  return '<article class="pb-tp-kartu">'+kotakVideo(t.video,t.lencana)
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +'<p class="pb-tp-desk">'+esc(t.desk)+'</p>'
     +(rumah&&t.video?'<p class="pb-tp-desk pb-tp-ket-pratinjau">'+KET_PRATINJAU+'</p>':'')
@@ -1575,6 +1578,10 @@ function css(){
     '.pb-tp-snd{position:absolute;left:8px;bottom:8px;display:flex;align-items:center;gap:5px;height:26px;white-space:nowrap;padding:0 9px 0 7px;font-size:var(--fs-2xs);color:#fff;background:rgba(0,0,0,.64);border-radius:999px;pointer-events:none;}',
     '.pb-tp-snd svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
     '.pb-tp-vid[data-sound="1"] .pb-tp-snd{display:none;}',
+    /* lencana kecil di pojok kiri atas video (gaya sama dengan .vbc-note di pratinjau mode) */
+    '.pb-tp-lencana{position:absolute;left:6px;top:6px;z-index:2;display:inline-flex;align-items:center;gap:4px;max-width:calc(100% - 12px);padding:3px 8px 3px 6px;border-radius:8px;border:1px solid rgba(217,184,118,.32);background:linear-gradient(135deg,rgba(217,184,118,.16),rgba(217,184,118,.05)),rgba(0,0,0,.58);box-shadow:inset 0 1px 0 rgba(255,255,255,.05);color:var(--accent,#D9B876);font-size:10px;line-height:1.25;letter-spacing:.15px;pointer-events:none;}',
+    '.pb-tp-lencana svg{flex:none;}',
+    '.pb-tp-lencana b{font-weight:600;color:var(--accent-2,#E8CD94);}',
     '#pb-tp-page img.pb-tp-sheet{object-fit:contain;background:#fff;}',
     '.pb-tp-minis{display:flex;gap:8px;}',
     '.pb-tp-minis figure{flex:1;min-width:0;max-width:62px;text-align:center;}',
