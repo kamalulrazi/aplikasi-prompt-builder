@@ -14,8 +14,8 @@
      judul bagiannya = properti `bagian`.
    - Produk Editorial: video promosi dari 1 foto produk, beberapa pergantian scene, produk harus tetap sama,
      tanpa wajah, voice-over perempuan Jakarta. Teks prompt TIDAK lewat _vbBuildFlowText, ditulis di
-     promptEditorial() di bawah. 1 produk = 1 prompt (1 kolom "Narasi"). "Dibantu AI" memakai Hook skrip 16 detik
-     sebagai narasi.
+     promptEditorial() di bawah. (Diubah 8 Des 2026, permintaan user: tetap tanpa wajah (voice-over), tetapi jenis kelamin dan usia suara narator bisa dipilih, dan 16 detik = 2 prompt per produk,
+     Hook + CTA, seperti template Frame. Foto tetap 1 foto produk.)
    - BANYAK PRODUK (Start Frame dan Produk Editorial, flag banyak:true; maks MAKS): isian produk berupa daftar
      (S.items), tiap produk punya skrip/foto/keunggulannya sendiri dan menghasilkan set prompt sendiri.
      "Dibantu AI" memanggil mesin skrip SATU produk per panggilan (foto tiap produk ikut), berurutan; produk yang
@@ -91,7 +91,7 @@ var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
    suasana    = tanya Lokasi & Cahaya.  pilihSkrip = ada pilihan "Isi sendiri / Dibantu AI".
    rumah      = tampil di layar pilihan ikon Video; bagian = judul bagiannya di layar itu.
    multicut   = gerakan kamera Multi Cut (pergantian scene) selalu aktif.
-   banyak     = boleh banyak produk sekaligus.  editorial = alur Produk Editorial (1 narasi, tanpa karakter, prompt sendiri). */
+   banyak     = boleh banyak produk sekaligus.  editorial = alur Produk Editorial (Hook + CTA, suara narator bisa diatur, tanpa wajah, teks prompt sendiri lewat promptEditorial). */
 var TEMPLATES=[
   {key:'raw',nama:'Raw Asset Cepat',mode:'kp',video:VIDEO,
    desk:'Cara tercepat, tidak perlu bikin foto AI dulu.',
@@ -118,10 +118,10 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   {key:'editorial',nama:'Produk Editorial',rumah:true,bagian:'Produk Editorial',mode:'satu',editorial:true,video:'',
-   desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar.',
+   desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO2,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto Produk</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16).',
+   unggah:'Di Google Flow, upload <b>Foto Produk</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik). Pakai Foto Produk yang sama untuk kedua nomor, mulai dari nomor 1 (hook), lalu nomor 2 (CTA).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true}
 ];
@@ -169,17 +169,22 @@ function toast(m,t){try{if(typeof showToast==='function')showToast(m,t||'info');
 
 /* ───────── teks prompt Produk Editorial (permintaan user, 6 Des 2026) ─────────
    Tidak lewat _vbBuildFlowText. Yang berubah per produk hanya {produk} dan {narasi}. */
-function promptEditorial(produk,narasi){
-  var n=String(narasi||'').replace(/\s+/g,' ').trim();
+function promptEditorial(produk,ucapan,label,gender,age){
+  var n=String(ucapan||'').replace(/\s+/g,' ').trim();
+  var cta=(label==='CTA');
+  var jk=gender==='male'?'Laki-laki':'Perempuan';
+  var um='dewasa muda, sekitar 20-30 tahun';
+  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'').replace('\u2013','-')+' tahun';break;}
   return [
-    'Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, asalkan kamu bisa membuat produk yang terlihat di foto referensi tetap sama. Kalau kamu tidak bisa, atau ketika pergantian scene produknya malah tidak sama lagi seperti di foto referensi, jangan dipaksakan. Aku akan anggap kamu gagal, jadi kerjakan dengan super hati-hati.',
+    'Aku ingin kamu bikin satu klip video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, asalkan kamu bisa membuat produk yang terlihat di foto referensi tetap sama. Kalau kamu tidak bisa, atau ketika pergantian scene produknya malah tidak sama lagi seperti di foto referensi, jangan dipaksakan. Aku akan anggap kamu gagal, jadi kerjakan dengan super hati-hati.',
     'Lokasinya tetap di lokasi pada foto referensi.',
-    'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, mengalir sesuai urutan adegan sehingga kata-katanya kurang lebih cocok dengan apa yang terlihat.',
+    'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, mengalir sesuai urutan adegan sehingga kata-katanya kurang lebih cocok dengan apa yang terlihat.'
+      +(cta?'\nIni klip penutup (lanjutan klip hook): suara narator harus sama persis dengan klip sebelumnya.':'\nIni klip pembuka (hook) dari video 16 detik.'),
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
     'Suara narator (off-screen):',
-    'Durasi video: 16 detik, rasio 9:16\n'
-    +'Gender dan usia: Perempuan, dewasa muda, sekitar 20-30 tahun\n'
+    'Durasi video: 8 detik, rasio 9:16\n'
+    +'Gender dan usia: '+jk+', '+um+'\n'
     +'Nada: suka bercanda, santai, ceria, dan jenaka; ada senyum yang terdengar di suara, volume sedang-keras\n'
     +'Aksen: Jakarta santai; tempo cepat, cerah, dan tegas; sedikit naik ringan pada partikel seperti "sih", "dong", "deh"; penekanan pada kata penguat seperti "banget"; kalimat pendek-pendek, tanpa vokal yang dipanjang-panjangkan\n'
     +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
@@ -239,11 +244,12 @@ function gantiPembuka(text,nama){
 }
 /* 7 Des 2026 (permintaan user): layar Hasil template Frame (Start Frame dan p_2) memakai tampilan kartu wizard
    (header + Salin, kolom skrip yang bisa diedit, hitungan kata, kotak prompt, ikon pensil). Template lain tidak berubah. */
-function frame(){var t=T();return !!(t&&t.rumah&&t.bagian==='Frame');}
+function frame(){var t=T();return !!(t&&t.rumah);}
 // tulis ulang teks prompt SATU kartu dari ucapan yang diedit user (kartu ke-0 Hook, 1 Cerita, 2 CTA)
 function teksKartu(k,ucapan){
   var it=S.items[k.pi];if(!it)return k.text;
   var nama=it.produk.trim(),d=k.label==='Hook'?0:(k.label==='Cerita'?1:2);
+  if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'));
   return isolasi(function(){return gantiPembuka(_vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d),nama);},nama,k.pi);
 }
 function segarKataKartu(a,k){
@@ -263,8 +269,11 @@ function ubahUcapan(n,v){
 // skrip = objek berisi hook/story/cta (atau narasi untuk Produk Editorial); nama = nama produknya; i = indeks produk (lihat pinjamState)
 function susunKartu(skrip,nama,i){
   if(T().editorial){
-    var narasi=String(skrip.narasi||'').trim();
-    return [{label:'Prompt',judul:'Video promosi',waktu:'',ucapan:narasi,text:promptEditorial(nama,narasi)}];
+    // Produk Editorial 16 detik = 2 prompt per produk: Hook (detik 0-8) dan CTA (detik 8-16), tiap klip ada karakternya
+    return [['Hook','hook'],['CTA','cta']].map(function(d){
+      var i2=infoSkrip(d[1]),ucapan=String(skrip[d[1]]||'').trim();
+      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:promptEditorial(nama,ucapan,d[0],charVal(i,'gender'),charVal(i,'age'))};
+    });
   }
   // 24 detik = Hook, Cerita, CTA (indeks 0,1,2). 16 detik = Hook dan CTA saja (Cerita tidak dipakai), sama seperti wizard.
   var daftar=S.dur===16?[['Hook',0,'hook'],['CTA',2,'cta']]:[['Hook',0,'hook'],['Cerita',1,'story'],['CTA',2,'cta']];
@@ -277,13 +286,13 @@ function susunKartu(skrip,nama,i){
 }
 
 /* ───────── aturan isian ───────── */
-function kolomSkrip(){return T().editorial?['narasi']:(S.dur===16?['hook','cta']:['hook','story','cta']);}
+function kolomSkrip(){return S.dur===16?['hook','cta']:['hook','story','cta'];}
 function skripManual(){return !T().pilihSkrip||S.cara==='manual';}
 function skripAI(){return T().pilihSkrip&&S.cara==='ai';}
 function daftarWajib(){
   var t=T(),d=[];
   S.items.forEach(function(x,i){d.push('produk.'+i);});
-  if(!t.editorial)d.push('gender','age');
+  d.push('gender','age');
   if(t.suasana)d.push('lokasi','lighting');
   if(t.pilihSkrip)d.push('cara');
   if(skripManual()){S.items.forEach(function(x,i){kolomSkrip().forEach(function(k){d.push(k+'.'+i);});});}
@@ -477,12 +486,10 @@ function bidangProduk(){
 }
 function isianSkripSendiri(){
   var r=rentang(),t=T(),h;
-  h='<p class="pb-tp-ket">'+(t.editorial
-    ?'Tulis narasi yang diucapkan dari luar layar, paling pas '+r.min+'–'+r.max+' kata.'
-    :'Tulis ucapan karakternya. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.')+'</p>';
+  h='<p class="pb-tp-ket">Tulis narasi yang diucapkan dari luar layar. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>';
   S.items.forEach(function(it,i){
     h+='<div class="pb-tp-item" data-item="'+i+'"><h4 class="pb-tp-itemh" data-judul-item hidden></h4>'
-      +(t.editorial?bidangSkrip('narasi',i):bidangSkrip('hook',i)+bidangSkrip('story',i)+bidangSkrip('cta',i))+'</div>';
+      +bidangSkrip('hook',i)+bidangSkrip('story',i)+bidangSkrip('cta',i)+'</div>';
   });
   return h;
 }
@@ -545,7 +552,7 @@ function tampilForm(){
   h+=bagian(1,'Produk',
      bidangProduk()
     +bidang('dur','Panjang video',t.rumah?pilihan('dur',DURASI.slice(0,1),1):pilihan('dur',DURASI,2)),t.rumah);
-  if(!t.editorial){
+  {
     h+=bagian(2,t.suasana?'Karakter dan suasana':'Karakter',
        (t.suasana||t.rumah?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
       +(t.rumah
@@ -605,7 +612,7 @@ function panelRevisi(i){
     +'</div></div>';
 }
 function blokKepalaProduk(pi,banyak){
-  var it=S.items[pi],bisaPensil=!T().editorial,h='';
+  var it=S.items[pi],bisaPensil=true,h='';
   var judul=banyak?'<span class="pb-tp-prod-nama">Produk '+(pi+1)+' \u00b7 '+esc(it.produk)+'</span>':'<span></span>';
   var tombol='';
   if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Atur aksen produk ini">'+IKON_PENSIL+(frame()?'':'<span>Aksen</span>')+'</button>';
@@ -832,7 +839,7 @@ function gambar(){
   else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
     judul.textContent='Prompt siap dipakai';
-    desk.textContent=S.hasil.length+' prompt'+(T().editorial?', satu per produk.':' untuk video '+S.dur+' detik.');
+    desk.textContent=S.hasil.length+' prompt untuk video '+S.dur+' detik.';
     isi.innerHTML=tampilHasil();
     [].forEach.call(isi.querySelectorAll('.pb-tp-out'),function(a){
       var k=S.hasil[+a.getAttribute('data-i')],u=a.querySelector('.pb-tp-ucap'),taw=a.querySelector('.pb-tp-wz-ta');
@@ -1088,12 +1095,6 @@ async function mintaSkrip(tombol,semua){
 function pakaiSkrip(balasan,tanda,it){
   if(!balasan)return false;
   function rapi(t){return String(t||'').replace(/\s+/g,' ').trim();}
-  if(T().editorial){
-    var nr=rapi(balasan.hook);
-    if(!nr)return false;
-    it.ai={tanda:tanda,skrip:{narasi:nr}};
-    return true;
-  }
   var d16=S.dur===16,sk={hook:rapi(balasan.hook),story:d16?'':rapi(balasan.story),cta:rapi(balasan.cta)};
   if(sk.hook&&sk.cta&&(d16||sk.story)){
     it.ai={tanda:tanda,skrip:sk};
@@ -1109,7 +1110,7 @@ function catatRiwayat(){
     if(typeof _pbAutoUpsertMany!=='function')return;
     var nama=S.items.map(function(it){return it.produk.trim();}).join(', ').slice(0,80);
     if(!S.idRiwayat||S.namaRiwayat!==nama.toLowerCase()){S.idRiwayat=_pbAutoNewId();S.namaRiwayat=nama.toLowerCase();}
-    var ed=T().editorial;
+    var ed=false;
     var items=S.items.map(function(it){
       var sk=it.ai.skrip;
       return {nama:it.produk.trim(),cards:(ed?[['HOOK','narasi']]:kolomSkrip().map(function(k){return [k.toUpperCase(),k];})).map(function(c){return {k:c[0],t:sk[c[1]]};})};
@@ -1177,11 +1178,9 @@ function pasangEvent(pg){
     else if(aksi==='hapus-foto'){var fi=S.items[+b.getAttribute('data-i')];if(fi){fi.foto=null;segarIsian();}}
     else if(aksi==='ubah')ke('form');
     else if(aksi==='edit-skrip'){
-      var ed=T().editorial;
       S.items.forEach(function(it){
         var sk=it.ai?it.ai.skrip:null;if(!sk)return;
-        if(ed)it.narasi=sk.narasi;
-        else{it.hook=sk.hook;if(S.dur!==16)it.story=sk.story;it.cta=sk.cta;}
+        it.hook=sk.hook;if(S.dur!==16)it.story=sk.story;it.cta=sk.cta;
       });
       S.cara='manual';
       ke('form');bukaKartu(3);tunjuk(kolomSkrip()[0]+'.0');
