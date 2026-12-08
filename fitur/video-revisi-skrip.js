@@ -1844,6 +1844,10 @@ function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverrid
     // kartu ini, sisipkan instruksinya di sini supaya ikut ke JSON yang
     // disalin, sama seperti kalau user ketik manual.
     if(tampilOverride)instructionText+=_vbEn(tampilOverride)+' ';
+  }else if(VB.refMode==='satu'&&_vbCharVal(idx,'camMove')==='satu_cuts'){
+    // 8 Des 2026 (permintaan user): Start Frame + Multi Cut -> pembuka prompt diganti teks ini saja (tanpa pembuka bawaan,
+    // dan tanpa baris camera_movement di bawah supaya tidak dobel). Multi Cut mati -> pembuka bawaan.
+    instructionText=VB_PROMO_PERGANTIAN_SCENE;
   }else{
     instructionText=VB_REF_MODE_TEXT[VB.refMode]||VB_REF_MODE_TEXT.satu;
     // Nama Produk (yang diisi user) otomatis masuk ke prompt di SEMUA jalur (Kami Bantu Isi, Tulis Manual, Bulk)
@@ -1930,7 +1934,7 @@ function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverrid
     // isinya otomatis mengikuti skrip. Kunci tetap "visual_hook:" (dipakai regex Salin/Riwayat). Hanya kartu Hook.
     // Permintaan user (15 Nov 2026): visual_hook HANYA muncul kalau dipilih sendiri lewat ikon pensil. Tidak ada teks otomatis.
   }
-  if(_vbHasCam()&&_cMove&&typeof idx==='number'&&(VB_CAM_MOVES[_cMove]||_vbCamIsCustom(_cMove))){
+  if(_vbHasCam()&&_cMove&&_cMove!=='satu_cuts'&&typeof idx==='number'&&(VB_CAM_MOVES[_cMove]||_vbCamIsCustom(_cMove))){
     // Isi sendiri: teks user dipakai apa adanya di kartu Hook, Story, dan CTA.
     let _camVal=_vbCamIsCustom(_cMove)?_vbCamCustomText(_cMove):VB_CAM_MOVES[_cMove][idx%3];
     // Kalau kartu Hook punya visual hook, gerakan kamera yang jalan SETELAH hook memakai versi tenang (Story),

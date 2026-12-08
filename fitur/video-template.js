@@ -257,17 +257,6 @@ async function isolasiAI(target,fn){
     window.PB_VB_DIPINJAM=false;
   }
 }
-/* 7 Des 2026 (permintaan user): pembuka prompt template Frame diganti. Yang lama ("Use the attached photo as the reference ... The product
-   being promoted is X which is visible in the reference photo.") menjadi VB_PROMO_PERGANTIAN_SCENE (video-builder-inti.js), sudah termasuk
-   kalimat lokasi. Sisa prompt (dialogue, suara, kamera, dst) tidak diubah. Kalau pembukanya tidak ketemu persis, prompt dibiarkan apa adanya. */
-function gantiPembuka(text,nama){
-  if(T().editorial||typeof VB_REF_MODE_TEXT==='undefined'||typeof VB_PROMO_PERGANTIAN_SCENE==='undefined')return text;
-  var lama=VB_REF_MODE_TEXT[T().mode];if(!lama)return text;
-  var pn=String(nama||'').replace(/["\r\n]+/g,' ').replace(/\s+/g,' ').trim();
-  var penuh=pn?lama.replace(/\s+$/,'')+' The product being promoted is '+pn+VB_PRODUK_REF_SUFFIX+'.':lama.replace(/\s+$/,'');
-  if(text.indexOf(penuh)===0)return VB_PROMO_PERGANTIAN_SCENE+text.slice(penuh.length);
-  return text;
-}
 /* 7 Des 2026 (permintaan user): layar Hasil template Frame (Start Frame dan p_2) memakai tampilan kartu wizard
    (header + Salin, kolom skrip yang bisa diedit, hitungan kata, kotak prompt, ikon pensil). Template lain tidak berubah. */
 function frame(){var t=T();return !!(t&&t.rumah);}
@@ -276,7 +265,7 @@ function teksKartu(k,ucapan){
   var it=S.items[k.pi];if(!it)return k.text;
   var nama=it.produk.trim(),d=k.label==='Hook'?0:(k.label==='Cerita'?1:2);
   if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'),charVal(k.pi,'accent'));
-  return isolasi(function(){return gantiPembuka(_vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d),nama);},nama,k.pi);
+  return isolasi(function(){return _vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d);},nama,k.pi);
 }
 function segarKataKartu(a,k){
   var w=a.querySelector('.pb-tp-wz-wc');if(!w)return;
@@ -306,7 +295,7 @@ function susunKartu(skrip,nama,i){
   return isolasi(function(){
     return daftar.map(function(d){
       var i2=infoSkrip(d[2]),ucapan=String(skrip[d[2]]||'').trim();
-      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:gantiPembuka(_vbBuildFlowText(ucapan,nama,'','',1,d[1]),nama)};
+      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:_vbBuildFlowText(ucapan,nama,'','',1,d[1])};
     });
   },nama,i);
 }

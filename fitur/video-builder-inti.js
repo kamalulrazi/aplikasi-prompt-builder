@@ -294,7 +294,7 @@ function _vbRenderProdukFotoMulti(){
 }
 
 // 7 Des 2026 (permintaan user): teks "video promosi + pergantian scene" dalam bahasa Indonesia, lokasinya tetap di foto referensi.
-// Dipakai di (1) pembuka prompt template Frame (video-template.js, gantiPembuka) dan (2) pilihan kamera Multi Cut mode Start Frame (satu_cuts).
+// Dipakai sebagai pembuka prompt Start Frame kalau kamera Multi Cut (satu_cuts) aktif, lihat _vbBuildFlowText (video-revisi-skrip.js).
 const VB_PROMO_PERGANTIAN_SCENE='Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, asalkan kamu bisa membuat produk yang terlihat di foto referensi tetap sama. Kalau kamu tidak bisa, atau ketika pergantian scene produknya malah tidak sama lagi seperti di foto referensi, jangan dipaksakan. Aku akan anggap kamu gagal, jadi kerjakan dengan super hati-hati. Lokasinya tetap di lokasi pada foto referensi.';
 const VB_REF_MODE_TEXT={
   satu:'Use the attached photo as the reference for the character, outfit, and location. Keep every detail consistent throughout the video.',
@@ -2294,7 +2294,7 @@ var VB_CAM_OPTS={
       "handheld phone-camera shot filmed by another person standing a few steps away from the character, with natural handheld sway",
       "handheld phone-camera shot filmed by another person standing a few steps away from the character, with natural handheld sway"],
     ["satu_cuts","Multi Cut",
-      VB_PROMO_PERGANTIAN_SCENE, // 7 Des 2026 (permintaan user): pilihan pergantian scene di Start Frame sekarang hanya memunculkan teks ini
+      VB_PROMO_PERGANTIAN_SCENE, // 7 Des 2026 (permintaan user): teks ini jadi PEMBUKA prompt (bukan baris camera_movement), lihat _vbBuildFlowText
       VB_PROMO_PERGANTIAN_SCENE,
       VB_PROMO_PERGANTIAN_SCENE],
     ["satu_dramatic","Dramatis Banget",
