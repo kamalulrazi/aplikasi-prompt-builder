@@ -383,7 +383,7 @@ function bidangSkrip(k,i){
 // polos = tanpa judul bernomor (template rumah)
 var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip'};
 function bagian(no,judul,isi,polos){
-  if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'</span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'+isi+'</section>';
+  if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'<small class="pbi-sub"></small></span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'+isi+'</section>';
   return '<section class="pb-tp-sek" data-sek="'+no+'"><h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>'+isi+'</section>';
 }
 /* mode wizard lama: kartunya mengikuti chip yang ada di wizard (chip disembunyikan = kartunya ikut tidak ada) */
@@ -1212,19 +1212,25 @@ function nilaiKartu(n){
 function segarCek(){
   if(!LEMBAR)return;
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){LEMBAR.cek.innerHTML='<b>'+S.hasil.length+'</b> prompt siap';return;}
-  var ada=0,total=0;
+  var ada=0,total=0,nxt=sekBelumLengkap();
   [1,2,3].forEach(function(n){
     var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
     total++;
-    var v=nilaiKartu(n),kep=sek.querySelector('.pbi-kepala'),dot=kep.querySelector('.pbi-dot'),nl=kep.querySelector('.pbi-nilai');
+    var v=nilaiKartu(n),kep=sek.querySelector('.pbi-kepala'),dot=kep.querySelector('.pbi-dot'),nl=kep.querySelector('.pbi-nilai'),sub=kep.querySelector('.pbi-sub');
     if(v.ok)ada++;
     sek.classList.toggle('open',LEMBAR.buka===n);
     dot.className='pbi-dot'+(v.ok?' ok':'');
     dot.textContent=v.ok?'\u2713':'';
-    nl.textContent=v.t;
+    sek.classList.toggle('nx',nxt===n);
+    nl.innerHTML=v.ok?'Selesai':'<i></i>Perlu diisi';
     nl.classList.toggle('need',!v.ok);
+    nl.classList.toggle('ok',!!v.ok);
+    if(sub)sub.textContent=v.ok?v.t:'';
   });
-  LEMBAR.cek.innerHTML='<b>'+ada+'</b> dari '+total+' selesai';
+  // Desain A (8 Des 2026): cincin progres + petunjuk di atas tombol
+  LEMBAR.cek.innerHTML='<span class="pbi-ring" role="img" aria-label="'+ada+' dari '+total+' selesai" style="--p:'+(total?Math.round(ada/total*360):0)+'deg"><b>'+ada+'/'+total+'</b></span>';
+  LEMBAR.go.classList.toggle('rdy',total>0&&ada===total);
+  if(LEMBAR.hint)LEMBAR.hint.textContent=ada<total?'Isi '+(total-ada)+' langkah lagi untuk lanjut':'Semua langkah sudah terisi';
 }
 // kartu yang sedang terbuka sudah lengkap -> tutup, lalu buka kartu berikutnya yang belum lengkap
 function cekFokusSelesai(){
@@ -1264,12 +1270,12 @@ function bukaLembar(){
     +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
     +'<p class="pbi-info">'+esc(S.dur+' detik \u00b7 '+labelDari(GAYA,S.pitch)+' \u00b7 '+labelDari(AKSEN,S.accent))+'</p>'
     +'<div class="pbi-badan"></div>'
-    +'<div class="pbi-bawah"><button type="button" class="btn pbi-go" data-go>Pakai Template</button>'
+    +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Template</button>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
   document.body.appendChild(el);
-  LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-hitung'),go:el.querySelector('[data-go]'),buka:null};
+  LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-hitung'),go:el.querySelector('[data-go]'),hint:el.querySelector('.pbi-hint'),buka:null};
   el.querySelector('.pbi-badan').appendChild(pg);
   el.addEventListener('click',function(e){
     if(!LEMBAR)return;
@@ -1680,6 +1686,27 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::before,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button::after{content:none!important;display:none!important;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button.on,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-sc button[aria-pressed="true"]{border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));color:var(--accent-2,#F0D9A0);font-weight:600;}',
     '#pb-tp-isi-lembar .btn.pbi-go{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);border-radius:16px;font-weight:600;}',
+    /* Desain A (8 Des 2026, pilihan user): cincin progres, status berbentuk pil, garis emas di kartu yang terbuka */
+    '#pb-tp-isi-lembar .pbi-ring{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:conic-gradient(var(--accent-2,#F0D9A0) var(--p,0deg),var(--surface3,#202024) 0);}',
+    '#pb-tp-isi-lembar .pbi-ring b{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--surface,#121215);font-size:11px;font-weight:600;color:var(--text,#F2F0EC);}',
+    '#pb-tp-isi-lembar .pb-tp-sek{--surface2:#0F0F13;border-radius:16px;background:#18181D;}',
+    '#pb-tp-isi-lembar .pb-tp-sek.open{border-color:transparent;background:linear-gradient(#18181D,#18181D) padding-box,linear-gradient(140deg,#F0D9A0,#B8965F 40%,#2C2415) border-box;}',
+    '#pb-tp-isi-lembar .pb-tp-sek>.pbi-kepala{gap:12px;padding:15px 14px;}',
+    '#pb-tp-isi-lembar .pb-tp-sek.open>:not(.pbi-kepala){padding-left:14px;padding-right:14px;}',
+    '#pb-tp-isi-lembar .pb-tp-sek.open>:last-child{padding-bottom:14px;}',
+    '#pb-tp-isi-lembar .pbi-nm{display:block;}',
+    '#pb-tp-isi-lembar .pbi-sub{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:var(--muted,#8B8892);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
+    '#pb-tp-isi-lembar .pbi-sub:empty{display:none;}',
+    '#pb-tp-isi-lembar .pbi-nilai{flex:none;display:flex;align-items:center;gap:6px;max-width:none;overflow:visible;padding:4px 10px;border-radius:99px;font-size:12px;font-weight:600;}',
+    '#pb-tp-isi-lembar .pbi-nilai.need{color:#FBBF24;background:rgba(251,191,36,.09);box-shadow:inset 0 0 0 1px rgba(251,191,36,.22);}',
+    '#pb-tp-isi-lembar .pbi-nilai.ok{color:var(--green,#34D399);background:rgba(52,211,153,.08);box-shadow:inset 0 0 0 1px rgba(52,211,153,.2);}',
+    '#pb-tp-isi-lembar .pbi-nilai i{width:6px;height:6px;border-radius:50%;background:currentColor;}',
+    '#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:pbiPl 1.8s ease-in-out infinite;}',
+    '@keyframes pbiPl{50%{box-shadow:0 0 0 5px rgba(251,191,36,.16);}}',
+    '#pb-tp-isi-lembar .pbi-hint{margin:0 0 10px;text-align:center;font-size:12.5px;color:var(--muted,#8B8892);}',
+    '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-hint{display:none;}',
+    '#pb-tp-isi-lembar .btn.pbi-go.rdy{background:linear-gradient(135deg,#F0D9A0,#B8965F);border-color:#F7E6B8;color:#1A1408;box-shadow:0 8px 28px rgba(184,150,95,.25);}',
+    '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:none;}}',
     /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
     '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr 1.5fr;gap:10px;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
