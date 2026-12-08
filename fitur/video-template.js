@@ -431,7 +431,7 @@ function tampilPilihan(){
   var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
     +'</div><div class="pb-tp-tiles">'
-    +daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="metadata" data-src="'+esc(t.video)+'"></video>':'<img src="'+esc(t.bahan[0].src)+'" alt="">')+'</span><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span></button>';}).join('')
+    +daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="metadata" data-src="'+esc(t.video)+'"></video>':'<img src="'+esc(t.bahan[0].src)+'" alt="">')+'</span><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span></button>';}).join('')
     +'</div>';
   var pilih=daftar.filter(function(t){return t.key===TPL_PILIH;})[0];
   if(pilih)h+=kartuSatu(pilih,true);
@@ -869,15 +869,29 @@ function siapVideo(){
   });
   segarTile();
 }
-/* Video di kotak kecil pilihan template: beku di gambar pertama; hanya yang dipilih (.on) yang jalan */
+/* Video di kotak kecil pilihan template: SEMUA beku di gambar pertama (8 Des 2026, permintaan user). Yang terpilih (.on) diberi tulisan
+   "Sedang dipakai"; videonya tidak diputar di kotak kecil lagi karena sudah diputar di kartu besar. */
 function segarTile(){
   var pg=$page();if(!pg)return;
   [].forEach.call(pg.querySelectorAll('.pb-tp-tile-vid'),function(v){
-    var on=!!(v.closest('.pb-tp-tile')&&v.closest('.pb-tp-tile').classList.contains('on'));
     if(!v.getAttribute('src')){var u=v.getAttribute('data-src');if(u)v.src=u+'#t=0.1';}
-    if(on){putar(v);}
-    else{try{v.pause();v.currentTime=0.1;}catch(e){}}
+    try{v.pause();v.currentTime=0.1;}catch(e){}
   });
+}
+/* 8 Des 2026 (permintaan user): ketuk kotak kecil -> kartu besar (video + keterangan + tombol) tumbuh dari kotak itu */
+function munculDariTile(key){
+  var pg=$page();if(!pg)return;
+  var tile=pg.querySelector('.pb-tp-tile[data-tpl="'+key+'"] .pb-tp-tile-gambar'),kartu=pg.querySelector('.pb-tp-galeri>.pb-tp-kartu');
+  if(!tile||!kartu||!kartu.animate)return;
+  try{if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;}catch(e){}
+  var a=tile.getBoundingClientRect(),c=kartu.getBoundingClientRect();
+  if(!c.width||!a.width)return;
+  var sk=a.width/c.width,dx=(a.left+a.width/2)-(c.left+c.width/2),dy=(a.top+a.height/2)-(c.top+c.height/2);
+  kartu.animate([
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+sk+')',opacity:0},
+    {opacity:1,offset:.3},
+    {transform:'none',opacity:1}
+  ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
 function bungkamSemuaVideo(){var pg=$page();if(!pg)return;[].forEach.call(pg.querySelectorAll('video'),function(v){try{v.pause();}catch(e){}});}
 function bunyikan(kotak){
@@ -1094,7 +1108,7 @@ function pasangEvent(pg){
     if(vid){bunyikan(vid);return;}
     var b=t.closest('button');if(!b||!pg.contains(b)||SIBUK)return;
     if(b.hasAttribute('data-grup')){GRUP_KEY=b.getAttribute('data-grup');TPL_PILIH=null;gambar();return;}
-    if(b.hasAttribute('data-tpl')){TPL_PILIH=b.getAttribute('data-tpl');gambar();return;}
+    if(b.hasAttribute('data-tpl')){var kT=b.getAttribute('data-tpl');if(TPL_PILIH===kT)return;TPL_PILIH=kT;gambar();munculDariTile(kT);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
@@ -1444,7 +1458,8 @@ function css(){
     '.pb-tp-grup-b.on{background:var(--accent-dim-bg);color:var(--accent-2);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-dim);}',
     '.pb-tp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;}',
     '.pb-tp-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;background:none;border:0;color:var(--muted);font:inherit;cursor:pointer;text-align:center;}',
-    '.pb-tp-tile-gambar{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi);background:var(--surface2);}',
+    '.pb-tp-tile-pakai{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:4px;background:rgba(0,0,0,.58);color:#fff;font-size:11px;font-weight:600;line-height:1.3;text-align:center;}',
+    '.pb-tp-tile-gambar{position:relative;display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi);background:var(--surface2);}',
     '.pb-tp-tile-gambar img,.pb-tp-tile-gambar video{display:block;width:100%;height:100%;object-fit:cover;}',
     '.pb-tp-tile.on .pb-tp-tile-gambar{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent);}',
     '.pb-tp-tile-nama{font-size:11px;line-height:1.3;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
