@@ -1856,6 +1856,8 @@ function _vbBuildFlowText(scriptText,produkOverride,tampilOverride,lokasiOverrid
       let _pn=String(produkOverride||'').replace(/["\r\n]+/g,' ').replace(/\s+/g,' ').trim();
       if(_pn)instructionText=instructionText.replace(/\s+$/,'')+' The product being promoted is '+_pn+VB_PRODUK_REF_SUFFIX+'.';
     }
+    // 8 Des 2026 (permintaan user): Start Frame dengan pembuka bawaan (Multi Cut mati) dilarang ganti scene.
+    if(VB.refMode==='satu')instructionText=instructionText.replace(/\s+$/,'')+' Jangan ada pergantian scene.';
   }
   // FIX (menyusul fitur "isi sendiri" Jenis Kelamin): dulu kalau VB.gender
   // bukan persis 'male'/'female', prefix-nya jadi string kosong — nilai
