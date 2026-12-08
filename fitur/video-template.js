@@ -90,7 +90,7 @@
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p2-video.mp4',VIDEO_P2='media/p1-video-v2.mp4',FOTO_EDIT='media/editorial-foto.jpg',VIDEO_EDIT='media/editorial-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p2-video.mp4',VIDEO_P2='media/p2-video-v3.mp4',FOTO_EDIT='media/editorial-foto.jpg',VIDEO_EDIT='media/editorial-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
