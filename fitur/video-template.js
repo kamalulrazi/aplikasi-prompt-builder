@@ -79,6 +79,11 @@
    selarasAksen -> S.accent). Setelah hasil jadi dan skripnya dari AI, ikon pensil tidak muncul lagi (aksennya sudah ikut skrip).
    Skrip "Isi sendiri" tidak berubah: aksen bawaan Jakarta, bisa diubah lewat ikon pensil di layar Hasil.
 
+   EFEK VIDEO BISA DIATUR (8 Des 2026, permintaan user; p_1, p_2, dan Produk Editorial): Tulisan Estetik, Sound Effect, dan Emotikon
+   bisa dinyalakan/dimatikan di isian (S.efek, bawaan aktif semua, berlaku untuk semua produk di template itu). Sama seperti wizard,
+   Tulisan Estetik membawa Sound Effect (kalimat sound effect mengacu ke tulisan estetik). Tidak mengubah skrip, jadi tidak memakai jatah.
+   Template yang punya video pratinjau diberi keterangan bahwa videonya dibuat dengan ketiganya aktif.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -159,6 +164,7 @@ function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].ke
 function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggulan:'',topik:'',hookType:'',hookCustom:'',foto:null,fotoKe:0,ai:null,lama:'',charOvr:{},revisiBackup:null};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
+  efek:{aesthetic:true,sfx:true,vis:true},
   cara:'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
@@ -188,6 +194,11 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   var jk=gender==='male'?'Laki-laki':'Perempuan';
   var um='dewasa muda, sekitar 20-30 tahun';
   for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'').replace('\u2013','-')+' tahun';break;}
+  // efek video: kalimatnya sama dengan template Frame/wizard (video-edit-karakter.js)
+  var efek=[];
+  if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
+  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
+  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
   return [
     'Aku ingin kamu bikin satu klip video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, asalkan kamu bisa membuat produk yang terlihat di foto referensi tetap sama. Kalau kamu tidak bisa, atau ketika pergantian scene produknya malah tidak sama lagi seperti di foto referensi, jangan dipaksakan. Aku akan anggap kamu gagal, jadi kerjakan dengan super hati-hati.',
     'Lokasinya tetap di lokasi pada foto referensi.',
@@ -205,7 +216,7 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
-  ].join('\n\n');
+  ].concat(efek).join('\n\n');
 }
 
 /* ───────── isolasi pemanggilan mesin prompt & mesin skrip ───────── */
@@ -221,9 +232,9 @@ function pinjamState(nama,i){
       refMode:t.mode,mode3Produk:nama||'',mode3Lokasi:t.suasana?S.lokasi:'',mode3LokasiLabel:'',
       mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
       produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
-  /* 7 Des 2026 (permintaan user): di template Frame (Start Frame dan p_2) Tulisan Estetik, Sound Effect, dan Emotikon selalu aktif
-     (lewat nilai bawaan VB; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
-  if(t.rumah&&!t.editorial){VB.aesthetic='1';VB.sfx='1';VB.vis='1';}
+  /* 8 Des 2026 (permintaan user): di template Frame (Start Frame dan p_2) Tulisan Estetik, Sound Effect, dan Emotikon mengikuti
+     pilihan user (S.efek, bawaan aktif semua; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
+  if(t.rumah&&!t.editorial){VB.aesthetic=S.efek.aesthetic?'1':'';VB.sfx=S.efek.sfx?'1':'';VB.vis=S.efek.vis?'1':'';}
   if(t.multicut)VB.camMove='satu_cuts';
   VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
   return function(){VB=sVB;VB_CHAR_OVR=sC;VB_HOOK_OVERLAY=sH;VB_CARD_TAMPIL=sT;VB_CARD_LOKASI=sL;VB_PRODUCT_FOTOCOUNT=sF;};
@@ -410,6 +421,24 @@ function bidangSkrip(k,i){
     +'<textarea class="inp pb-tp-ta" rows="3" data-f="'+k+'" data-i="'+i+'">'+esc(S.items[i][k])+'</textarea></label>'
     +'<div class="pb-tp-bawah">'+pesan(k)+'<span class="pb-tp-kata" data-kata></span></div></div>';
 }
+/* ── efek video (template rumah): tombol nyala/mati ── */
+var EFEK=[['aesthetic','Tulisan estetik'],['sfx','Sound effect'],['vis','Emotikon']];
+var KET_PRATINJAU='Video pratinjau ini dibuat dengan tulisan estetik, sound effect, dan emotikon aktif semua.';
+function isianEfek(){
+  return '<div class="pb-tp-efek" role="group" aria-label="Efek video"><div class="pb-tp-efek-judul">Efek video</div>'
+    +EFEK.map(function(o){return '<button type="button" class="pb-tp-sakelar" role="switch" data-efek="'+o[0]+'" aria-checked="'+!!S.efek[o[0]]+'"><span>'+o[1]+'</span><i aria-hidden="true"></i></button>';}).join('')
+    +(T().video?'<p class="pb-tp-efek-ket">'+KET_PRATINJAU+'</p>':'')+'</div>';
+}
+function segarEfek(pg){
+  [].forEach.call(pg.querySelectorAll('[data-efek]'),function(b){b.setAttribute('aria-checked',String(!!S.efek[b.getAttribute('data-efek')]));});
+}
+function ubahEfek(k){
+  S.efek[k]=!S.efek[k];
+  if(k==='aesthetic')S.efek.sfx=S.efek.aesthetic; // sama seperti wizard: kalimat sound effect mengacu ke tulisan estetik
+  else if(k==='sfx'&&S.efek.sfx)S.efek.aesthetic=true;
+  S.sudahAI=[]; // isi prompt berubah: tanda "tersalin" tidak berlaku lagi
+  segarIsian();
+}
 // polos = tanpa judul bernomor (template rumah)
 var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip'};
 function bagian(no,judul,isi,polos){
@@ -441,6 +470,7 @@ function kartuSatu(t,rumah){
   return '<article class="pb-tp-kartu">'+kotakVideo(t.video)
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +'<p class="pb-tp-desk">'+esc(t.desk)+'</p>'
+    +(rumah&&t.video?'<p class="pb-tp-desk pb-tp-ket-pratinjau">'+KET_PRATINJAU+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')+'</div>'
     +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
@@ -598,6 +628,7 @@ function tampilForm(){
     ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
      +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
     :isianSkripSendiri(),t.rumah);
+  if(t.rumah)h+=isianEfek();
   h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
     +'<button type="button" class="pb-tp-sisa" data-aksi="lompat"><b></b><small></small></button>'
@@ -805,6 +836,7 @@ function segarIsian(){
   });
   Object.keys(S.sendiri).forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=!S.sendiri[k];});
   segarBulat(pg);
+  segarEfek(pg);
   // template dengan pilihan skrip: kolom mengikuti pilihan "Isi sendiri / Dibantu AI"
   var am=pg.querySelector('[data-area="manual"]'),aa=pg.querySelector('[data-area="ai"]');
   if(am)am.hidden=!skripManual();
@@ -1228,6 +1260,7 @@ function pasangEvent(pg){
     else if(aksi==='revisi-undo')revisiUndo(+b.getAttribute('data-i'));
     else if(b.hasAttribute('data-sapa')){var sv=b.getAttribute('data-v');S.sapaan=S.sapaan===sv?'':sv;var si=$page('[data-sapaan]');if(si)si.value=S.sapaan;segarIsian();}
     else if(b.hasAttribute('data-hook')){var ih=S.items[+b.getAttribute('data-i')],hv=b.getAttribute('data-v');if(ih){ih.hookType=ih.hookType===hv?'':hv;segarIsian();}}
+    else if(b.hasAttribute('data-efek'))ubahEfek(b.getAttribute('data-efek'));
     else if(b.hasAttribute('data-set'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
     else if(aksi==='buat')buat(b);
     else if(aksi==='lompat'){var k=daftarWajib().filter(kosong)[0];if(k)tunjuk(k);else buat($page('.pb-tp-buat'));}
@@ -1748,6 +1781,15 @@ function css(){
     '#pb-tp-page .pb-tp-pensil-reset{display:block;width:100%;min-height:44px;margin-top:16px;padding:0 14px;border-radius:12px;border:1px dashed var(--border-hi);background:none;color:var(--accent-2);font:inherit;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;}',
     '.pb-tp-revisi-aksi{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;}',
     '.pb-tp-revisi-aksi .btn{min-height:44px;margin:0;}',
+    /* efek video: tombol nyala/mati */
+    '#pb-tp-isi-lembar .pb-tp-efek{margin:0 0 10px;padding:14px 18px;background:var(--surface,#121215);border:1px solid rgba(255,255,255,.07);border-radius:20px;}',
+    '#pb-tp-isi-lembar .pb-tp-efek-judul{margin:0 0 4px;font-size:16px;font-weight:550;}',
+    '#pb-tp-isi-lembar .pb-tp-sakelar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text,#F2F0EC);font:inherit;font-size:14px;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer;}',
+    '#pb-tp-isi-lembar .pb-tp-sakelar i{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:var(--surface3,#202024);border:1px solid rgba(255,255,255,.14);box-sizing:border-box;transition:background .2s;}',
+    '#pb-tp-isi-lembar .pb-tp-sakelar i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted,#8B8892);transition:transform .2s,background .2s;}',
+    '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i{background:var(--accent,#D9B876);border-color:var(--accent,#D9B876);}',
+    '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i::after{transform:translateX(18px);background:#17130B;}',
+    '#pb-tp-isi-lembar .pb-tp-efek-ket{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted,#8B8892);}',
     /* lembar isian Frame & Produk Editorial: kartu lipat */
     '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#F2F0EC);}',
     '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
