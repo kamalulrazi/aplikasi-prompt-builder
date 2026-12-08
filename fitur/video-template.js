@@ -74,6 +74,11 @@
    PENSIL HANYA AKSEN (8 Des 2026, permintaan user): panel ikon pensil di layar Hasil tinggal satu pengaturan, Aksen, dengan dua
    pilihan: Jakarta dan Malaysia (AKSEN_PENSIL / panelPensil). Jenis kelamin, usia, dan gaya bicara tidak bisa diubah dari pensil.
 
+   AKSEN DI AWAL UNTUK SKRIP AI (8 Des 2026, permintaan user; berlaku untuk p_1, p_2, dan Produk Editorial): kalau skripnya "Dibantu AI",
+   pilihan Aksen (Jakarta / Malaysia) muncul di isian, tepat di bawah Target penonton, dan dipakai AI saat menulis skrip (S.aksenAI ->
+   selarasAksen -> S.accent). Setelah hasil jadi dan skripnya dari AI, ikon pensil tidak muncul lagi (aksennya sudah ikut skrip).
+   Skrip "Isi sendiri" tidak berubah: aksen bawaan Jakarta, bisa diubah lewat ikon pensil di layar Hasil.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -154,12 +159,20 @@ function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].ke
 function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggulan:'',topik:'',hookType:'',hookCustom:'',foto:null,fotoKe:0,ai:null,lama:'',charOvr:{},revisiBackup:null};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
-  cara:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
+  cara:'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
   var t=dataTemplate(key),d=SIMPAN[key]||(SIMPAN[key]=baru(t));
-  if(t.rumah){d.pitch=t.awal.pitch;d.accent=t.awal.accent;} // gaya bicara & aksen terkunci di template rumah
+  if(t.rumah){d.pitch=t.awal.pitch;selarasAksen(d);} // gaya bicara terkunci di template rumah; aksen: lihat selarasAksen
   return d;
+}
+/* 8 Des 2026 (permintaan user): di template rumah (p_1, p_2, Produk Editorial) aksen BISA dipilih di isian HANYA kalau skripnya
+   "Dibantu AI" (pilihan disimpan di d.aksenAI), karena AI menulis skripnya dengan aksen itu. Skrip "Isi sendiri" tetap memakai aksen
+   bawaan template (t.awal.accent) dan aksennya diubah lewat ikon pensil di layar Hasil. */
+function selarasAksen(d){
+  var t=dataTemplate(d.tpl);
+  if(!t.rumah)return;
+  d.accent=(d.cara==='ai')?(d.aksenAI||t.awal.accent):t.awal.accent;
 }
 var S=isianUntuk(TEMPLATES[0].key);
 function T(){return dataTemplate(S.tpl);}
@@ -504,9 +517,11 @@ function isianTeks(f,i,label,ph,maks){
 }
 function isianBantuIsi(){
   var h=bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'));
+  // aksen dipilih DI AWAL, sebelum AI menulis skrip (setelah skrip jadi, ikon pensil tidak punya pilihan aksen lagi)
+  if(T().rumah)h+=bidang('accent','Aksen',pilihan('accent',AKSEN_PENSIL,2));
   var sapa=[];try{sapa=VB_SAPAAN_BY_LOGAT[S.accent]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}
   h+='<details class="pb-tp-lanjut pb-tp-adv"'+(S.lanjutan?' open':'')+'><summary><span>Lanjutan<small data-ringkas-l></small></span><em></em></summary><div class="pb-tp-adv-isi">'
-    +'<label class="pb-tp-lbl" for="pb-tp-sapaan">Sapaan</label><div class="pb-tp-grid pb-tp-g3">'
+    +'<label class="pb-tp-lbl" for="pb-tp-sapaan">Sapaan</label><div class="pb-tp-grid pb-tp-g3" data-sapa-grid>'
     +sapa.map(function(x){return tombolLanjut('data-sapa',x[0],x[0]);}).join('')+'</div>'
     +'<input class="inp pb-tp-in" id="pb-tp-sapaan" data-sapaan maxlength="30" placeholder="Atau tulis sapaan sendiri" value="'+esc(S.sapaan)+'">';
   S.items.forEach(function(it,i){
@@ -518,6 +533,16 @@ function isianBantuIsi(){
       +'<input class="inp pb-tp-in" data-f="hookCustom" data-i="'+i+'" maxlength="150" aria-label="Hook sendiri" placeholder="Contoh: hook yang bikin penasaran soal isi paketnya" value="'+esc(it.hookCustom)+'" hidden></div>';
   });
   return h+'</div></details>';
+}
+/* aksen berubah -> daftar sapaan ikut aksen baru (sama seperti wizard); sapaan terpilih dari daftar aksen lama dikosongkan */
+function gantiSapaanAksen(lama){
+  var daftar=function(a){var l=[];try{l=VB_SAPAAN_BY_LOGAT[a]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}return l;};
+  var baruDaftar=daftar(S.accent),dariLama=daftar(lama).some(function(x){return x[0]===S.sapaan;});
+  if(S.sapaan&&dariLama&&!baruDaftar.some(function(x){return x[0]===S.sapaan;})){
+    S.sapaan='';var si=$page('[data-sapaan]');if(si)si.value='';
+  }
+  var g=$page('[data-sapa-grid]');
+  if(g)g.innerHTML=baruDaftar.map(function(x){return tombolLanjut('data-sapa',x[0],x[0]);}).join('');
 }
 function segarLanjutan(pg){
   var d=pg.querySelector('.pb-tp-adv');if(!d)return;
@@ -614,7 +639,7 @@ function panelRevisi(i){
     +'</div></div>';
 }
 function blokKepalaProduk(pi,banyak){
-  var it=S.items[pi],bisaPensil=true,h='';
+  var it=S.items[pi],bisaPensil=!S.dariAI,h=''; // 8 Des 2026: skrip dari AI = aksen sudah dipilih di isian, pensil tidak punya aksen lagi
   var judul=banyak?'<span class="pb-tp-prod-nama">Produk '+(pi+1)+' \u00b7 '+esc(it.produk)+'</span>':'<span></span>';
   var tombol='';
   if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Atur aksen produk ini">'+IKON_PENSIL+(frame()?'':'<span>Aksen</span>')+'</button>';
@@ -983,6 +1008,7 @@ function tampilGalat(teks){
 // dariAI = true: skrip dibaca dari hasil AI tiap produk; false: dari isian manual tiap produk
 function tampilkanHasil(dariAI){
   var hasil=[];
+  if(dariAI&&T().rumah)S.items.forEach(function(it,pi){charReset(pi);}); // skrip AI: aksen ditentukan di isian; sisa pilihan pensil dari skrip "Isi sendiri" sebelumnya dibuang
   S.items.forEach(function(it,pi){
     var nama=it.produk.trim(),sk=dariAI?it.ai.skrip:it;
     susunKartu(sk,nama,pi).forEach(function(k){k.produk=nama;k.pi=pi;hasil.push(k);});
@@ -1124,10 +1150,16 @@ function catatRiwayat(){
 }
 
 function pilih(g,v){
+  var aksenLama=S.accent;
   if(g==='dur')S.dur=+v;
   else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
   else if(g==='gender'||g==='age'||g==='pitch'||g==='accent'||g==='cara')S[g]=v;
   else return;
+  if(T().rumah&&(g==='accent'||g==='cara')){
+    if(g==='accent')S.aksenAI=v;
+    selarasAksen(S); // template rumah: aksen dihitung ulang dari pilihan terbaru (AI = pilihan user, Isi sendiri = bawaan)
+    if(S.accent!==aksenLama)gantiSapaanAksen(aksenLama);
+  }
   tampilGalat('');
   segarIsian();
   if(v===SENDIRI){var i=$page('input[data-f="'+g+'"]');if(i)try{i.focus();}catch(e){}}
