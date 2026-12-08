@@ -251,6 +251,9 @@ function segarKataKartu(a,k){
 function ubahUcapan(n,v){
   var k=S.hasil[n];if(!k)return;
   k.ucapan=v;k.edit=true;k.text=teksKartu(k,v);S.sudah[n]=false;
+  // editan disimpan ke sumber skripnya (skrip AI atau isian manual) supaya tidak hilang saat hasil digambar ulang
+  var it=S.items[k.pi],sk=it&&(S.dariAI?it.ai&&it.ai.skrip:it);
+  if(sk)sk[k.label==='Hook'?'hook':(k.label==='Cerita'?'story':'cta')]=v;
   var a=$page('.pb-tp-out[data-i="'+n+'"]');
   if(a){var pre=a.querySelector('.pb-tp-pre');if(pre)pre.textContent=k.text;segarKataKartu(a,k);}
   segarHasil();
@@ -903,7 +906,7 @@ function bunyikan(kotak){
 
 /* ───────── aksi ───────── */
 function salin(teks,ok){
-  function gagal(){toast('Gagal salin. Buka "Lihat isi prompt", tahan teksnya, lalu pilih Salin','error');}
+  function gagal(){toast('Gagal salin. '+(frame()?'Tahan teks di kotak prompt':'Buka "Lihat isi prompt", tahan teksnya')+', lalu pilih Salin','error');}
   function cadangan(){
     var ta=document.createElement('textarea');ta.value=teks;ta.style.cssText='position:fixed;top:-9999px;left:-9999px;opacity:0;';
     document.body.appendChild(ta);ta.focus();ta.select();
@@ -912,8 +915,14 @@ function salin(teks,ok){
   }
   if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(ok).catch(cadangan);else cadangan();
 }
+// skrip yang dikosongkan di layar hasil tidak boleh ikut tersalin
+function skripKosong(daftar){
+  if(!daftar.some(function(k){return !String(k.ucapan||'').trim();}))return false;
+  toast('Skripnya masih kosong, isi dulu ya','error');return true;
+}
 // salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
 function salinSemua(b){
+  if(skripKosong(S.hasil))return;
   var banyak=S.items.length>1;
   salin(S.hasil.map(function(k,i){return (banyak?'Produk '+(k.pi+1)+' · '+k.produk+'\n':'')+(i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n'),function(){
     S.hasil.forEach(function(k,i){S.sudah[i]=true;});segarHasil();
@@ -1148,7 +1157,7 @@ function pasangEvent(pg){
     }
     else if(aksi==='skrip-baru')buatSkripAI(b,true);
     else if(aksi==='salin-semua')salinSemua(b);
-    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
+    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');if(!skripKosong([S.hasil[n]]))salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
   });
   pg.addEventListener('keydown',function(e){
     /* Enter di kolom isian cuma menutup keyboard. Tanpa ini pintasan global (umum-alat-bantu.js) ikut mengklik "Buat prompt" dan jatah generate terpakai */
@@ -1309,17 +1318,21 @@ function bukaLembar(){
       buat(LEMBAR.go);return;
     }
     var kep=e.target.closest('.pbi-kepala');
+    // buka kartu lain atau ubah jumlah produk: batalkan "tutup otomatis" yang masih tertunda dari kolom teks
+    if(kep||e.target.closest('[data-aksi="jumlah-tambah"],[data-aksi="jumlah-kurang"],[data-aksi="hapus-produk"]'))clearTimeout(LEMBAR.tunda);
     if(kep){var n=+kep.parentNode.getAttribute('data-sek');LEMBAR.buka=LEMBAR.buka===n?null:n;segarCek();return;}
     var tb=e.target.closest('button');
-    if(tb&&tb.closest('.pb-tp-sek'))setTimeout(cekFokusSelesai,0); // pilihan (jenis kelamin, usia, cara) selesai saat diketuk
+    if(tb&&tb.hasAttribute('data-set')&&tb.closest('.pb-tp-sek'))setTimeout(cekFokusSelesai,0); // pilihan (jenis kelamin, usia, cara) selesai saat diketuk
     segarCek();
   });
   el.addEventListener('input',segarCek);
   // kolom teks dianggap selesai saat fokus keluar, bukan tiap huruf
   var badanEl=el.querySelector('.pbi-badan');
   el.addEventListener('focusout',function(e){
+    if(!LEMBAR||LEMBAR.pg.getAttribute('data-view')!=='form'||!e.target.matches('input,textarea'))return;
     if(e.relatedTarget&&badanEl.contains(e.relatedTarget))return;
-    setTimeout(cekFokusSelesai,150);
+    clearTimeout(LEMBAR.tunda);
+    LEMBAR.tunda=setTimeout(cekFokusSelesai,150);
   });
   document.addEventListener('keydown',kunciLembar,true);
   pg.setAttribute('data-view','form');
