@@ -169,7 +169,7 @@ function toast(m,t){try{if(typeof showToast==='function')showToast(m,t||'info');
 
 /* ───────── teks prompt Produk Editorial (permintaan user, 6 Des 2026) ─────────
    Tidak lewat _vbBuildFlowText. Yang berubah per produk hanya {produk} dan {narasi}. */
-function promptEditorial(produk,ucapan,label,gender,age){
+function promptEditorial(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -186,7 +186,9 @@ function promptEditorial(produk,ucapan,label,gender,age){
     'Durasi video: 8 detik, rasio 9:16\n'
     +'Gender dan usia: '+jk+', '+um+'\n'
     +'Nada: suka bercanda, santai, ceria, dan jenaka; ada senyum yang terdengar di suara, volume sedang-keras\n'
-    +'Aksen: Jakarta santai; tempo cepat, cerah, dan tegas; sedikit naik ringan pada partikel seperti "sih", "dong", "deh"; penekanan pada kata penguat seperti "banget"; kalimat pendek-pendek, tanpa vokal yang dipanjang-panjangkan\n'
+    +(accent==='light Malaysian accent'
+      ?'Aksen: Melayu Malaysia ringan yang tetap mudah dimengerti orang Indonesia; santai dan langsung, kalimat mengalir tidak terputus-putus; sesekali partikel seperti "lah", "je", "weh", "dah"; tempo sedang-cepat dan cerah\n'
+      :'Aksen: Jakarta santai; tempo cepat, cerah, dan tegas; sedikit naik ringan pada partikel seperti "sih", "dong", "deh"; penekanan pada kata penguat seperti "banget"; kalimat pendek-pendek, tanpa vokal yang dipanjang-panjangkan\n')
     +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
@@ -249,7 +251,7 @@ function frame(){var t=T();return !!(t&&t.rumah);}
 function teksKartu(k,ucapan){
   var it=S.items[k.pi];if(!it)return k.text;
   var nama=it.produk.trim(),d=k.label==='Hook'?0:(k.label==='Cerita'?1:2);
-  if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'));
+  if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'),charVal(k.pi,'accent'));
   return isolasi(function(){return gantiPembuka(_vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d),nama);},nama,k.pi);
 }
 function segarKataKartu(a,k){
@@ -272,7 +274,7 @@ function susunKartu(skrip,nama,i){
     // Produk Editorial 16 detik = 2 prompt per produk: Hook (detik 0-8) dan CTA (detik 8-16), tiap klip ada karakternya
     return [['Hook','hook'],['CTA','cta']].map(function(d){
       var i2=infoSkrip(d[1]),ucapan=String(skrip[d[1]]||'').trim();
-      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:promptEditorial(nama,ucapan,d[0],charVal(i,'gender'),charVal(i,'age'))};
+      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:promptEditorial(nama,ucapan,d[0],charVal(i,'gender'),charVal(i,'age'),charVal(i,'accent'))};
     });
   }
   // 24 detik = Hook, Cerita, CTA (indeks 0,1,2). 16 detik = Hook dan CTA saja (Cerita tidak dipakai), sama seperti wizard.
