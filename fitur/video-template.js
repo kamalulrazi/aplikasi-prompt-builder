@@ -90,7 +90,7 @@
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p1-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -120,9 +120,9 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:'',
+  {key:'p_2',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
-   bahan:[{src:FOTO_AI,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
