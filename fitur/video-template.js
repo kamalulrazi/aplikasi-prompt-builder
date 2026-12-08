@@ -18,8 +18,8 @@
      Hook + CTA, seperti template Frame. Foto tetap 1 foto produk.)
    - BANYAK PRODUK (Start Frame dan Produk Editorial, flag banyak:true; maks MAKS): isian produk berupa daftar
      (S.items), tiap produk punya skrip/foto/keunggulannya sendiri dan menghasilkan set prompt sendiri.
-     "Dibantu AI" memanggil mesin skrip SATU produk per panggilan (foto tiap produk ikut), berurutan; produk yang
-     sudah jadi tidak diulang kalau panggilan berikutnya gagal (tanda per produk). Raw Asset tetap 1 produk.
+     "Dibantu AI" mengirim SEMUA produk dalam SATU panggilan mesin skrip (foto tiap produk ikut), sama seperti wizard;
+     produk yang sudah jadi tidak diulang kalau ada yang gagal (tanda per produk). Raw Asset tetap 1 produk.
    Belum (tahap 2): kolom skrip bergaya wizard dengan tombol Revisi dan ikon pensil.
 
    Alur: Galeri kartu video -> (ketuk "Pakai template ini") -> Satu halaman isian -> Hasil prompt.
@@ -122,7 +122,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',nama:'Produk Editorial',rumah:true,bagian:'Produk Editorial',mode:'satu',editorial:true,video:'',
+  {key:'editorial',nama:'p_1',rumah:true,bagian:'Produk Editorial',mode:'satu',editorial:true,video:'',
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO2,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -1056,7 +1056,7 @@ async function buatSkripAI(tombol,semua){
   }
 }
 async function mintaSkrip(tombol,semua){
-  var target=S.target.trim(),hookBaru=[],layar=null,gagalMsg='',antri=[];
+  var target=S.target.trim(),layar=null,gagalMsg='',antri=[];
   if(semua)S.items.forEach(function(it){
     it.lama=it.ai&&it.ai.skrip?(it.ai.skrip.hook||it.ai.skrip.narasi||''):'';
     it.ai=null;it.revisiBackup=null;
@@ -1068,36 +1068,62 @@ async function mintaSkrip(tombol,semua){
     layar=startGenLogoBtn(tombol,'Menulis skrip...');
     await isolasiAI(target,async function(){
       if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — '+antri.length+' produk',antri.length);
-      for(var n=0;n<antri.length;n++){
-        var it=S.items[antri[n]],tanda=tandaItem(it),label=antri.length>1?'Menulis skrip '+(n+1)+' dari '+antri.length+'...':'Menulis skrip...';
-        updateGenLogoLabel(layar,label);
-        var produk={nama:it.produk.trim(),keunggulan:it.keunggulan.trim(),topik:it.topik.trim(),hookType:it.hookType,hookCustom:it.hookCustom.trim(),pitch:'',accent:'',
-          fotoBase64:it.foto?it.foto.base64:'',fotoMime:it.foto?it.foto.mime:''};
-        // hook yang sudah dipakai (skrip lama produk ini + produk lain di sesi ini) dikirim supaya skrip tidak mirip
-        var hookLama=(it.lama?[it.lama]:[]).concat(hookBaru);
-        var arr=null,ok=false;
+      /* 8 Des 2026 (permintaan user): SEMUA produk dikirim dalam SATU panggilan AI, sama seperti wizard (bukan satu-satu lagi). */
+      var daftar=antri.map(function(i){
+        var it=S.items[i];
+        return {it:it,idx:i,tanda:tandaItem(it),p:{nama:it.produk.trim(),keunggulan:it.keunggulan.trim(),topik:it.topik.trim(),hookType:it.hookType,hookCustom:it.hookCustom.trim(),pitch:'',accent:'',
+          fotoBase64:it.foto?it.foto.base64:'',fotoMime:it.foto?it.foto.mime:''}};
+      });
+      // hook yang tidak boleh diulang: skrip lama ("Buat skrip baru") + produk yang sudah jadi
+      function hookTerpakai(){
+        return S.items.map(function(it){return it.lama||(it.ai&&it.ai.skrip?(it.ai.skrip.hook||it.ai.skrip.narasi||''):'');}).filter(Boolean).slice(-MAKS);
+      }
+      function tunggu(tungguMs,percobaan,status){
+        var alasan=typeof _vbWaitReasonLabel==='function'?_vbWaitReasonLabel(status):'Menunggu server';
+        updateGenLogoLabel(layar,status==='thinking'?'🤔 '+alasan+'...':'⏳ '+alasan+' (~'+Math.ceil(tungguMs/1000)+'dtk)...');
+      }
+      // hasil dicocokkan ke produknya lewat nomor (_vbAssignIdx), supaya skrip tidak tertukar kalau AI melewatkan produk
+      function pasang(arr,kirim){
+        var jadi=0;
+        _vbAssignIdx(arr,kirim);
+        arr.forEach(function(o){
+          var x=o&&kirim.filter(function(k){return k.idx===o._idx;})[0];
+          if(x&&pakaiSkrip(o,x.tanda,x.it)){x.it.lama='';jadi++;}
+        });
+        return jadi;
+      }
+      async function minta(kirim){
+        var arr;
         try{
-          arr=await _vbCallBulkBatch([produk],target,undefined,function(tungguMs,percobaan,status){
-            var alasan=typeof _vbWaitReasonLabel==='function'?_vbWaitReasonLabel(status):'Menunggu server';
-            updateGenLogoLabel(layar,status==='thinking'?'🤔 '+alasan+'...':'⏳ '+alasan+' (~'+Math.ceil(tungguMs/1000)+'dtk)...');
-          },undefined,hookLama,false,1,true);
-          dlIncrement(Math.max(1,arr.length)); // jatah dipotong setelah skripnya benar-benar jadi
-          ok=pakaiSkrip(arr[0],tanda,it);
+          arr=await _vbCallBulkBatch(kirim.map(function(x){return x.p;}),target,undefined,tunggu,undefined,hookTerpakai(),false,antri.length,true);
         }catch(e){
-          console.error('[template] gagal membuat skrip:',e);
           // hasil yang sudah terlanjur jadi sebelum error tetap dipakai (dan dihitung jatahnya), sama seperti wizard
           if(e&&Array.isArray(e.partialResults)&&e.partialResults.length){
-            try{dlIncrement(e.partialResults.length);ok=pakaiSkrip(e.partialResults[0],tanda,it);}catch(x){console.warn('[template] hasil sebagian tidak terpakai:',x);}
+            try{var n=pasang(e.partialResults,kirim);if(n)dlIncrement(n);}catch(x){console.warn('[template] hasil sebagian tidak terpakai:',x);}
           }
-          if(!ok)gagalMsg=(e&&(e.toastMsg||e.message))||'coba lagi';
+          throw e;
         }
-        if(!ok){
-          if(!gagalMsg)gagalMsg='Skrip belum berhasil dibuat, coba lagi.';
-          gagalMsg='Skrip untuk '+(it.produk.trim()||'produk '+(antri[n]+1))+' gagal: '+gagalMsg;
-          break;
+        var jadi=pasang(arr,kirim);
+        if(jadi)dlIncrement(jadi); // jatah dipotong hanya untuk skrip yang benar-benar jadi dan terpakai
+      }
+      function sisa(){return daftar.filter(function(x){return !itemAIAda(x.it);});}
+      updateGenLogoLabel(layar,antri.length>1?'Menulis '+antri.length+' skrip sekaligus...':'Menulis skrip...');
+      try{
+        await minta(daftar);
+        // produk yang dilewatkan AI diulang otomatis 1x (hanya yang belum jadi), sama seperti wizard
+        var kurang=sisa();
+        if(kurang.length&&kurang.length<daftar.length&&dlCheckBeforeCall(kurang.length).ok){
+          updateGenLogoLabel(layar,'Mengulang '+kurang.length+' produk yang terlewat...');
+          await minta(kurang);
         }
-        it.lama='';
-        var h=it.ai.skrip.hook||it.ai.skrip.narasi;if(h)hookBaru.push(h);
+      }catch(e){
+        console.error('[template] gagal membuat skrip:',e);
+        if(sisa().length)gagalMsg=(e&&(e.toastMsg||e.message))||'coba lagi';
+      }
+      var belum=sisa();
+      if(belum.length){
+        var siapa=belum.map(function(x){return x.it.produk.trim()||'produk '+(x.idx+1);}).join(', ');
+        gagalMsg='Skrip untuk '+siapa+' gagal: '+(gagalMsg||'belum berhasil dibuat, coba lagi.');
       }
     });
   }catch(e){
