@@ -351,7 +351,7 @@ function skripManual(){return !T().pilihSkrip||S.cara==='manual';}
 function skripAI(){return T().pilihSkrip&&S.cara==='ai';}
 function daftarWajib(){
   var t=T(),d=[];
-  if(t.selfie)return ['hook.0']; // p_4: hanya Teks hook (durasi cuma satu pilihan, sudah terpilih)
+  if(t.selfie)return []; // p_4: tidak ada isian wajib (durasi cuma satu pilihan, sudah terpilih; Teks hook opsional)
   S.items.forEach(function(x,i){d.push('produk.'+i);});
   d.push('gender','age');
   if(t.suasana)d.push('lokasi','lighting');
@@ -388,7 +388,7 @@ function infoKata(t){
 }
 function infoSkrip(k){
   var d16=S.dur===16;
-  if(T().selfie&&k==='hook')return {judul:'Teks hook',waktu:'detik 0–3',ph:'Tulisan yang muncul di layar. Contoh: outfit bukber check'};
+  if(T().selfie&&k==='hook')return {judul:'Teks hook',waktu:'detik 0–3',ph:'Opsional. Tulisan yang muncul di layar. Contoh: outfit bukber check'};
   if(k==='narasi')return {judul:'Narasi (suara dari luar layar)',waktu:'',ph:'Yang diucapkan narator. Contoh: Coba deh bayangin pakai ini seharian, pasti nyaman banget, yuk cek harganya di keranjang bawah'};
   if(k==='hook')return d16
     ?{judul:'Hook dan cerita',waktu:'detik 0–8',ph:'Pembuka plus manfaat produk. Contoh: Atas kulkas sering berdebu ya, untung ada cover ini jadi dapur kelihatan rapi'}
@@ -915,7 +915,7 @@ function segarIsian(){
     var el=pg.querySelector('[data-no="'+no+'"]');if(!el)return;
     el.classList.toggle('pb-tp-beres',!BAGIAN[no].some(function(k){return sisa.some(function(s){return dasar(s)===k;});}));
   });
-  pg.querySelector('.pb-tp-prog i').style.width=Math.round(terisi/wajib.length*100)+'%';
+  pg.querySelector('.pb-tp-prog i').style.width=(wajib.length?Math.round(terisi/wajib.length*100):100)+'%';
   var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
   s.querySelector('small').textContent=sisa.length?'Berikutnya: '+namaWajib(sisa[0]):(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Siap dibuat'));
@@ -1063,6 +1063,7 @@ function salin(teks,ok){
 }
 // skrip yang dikosongkan di layar hasil tidak boleh ikut tersalin
 function skripKosong(daftar){
+  if(T().selfie)return false; // p_4: Teks hook opsional, kosong boleh disalin
   if(!daftar.some(function(k){return !String(k.ucapan||'').trim();}))return false;
   toast('Skripnya masih kosong, isi dulu ya','error');return true;
 }
@@ -1398,7 +1399,7 @@ function skripBeres(){
 // kartu n (1 produk, 2 karakter, 3 skrip) ada di form ini?
 function sekAda(n){return !!(LEMBAR&&LEMBAR.pg.querySelector('[data-sek="'+n+'"]'));}
 function sekSelesai(n){
-  if(T().selfie)return !kosong('hook.0');
+  if(T().selfie)return true; // p_4: Teks hook opsional
   if(n===1)return S.items.every(function(it){return it.produk.trim();});
   if(n===2)return !kosong('gender')&&!kosong('age');
   return skripAI()?!kosong('target'):skripBeres();
@@ -1409,7 +1410,7 @@ function sekBelumLengkap(){
   return null;
 }
 function nilaiKartu(n){
-  if(T().selfie){var sh=sekSelesai(1);return {ok:sh,t:sh?S.items[0].hook.trim().slice(0,40):'Perlu diisi'};}
+  if(T().selfie){var sh=sekSelesai(1);return {ok:sh,t:S.items[0].hook.trim()?S.items[0].hook.trim().slice(0,40):'Teks hook boleh dikosongkan'};}
   if(n===1){var p=sekSelesai(1);return {ok:p,t:p?S.items.map(function(it){return it.produk.trim();}).join(', '):'Perlu diisi'};}
   if(n===2){var k=sekSelesai(2);return {ok:k,t:k?labelDari(GENDER,S.gender)+', '+labelDari(USIA,S.age).toLowerCase():'Perlu diisi'};}
   var s3=sekSelesai(3);return {ok:s3,t:s3?(skripAI()?'Dibantu AI':'Sudah diisi'):'Perlu diisi'};
@@ -1441,6 +1442,7 @@ function segarCek(){
 // kartu yang sedang terbuka sudah lengkap -> tutup, lalu buka kartu berikutnya yang belum lengkap
 function cekFokusSelesai(){
   if(!LEMBAR||!LEMBAR.buka)return;
+  if(T().selfie)return; // p_4: kartu tidak menutup sendiri
   if(LEMBAR.pg.getAttribute('data-view')!=='form')return; // sedang menampilkan hasil
   if(!sekSelesai(LEMBAR.buka))return;
   if(LEMBAR.buka===3&&skripAI())return; // tombol "Lanjutan" ada di bawah target penonton, jangan tertutup duluan
@@ -1458,7 +1460,7 @@ function modeLembar(){
   if(!LEMBAR)return;
   var hasil=LEMBAR.pg.getAttribute('data-view')==='hasil';
   LEMBAR.el.setAttribute('data-mode',hasil?'hasil':'form');
-  if(!hasil)LEMBAR.buka=sekBelumLengkap();
+  if(!hasil)LEMBAR.buka=T().selfie?1:sekBelumLengkap(); // p_4: kartu isian langsung terbuka
   segarCek();
   var badan=LEMBAR.el.querySelector('.pbi-badan');if(badan)badan.scrollTop=0;
 }
