@@ -143,9 +143,15 @@ TEMPLATES.push({
 
 /* TEMPLATE p_1 · kelompok Karakter+Outfit+Produk+Lokasi (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit, foto 3 = produk, foto 4 = lokasi
    (tempat + SELURUH cahaya + mood dari foto 4, sudut kamera foto 4 diabaikan). Karena itu tidak ada pilihan Lokasi / Pencahayaan / Mood di lembar — hanya
-   Nama produk, Cara tampil produk, Pose, Sudut kamera. Foto kecil (foto:[...]) BELUM dipasang — menunggu foto dari user. */
+   Nama produk, Cara tampil produk, Pose, Sudut kamera. Foto kecil 1-3 memakai file yang sama dengan template Karakter+Outfit+Produk (media/template-karakter-outfit-produk-p1-fotoN*), foto 4 (lokasi) file sendiri. */
 TEMPLATES.push({
   key:'outfit-produk-lokasi-p1',ref:'karakter-outfit-produk-lokasi',nama:'p_1',gambar:'media/template-karakter-outfit-produk-lokasi-p1.jpg',
+  foto:[
+    {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-produk-p1-foto1-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto1.jpg'},
+    {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-produk-p1-foto2-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto2.jpg'},
+    {foto:3,nama:'Produk',kecil:'media/template-karakter-outfit-produk-p1-foto3-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto3.jpg'},
+    {foto:4,nama:'Lokasi',kecil:'media/template-karakter-outfit-produk-lokasi-p1-foto4-kecil.jpg',besar:'media/template-karakter-outfit-produk-lokasi-p1-foto4.jpg'}
+  ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
     P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
