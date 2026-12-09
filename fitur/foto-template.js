@@ -3,6 +3,8 @@
    Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (4 foto per baris)
    → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
+   LEMBAR "Apa yang mau diubah?" (9 Des 2026): semua bagian TERTUTUP saat dibuka (akordeon); tiap baris menampilkan
+   nama bagian + isi saat ini. Ketuk baris = buka bagian itu saja (boleh buka beberapa), ketuk lagi = tutup.
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
    ============================================================ */
@@ -44,26 +46,42 @@ var TEMPLATES=[{
   }
 }];
 
-var V=null,T=null,PG=null,LS=null;
+var V=null,T=null,PG=null,LS=null,OPEN={};
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 function tutupLembar(){if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
 function tutupHalaman(){tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
 function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(LS)tutupLembar();else tutupHalaman();}
 
+/* teks ringkas isi saat ini untuk baris yang tertutup: nama chip kalau cocok, kalau tidak teks tulisan sendiri */
+function ringkas(f){
+  var o=f.opsi&&f.opsi.filter(function(x){return x[1]===V[f.k];})[0];
+  return o?o[0]:V[f.k];
+}
 function formHtml(){
-  var h='<p class="pb-ft-sub">Pilih bagian yang mau diganti. Sisanya tetap seperti template.</p>';
+  var h='<p class="pb-ft-sub">Ketuk bagian yang mau diganti. Sisanya tetap seperti template.</p>';
   T.isian.forEach(function(f){
     var ada=f.opsi&&f.opsi.some(function(o){return o[1]===V[f.k];});
-    h+='<div class="pb-ft-f"><div class="pb-ft-fl">'+esc(f.label)+'</div>';
+    var buka=!!OPEN[f.k];
+    h+='<div class="pb-ft-f'+(buka?' buka':'')+(V[f.k]!==f.awal?' beda':'')+'" data-k="'+f.k+'">'
+      +'<button type="button" class="pb-ft-fh" data-tog="'+f.k+'" aria-expanded="'+buka+'"><span class="pb-ft-fl">'+esc(f.label)+'</span><span class="pb-ft-rg" data-rg="'+f.k+'">'+esc(ringkas(f))+'</span><span class="pb-ft-cv" aria-hidden="true">›</span></button>'
+      +'<div class="pb-ft-fb">';
     if(f.opsi)h+='<div class="pb-ft-ch">'+f.opsi.map(function(o,i){return '<button type="button" class="pb-ft-c'+(V[f.k]===o[1]?' on':'')+'" data-f="'+f.k+'" data-i="'+i+'">'+esc(o[0])+'</button>';}).join('')+'</div>';
     h+='<input type="text" class="inp pb-ft-in" data-f="'+f.k+'" placeholder="'+(f.opsi?'Atau tulis sendiri':'Nama produk')+'" value="'+(ada&&f.opsi?'':esc(V[f.k]))+'">';
-    h+='</div>';
+    h+='</div></div>';
   });
   return h;
 }
 function segar(k){
   var f=cari(k);
   [].forEach.call(LS.querySelectorAll('.pb-ft-c[data-f="'+k+'"]'),function(b){b.classList.toggle('on',f.opsi[+b.getAttribute('data-i')][1]===V[k]);});
+  var r=LS.querySelector('.pb-ft-rg[data-rg="'+k+'"]');if(r)r.textContent=ringkas(f);
+  var w=LS.querySelector('.pb-ft-f[data-k="'+k+'"]');if(w)w.classList.toggle('beda',V[k]!==f.awal);
+}
+function tog(k){
+  var w=LS.querySelector('.pb-ft-f[data-k="'+k+'"]');if(!w)return;
+  OPEN[k]=!OPEN[k];
+  w.classList.toggle('buka',OPEN[k]);
+  w.querySelector('.pb-ft-fh').setAttribute('aria-expanded',OPEN[k]?'true':'false');
 }
 function tampilForm(){
   LS.querySelector('h2').textContent='Apa yang mau diubah?';
@@ -85,6 +103,8 @@ function salin(){
 function klik(e){
   var t=e.target;
   if(t.closest('[data-x]')){tutupLembar();return;}
+  var g=t.closest('[data-tog]');
+  if(g){tog(g.getAttribute('data-tog'));return;}
   var c=t.closest('.pb-ft-c');
   if(c){var k=c.getAttribute('data-f');V[k]=cari(k).opsi[+c.getAttribute('data-i')][1];var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value='';segar(k);return;}
   if(t.closest('[data-buat]'))tampilHasil();
@@ -95,10 +115,10 @@ function ketik(e){
   var i=e.target.closest('.pb-ft-in');if(!i)return;
   var k=i.getAttribute('data-f'),s=i.value.trim();
   V[k]=s||cari(k).awal;
-  if(cari(k).opsi)segar(k);
+  segar(k);
 }
 function bukaLembar(t){
-  tutupLembar();T=t;V={};t.isian.forEach(function(f){V[f.k]=f.awal;});
+  tutupLembar();T=t;V={};OPEN={};t.isian.forEach(function(f){V[f.k]=f.awal;});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Apa yang mau diubah?"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);
@@ -140,8 +160,15 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-lembar .pb-ft-atas{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
     '#pb-ft-lembar .pb-ft-x{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted,#8b96b3);font-size:16px;}',
     '#pb-ft-lembar .pb-ft-sub{margin:10px 0 6px;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
-    '#pb-ft-lembar .pb-ft-f{padding:14px 0;border-top:1px solid var(--border,#252d45);}',
-    '#pb-ft-lembar .pb-ft-fl{margin-bottom:8px;font-size:var(--fs-sm,13px);font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-f{border-top:1px solid var(--border,#252d45);}',
+    '#pb-ft-lembar .pb-ft-fh{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0;border:0;background:none;box-shadow:none;color:var(--text,#e9edf7);text-align:left;}',
+    '#pb-ft-lembar .pb-ft-fl{flex:none;margin:0;font-size:var(--fs-sm,13px);font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-rg{flex:1;min-width:0;text-align:right;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-ft-lembar .pb-ft-f.beda .pb-ft-rg{color:var(--accent-2,#aab4ff);font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-cv{flex:none;width:18px;text-align:center;font-size:20px;line-height:1;color:var(--muted,#8b96b3);transition:transform .2s ease;}',
+    '#pb-ft-lembar .pb-ft-f.buka .pb-ft-cv{transform:rotate(90deg);}',
+    '#pb-ft-lembar .pb-ft-fb{display:none;padding:0 0 16px;}',
+    '#pb-ft-lembar .pb-ft-f.buka .pb-ft-fb{display:block;}',
     '#pb-ft-lembar .pb-ft-ch{display:flex;flex-wrap:wrap;gap:8px;}',
     '#pb-ft-lembar .pb-ft-c{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);box-shadow:none;color:var(--muted,#8b96b3);font-size:var(--fs-sm,13px);}',
     '#pb-ft-lembar .pb-ft-c.on{border-color:var(--accent,#7c8cff);background:var(--accent-dim-bg,rgba(124,140,255,.12));color:var(--accent-2,#aab4ff);font-weight:600;}',
@@ -151,7 +178,7 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-lembar .btn.pb-ft-go{flex:1;min-height:52px;padding:12px 16px;font-size:var(--fs-md,16px);font-weight:600;}',
     '@keyframes pbFtUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbFtFade{from{opacity:0;}}',
-    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim{animation:none;}}'
+    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv{animation:none;transition:none;}}'
   ].join('\n');
   document.head.appendChild(st);
 })();
