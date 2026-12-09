@@ -9,6 +9,7 @@
    "Karakter + Produk" (2 foto referensi). Tiap template punya field ref:'<key REF>' dan hanya tampil di kelompoknya.
    TAMBAH KELOMPOK BARU: tambah satu objek di REF (key, nama, jumlah, info), lalu beri ref itu di template-nya.
    FOTO REFERENSI KECIL (9 Des 2026): tiap template boleh punya foto:[{foto,nama,kecil,besar}, ...] — tampil sebagai foto kecil + tanda plus di atas gambar template; ketuk = diperbesar (ketuk lagi / Esc = tutup).
+   NOMOR FOTO KECIL (9 Des 2026): tiap foto kecil diberi nomor urut kecil (1, 2, ...) di atasnya (kelas pb-ft-no), sesuai urutan foto referensi.
    EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
@@ -23,12 +24,12 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function P(k,label,opsi,awal){var a=opsi.filter(function(o){return o[0]===awal;})[0];return {k:k,label:label,opsi:opsi,awal:a?a[1]:opsi[0][1]};}
 
 var REF=[
-  {key:'karakter-produk',nama:'Karakter + Produk',jumlah:2,info:'Siapkan 2 foto referensi: foto 1 karakter, foto 2 produk.'},
-  {key:'karakter-outfit',nama:'Karakter+Outfit',jumlah:2,info:'Siapkan 2 foto referensi: foto 1 karakter, foto 2 outfit.'}
+  {key:'karakter-produk',nama:'Karakter + Produk',jumlah:2,info:'Bikin karakter foto 1 menampilkan produk di foto 2.'},
+  {key:'karakter-outfit',nama:'Karakter+Outfit',jumlah:2,info:'Bikin karakter foto 1 memakai outfit dari foto 2.'}
 ];
 
 var TEMPLATES=[{
-  key:'tas-travel',ref:'karakter-produk',nama:'p_1',gambar:'media/template-tas-travel.jpg',
+  key:'tas-travel',ref:'karakter-produk',nama:'p_1',gambar:'media/template-tas-travel-v2.jpg',
   foto:[
     {foto:1,nama:'Karakter',kecil:'media/template-tas-travel-foto1-kecil.jpg',besar:'media/template-tas-travel-foto1.jpg'},
     {foto:2,nama:'Produk',kecil:'media/template-tas-travel-foto2-kecil.jpg',besar:'media/template-tas-travel-foto2.jpg'}
@@ -215,7 +216,7 @@ function isiGaleri(){
   PG.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   PG.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
-    var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button>';}).join('');
+    var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button></span>';}).join('');
     return '<div class="pb-ft-cell">'+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
@@ -256,8 +257,10 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-page .pb-ft-kosong{grid-column:1/-1;margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}',
     '#pb-ft-page .pb-ft-cell{display:flex;flex-direction:column;gap:8px;min-width:0;}',
-    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:3px;}',
-    '#pb-ft-page .pb-ft-th{flex:1 1 0;min-width:0;max-width:38px;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
+    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:14px;}',
+    '#pb-ft-page .pb-ft-tw{position:relative;flex:1 1 0;min-width:0;max-width:38px;}',
+    '#pb-ft-page .pb-ft-no{position:absolute;left:0;right:0;top:-14px;text-align:center;font-size:10px;font-weight:600;line-height:12px;color:var(--muted,#8b96b3);pointer-events:none;}',
+    '#pb-ft-page .pb-ft-th{display:block;width:100%;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
     '#pb-ft-page .pb-ft-plus{flex:none;font-size:13px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
