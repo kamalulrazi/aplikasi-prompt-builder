@@ -133,9 +133,9 @@
     // DAFTAR METODE BAYAR (bank & e-wallet). Tiap baris: nama, noRek (nomor rekening / nomor e-wallet), atasNama.
     // Tambah / hapus baris sesuai kebutuhan (mis. OVO, GoPay, BCA, Jago, Mandiri...).
     // PENGAMAN: baris yang noRek-nya masih diawali "ISI" TIDAK ditampilkan ke user. Ganti "ISI_..." dengan data asli.
-    methods: [
-      { nama:'blu by BCA Digital', noRek:'001392644121', atasNama:'Kamalul Razi' }
-    ],
+    // Des 2026: transfer manual DICABUT (pembayaran paket kini lewat Google Play Billing, lihat
+    // akun-paket-kuota-bayar.js). Daftar ini sengaja dikosongkan.
+    methods: [],
     qrisImageUrl: '' // (opsional) URL gambar QRIS kalau punya
   };
   window.PB_TIER_CONFIG = PB_TIER_CONFIG;

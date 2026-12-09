@@ -281,40 +281,113 @@ function pbSelectUpgradeManual(tier){
   document.getElementById('upg-pay-amount').textContent='Rp'+pbUpgPrice(tier,_pbUpgradeSelectedPer).toLocaleString('id-ID');
   pbRenderPayMethods();
 }
-// ── PEMBAYARAN iPaymu (31 Okt 2026) ─────────────────────────────────────
-// "Lanjut bayar" → minta link bayar ke Worker (/ipaymu/create) → buka halaman iPaymu
-// (Virtual Account, QRIS, e-wallet). Harga dihitung ulang di server. Setelah bayar,
-// iPaymu memanggil Worker (/ipaymu/callback) yang mengaktifkan paket otomatis, lalu
-// user kembali ke app dengan ?pay=return&ref=... dan app mengecek statusnya.
-// Kalau Worker belum dikonfigurasi (HTTP 501), app jatuh ke panel transfer manual.
+// ── PEMBAYARAN GOOGLE PLAY (Des 2026) ───────────────────────────────────
+// Pengganti iPaymu dan transfer manual. Langganan hanya dibeli di APLIKASI ANDROID lewat
+// Google Play Billing (plugin @capgo/native-purchases, dipanggil sebagai
+// Capacitor.Plugins.NativePurchases dari halaman ini).
+// Alurnya:
+//   1. "Lanjut bayar" -> pbSelectUpgradeTier() -> jendela bayar Google Play.
+//   2. Selesai bayar, app kirim bukti pembelian (purchaseToken) ke Worker: POST /play/verify.
+//   3. Worker bertanya ke Google, kalau benar ia menulis pb_tier + pb_tier_expiry ke Firestore
+//      dan mengonfirmasi (acknowledge) pembelian. App tinggal memuat ulang paket.
+//   4. Saat app dibuka (maks. tiap 6 jam), pbPlayRestore() memeriksa ulang langganan yang
+//      aktif supaya perpanjangan otomatis dan pembelian yang belum sempat aktif ikut terbaca.
+// Harga SEBENARNYA ditentukan di Play Console (bukan angka di PB_TIER_CONFIG); angka di
+// aplikasi hanya tampilan. ID produk = 'standar' / 'premium', ID paket dasar = PB_PLAY_PLAN_BY_MONTHS.
 var _pbPayBusy=false;
 function _pbPayBase(){ return (typeof ANTHROPIC_ENDPOINT!=='undefined'&&ANTHROPIC_ENDPOINT)?ANTHROPIC_ENDPOINT:'https://promptbuilder.vid1hihu.workers.dev'; }
+var PB_PLAY_PLAN_BY_MONTHS={1:'bulanan',3:'3-bulan',12:'tahunan'};
+function _pbIsAndroidApp(){
+  try{ return !!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()&&Capacitor.getPlatform&&Capacitor.getPlatform()==='android'); }catch(e){ return false; }
+}
+function _pbPlayPlugin(){
+  try{ return (window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.NativePurchases)||null; }catch(e){ return null; }
+}
+async function _pbPlayVerify(productId,purchaseToken){
+  var tok=''; try{ tok=await _pbGetFirebaseIdToken(); }catch(e){}
+  if(!tok) return {status:'noauth'};
+  try{
+    var r=await fetch(_pbPayBase()+'/play/verify',{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Token':tok},body:JSON.stringify({productId:productId,purchaseToken:purchaseToken})});
+    var j=null; try{ j=await r.json(); }catch(e){}
+    if(r.ok&&j&&j.status) return j;
+    return {status:'error',message:(j&&j.error&&j.error.message)||''};
+  }catch(e){
+    return {status:'error',message:''};
+  }
+}
 async function pbSelectUpgradeTier(tier){
   var cfg=window.PB_TIER_CONFIG[tier];
   if(!cfg||_pbPayBusy) return;
+  if(!_pbIsAndroidApp()){
+    showToast('Langganan dibeli lewat aplikasi Android Prompt Builder di Google Play.','error');
+    return;
+  }
+  var NP=_pbPlayPlugin();
+  if(!NP){
+    showToast('Perbarui aplikasi Prompt Builder dari Google Play dulu supaya bisa berlangganan.','error');
+    return;
+  }
+  var per=pbUpgPer(_pbUpgPer), plan=PB_PLAY_PLAN_BY_MONTHS[per.months];
+  if(!plan){ showToast('Periode ini belum tersedia.','error'); return; }
+  var uid=''; try{ uid=firebase.auth().currentUser.uid; }catch(e){}
+  if(!uid){ showToast('Login dulu ya, lalu coba lagi.','error'); return; }
   _pbPayBusy=true;
   var btn=document.querySelector('#upgrade-plans-panel .upg-cta'), old=btn?btn.innerHTML:'';
-  if(btn){ btn.disabled=true; btn.textContent='Membuka halaman pembayaran…'; }
-  var redirected=false;
+  if(btn){ btn.disabled=true; btn.textContent='Membuka Google Play…'; }
   try{
-    var tok=''; try{ tok=await _pbGetFirebaseIdToken(); }catch(e){}
-    if(!tok){ showToast('Login dulu ya, lalu coba lagi.','error'); return; }
-    var per=pbUpgPer(_pbUpgPer);
-    var r=await fetch(_pbPayBase()+'/ipaymu/create',{method:'POST',headers:{'Content-Type':'application/json','X-Firebase-Token':tok},body:JSON.stringify({tier:tier,months:per.months})});
-    var j=null; try{ j=await r.json(); }catch(e){}
-    if(r.ok&&j&&j.url){
-      try{ sessionStorage.setItem('pb_pay_ref',j.ref); }catch(e){}
-      redirected=true; location.href=j.url; return;
+    var tr;
+    try{
+      tr=await NP.purchaseProduct({productIdentifier:tier,planIdentifier:plan,productType:'subs',appAccountToken:uid,autoAcknowledgePurchases:false});
+    }catch(e){
+      var m=String((e&&e.message)||e||'').toLowerCase();
+      showToast(m.indexOf('cancel')>=0?'Pembelian dibatalkan.':'Pembelian gagal dibuka. Coba lagi sebentar lagi.','error');
+      return;
     }
-    if(r.status===501){ pbSelectUpgradeManual(tier); return; }
-    showToast((j&&j.error&&j.error.message)||'Gagal membuka pembayaran. Coba lagi.','error');
+    var token=tr&&tr.purchaseToken;
+    if(!token){ showToast('Pembelian tidak terbaca. Tutup lalu buka lagi aplikasinya; kalau sudah terbayar, paket akan aktif otomatis.','error'); return; }
+    if(btn) btn.textContent='Mengaktifkan paketmu…';
+    var v=await _pbPlayVerify(tier,token);
+    if(v.status==='active'){
+      try{ if(window.pbReloadTier) await window.pbReloadTier(); }catch(e){}
+      pbCloseUpgradeModal();
+      showToast('Pembayaran berhasil! Paketmu sudah aktif.','success');
+      return;
+    }
+    if(v.status==='inactive'){
+      showToast('Pembayaran masih menunggu konfirmasi Google Play. Paket aktif otomatis begitu pembayaran selesai.','success');
+      return;
+    }
+    showToast('Pembelianmu tercatat di Google Play, tapi paket belum aktif. Tutup lalu buka lagi aplikasinya; paket akan aktif otomatis.','error');
   }catch(e){
-    showToast('Gagal terhubung ke server pembayaran. Cek koneksi lalu coba lagi.','error');
+    showToast('Terjadi kesalahan saat membeli. Coba lagi.','error');
   }finally{
     _pbPayBusy=false;
-    if(btn&&!redirected){ btn.disabled=false; btn.innerHTML=old; }
+    if(btn){ btn.disabled=false; btn.innerHTML=old; }
   }
 }
+// Periksa ulang langganan Google Play yang sedang aktif di akun Google Play perangkat ini.
+// Dipakai untuk perpanjangan otomatis dan pembelian yang belum sempat diaktifkan.
+async function pbPlayRestore(force){
+  if(!_pbIsAndroidApp()) return;
+  var NP=_pbPlayPlugin(); if(!NP) return;
+  try{ if(!JSON.parse(localStorage.getItem('pb_auth_user')||'null')) return; }catch(e){ return; }
+  var last=0; try{ last=Number(localStorage.getItem('pb_play_chk')||0); }catch(e){}
+  if(!force&&Date.now()-last<6*3600*1000) return;
+  try{
+    var res=await NP.getPurchases({productType:'subs'});
+    var list=(res&&res.purchases)||[], changed=false, noauth=false;
+    for(var i=0;i<list.length;i++){
+      var p=list[i], pid=p&&p.productIdentifier;
+      if((pid!=='standar'&&pid!=='premium')||!p.purchaseToken) continue;
+      var v=await _pbPlayVerify(pid,p.purchaseToken);
+      if(v.status==='noauth') noauth=true;
+      if(v.status==='active') changed=true;
+    }
+    if(!noauth){ try{ localStorage.setItem('pb_play_chk',String(Date.now())); }catch(e){} }
+    if(changed&&window.pbReloadTier){ try{ await window.pbReloadTier(); }catch(e){} }
+  }catch(e){}
+}
+window.addEventListener('load',function(){ setTimeout(pbPlayRestore,4000); });
 // Dipanggil saat app dibuka lagi setelah user bayar / batal di halaman iPaymu.
 async function pbCheckPayReturn(){
   var q; try{ q=new URLSearchParams(location.search); }catch(e){ return; }
