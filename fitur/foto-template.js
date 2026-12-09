@@ -30,8 +30,8 @@ var REF=[
 var TEMPLATES=[{
   key:'tas-travel',ref:'karakter-produk',nama:'p_1',gambar:'media/template-tas-travel.jpg',
   foto:[
-    {foto:2,nama:'Produk',kecil:'media/template-tas-travel-foto2-kecil.jpg',besar:'media/template-tas-travel-foto2.jpg'},
-    {foto:1,nama:'Karakter',kecil:'media/template-tas-travel-foto1-kecil.jpg',besar:'media/template-tas-travel-foto1.jpg'}
+    {foto:1,nama:'Karakter',kecil:'media/template-tas-travel-foto1-kecil.jpg',besar:'media/template-tas-travel-foto1.jpg'},
+    {foto:2,nama:'Produk',kecil:'media/template-tas-travel-foto2-kecil.jpg',besar:'media/template-tas-travel-foto2.jpg'}
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
@@ -68,8 +68,8 @@ var TEMPLATES=[{
 TEMPLATES.push({
   key:'outfit-p1',ref:'karakter-outfit',nama:'p_1',gambar:'media/template-karakter-outfit-p1.jpg',
   foto:[
-    {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-p1-foto2-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto2.jpg'},
-    {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-p1-foto1-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto1.jpg'}
+    {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-p1-foto1-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto1.jpg'},
+    {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-p1-foto2-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto2.jpg'}
   ],
   isian:[
     P('lokasi','Lokasi',OPSI.lokasi,'Teras Rumah Mewah'),
