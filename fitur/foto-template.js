@@ -4,16 +4,19 @@
    → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
    LEMBAR "Apa yang mau diubah?" (9 Des 2026): semua bagian TERTUTUP saat dibuka (akordeon); tiap baris menampilkan
-   nama bagian + isi saat ini. Ketuk baris = buka bagian itu saja (boleh buka beberapa), ketuk lagi = tutup.
+   nama bagian + isi saat ini. Ketuk baris = buka bagian itu saja (bagian lain otomatis tertutup), pilih salah satu opsi = bagian itu menutup sendiri, ketuk lagi = tutup.
    KELOMPOK FOTO REFERENSI (9 Des 2026): bagian paling atas galeri ada pilihan kelompok (REF). Sekarang baru
    "Karakter + Produk" (2 foto referensi). Tiap template punya field ref:'<key REF>' dan hanya tampil di kelompoknya.
    TAMBAH KELOMPOK BARU: tambah satu objek di REF (key, nama, jumlah, info), lalu beri ref itu di template-nya.
+   EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
    ============================================================ */
 (function(){
 'use strict';
 var OPSI={"tampil": [["Dipegang — ke kamera", "memperlihatkan produk ke kamera"], ["Dipakai langsung", "dipakai langsung oleh karakter"]], "lokasi": [["Kamar Mewah", "kamar mewah"], ["Kamar Aesthetic", "kamar tidur aesthetic"], ["Kamar Spanyol", "kamar tidur bergaya Spanyol"], ["Ruang Tamu Mewah", "ruang tamu mewah"], ["Teras Rumah Mewah", "teras rumah mewah"], ["Di Dalam Mobil Mewah", "di dalam mobil mewah"]], "pose": [["Berdiri menjelaskan", "Berdiri sambil menjelaskan produk ke kamera"], ["Duduk menjelaskan", "Duduk sambil menjelaskan produk ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]], "cahaya": [["Siang Cerah", "cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter"], ["Window Light Samping", "soft natural window light from the side — gentle indoor daylight, airy and bright, no filter"]], "sudut": [["Low Angle — Dramatis", "low angle shot — camera positioned below eye level looking upward, subject appears powerful, tall, and dominant, dramatic perspective"], ["High Angle — Soft Editorial", "high angle shot — camera positioned above eye level looking downward, subject appears smaller and more approachable, soft editorial feel"], ["Eye Level", "eye level shot — camera positioned exactly at subject eye level, natural and neutral perspective, direct connection with viewer"]], "mood": [["Natural Candid", "natural candid lifestyle — unposed and authentic, real-life moment, organic and relaxed, no studio feel"], ["Dark Moody", "dark moody cinematic — deep shadows, rich dark tones, dramatic and mysterious, cinematic quality, low-key lighting"], ["Luxury Premium", "luxury premium editorial — polished and refined, sophisticated elegance, premium quality feel, clean and elevated"]]};
+/* emoji tiap bagian (kunci = k di isian). Bagian baru: tambah satu baris di sini. */
+var IKON={produk:'🛍️',tampil:'🤲',lokasi:'📍',pose:'🧍',cahaya:'💡',sudut:'📷',mood:'🎭'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function P(k,label,opsi,awal){var a=opsi.filter(function(o){return o[0]===awal;})[0];return {k:k,label:label,opsi:opsi,awal:a?a[1]:opsi[0][1]};}
 
@@ -70,7 +73,7 @@ function formHtml(){
     var ada=f.opsi&&f.opsi.some(function(o){return o[1]===V[f.k];});
     var buka=!!OPEN[f.k];
     h+='<div class="pb-ft-f'+(buka?' buka':'')+(V[f.k]!==f.awal?' beda':'')+'" data-k="'+f.k+'">'
-      +'<button type="button" class="pb-ft-fh" data-tog="'+f.k+'" aria-expanded="'+buka+'"><span class="pb-ft-fl">'+esc(f.label)+'</span><span class="pb-ft-rg" data-rg="'+f.k+'">'+esc(ringkas(f))+'</span><span class="pb-ft-cv" aria-hidden="true">›</span></button>'
+      +'<button type="button" class="pb-ft-fh" data-tog="'+f.k+'" aria-expanded="'+buka+'">'+(IKON[f.k]?'<span class="pb-ft-ic" aria-hidden="true">'+IKON[f.k]+'</span>':'')+'<span class="pb-ft-fl">'+esc(f.label)+'</span><span class="pb-ft-rg" data-rg="'+f.k+'">'+esc(ringkas(f))+'</span><span class="pb-ft-cv" aria-hidden="true">›</span></button>'
       +'<div class="pb-ft-fb">';
     if(f.opsi)h+='<div class="pb-ft-ch">'+f.opsi.map(function(o,i){return '<button type="button" class="pb-ft-c'+(V[f.k]===o[1]?' on':'')+'" data-f="'+f.k+'" data-i="'+i+'">'+esc(o[0])+'</button>';}).join('')+'</div>';
     h+='<input type="text" class="inp pb-ft-in" data-f="'+f.k+'" placeholder="'+(f.opsi?'Atau tulis sendiri':'Nama produk')+'" value="'+(ada&&f.opsi?'':esc(V[f.k]))+'">';
@@ -84,11 +87,16 @@ function segar(k){
   var r=LS.querySelector('.pb-ft-rg[data-rg="'+k+'"]');if(r)r.textContent=ringkas(f);
   var w=LS.querySelector('.pb-ft-f[data-k="'+k+'"]');if(w)w.classList.toggle('beda',V[k]!==f.awal);
 }
-function tog(k){
+function setBuka(k,b){
   var w=LS.querySelector('.pb-ft-f[data-k="'+k+'"]');if(!w)return;
-  OPEN[k]=!OPEN[k];
-  w.classList.toggle('buka',OPEN[k]);
-  w.querySelector('.pb-ft-fh').setAttribute('aria-expanded',OPEN[k]?'true':'false');
+  OPEN[k]=b;
+  w.classList.toggle('buka',b);
+  w.querySelector('.pb-ft-fh').setAttribute('aria-expanded',b?'true':'false');
+}
+function tog(k){
+  var b=!OPEN[k];
+  if(b)Object.keys(OPEN).forEach(function(x){if(x!==k&&OPEN[x])setBuka(x,false);});
+  setBuka(k,b);
 }
 function tampilForm(){
   LS.querySelector('h2').textContent='Apa yang mau diubah?';
@@ -113,7 +121,7 @@ function klik(e){
   var g=t.closest('[data-tog]');
   if(g){tog(g.getAttribute('data-tog'));return;}
   var c=t.closest('.pb-ft-c');
-  if(c){var k=c.getAttribute('data-f');V[k]=cari(k).opsi[+c.getAttribute('data-i')][1];var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value='';segar(k);return;}
+  if(c){var k=c.getAttribute('data-f');V[k]=cari(k).opsi[+c.getAttribute('data-i')][1];var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value='';segar(k);setBuka(k,false);return;}
   if(t.closest('[data-buat]'))tampilHasil();
   else if(t.closest('[data-ubah]'))tampilForm();
   else if(t.closest('[data-salin]'))salin();
@@ -186,6 +194,7 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-lembar .pb-ft-sub{margin:10px 0 6px;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
     '#pb-ft-lembar .pb-ft-f{border-top:1px solid var(--border,#252d45);}',
     '#pb-ft-lembar .pb-ft-fh{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:0;border:0;background:none;box-shadow:none;color:var(--text,#e9edf7);text-align:left;}',
+    '#pb-ft-lembar .pb-ft-ic{flex:none;width:24px;margin-right:-4px;text-align:center;font-size:18px;line-height:1;}',
     '#pb-ft-lembar .pb-ft-fl{flex:none;margin:0;font-size:var(--fs-sm,13px);font-weight:600;}',
     '#pb-ft-lembar .pb-ft-rg{flex:1;min-width:0;text-align:right;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '#pb-ft-lembar .pb-ft-f.beda .pb-ft-rg{color:var(--accent-2,#aab4ff);font-weight:600;}',
