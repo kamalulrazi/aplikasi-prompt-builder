@@ -11,12 +11,15 @@
    NOMOR FOTO KECIL (9 Des 2026): tiap foto kecil diberi nomor urut kecil (1, 2, ...) di atasnya (kelas pb-ft-no), sesuai urutan foto referensi.
    EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
+   BAGIAN TERKUNCI (9 Des 2026): bagian yang tak boleh diubah user (Pose di p_2) TIDAK dimasukkan ke isian dan nilainya ditanam tetap di susun().
    Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
    ============================================================ */
 (function(){
 'use strict';
 var POSE_OUTFIT=[["Berdiri menjelaskan outfit", "Berdiri sambil menjelaskan outfit ke kamera"], ["Duduk menjelaskan outfit", "Duduk sambil menjelaskan outfit ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]];
 var OPSI={"tampil": [["Dipegang — ke kamera", "memperlihatkan produk ke kamera"], ["Dipakai langsung", "dipakai langsung oleh karakter"]], "lokasi": [["Kamar Mewah", "kamar mewah"], ["Kamar Aesthetic", "kamar tidur aesthetic"], ["Kamar Spanyol", "kamar tidur bergaya Spanyol"], ["Ruang Tamu Mewah", "ruang tamu mewah"], ["Teras Rumah Mewah", "teras rumah mewah"], ["Di Dalam Mobil Mewah", "di dalam mobil mewah"]], "pose": [["Berdiri menjelaskan", "Berdiri sambil menjelaskan produk ke kamera"], ["Duduk menjelaskan", "Duduk sambil menjelaskan produk ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]], "cahaya": [["Siang Cerah", "cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter"], ["Window Light Samping", "soft natural window light from the side — gentle indoor daylight, airy and bright, no filter"]], "sudut": [["Low Angle — Dramatis", "low angle shot — camera positioned below eye level looking upward, subject appears powerful, tall, and dominant, dramatic perspective"], ["High Angle — Soft Editorial", "high angle shot — camera positioned above eye level looking downward, subject appears smaller and more approachable, soft editorial feel"], ["Eye Level", "eye level shot — camera positioned exactly at subject eye level, natural and neutral perspective, direct connection with viewer"]], "mood": [["Natural Candid", "natural candid lifestyle — unposed and authentic, real-life moment, organic and relaxed, no studio feel"], ["Dark Moody", "dark moody cinematic — deep shadows, rich dark tones, dramatic and mysterious, cinematic quality, low-key lighting"], ["Luxury Premium", "luxury premium editorial — polished and refined, sophisticated elegance, premium quality feel, clean and elevated"]]};
+/* pose TETAP untuk template p_2 (Karakter+Outfit): mirror selfie, wajah tertutup hp. Tidak bisa diubah user. */
+var POSE_P2="miror selfie dengan wajahnya tertutup dengan hp, artinya wajahnya gak akan keliatan dan tertutup dengan hp";
 /* emoji tiap bagian (kunci = k di isian). Bagian baru: tambah satu baris di sini. */
 var IKON={produk:'🛍️',tampil:'🤲',lokasi:'📍',pose:'🧍',cahaya:'💡',sudut:'📷',mood:'🎭'};
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
@@ -91,6 +94,42 @@ TEMPLATES.push({
         {photo_number:2,type:'Outfit Lengkap',extract_only:'ambil seluruh outfit yang dipakai',ignore_completely:'abaikan WAJAH orang di foto ini (wajah, rambut, warna kulit, bentuk tubuh) — wajah karakter HANYA dari foto Karakter Sheet. Ambil HANYA outfitnya',face_rule:'This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet).'}
       ],
       scene:{location:v.lokasi,pose:v.pose,camera_angle:v.sudut,lighting:v.cahaya,mood_and_tone:v.mood},
+      output_quality:{
+        camera:'Shot on a modern smartphone camera with a natural handheld feel. Sharp enough on the main subject with a deep depth of field, so the background stays mostly in focus (no strong bokeh). Fine, subtle phone-camera grain in darker areas, with mild automatic smoothing typical of phone processing. Colors are natural and clean, not heavily filtered or over-saturated. Realistic dynamic range, highlights not blown out. Framing is casual and slightly imperfect, like an authentic social media photo. Not DSLR, not studio, not over-polished.',
+        lighting:'Light looks natural and realistic for the selected lighting, as in an ordinary phone photo: the subject\'s face stays clearly and evenly lit without harsh contrast or blown-out highlights, and shadows fall gently rather than as deep dark patches. Avoid studio-controlled lighting and artificial glow. Overall light should feel calm, organic, and real.'
+      }
+    };
+  }
+});
+
+
+/* TEMPLATE p_2 · kelompok Karakter+Outfit (9 Des 2026): sama seperti p_1, tapi POSE TERKUNCI = mirror selfie wajah tertutup hp.
+   Pose tidak ada di isian (user tidak bisa mengubahnya), nilainya tetap POSE_P2. Foto kecil 1-2 memakai file p_1.
+   Gambar template: media/template-karakter-outfit-p2.jpg */
+TEMPLATES.push({
+  key:'outfit-p2',ref:'karakter-outfit',nama:'p_2',gambar:'media/template-karakter-outfit-p2.jpg',
+  foto:[
+    {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-p1-foto1-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto1.jpg'},
+    {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-p1-foto2-kecil.jpg',besar:'media/template-karakter-outfit-p1-foto2.jpg'}
+  ],
+  isian:[
+    P('lokasi','Lokasi',OPSI.lokasi,'Teras Rumah Mewah'),
+    P('cahaya','Pencahayaan',OPSI.cahaya,'Siang Cerah'),
+    P('sudut','Sudut kamera',OPSI.sudut,'Eye Level'),
+    P('mood','Mood & Tone',OPSI.mood,'Natural Candid')
+  ],
+  susun:function(v){
+    var pose=POSE_P2;
+    return {
+      prompt:'A photorealistic lifestyle fashion image, shot in a candid and natural style. The character’s face comes ONLY from reference photo 1; ignore every face in all other reference photos. The final image shows only this one person: no other person from any reference photo appears in it. Scene: '+v.lokasi+'. Lighting: '+v.cahaya+'. Character pose: '+pose+'. Camera angle: '+v.sudut+'. Mood & tone: '+v.mood+'.',
+      mood_and_tone:v.mood,
+      critical_rule:'Read each reference photo SELECTIVELY. Extract ONLY the specified elements from each photo and ignore everything else. Every extract_only and ignore_completely directive is ABSOLUTE — do NOT blend elements across photos unless explicitly stated.',
+      identity_rule:'FACE & IDENTITY LOCK: The face, facial features, skin tone, and hair of the person in the final image come ONLY from reference photo 1 (character sheet). Any human face visible in any other reference photo (outfit, location, product, pose, accessories) must be completely ignored — never copy, blend, average, or let it influence the character’s face in any way. If there is any conflict, photo 1 always wins for the face. SINGLE PERSON RULE: the final image shows exactly ONE person, the character from reference photo 1. Every other human in any other reference photo (the person in the pose photo, the person wearing the outfit, and any person or bystander in the location photo or its background) must be completely ignored: do not copy their face, hair, skin tone, body shape, or identity, and do not place them anywhere in the scene. From those photos use only the element assigned to each (the pose, the clothes, the place).',
+      reference_photos:[
+        {photo_number:1,type:'Wajah Karakter',extract_only:'ambil wajah aja',ignore_completely:'abaikan seluruh outfit yang dipakai',identity_priority:'This photo is the ONLY source of the character’s face and identity (facial features, skin tone, hair). No other reference photo may influence the face. Any face that appears in other reference photos must NOT appear in the result. This is the only person in the final image.'},
+        {photo_number:2,type:'Outfit Lengkap',extract_only:'ambil seluruh outfit yang dipakai',ignore_completely:'abaikan WAJAH orang di foto ini (wajah, rambut, warna kulit, bentuk tubuh) — wajah karakter HANYA dari foto Karakter Sheet. Ambil HANYA outfitnya',face_rule:'This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet).'}
+      ],
+      scene:{location:v.lokasi,pose:pose,camera_angle:v.sudut,lighting:v.cahaya,mood_and_tone:v.mood},
       output_quality:{
         camera:'Shot on a modern smartphone camera with a natural handheld feel. Sharp enough on the main subject with a deep depth of field, so the background stays mostly in focus (no strong bokeh). Fine, subtle phone-camera grain in darker areas, with mild automatic smoothing typical of phone processing. Colors are natural and clean, not heavily filtered or over-saturated. Realistic dynamic range, highlights not blown out. Framing is casual and slightly imperfect, like an authentic social media photo. Not DSLR, not studio, not over-polished.',
         lighting:'Light looks natural and realistic for the selected lighting, as in an ordinary phone photo: the subject\'s face stays clearly and evenly lit without harsh contrast or blown-out highlights, and shadows fall gently rather than as deep dark patches. Avoid studio-controlled lighting and artificial glow. Overall light should feel calm, organic, and real.'
