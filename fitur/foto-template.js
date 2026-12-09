@@ -1,0 +1,158 @@
+/* ============================================================
+   FOTO · TEMPLATE (9 Des 2026, permintaan user)
+   Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (4 foto per baris)
+   → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
+   → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
+   TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
+   Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
+   ============================================================ */
+(function(){
+'use strict';
+var OPSI={"tampil": [["Dipegang — ke kamera", "memperlihatkan produk ke kamera"], ["Dipakai langsung", "dipakai langsung oleh karakter"]], "lokasi": [["Kamar Mewah", "kamar mewah"], ["Kamar Aesthetic", "kamar tidur aesthetic"], ["Kamar Spanyol", "kamar tidur bergaya Spanyol"], ["Ruang Tamu Mewah", "ruang tamu mewah"], ["Teras Rumah Mewah", "teras rumah mewah"], ["Di Dalam Mobil Mewah", "di dalam mobil mewah"]], "pose": [], "cahaya": [["Siang Cerah", "cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter"], ["Window Light Samping", "soft natural window light from the side — gentle indoor daylight, airy and bright, no filter"]], "sudut": [["Low Angle — Dramatis", "low angle shot — camera positioned below eye level looking upward, subject appears powerful, tall, and dominant, dramatic perspective"], ["High Angle — Soft Editorial", "high angle shot — camera positioned above eye level looking downward, subject appears smaller and more approachable, soft editorial feel"], ["Eye Level", "eye level shot — camera positioned exactly at subject eye level, natural and neutral perspective, direct connection with viewer"]], "mood": [["Natural Candid", "natural candid lifestyle — unposed and authentic, real-life moment, organic and relaxed, no studio feel"], ["Dark Moody", "dark moody cinematic — deep shadows, rich dark tones, dramatic and mysterious, cinematic quality, low-key lighting"], ["Luxury Premium", "luxury premium editorial — polished and refined, sophisticated elegance, premium quality feel, clean and elevated"]]};
+function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function P(k,label,opsi,awal){var a=opsi.filter(function(o){return o[0]===awal;})[0];return {k:k,label:label,opsi:opsi,awal:a?a[1]:opsi[0][1]};}
+
+var TEMPLATES=[{
+  key:'tas-travel',nama:'Tas Travel',gambar:'media/template-tas-travel.jpg',
+  isian:[
+    {k:'produk',label:'Nama produk',opsi:null,awal:'tas trevel'},
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('lokasi','Lokasi',OPSI.lokasi,'Kamar Aesthetic'),
+    P('pose','Pose',OPSI.pose,'Berdiri menjelaskan'),
+    P('cahaya','Pencahayaan',OPSI.cahaya,'Siang Cerah'),
+    P('sudut','Sudut kamera',OPSI.sudut,'Eye Level'),
+    P('mood','Mood & Tone',OPSI.mood,'Natural Candid')
+  ],
+  susun:function(v){
+    var p=v.produk;
+    return {
+      prompt:'A photorealistic product image, shot in a candid and natural style. Hero product: '+p+', '+v.tampil+'. This product MUST be clearly visible, sharp, and prominently displayed. Preserve its exact shape, color, size, logo, and all visual details. Do NOT alter, resize, or obscure the product at any point. The character’s face comes ONLY from reference photo 1; ignore every face in all other reference photos. The final image shows only this one person: no other person from any reference photo appears in it. Scene: '+v.lokasi+'. Lighting: '+v.cahaya+'. Character pose: '+v.pose+'. Camera angle: '+v.sudut+'. Mood & tone: '+v.mood+'.',
+      mood_and_tone:v.mood,
+      critical_rule:'Read each reference photo SELECTIVELY. Extract ONLY the specified elements from each photo and ignore everything else. Every extract_only and ignore_completely directive is ABSOLUTE — do NOT blend elements across photos unless explicitly stated.',
+      identity_rule:'FACE & IDENTITY LOCK: The face, facial features, skin tone, and hair of the person in the final image come ONLY from reference photo 1 (character sheet). Any human face visible in any other reference photo (outfit, location, product, pose, accessories) must be completely ignored — never copy, blend, average, or let it influence the character’s face in any way. If there is any conflict, photo 1 always wins for the face. SINGLE PERSON RULE: the final image shows exactly ONE person, the character from reference photo 1. Every other human in any other reference photo (the person in the pose photo, the person wearing the outfit, and any person or bystander in the location photo or its background) must be completely ignored: do not copy their face, hair, skin tone, body shape, or identity, and do not place them anywhere in the scene. From those photos use only the element assigned to each (the pose, the clothes, the place).',
+      reference_photos:[
+        {photo_number:1,type:'Wajah Karakter',extract_only:'ambil semua wajah serta outfit yang dipakai',identity_priority:'This photo is the ONLY source of the character’s face and identity (facial features, skin tone, hair). No other reference photo may influence the face. Any face that appears in other reference photos must NOT appear in the result. This is the only person in the final image.'},
+        {photo_number:2,type:'Produk',extract_only:'produk utama secara detail lengkap — bentuk, warna, ukuran, tekstur, kemasan, semua fitur visual. Logo dan tulisan HANYA jika memang tercetak/tertempel langsung di produknya. Ini adalah produk HERO.',ignore_completely:'background, benda-benda di sekitar, dan WAJAH atau orang apa pun di foto ini (jangan tiru wajahnya) — fokus HANYA pada produk utama saja. Abaikan logo, tulisan, watermark, atau teks apapun yang TIDAK berada langsung di/pada produk (misal: logo brand di latar, tulisan di kemasan lain, watermark foto)',face_rule:'This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet).',detail:p}
+      ],
+      product:{name:p,placement:v.tampil,instruction:'This product MUST be clearly visible, sharp, and prominently displayed. Preserve its exact shape, color, size, logo, and all visual details. Do NOT alter, resize, or obscure the product at any point.'},
+      scene:{location:v.lokasi,pose:v.pose,camera_angle:v.sudut,lighting:v.cahaya,mood_and_tone:v.mood},
+      output_quality:{
+        camera:'Shot on a modern smartphone camera with a natural handheld feel. Sharp enough on the main subject with a deep depth of field, so the background stays mostly in focus (no strong bokeh). Fine, subtle phone-camera grain in darker areas, with mild automatic smoothing typical of phone processing. Colors are natural and clean, not heavily filtered or over-saturated. Realistic dynamic range, highlights not blown out. Framing is casual and slightly imperfect, like an authentic social media photo. Not DSLR, not studio, not over-polished.',
+        lighting:'Light looks natural and realistic for the selected lighting, as in an ordinary phone photo: the subject\'s face stays clearly and evenly lit without harsh contrast or blown-out highlights, and shadows fall gently rather than as deep dark patches. Avoid studio-controlled lighting and artificial glow. Overall light should feel calm, organic, and real.'
+      }
+    };
+  }
+}];
+
+var V=null,T=null,PG=null,LS=null;
+function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
+function tutupLembar(){if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
+function tutupHalaman(){tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
+function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(LS)tutupLembar();else tutupHalaman();}
+
+function formHtml(){
+  var h='<p class="pb-ft-sub">Pilih bagian yang mau diganti. Sisanya tetap seperti template.</p>';
+  T.isian.forEach(function(f){
+    var ada=f.opsi&&f.opsi.some(function(o){return o[1]===V[f.k];});
+    h+='<div class="pb-ft-f"><div class="pb-ft-fl">'+esc(f.label)+'</div>';
+    if(f.opsi)h+='<div class="pb-ft-ch">'+f.opsi.map(function(o,i){return '<button type="button" class="pb-ft-c'+(V[f.k]===o[1]?' on':'')+'" data-f="'+f.k+'" data-i="'+i+'">'+esc(o[0])+'</button>';}).join('')+'</div>';
+    h+='<input type="text" class="inp pb-ft-in" data-f="'+f.k+'" placeholder="'+(f.opsi?'Atau tulis sendiri':'Nama produk')+'" value="'+(ada&&f.opsi?'':esc(V[f.k]))+'">';
+    h+='</div>';
+  });
+  return h;
+}
+function segar(k){
+  var f=cari(k);
+  [].forEach.call(LS.querySelectorAll('.pb-ft-c[data-f="'+k+'"]'),function(b){b.classList.toggle('on',f.opsi[+b.getAttribute('data-i')][1]===V[k]);});
+}
+function tampilForm(){
+  LS.querySelector('h2').textContent='Apa yang mau diubah?';
+  LS.querySelector('.pb-ft-isi').innerHTML=formHtml();
+  LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-buat>Buat prompt</button>';
+}
+function tampilHasil(){
+  LS.querySelector('h2').textContent='Prompt siap';
+  LS.querySelector('.pb-ft-isi').innerHTML='<pre class="pb-ft-pre" id="pb-ft-pre">'+esc(JSON.stringify(T.susun(V),null,2))+'</pre>';
+  LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-salin>Salin prompt</button><button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>';
+  LS.querySelector('.pb-ft-ls').scrollTop=0;
+}
+function salin(){
+  var s=document.getElementById('pb-ft-pre').textContent;
+  function ok(){try{showToast('Prompt disalin');}catch(e){}}
+  function cad(){var a=document.createElement('textarea');a.value=s;a.style.cssText='position:fixed;opacity:0;';document.body.appendChild(a);a.select();try{document.execCommand('copy');ok();}catch(e){}document.body.removeChild(a);}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(s).then(ok,cad);else cad();
+}
+function klik(e){
+  var t=e.target;
+  if(t.closest('[data-x]')){tutupLembar();return;}
+  var c=t.closest('.pb-ft-c');
+  if(c){var k=c.getAttribute('data-f');V[k]=cari(k).opsi[+c.getAttribute('data-i')][1];var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value='';segar(k);return;}
+  if(t.closest('[data-buat]'))tampilHasil();
+  else if(t.closest('[data-ubah]'))tampilForm();
+  else if(t.closest('[data-salin]'))salin();
+}
+function ketik(e){
+  var i=e.target.closest('.pb-ft-in');if(!i)return;
+  var k=i.getAttribute('data-f'),s=i.value.trim();
+  V[k]=s||cari(k).awal;
+  if(cari(k).opsi)segar(k);
+}
+function bukaLembar(t){
+  tutupLembar();T=t;V={};t.isian.forEach(function(f){V[f.k]=f.awal;});
+  LS=document.createElement('div');LS.id='pb-ft-lembar';
+  LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Apa yang mau diubah?"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
+  LS.addEventListener('click',klik);LS.addEventListener('input',ketik);
+  document.body.appendChild(LS);tampilForm();
+}
+window.pbFotoTemplateBuka=function(){
+  if(PG)return;
+  PG=document.createElement('div');PG.id='pb-ft-page';PG.setAttribute('role','dialog');PG.setAttribute('aria-modal','true');PG.setAttribute('aria-label','Template foto');
+  PG.innerHTML='<div class="pb-ft-bar"><button type="button" class="pb-ft-back" data-x aria-label="Kembali">‹</button><h2>Template</h2></div><p class="pb-ft-desc">Pilih contoh foto, lalu ubah bagian yang kamu mau.</p><div class="pb-ft-tiles">'
+    +TEMPLATES.map(function(t){return '<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button>';}).join('')+'</div>';
+  PG.addEventListener('click',function(e){
+    if(e.target.closest('[data-x]')){tutupHalaman();return;}
+    var b=e.target.closest('.pb-ft-tile');if(!b)return;
+    var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0]);
+  });
+  document.body.appendChild(PG);document.addEventListener('keydown',kunci,true);
+};
+
+(function css(){
+  if(document.getElementById('pb-ft-css'))return;
+  var st=document.createElement('style');st.id='pb-ft-css';
+  st.textContent=[
+    '#pb-ft-page,#pb-ft-lembar{color:var(--text,#e9edf7);}',
+    '#pb-ft-page button,#pb-ft-lembar button{margin:0;letter-spacing:0;text-transform:none;font:inherit;cursor:pointer;touch-action:manipulation;}',
+    '#pb-ft-page{position:fixed;inset:0;z-index:8800;overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg,#0b0f19);}',
+    '#pb-ft-page .pb-ft-bar{display:flex;align-items:center;gap:6px;}',
+    '#pb-ft-page .pb-ft-back{display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#e9edf7);font-size:30px;line-height:1;}',
+    '#pb-ft-page h2,#pb-ft-lembar h2{margin:0;font-size:var(--fs-lg,19px);font-weight:600;letter-spacing:-.3px;text-transform:none;color:var(--text,#e9edf7);}',
+    '#pb-ft-page .pb-ft-desc{margin:6px 0 0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
+    '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}',
+    '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
+    '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
+    '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '#pb-ft-page .pb-ft-nama{font-size:11px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-ft-lembar{position:fixed;inset:0;z-index:9000;}',
+    '#pb-ft-lembar .pb-ft-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);touch-action:none;animation:pbFtFade .2s ease both;}',
+    '#pb-ft-lembar .pb-ft-ls{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface,#151b2b);border:1px solid var(--border-hi,#252d45);border-bottom:0;border-radius:28px 28px 0 0;animation:pbFtUp .35s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-ft-lembar .pb-ft-grab{width:40px;height:4px;margin:0 auto 12px;border-radius:9px;background:var(--border-hi,#252d45);}',
+    '#pb-ft-lembar .pb-ft-atas{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
+    '#pb-ft-lembar .pb-ft-x{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--muted,#8b96b3);font-size:16px;}',
+    '#pb-ft-lembar .pb-ft-sub{margin:10px 0 6px;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
+    '#pb-ft-lembar .pb-ft-f{padding:14px 0;border-top:1px solid var(--border,#252d45);}',
+    '#pb-ft-lembar .pb-ft-fl{margin-bottom:8px;font-size:var(--fs-sm,13px);font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-ch{display:flex;flex-wrap:wrap;gap:8px;}',
+    '#pb-ft-lembar .pb-ft-c{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);box-shadow:none;color:var(--muted,#8b96b3);font-size:var(--fs-sm,13px);}',
+    '#pb-ft-lembar .pb-ft-c.on{border-color:var(--accent,#7c8cff);background:var(--accent-dim-bg,rgba(124,140,255,.12));color:var(--accent-2,#aab4ff);font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-in{display:block;width:100%;box-sizing:border-box;margin:8px 0 0;}',
+    '#pb-ft-lembar .pb-ft-pre{margin:12px 0 0;padding:12px;max-height:55vh;overflow:auto;border-radius:10px;background:var(--bg,#0b0f19);border:1px solid var(--border,#252d45);font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:var(--fs-xs,12px);line-height:1.65;color:var(--muted,#8b96b3);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;}',
+    '#pb-ft-lembar .pb-ft-aksi{position:sticky;bottom:0;display:flex;gap:10px;padding-top:12px;background:var(--surface,#151b2b);}',
+    '#pb-ft-lembar .btn.pb-ft-go{flex:1;min-height:52px;padding:12px 16px;font-size:var(--fs-md,16px);font-weight:600;}',
+    '@keyframes pbFtUp{from{transform:translateY(48px);opacity:0;}}',
+    '@keyframes pbFtFade{from{opacity:0;}}',
+    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim{animation:none;}}'
+  ].join('\n');
+  document.head.appendChild(st);
+})();
+})();
