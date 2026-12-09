@@ -100,9 +100,14 @@ TEMPLATES.push({
 
 
 /* TEMPLATE p_1 · kelompok Karakter+Outfit+Produk (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja), foto 3 = produk.
-   Foto kecil (foto:[...]) BELUM dipasang — menunggu foto dari user; tambahkan nanti seperti template lain. */
+   Foto kecil 1-3 (karakter, outfit, produk) sudah dipasang. */
 TEMPLATES.push({
   key:'outfit-produk-p1',ref:'karakter-outfit-produk',nama:'p_1',gambar:'media/template-karakter-outfit-produk-p1.jpg',
+  foto:[
+    {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-produk-p1-foto1-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto1.jpg'},
+    {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-produk-p1-foto2-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto2.jpg'},
+    {foto:3,nama:'Produk',kecil:'media/template-karakter-outfit-produk-p1-foto3-kecil.jpg',besar:'media/template-karakter-outfit-produk-p1-foto3.jpg'}
+  ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
     P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
