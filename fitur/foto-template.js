@@ -8,6 +8,7 @@
    KELOMPOK FOTO REFERENSI (9 Des 2026): bagian paling atas galeri ada pilihan kelompok (REF). Sekarang baru
    "Karakter + Produk" (2 foto referensi). Tiap template punya field ref:'<key REF>' dan hanya tampil di kelompoknya.
    TAMBAH KELOMPOK BARU: tambah satu objek di REF (key, nama, jumlah, info), lalu beri ref itu di template-nya.
+   FOTO REFERENSI KECIL (9 Des 2026): tiap template boleh punya foto:[{foto,nama,kecil,besar}, ...] — tampil sebagai foto kecil + tanda plus di atas gambar template; ketuk = diperbesar (ketuk lagi / Esc = tutup).
    EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    Tidak memakai jatah generate (hanya menyusun teks). Semua kelas berawalan pb-ft-; gaya ditanam di sini.
@@ -25,7 +26,11 @@ var REF=[
 ];
 
 var TEMPLATES=[{
-  key:'tas-travel',ref:'karakter-produk',nama:'Tas Travel',gambar:'media/template-tas-travel.jpg',
+  key:'tas-travel',ref:'karakter-produk',nama:'p_1',gambar:'media/template-tas-travel.jpg',
+  foto:[
+    {foto:2,nama:'Produk',kecil:'media/template-tas-travel-foto2-kecil.jpg',besar:'media/template-tas-travel-foto2.jpg'},
+    {foto:1,nama:'Karakter',kecil:'media/template-tas-travel-foto1-kecil.jpg',besar:'media/template-tas-travel-foto1.jpg'}
+  ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
     P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
@@ -56,11 +61,12 @@ var TEMPLATES=[{
   }
 }];
 
-var V=null,T=null,PG=null,LS=null,OPEN={},AKTIF=REF[0].key;
+var V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 function tutupLembar(){if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
-function tutupHalaman(){tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
-function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(LS)tutupLembar();else tutupHalaman();}
+function tutupZoom(){if(ZM&&ZM.parentNode)ZM.parentNode.removeChild(ZM);ZM=null;}
+function tutupHalaman(){tutupZoom();tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
+function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(ZM)tutupZoom();else if(LS)tutupLembar();else tutupHalaman();}
 
 /* teks ringkas isi saat ini untuk baris yang tertutup: nama chip kalau cocok, kalau tidak teks tulisan sendiri */
 function ringkas(f){
@@ -139,13 +145,23 @@ function bukaLembar(t){
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);
   document.body.appendChild(LS);tampilForm();
 }
+function bukaZoom(f){
+  tutupZoom();
+  ZM=document.createElement('div');ZM.id='pb-ft-zoom';ZM.setAttribute('role','dialog');ZM.setAttribute('aria-modal','true');ZM.setAttribute('aria-label','Foto '+f.foto+' · '+f.nama);
+  ZM.innerHTML='<img src="'+esc(f.besar)+'" alt=""><p class="pb-ft-zc">Foto '+f.foto+' · '+esc(f.nama)+'</p><button type="button" class="pb-ft-zx" aria-label="Tutup">✕</button>';
+  ZM.addEventListener('click',tutupZoom);
+  document.body.appendChild(ZM);
+}
 function refAktif(){return REF.filter(function(r){return r.key===AKTIF;})[0]||REF[0];}
 function isiGaleri(){
   var r=refAktif();
   PG.querySelector('.pb-ft-rf').innerHTML=REF.map(function(x){return '<button type="button" class="pb-ft-rc'+(x.key===r.key?' on':'')+'" data-r="'+esc(x.key)+'" aria-pressed="'+(x.key===r.key)+'"><b>'+esc(x.nama)+'</b><small>'+x.jumlah+' foto referensi</small></button>';}).join('');
   PG.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
-  PG.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){return '<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button>';}).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
+  PG.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
+    var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button>';}).join('');
+    return '<div class="pb-ft-cell">'+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button></div>';
+  }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 window.pbFotoTemplateBuka=function(){
   if(PG)return;
@@ -154,6 +170,8 @@ window.pbFotoTemplateBuka=function(){
   isiGaleri();
   PG.addEventListener('click',function(e){
     if(e.target.closest('[data-x]')){tutupHalaman();return;}
+    var th=e.target.closest('.pb-ft-th');
+    if(th){var tt=TEMPLATES.filter(function(t){return t.key===th.getAttribute('data-z');})[0];if(tt&&tt.foto)bukaZoom(tt.foto[+th.getAttribute('data-zi')]);return;}
     var rc=e.target.closest('.pb-ft-rc');
     if(rc){AKTIF=rc.getAttribute('data-r');isiGaleri();return;}
     var b=e.target.closest('.pb-ft-tile');if(!b)return;
@@ -166,7 +184,7 @@ window.pbFotoTemplateBuka=function(){
   if(document.getElementById('pb-ft-css'))return;
   var st=document.createElement('style');st.id='pb-ft-css';
   st.textContent=[
-    '#pb-ft-page,#pb-ft-lembar{color:var(--text,#e9edf7);}',
+    '#pb-ft-page,#pb-ft-lembar,#pb-ft-zoom{color:var(--text,#e9edf7);}',
     '#pb-ft-page button,#pb-ft-lembar button{margin:0;letter-spacing:0;text-transform:none;font:inherit;cursor:pointer;touch-action:manipulation;}',
     '#pb-ft-page{position:fixed;inset:0;z-index:8800;overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg,#0b0f19);}',
     '#pb-ft-page .pb-ft-bar{display:flex;align-items:center;gap:6px;}',
@@ -181,10 +199,19 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-page .pb-ft-ri{margin:10px 0 0;font-size:var(--fs-sm,13px);color:var(--text,#e9edf7);}',
     '#pb-ft-page .pb-ft-kosong{grid-column:1/-1;margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}',
+    '#pb-ft-page .pb-ft-cell{display:flex;flex-direction:column;gap:8px;min-width:0;}',
+    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:3px;}',
+    '#pb-ft-page .pb-ft-th{flex:1 1 0;min-width:0;max-width:38px;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
+    '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '#pb-ft-page .pb-ft-plus{flex:none;font-size:13px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
     '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
     '#pb-ft-page .pb-ft-nama{font-size:11px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-ft-zoom{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.9);animation:pbFtFade .2s ease both;}',
+    '#pb-ft-zoom img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;border-radius:14px;}',
+    '#pb-ft-zoom .pb-ft-zc{margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
+    '#pb-ft-zoom .pb-ft-zx{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:12px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#e9edf7);font:inherit;font-size:18px;cursor:pointer;}',
     '#pb-ft-lembar{position:fixed;inset:0;z-index:9000;}',
     '#pb-ft-lembar .pb-ft-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);touch-action:none;animation:pbFtFade .2s ease both;}',
     '#pb-ft-lembar .pb-ft-ls{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;padding:10px 20px calc(16px + env(safe-area-inset-bottom,0px));background:var(--surface,#151b2b);border:1px solid var(--border-hi,#252d45);border-bottom:0;border-radius:28px 28px 0 0;animation:pbFtUp .35s cubic-bezier(.2,.8,.2,1) both;}',
