@@ -23,6 +23,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function P(k,label,opsi,awal){var a=opsi.filter(function(o){return o[0]===awal;})[0];return {k:k,label:label,opsi:opsi,awal:a?a[1]:opsi[0][1]};}
 
 var REF=[
+  {key:'karakter-outfit-produk-lokasi',nama:'Karakter+Outfit+Produk+Lokasi',jumlah:4,info:'Bikin karakter foto 1 memakai outfit dari foto 2, menampilkan produk di foto 3, di lokasi foto 4.'},
   {key:'karakter-outfit-produk',nama:'Karakter+Outfit+Produk',jumlah:3,info:'Bikin karakter foto 1 memakai outfit dari foto 2 dan menampilkan produk di foto 3.'},
   {key:'karakter-produk',nama:'Karakter + Produk',jumlah:2,info:'Bikin karakter foto 1 menampilkan produk di foto 2.'},
   {key:'karakter-outfit',nama:'Karakter+Outfit',jumlah:2,info:'Bikin karakter foto 1 memakai outfit dari foto 2.'}
@@ -134,6 +135,42 @@ TEMPLATES.push({
       output_quality:{
         camera:'Shot on a modern smartphone camera with a natural handheld feel. Sharp enough on the main subject with a deep depth of field, so the background stays mostly in focus (no strong bokeh). Fine, subtle phone-camera grain in darker areas, with mild automatic smoothing typical of phone processing. Colors are natural and clean, not heavily filtered or over-saturated. Realistic dynamic range, highlights not blown out. Framing is casual and slightly imperfect, like an authentic social media photo. Not DSLR, not studio, not over-polished.',
         lighting:'Light looks natural and realistic for the selected lighting, as in an ordinary phone photo: the subject\'s face stays clearly and evenly lit without harsh contrast or blown-out highlights, and shadows fall gently rather than as deep dark patches. Avoid studio-controlled lighting and artificial glow. Overall light should feel calm, organic, and real.'
+      }
+    };
+  }
+});
+
+
+/* TEMPLATE p_1 · kelompok Karakter+Outfit+Produk+Lokasi (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit, foto 3 = produk, foto 4 = lokasi
+   (tempat + SELURUH cahaya + mood dari foto 4, sudut kamera foto 4 diabaikan). Karena itu tidak ada pilihan Lokasi / Pencahayaan / Mood di lembar — hanya
+   Nama produk, Cara tampil produk, Pose, Sudut kamera. Foto kecil (foto:[...]) BELUM dipasang — menunggu foto dari user. */
+TEMPLATES.push({
+  key:'outfit-produk-lokasi-p1',ref:'karakter-outfit-produk-lokasi',nama:'p_1',gambar:'media/template-karakter-outfit-produk-lokasi-p1.jpg',
+  isian:[
+    {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('pose','Pose',OPSI.pose,'Berdiri menjelaskan'),
+    P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')
+  ],
+  susun:function(v){
+    var p=v.produk;
+    var LOK="the exact location shown in reference photo 4 — same architecture, props, background elements, colors, and atmosphere (the place only — ignore the camera angle, viewpoint, and framing of that photo, and ignore any person in it); the character looks naturally present in the space with correct scale and perspective",LHT="taken entirely from reference photo 4, with the same light direction, color temperature, softness, contrast, and shadow behavior, copied onto the character and outfit",MD="exactly the mood and tone of reference photo 4: the same atmosphere, color palette, color grading, and styling feel";
+    return {
+      prompt:'A photorealistic product image. Hero product: '+p+', '+v.tampil+'. This product MUST be clearly visible, sharp, and prominently displayed. Preserve its exact shape, color, size, logo, and all visual details. Do NOT alter, resize, or obscure the product at any point. The character’s face comes ONLY from reference photo 1; ignore every face in all other reference photos. The final image shows only this one person: no other person from any reference photo appears in it. Scene: '+LOK+'. Lighting: '+LHT+'. Character pose: '+v.pose+'. Camera angle: '+v.sudut+'. Mood & tone: '+MD+'.',
+      mood_and_tone:MD,
+      critical_rule:"Read each reference photo SELECTIVELY. Extract ONLY the specified elements from each photo and ignore everything else. Every extract_only and ignore_completely directive is ABSOLUTE — do NOT blend elements across photos unless explicitly stated.",
+      identity_rule:"FACE & IDENTITY LOCK: The face, facial features, skin tone, and hair of the person in the final image come ONLY from reference photo 1 (character sheet). Any human face visible in any other reference photo (outfit, location, product, pose, accessories) must be completely ignored — never copy, blend, average, or let it influence the character’s face in any way. If there is any conflict, photo 1 always wins for the face. SINGLE PERSON RULE: the final image shows exactly ONE person, the character from reference photo 1. Every other human in any other reference photo (the person in the pose photo, the person wearing the outfit, and any person or bystander in the location photo or its background) must be completely ignored: do not copy their face, hair, skin tone, body shape, or identity, and do not place them anywhere in the scene. From those photos use only the element assigned to each (the pose, the clothes, the place).",
+      reference_photos:[
+        {photo_number:1,type:'Wajah Karakter',extract_only:'ambil wajah aja',ignore_completely:'abaikan seluruh outfit yang dipakai',identity_priority:"This photo is the ONLY source of the character’s face and identity (facial features, skin tone, hair). No other reference photo may influence the face. Any face that appears in other reference photos must NOT appear in the result. This is the only person in the final image."},
+        {photo_number:2,type:'Outfit Lengkap',extract_only:'ambil seluruh outfit yang dipakai',ignore_completely:"abaikan WAJAH orang di foto ini (wajah, rambut, warna kulit, bentuk tubuh) — wajah karakter HANYA dari foto Karakter Sheet. Ambil HANYA outfitnya",face_rule:"This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet)."},
+        {photo_number:3,type:'Produk',extract_only:"produk utama secara detail lengkap — bentuk, warna, ukuran, tekstur, kemasan, semua fitur visual. Logo dan tulisan HANYA jika memang tercetak/tertempel langsung di produknya. Ini adalah produk HERO.",ignore_completely:"background, benda-benda di sekitar, dan WAJAH atau orang apa pun di foto ini (jangan tiru wajahnya) — fokus HANYA pada produk utama saja. Abaikan logo, tulisan, watermark, atau teks apapun yang TIDAK berada langsung di/pada produk (misal: logo brand di latar, tulisan di kemasan lain, watermark foto)",face_rule:"This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet).",detail:p},
+        {photo_number:4,type:'Lokasi',extract_only:"lokasi saja — arsitektur, properti, benda latar, warna, suasana, dan SELURUH pencahayaan (arah cahaya, suhu warna, kelembutan, kontras, perilaku bayangan)",ignore_completely:"orang atau karakter apa pun di foto ini (termasuk WAJAH, rambut, kulit, dan pakaiannya) serta SUDUT KAMERA, ketinggian kamera, sudut pandang, dan framing foto ini — ambil HANYA tempat dan cahayanya",face_rule:"This photo may contain a real person. Completely ignore that person’s face, hair, skin tone, body shape, and identity — never copy or blend them into the result, and do not include that person or any other person visible in this photo (including people in the background) in the result. The face in the final image comes ONLY from reference photo 1 (character sheet).",detail:"Use this photo ONLY for the place itself and its lighting. IGNORE its camera angle, camera height, viewpoint, lens perspective, and framing completely — the camera angle is defined separately in the scene settings. Light the character and outfit exactly the same way the location is lit, so the shadows, highlights, and color cast on skin and clothes match the environment. Add realistic contact shadows on the ground."}
+      ],
+      product:{name:p,placement:v.tampil,instruction:"This product MUST be clearly visible, sharp, and prominently displayed. Preserve its exact shape, color, size, logo, and all visual details. Do NOT alter, resize, or obscure the product at any point."},
+      scene:{location:LOK,pose:v.pose,camera_angle:v.sudut,lighting:LHT,mood_and_tone:MD},
+      output_quality:{
+        camera:"Shot using a smartphone camera (not DSLR), with natural handheld feel. The image includes subtle digital noise and grain typical of a phone camera, especially in shadows and low-light areas. Slight imperfections such as minor motion blur, soft focus inconsistencies, and natural exposure shifts are present. The dynamic range is realistic (not overly HDR), with slightly clipped highlights and soft shadow details. The framing is slightly imperfect, not perfectly centered, with a subtle wide lens feel and natural perspective distortion. Overall look resembles an authentic phone photo, not a polished or studio-quality image. The character must not look cut-out or pasted into the scene.",
+        lighting:"Follow the lighting of reference photo 4 exactly and keep it consistent across the whole frame, on the character, the outfit, and the background; do not add studio lighting or any light that contradicts the location."
       }
     };
   }
