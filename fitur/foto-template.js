@@ -3,7 +3,7 @@
    Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (4 foto per baris)
    → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
-   LEMBAR "Apa yang mau diubah?" (9 Des 2026): semua bagian TERTUTUP saat dibuka (akordeon); tiap baris menampilkan
+   LEMBAR "Apa yang mau diubah?" (9 Des 2026): semua bagian TERTUTUP saat dibuka (akordeon), (tidak ada yang otomatis terbuka); KUNCI: kalau ada isian tanpa pilihan (Nama produk), bagian lain + tombol "Buat prompt" terkunci sampai nama produk diketik; isian tanpa pilihan ("Nama produk") diberi SOROTAN berdenyut + lencana "Isi di sini" sampai diketuk; tiap baris menampilkan
    nama bagian + isi saat ini. Ketuk baris = buka bagian itu saja (bagian lain otomatis tertutup), pilih salah satu opsi = bagian itu menutup sendiri, ketuk lagi = tutup.
    KELOMPOK FOTO REFERENSI (9 Des 2026): bagian paling atas galeri ada pilihan kelompok (REF). Sekarang baru
    "Karakter + Produk" (2 foto referensi). Tiap template punya field ref:'<key REF>' dan hanya tampil di kelompoknya.
@@ -97,8 +97,22 @@ TEMPLATES.push({
   }
 });
 
-var V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},AKTIF=REF[0].key;
+var V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
+/* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
+   "Buat prompt" terkunci sampai user mengetik nama produk. Kosongkan lagi = terkunci lagi. Template tanpa nama produk tidak terkunci. */
+function adaNama(){return T.isian.some(function(f){return !f.opsi;});}
+function kunciBaris(f){return !!f.opsi&&adaNama()&&!NAMA_OK;}
+function teksSub(){return (adaNama()&&!NAMA_OK)?'Isi nama produk dulu. Bagian lainnya terbuka setelah kamu mengetik.':'Ketuk bagian yang mau diganti. Sisanya tetap seperti template.';}
+function perbaruiKunci(){
+  [].forEach.call(LS.querySelectorAll('.pb-ft-f'),function(w){
+    var kn=kunciBaris(cari(w.getAttribute('data-k')));
+    w.classList.toggle('kunci',kn);
+    w.querySelector('.pb-ft-fh').setAttribute('aria-disabled',kn?'true':'false');
+  });
+  var s=LS.querySelector('.pb-ft-sub');if(s)s.textContent=teksSub();
+  var b=LS.querySelector('[data-buat]');if(b)b.disabled=adaNama()&&!NAMA_OK;
+}
 function tutupLembar(){if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
 function tutupZoom(){if(ZM&&ZM.parentNode)ZM.parentNode.removeChild(ZM);ZM=null;}
 function tutupHalaman(){tutupZoom();tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
@@ -110,12 +124,12 @@ function ringkas(f){
   return o?o[0]:V[f.k];
 }
 function formHtml(){
-  var h='<p class="pb-ft-sub">Ketuk bagian yang mau diganti. Sisanya tetap seperti template.</p>';
+  var h='<p class="pb-ft-sub">'+teksSub()+'</p>';
   T.isian.forEach(function(f){
     var ada=f.opsi&&f.opsi.some(function(o){return o[1]===V[f.k];});
-    var buka=!!OPEN[f.k];
-    h+='<div class="pb-ft-f'+(buka?' buka':'')+(V[f.k]!==f.awal?' beda':'')+'" data-k="'+f.k+'">'
-      +'<button type="button" class="pb-ft-fh" data-tog="'+f.k+'" aria-expanded="'+buka+'">'+(IKON[f.k]?'<span class="pb-ft-ic" aria-hidden="true">'+IKON[f.k]+'</span>':'')+'<span class="pb-ft-fl">'+esc(f.label)+'</span><span class="pb-ft-rg" data-rg="'+f.k+'">'+esc(ringkas(f))+'</span><span class="pb-ft-cv" aria-hidden="true">›</span></button>'
+    var buka=!!OPEN[f.k],kn=kunciBaris(f);
+    h+='<div class="pb-ft-f'+(buka?' buka':'')+(V[f.k]!==f.awal?' beda':'')+(SOROT[f.k]?' sorot':'')+(kn?' kunci':'')+'" data-k="'+f.k+'">'
+      +'<button type="button" class="pb-ft-fh" data-tog="'+f.k+'" aria-expanded="'+buka+'"'+(kn?' aria-disabled="true"':'')+'>'+(IKON[f.k]?'<span class="pb-ft-ic" aria-hidden="true">'+IKON[f.k]+'</span>':'')+'<span class="pb-ft-fl">'+esc(f.label)+'</span>'+(f.opsi?'':'<span class="pb-ft-bd">Isi di sini</span>')+'<span class="pb-ft-rg" data-rg="'+f.k+'">'+esc(ringkas(f))+'</span><span class="pb-ft-kc" aria-hidden="true">🔒</span><span class="pb-ft-cv" aria-hidden="true">›</span></button>'
       +'<div class="pb-ft-fb">';
     if(f.opsi)h+='<div class="pb-ft-ch">'+f.opsi.map(function(o,i){return '<button type="button" class="pb-ft-c'+(V[f.k]===o[1]?' on':'')+'" data-f="'+f.k+'" data-i="'+i+'">'+esc(o[0])+'</button>';}).join('')+'</div>';
     h+='<input type="text" class="inp pb-ft-in" data-f="'+f.k+'" placeholder="'+(f.opsi?'Atau tulis sendiri':'Nama produk')+'" value="'+(ada&&f.opsi?'':esc(V[f.k]))+'">';
@@ -132,10 +146,12 @@ function segar(k){
 function setBuka(k,b){
   var w=LS.querySelector('.pb-ft-f[data-k="'+k+'"]');if(!w)return;
   OPEN[k]=b;
+  if(b){SOROT[k]=false;w.classList.remove('sorot');}
   w.classList.toggle('buka',b);
   w.querySelector('.pb-ft-fh').setAttribute('aria-expanded',b?'true':'false');
 }
 function tog(k){
+  if(kunciBaris(cari(k))){try{showToast('Isi nama produk dulu');}catch(e){}return;}
   var b=!OPEN[k];
   if(b)Object.keys(OPEN).forEach(function(x){if(x!==k&&OPEN[x])setBuka(x,false);});
   setBuka(k,b);
@@ -143,7 +159,7 @@ function tog(k){
 function tampilForm(){
   LS.querySelector('h2').textContent='Apa yang mau diubah?';
   LS.querySelector('.pb-ft-isi').innerHTML=formHtml();
-  LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-buat>Buat prompt</button>';
+  LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-buat'+((adaNama()&&!NAMA_OK)?' disabled':'')+'>Buat prompt</button>';
 }
 function tampilHasil(){
   LS.querySelector('h2').textContent='Prompt siap';
@@ -173,12 +189,16 @@ function ketik(e){
   var k=i.getAttribute('data-f'),s=i.value.trim();
   V[k]=s||cari(k).awal;
   segar(k);
+  if(!cari(k).opsi){NAMA_OK=s!=='';perbaruiKunci();}
 }
 function bukaLembar(t){
   tutupLembar();T=t;V={};OPEN={};t.isian.forEach(function(f){V[f.k]=f.awal;});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Apa yang mau diubah?"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);
+  /* SOROTAN NAMA PRODUK (9 Des 2026): isian tanpa pilihan (Nama produk) diberi sorotan berdenyut + lencana "Isi di sini"
+     supaya user tahu itu bagian utama yang perlu diisi. Tetap tertutup; sorotan hilang begitu barisnya diketuk. */
+  NAMA_OK=false;SOROT={};t.isian.forEach(function(f){if(!f.opsi)SOROT[f.k]=true;});
   document.body.appendChild(LS);tampilForm();
 }
 function bukaZoom(f){
@@ -263,6 +283,15 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-lembar .pb-ft-f.beda .pb-ft-rg{color:var(--accent-2,#aab4ff);font-weight:600;}',
     '#pb-ft-lembar .pb-ft-cv{flex:none;width:18px;text-align:center;font-size:20px;line-height:1;color:var(--muted,#8b96b3);transition:transform .2s ease;}',
     '#pb-ft-lembar .pb-ft-f.buka .pb-ft-cv{transform:rotate(90deg);}',
+    '#pb-ft-lembar .pb-ft-bd{display:none;flex:none;padding:3px 9px;border-radius:999px;background:var(--accent,#7c8cff);color:#fff;font-size:11px;font-weight:700;line-height:1.3;}',
+    '#pb-ft-lembar .pb-ft-f.sorot{margin:6px -10px;padding:0 10px;border-top:0;border-radius:14px;background:var(--accent-dim-bg,rgba(124,140,255,.12));box-shadow:0 0 0 1.5px var(--accent,#7c8cff);animation:pbFtGlow 1.6s ease-in-out infinite;}',
+    '#pb-ft-lembar .pb-ft-f.sorot .pb-ft-bd{display:inline-block;}',
+    '#pb-ft-lembar .pb-ft-kc{display:none;flex:none;width:18px;text-align:center;font-size:14px;line-height:1;}',
+    '#pb-ft-lembar .pb-ft-f.kunci .pb-ft-fh{opacity:.5;cursor:not-allowed;}',
+    '#pb-ft-lembar .pb-ft-f.kunci .pb-ft-kc{display:inline-block;}',
+    '#pb-ft-lembar .pb-ft-f.kunci .pb-ft-cv{display:none;}',
+    '#pb-ft-lembar .pb-ft-go[disabled]{opacity:.45;cursor:not-allowed;}',
+    '#pb-ft-lembar .pb-ft-f.sorot .pb-ft-cv{color:var(--accent-2,#aab4ff);}',
     '#pb-ft-lembar .pb-ft-fb{display:none;padding:0 0 16px;}',
     '#pb-ft-lembar .pb-ft-f.buka .pb-ft-fb{display:block;}',
     '#pb-ft-lembar .pb-ft-ch{display:flex;flex-wrap:wrap;gap:8px;}',
@@ -274,7 +303,8 @@ window.pbFotoTemplateBuka=function(){
     '#pb-ft-lembar .btn.pb-ft-go{flex:1;min-height:52px;padding:12px 16px;font-size:var(--fs-md,16px);font-weight:600;}',
     '@keyframes pbFtUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbFtFade{from{opacity:0;}}',
-    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv{animation:none;transition:none;}}'
+    '@keyframes pbFtGlow{0%,100%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 0 rgba(124,140,255,.45);}50%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 7px rgba(124,140,255,0);}}',
+    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv,#pb-ft-lembar .pb-ft-f.sorot{animation:none;transition:none;}}'
   ].join('\n');
   document.head.appendChild(st);
 })();
