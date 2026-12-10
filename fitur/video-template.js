@@ -91,7 +91,7 @@
 'use strict';
 
 /* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -140,6 +140,15 @@ var TEMPLATES=[
   {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,video:VIDEO_SELFIE,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 10 detik: karakter duduk, HP menutupi wajah, sambil memperlihatkan outfit. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_SELFIE,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
+   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 10 Des 2026 (permintaan user): p_5 = p_4 Mirror Selfie persis sama (isian, alur, Teks hook opsional),
+     bedanya hanya teks prompt: karakter BERDIRI (lihat promptSelfie, cabang berdiri). */
+  {key:'selfie_berdiri',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_5',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,video:VIDEO_P5,lencana:['Khusus fashion'],
+   desk:'Video mirror selfie 10 detik: karakter berdiri, HP menutupi wajah, sambil memperlihatkan outfit dari atas sampai bawah. Tanpa bicara dan tanpa musik.',
+   bahan:[{src:FOTO_P5,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
    awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
@@ -202,7 +211,18 @@ function toast(m,t){try{if(typeof showToast==='function')showToast(m,t||'info');
    detik 0-3 ditambahkan di akhir. Tidak lewat _vbBuildFlowText dan tidak ada suara/narasi. */
 function promptSelfie(hook){
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
-  var p=[
+  /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
+  var p=(T()&&T().berdiri)?[
+    'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
+    'This is a mirror selfie video. The character holds a phone in front of their face and takes a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all.',
+    'Seconds 0-2.5: The character stands close to the mirror, one hand holding the phone covering the face, the other hand down at the side. The character steps back slightly so the lower part of the outfit is more fully visible.\n'
+    +'Seconds 2.5-5: The character stands facing the mirror with feet slightly apart. The free hand is at the side and the body is slightly tilted, showing the outfit from top to bottom.\n'
+    +'Seconds 5-7.5: The character steps closer to the mirror. The free hand touches the waist or the lower part of the outfit.\n'
+    +'Seconds 7.5-10: The free hand touches the bottom hem of the outfit and the waist of the outfit. The body tilts slightly to show the cut of the outfit, and the character moves closer to the mirror and both hands hold the phone near the face. The face stays covered by the phone until the video ends.',
+    'Camera: the phone held by the character, its position stays in front of the face and barely moves. Only a slight natural hand shake.\n'
+    +'The phone is visible in the mirror because the character is holding it, but there is no other camera or other phone in the frame.\n'
+    +'No music. The character does not speak and makes no sound at all.'
+  ]:[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character sits, holding a phone in front of their face and taking a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all. The character stays seated throughout the video.',
     'Seconds 0-2.5: The character sits facing the mirror, one hand holding the phone covering the face, the other hand resting on the lap. The free hand then slowly rises to adjust the sleeve.\n'
