@@ -90,7 +90,7 @@
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p2-video.mp4',VIDEO_P2='media/p2-video-v3.mp4',FOTO_EDIT='media/editorial-foto.jpg',VIDEO_EDIT='media/editorial-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',VIDEO_P1='media/p2-video.mp4',VIDEO_P2='media/p2-video-v3.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -527,9 +527,10 @@ function kartuSatu(t,rumah){
   return '<article class="pb-tp-kartu">'+kotakVideo(t.video,t.lencana)
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +(rumah?'':'<p class="pb-tp-desk">'+esc(t.desk)+'</p>')
+    +(rumah&&t.editorial?'<p class="pb-tp-desk pb-tp-desk-foto">Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
-    +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Dalam foto wajib menampilkan produk, apabila ada karakter dalam foto maka akan diabaikan.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
+    +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
     +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
@@ -1699,6 +1700,7 @@ function css(){
     '.pb-tp-kartu-isi{display:flex;flex-direction:column;min-width:0;padding:14px 12px 12px;}',
     '.pb-tp-nama{font-size:var(--fs-lg);font-weight:600;letter-spacing:-.3px;}',
     '.pb-tp-desk{margin-top:6px;font-size:var(--fs-sm);color:var(--muted);line-height:1.55;}',
+    '.pb-tp-desk-foto{margin-top:0;}',
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
     '.pb-tp-cat{grid-column:1/-1;padding:11px 14px;border-top:1px solid var(--border);font-size:var(--fs-2xs);color:var(--muted2);line-height:1.55;}',
