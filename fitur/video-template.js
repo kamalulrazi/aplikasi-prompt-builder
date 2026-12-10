@@ -112,7 +112,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Gerakan kamera : polos','Cocok untuk semua produk'],
+  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Gerakan kamera : polos','Cocok untuk semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -121,14 +121,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai transisi. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai transisi. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -532,6 +532,9 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
     +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
+    /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
+    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat sudah mengaktifkan</p><ul>'
+      +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek" aria-hidden="true">&#10003;</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
     +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
@@ -1755,6 +1758,11 @@ function css(){
     '.pb-tp-desk-foto{margin-top:0;}',
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
+    '.pb-tp-demo{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--accent-dim-bg);border:1px solid var(--border-hi);}',
+    '.pb-tp-demo-j{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
+    '.pb-tp-demo ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;}',
+    '.pb-tp-demo li{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
+    '.pb-tp-demo-cek{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--bg);font-size:11px;font-weight:700;line-height:1;}',
     '.pb-tp-cat{grid-column:1/-1;padding:11px 14px;border-top:1px solid var(--border);font-size:var(--fs-2xs);color:var(--muted2);line-height:1.55;}',
     '.pb-tp-segera{text-align:center;font-size:var(--fs-sm);color:var(--muted2);}',
     /* Foto 1 + Foto 2 = Hasilnya */
