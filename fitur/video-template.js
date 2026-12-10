@@ -111,7 +111,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Gerakan kamera : polos','Cocok untuk semua produk'],
+  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Gerakan kamera : polos','Cocok untuk semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -120,14 +120,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai pergantian scene. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',nama:'p_3',rumah:true,bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -136,7 +136,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 9 Des 2026 (permintaan user): p_4 = Mirror Selfie, khusus fashion. User hanya mengisi Panjang video (hanya 10 detik) dan Teks hook;
      prompt tetap bahasa Inggris lewat promptSelfie(). Tanpa suara, tanpa nama produk, tanpa karakter/skrip. */
-  {key:'selfie',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,video:VIDEO_SELFIE,lencana:['Khusus fashion'],
+  {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,video:VIDEO_SELFIE,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 10 detik: karakter duduk, HP menutupi wajah, sambil memperlihatkan outfit. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_SELFIE,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -527,7 +527,7 @@ function kartuSatu(t,rumah){
   return '<article class="pb-tp-kartu">'+kotakVideo(t.video,t.lencana)
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +(rumah?'':'<p class="pb-tp-desk">'+esc(t.desk)+'</p>')
-    +(rumah&&t.editorial?'<p class="pb-tp-desk pb-tp-desk-foto">Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.</p>':'')
+    +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
     +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
