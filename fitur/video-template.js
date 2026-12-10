@@ -91,7 +91,7 @@
 'use strict';
 
 /* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -160,6 +160,14 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
    awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 10 Des 2026 (permintaan user): p_7 = p_4/p_5/p_6 Mirror Selfie persis sama, bedanya hanya gerakan di teks prompt (gerak:'p7'). */
+  {key:'selfie_mundur',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_7',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p7',video:VIDEO_P7,lencana:['Khusus fashion'],
+   desk:'Video mirror selfie 10 detik: karakter berdiri, HP menutupi wajah, mendekat lalu mundur sampai outfit terlihat dari kepala sampai kaki. Tanpa bicara dan tanpa musik.',
+   bahan:[{src:FOTO_P7,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
+   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false}
 ];
 
@@ -223,6 +231,13 @@ function promptSelfie(hook){
   var p=(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character holds a phone in front of their face and takes a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all.',
+    (T().gerak==='p7')?
+     /* p_7 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
+     'Seconds 0-2.5: The character stands upright in front of the mirror, one hand holding the phone covering the face, the other hand holding their waist. The character slowly steps closer to the mirror, showing the top.\n'
+    +'Seconds 2.5-5: The body tilts slightly to the side, then the character looks down at the outfit, showing off the outfit.\n'
+    +'Seconds 5-7.5: The character slowly steps back away from the mirror, showing the outfit from top to bottom.\n'
+    +'Seconds 7.5-10: The character steps back again until the whole body is visible from head to toe. The body tilts slightly and moves slowly so the outfit fabric falls naturally.'
+    :
     (T().gerak==='p6')?
      /* p_6 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
      'Seconds 0-2.5: One hand holds the phone covering the face. The other hand tidies something near the shoulder, then comes down. The character steps slightly closer to the mirror, the body slightly tilted.\n'
