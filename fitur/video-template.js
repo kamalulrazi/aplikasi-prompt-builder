@@ -90,7 +90,8 @@
 (function(){
 'use strict';
 
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p2-video.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4';
+/* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
