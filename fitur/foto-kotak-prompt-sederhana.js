@@ -16,25 +16,31 @@ window.pbLokPose=function(){try{
  document.querySelectorAll('#f5 .chip').forEach(function(c){if(/di dalam mobil mewah/i.test(c.getAttribute('onclick')||'')){c.style.display=cond?'none':'';if(cond)c.classList.remove('sel')}});
  if(cond&&/mobil/i.test(String(FS.lokasiLabel||FS.lokasi||''))){FS.lokasi='';FS.lokasiLabel='';FS.lokasiDesc='';FS.kamera='';var ga=document.getElementById('f-gen-area');if(ga)ga.classList.add('hidden');if(typeof showCard==='function')showCard('f5')}
 }catch(e){}};
-/* ===== KOTAK PROMPT SEDERHANA (pengganti Panggung; 4 Des 2026, permintaan user: Opsi B) =====
+/* ===== KOTAK "PROMPT KAMU" — tampilan "Satu baris" (10 Des 2026, permintaan user: opsi 2 dari preview 3 opsi; sebelumnya 4 Des 2026 gaya kalimat berikon) =====
    Satu kotak di atas layar Prompt Foto AI. HANYA tampilan: tidak mengubah FS, prompt hasil, draf, atau riwayat.
-   - Tertutup (bawaan) = satu baris ala desain "C - Satu Baris": "Prompt kamu", jumlah bahan, bahan terakhir,
-     tombol Lihat/Tutup, dan garis isian per jenis bahan.
-   - Dibuka = kalimat berikon: bahan (Karakter, Outfit, Produk, Pose, dst.) HANYA ikon tanpa tulisan, kata sambung
-     ("memakai", "di", "dengan", dst.) tetap tulisan. Nama bahan disimpan di aria-label/title.
-   - Foto di bulatan = foto "gambaran" yang tampil di ikon chip Foto Referensi (dibaca dari DOM #ftb-<tipe> .mc-mini,
-     jadi selalu sama dengan chip; fotonya dibuat foto-dua-karakter.js). Tanpa foto -> ikon.
-   - Ikon Pose/Lokasi/Cahaya/Sudut/Mood = ikon bulat chip yang sedang terpilih (<use href="#lk-...">);
-     isian sendiri (tanpa chip) -> ikon umum di IC.
-   - Dipanggil lewat window.pstSync (nama lama dipertahankan, dipanggil refresh() di foto-ringkasan-dan-panel-live.js dan pstPreview).
+   Satu-satunya "aksi" = tombol "Tukar outfit" dan ketuk bulatan outfit, yang memanggil window.__mc.rotateWearers / swapWearers (foto-dua-karakter.js).
+   - Tertutup (bawaan) = satu baris: tumpukan bulatan (karakter + bulatan kecil outfit yang dipakainya + lencana produk), "Prompt kamu",
+     ringkasan ("2 karakter, 2 outfit, produk, 5 pengaturan"), dan panah.
+   - Dibuka = daftar: tiap karakter "Karakter 1 - memakai - Outfit 1" (ketuk bulatan outfit = tukar dengan karakter berikutnya), tombol "Tukar outfit"
+     (hanya 2+ karakter), chip pengaturan (pose, lokasi, cahaya, sudut, mood), dan catatan urutan upload foto di Flow (urutannya dibaca dari
+     fSortRefsForOrder, jadi sama dengan nomor foto di prompt).
+   - Garis tipis di bawah kartu = kelengkapan: 1 garis per jenis bahan (8; 5 di mode Produk Saja / POV).
+   - Foto di bulatan = foto "gambaran" yang tampil di ikon chip Foto Referensi (dibaca dari DOM #ftb-<tipe> .mc-mini, jadi selalu sama dengan chip;
+     fotonya dibuat foto-dua-karakter.js). Tanpa foto -> ikon.
+   - Ikon chip Pose/Lokasi/Cahaya/Sudut/Mood = ikon bulat chip yang sedang terpilih (<use href="#lk-...">); isian sendiri (tanpa chip) -> ikon umum di IC.
+   - Pasangan outfit -> karakter dibaca dari r.wearer (diisi otomatis urut oleh autoFill di foto-dua-karakter.js). pasang() di bawah memakai aturan yang
+     SAMA supaya yang tampil di kotak = yang masuk prompt (mcTransform).
+   - Dipanggil lewat window.pstSync (nama lama dipertahankan, dipanggil refresh() di foto-ringkasan-dan-panel-live.js, pstPreview, dan foto-dua-karakter.js).
    - Kotak menempel di #foto tepat sesudah #pfa-bar; tampil/sembunyi lewat CSS (.kps-* di app.css). */
 var $=function(i){return document.getElementById(i)};
 var IC={char:'i-char',outfit:'i-shirt',produk:'i-bag',pose:'i-pose',lokasi:'i-pin',cahaya:'i-light',angle:'i-cam',mood:'i-mood'};
 var CH={pose:'#f4-chips',lokasi:'#f5',cahaya:'#f7',angle:'#f8-normal-panel',mood:'#f9-chips'};
-/* garis isian di bawah baris: satu garis per jenis bahan (mode produk saja / POV tidak punya karakter, outfit, pose) */
+/* garis kelengkapan di bawah kartu: satu garis per jenis bahan (mode produk saja / POV tidak punya karakter, outfit, pose) */
 var SLOT=['char','outfit','produk','pose','lokasi','cahaya','angle','mood'],SLOT_P=['produk','lokasi','cahaya','angle','mood'];
-var DOK='<svg viewBox="0 0 24 24"><path fill-rule="evenodd" d="M6 2h8.5L20 7.5V20a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm2 9v1.8h8V11zm0 4v1.8h8V15z"/></svg>';
-var prev={},akhir='',buka=false;
+var NAMA={wajah:'Karakter',outfit:'Outfit',atasan:'Atasan',bawahan:'Bawahan',aksesori:'Aksesori',pose:'Pose',produk:'Produk',objek:'Objek',lokasi:'Lokasi'};
+var SWAP='<svg class="kps-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h14M15 4.5L18.5 8 15 11.5M20 16H6M9 12.5L5.5 16 9 19.5"/></svg>';
+var CHEV='<svg class="kps-g" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+var prev=null,buka=false,PHT={},PHN=0;
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function fotos(t){
  var m=document.querySelector('#ftb-'+t+' .f1ic .mc-mini'),a=[];
@@ -43,85 +49,165 @@ function fotos(t){
 }
 function ico(k){var u=document.querySelector(CH[k]+' .chip.sel .pfa-ic use');return u?String(u.getAttribute('href')||'').replace(/^#/,''):''}
 function txt(k,d){return String(pvo(k,d)||'').trim()}
-function build(){
+/* foto di model cukup berupa token kecil (nomor urut + panjang + ekor teksnya) supaya JSON penanda perubahan tetap ringan; foto utuhnya disimpan di PHT.
+   Nomor urut membuat tiap bulatan punya token sendiri, jadi dua foto yang kebetulan sama panjang/ekornya tidak tertukar. */
+function pk(p){if(!p)return'';PHN++;var k=PHN+':'+p.length+':'+p.slice(-16);PHT[k]=p;return k}
+/* pasangan outfit -> nomor karakter. Aturan SAMA dengan autoFill() di foto-dua-karakter.js: pilihan yang sah dan tidak kembar dipakai,
+   sisanya diisi urut dengan nomor karakter yang masih kosong. */
+function pasang(Wj,Ou){
+ var nos=Wj.map(function(r,i){return r.mcN||i+1}),used={},
+ res=Ou.map(function(r){var w=r.wearer;if(w&&nos.indexOf(w)>-1&&!used[w]){used[w]=1;return w}return 0}),
+ free=nos.filter(function(k){return!used[k]});
+ return res.map(function(w){return w||free.shift()||0});
+}
+/* urutan foto yang diupload ke Flow = urutan nomor foto di prompt (fSortRefsForOrder; Outfit AI tidak punya foto) */
+function urutan(multi){
+ var L=[];
+ try{
+  var R=(FS.refs||[]).filter(function(r){return r.type!=='outfit_random'}),cnt={},no={};
+  if(typeof fSortRefsForOrder==='function')R=fSortRefsForOrder(R);
+  R.forEach(function(r){cnt[r.type]=(cnt[r.type]||0)+1});
+  R.forEach(function(r){
+   var n=NAMA[r.type]||(typeof FTYPE!=='undefined'&&FTYPE[r.type]&&FTYPE[r.type].label)||r.type;
+   no[r.type]=(no[r.type]||0)+1;
+   L.push(cnt[r.type]>1?n+' '+((multi&&r.mcN)||no[r.type]):n);
+  });
+ }catch(e){}
+ return L;
+}
+/* Model kotak: orang (karakter + outfit-nya + produk yang dibawa), chip pengaturan, kelengkapan, urutan upload. Hanya MEMBACA FS dan DOM chip. */
+function model(){
  var R=FS.refs||[],ty=function(re){return R.filter(function(r){return re.test(r.type||'')})},
  Wj=ty(/^wajah$/),Ou=ty(/outfit|atasan|bawahan/),Pr=ty(/produk|objek/),Lk=ty(/^lokasi$/),Ps=ty(/^pose$/),
- fW=fotos('wajah'),fO=fotos('outfit'),fP=fotos('produk'),fL=fotos('lokasi'),fS=fotos('pose'),
+ fW=fotos('wajah'),fO=fotos('outfit'),fP=fotos('produk'),
  sj=pvo('subjek',FS.subjek),sub=sj==='hijab'?'f':sj==='pria'?'m':sj==='produk'?'p':'',
  hkP=pvw('holdKey'),ht=String(hkP!==undefined?hkP:((FS.holdKey||'')+' '+(FS.hold||''))).toLowerCase(),
  hold=/hanger|gantung/.test(ht)?'hanger':/pakai|wear/.test(ht)?'dipakai':/tangan/.test(ht)?'tangan':'',
  pl=txt('pose',FS.poseLabel||FS.pose),lL=txt('lokasi',FS.lokasiLabel||FS.lokasi),cL=txt('cahaya',FS.cahayaLabel||FS.cahaya),
  aL=txt('angle',FS.angleLabel||FS.angle),mL=txt('mood',FS.moodLabel||FS.mood),
- pr=Pr.length>0||!!FS.hasProdukFoto,pov=!!FS.povProduk,s=[],
- T=function(k,l,p,i){s.push({k:k,l:l,p:p||'',i:i||''})},Wd=function(w){s.push({w:w})},
- vb=function(o){return hold==='dipakai'?(o?'dan memakai':'memakai'):hold==='hanger'?'sambil membawa':hold==='tangan'?'sambil memegang':'menampilkan'};
- if(sub==='p'||pov||(!Wj.length&&!Ou.length&&pr)){
-  Wd('Foto');T('produk','Produk',fP[0]);if(pov)Wd('dipegang tangan (POV)');
- }else if(Wj.length>1){
+ pr=Pr.length>0||!!FS.hasProdukFoto,pov=!!FS.povProduk,po=pov||sub==='p',
+ mode=(po||(!Wj.length&&!Ou.length&&pr))?'p':Wj.length>1?'m':'s',
+ M={mode:mode,pov:pov,people:[],chips:[],loose:false,nC:0,nO:0,ai:false,prod:pr,slotP:po,isi:{},order:[],lead:'i-spark',hasRef:false,
+  verb:hold==='dipakai'?'pakai produk':hold==='hanger'?'bawa produk':hold==='tangan'?'pegang produk':'bersama produk'},
+ chip=function(i,l,t){M.chips.push({i:i,l:l,t:t})};
+ if(mode==='p'){
+  M.people.push({t:'p',name:'Foto produk',c:pk(fP[0])});
+ }else if(mode==='m'){
+  var wr=pasang(Wj,Ou);
   Wj.forEach(function(r,i){
-   var n=r.mcN||i+1,o=Ou.filter(function(x){return x.wearer===n})[0],h=Pr.filter(function(x){return x.holder===n})[0];
-   if(i)Wd('dan');T('char','Karakter '+n,fW[i]);
-   if(o){var oi=Ou.indexOf(o);Wd('memakai');T('outfit','Outfit '+(o.mcN||oi+1),fO[oi])}
-   if(h){Wd(vb(!!o));T('produk','Produk',fP[Pr.indexOf(h)])}
+   var n=r.mcN||i+1,oi=wr.indexOf(n),o=oi>-1?Ou[oi]:null,h=Pr.filter(function(x){return x.holder===n})[0];
+   M.people.push({t:'c',n:n,name:'Karakter '+n,c:pk(fW[i]),o:o?{n:'Outfit '+(o.mcN||oi+1),p:pk(fO[oi])}:null,b:h?(pk(fP[Pr.indexOf(h)])||'1'):''});
   });
-  if(Pr.some(function(x){return !x.holder})){Wd('menampilkan');T('produk','Produk',fP[0])}
+  M.loose=Pr.some(function(x){return!x.holder});
+  M.nC=Wj.length;M.nO=Ou.length;
  }else{
-  var c=Wj.length>0,o=Ou.length>0,rnd=o&&Ou[0].type==='outfit_random';
-  if(c)T('char','Karakter',fW[0]);
-  if(o){if(c)Wd('memakai');T('outfit',rnd?'Outfit AI':'Outfit',rnd?'':fO[0]);if(!c)Wd('tanpa wajah')}
-  if(pr){if(c||o)Wd(vb(o));else Wd('Foto');T('produk','Produk',fP[0])}
+  var c=Wj.length>0,o2=Ou.length>0,rnd=o2&&Ou[0].type==='outfit_random';
+  M.nC=c?1:0;M.nO=Ou.length;M.ai=rnd;
+  if(c||o2)M.people.push({t:c?'c':'f',name:c?'Karakter':'Tanpa wajah',c:c?pk(fW[0]):'',o:o2?{n:rnd?'Outfit AI':'Outfit',p:rnd?'':pk(fO[0])}:null,b:pr?(pk(fP[0])||'1'):''});
  }
- if(Ps.length){Wd(Wj.length&&Ou.length?'mengikuti pose':'berpose');T('pose','Pose',fS[0])}
- else if(pl&&sub!=='p'&&!pov){Wd('berpose');T('pose',pl,'',ico('pose'))}
- if(lL||Lk.length){Wd('di');T('lokasi',lL||'Lokasi',fL[0],lL?ico('lokasi'):'')}
- if(cL){Wd('dengan');T('cahaya',cL,'',ico('cahaya'))}
- if(aL){Wd('dari sudut');T('angle',aL,'',ico('angle'))}
- if(mL){Wd('bernuansa');T('mood',mL,'',ico('mood'))}
- return s;
+ if(Ps.length)chip('i-pose','Pose dari foto','Pose');
+ else if(pl&&sub!=='p'&&!pov)chip(ico('pose')||IC.pose,pl,'Pose');
+ if(lL)chip(ico('lokasi')||IC.lokasi,lL,'Lokasi');else if(Lk.length)chip(IC.lokasi,'Lokasi dari foto','Lokasi');
+ if(cL)chip(ico('cahaya')||IC.cahaya,cL,'Pencahayaan');
+ if(aL)chip(ico('angle')||IC.angle,aL.split(' — ')[0],'Sudut kamera');
+ if(mL)chip(ico('mood')||IC.mood,mL,'Mood');
+ M.isi={char:mode!=='p'&&Wj.length>0,outfit:mode!=='p'&&Ou.length>0,produk:mode==='p'||pr,pose:!!(Ps.length||(pl&&sub!=='p'&&!pov)),lokasi:!!(lL||Lk.length),cahaya:!!cL,angle:!!aL,mood:!!mL};
+ M.order=urutan(mode==='m');
+ M.lead=Lk.length?'i-pin':Ps.length?'i-pose':'i-spark';
+ M.hasRef=M.people.length>0||Lk.length>0||Ps.length>0||M.chips.length>0;
+ return M;
 }
-function kunci(x){return x.k+'|'+x.l+'|'+(x.p?1:0)}
-/* satu bahan = ikon saja. Angka kecil dipakai saat Karakter/Outfit lebih dari satu, "AI" untuk Outfit AI. */
-function bahan(x,j,cls){
- var m=(x.k==='char'||x.k==='outfit')&&String(x.l).match(/ (\d+|AI)$/);
- return'<b class="'+cls+(m?' kps-num':'')+'" data-j="'+j+'" role="img" aria-label="'+esc(x.l)+'" title="'+esc(x.l)+'"><span class="kps-ik"><svg viewBox="0 0 32 32"><use href="#'+esc(x.i||IC[x.k]||'i-spark')+'"/></svg></span>'+(m?'<i class="kps-no" aria-hidden="true">'+m[1]+'</i>':'')+'</b>';
+/* satu bulatan: ikon, atau foto gambaran kalau ada (fotonya dipasang lewat style setelah innerHTML karena berisi tanda kutip) */
+function av(ic,k,ph,cls,lab){
+ return'<span class="kps-av'+(ph?' ph':'')+(cls?' '+cls:'')+'" data-k="'+k+'"'+(ph?' data-ph="'+esc(ph)+'"':'')+(lab?' role="img" aria-label="'+esc(lab)+'"':'')
+  +'><svg class="kps-g" viewBox="0 0 32 32" aria-hidden="true"><use href="#'+ic+'"/></svg></span>';
+}
+/* karakter (bulat besar) + outfit (bulat kecil menempel di kanan bawah) + produk (lencana di kiri bawah) */
+function duo(m,i,sp){
+ var k=sp+i,h='<span class="kps-duo'+(m.t==='p'||(m.t==='f'&&!m.b)?' solo':'')+'">',bp=m.b&&m.b!=='1'?m.b:'';
+ if(m.t==='p')return h+av('i-bag',k+'p',m.c,'c')+'</span>';
+ h+=m.t==='f'?av('i-shirt',k+'f',m.o&&m.o.p,'c'):av('i-char',k+'c',m.c,'c');
+ if(m.t==='c')h+='<span class="o">'+(m.o?av('i-shirt',k+'o',m.o.p):av('i-shirt',k+'e','','empty'))+'</span>';
+ if(m.b)h+='<span class="p">'+av('i-bag',k+'b',bp)+'</span>';
+ return h+'</span>';
+}
+/* satu baris daftar (kotak terbuka) */
+function baris(M,m,i){
+ var L=M.people.length,nx=M.people[(i+1)%L],k='b'+i,left,
+ h,ex=m.b?'<small>'+esc(M.verb)+'</small>':'';
+ left=m.t==='p'?av('i-bag',k+'p',m.c,''):m.t==='f'?av('i-shirt',k+'f',m.o&&m.o.p,''):av('i-char',k+'c',m.c,'',m.name);
+ h='<div class="kps-row">'+left+'<span class="kps-who"><b>'+esc(m.name)+'</b>'+ex+'</span>';
+ if(m.t==='p')return h+(M.pov?'<span class="kps-link">dipegang tangan (POV)</span>':'')+'</div>';
+ if(m.t==='f')return h+'<span class="kps-link">'+(m.o&&m.o.n==='Outfit AI'?'outfit AI':'cuma outfit')+'</span></div>';
+ if(!m.o)return h+'<span class="kps-link"></span><b class="no">Belum ada outfit</b>'+av('i-shirt',k+'e','','empty')+'</div>';
+ h+='<span class="kps-link">memakai</span><b>'+esc(m.o.n)+'</b>';
+ var oa=av('i-shirt',k+'o',m.o.p,'',m.o.n);
+ if(M.mode==='m'&&L>1&&nx&&nx!==m)return h+'<button type="button" class="o" data-kps="swapone" data-a="'+m.n+'" data-b="'+nx.n+'" aria-label="Tukar '+esc(m.o.n)+' dengan karakter lain">'+oa+'</button></div>';
+ return h+'<span class="o">'+oa+'</span></div>';
+}
+function isiKotak(M){
+ var h='',a=M.chips.slice();
+ if(M.people.length){
+  h+='<div class="kps-cast">'+M.people.map(function(m,i){return baris(M,m,i)}).join('')+'</div>';
+  if(M.mode==='m'&&M.people.filter(function(m){return m.o}).length>1)h+='<div class="kps-swaprow"><button type="button" class="kps-swap" data-kps="swap">'+SWAP+'Tukar outfit</button></div>';
+ }
+ if(M.loose)a.unshift({i:'i-bag',l:'Produk',t:'Produk'});
+ if(a.length)h+='<ul class="kps-scene">'+a.map(function(x){
+  return'<li title="'+esc(x.t)+'" aria-label="'+esc(x.t+': '+x.l)+'"><svg class="kps-g" viewBox="0 0 32 32" aria-hidden="true"><use href="#'+esc(x.i)+'"/></svg><span>'+esc(x.l)+'</span></li>';
+ }).join('')+'</ul>';
+ if(M.order.length>1)h+='<p class="kps-order">Urutan upload foto di Flow: '+esc(M.order.join(', '))+'.</p>';
+ return h||'<p class="kps-order kps-hint">Pilih bahan foto di bawah. Daftarnya muncul di sini.</p>';
+}
+/* ringkasan satu baris; spasi di dalam tiap butir dikunci (nbsp) supaya kalimat tidak terpotong di tengah saat layar sempit */
+function ringkas(M){
+ if(!M.hasRef)return'Belum ada bahan';
+ var a=[],n=M.chips.length;
+ if(M.mode==='p')a.push(M.pov?'Foto produk (POV)':'Foto produk');
+ else if(M.nC){a.push(M.nC+' karakter');a.push(M.nO?(M.ai?'outfit AI':M.nO+' outfit'):'belum ada outfit')}
+ else if(M.nO)a.push(M.ai?'Outfit AI tanpa wajah':'Outfit tanpa wajah');
+ if(M.mode!=='p'&&M.prod&&(M.nC||M.nO))a.push('produk');
+ if(n)a.push(n===1?M.chips[0].l:n+' pengaturan');
+ return a.map(function(s){return String(s).replace(/ /g,' ')}).join(', ');
 }
 function setBuka(on){
- var w=$('kps-w'),h=w&&w.querySelector('.kps-head'),b=$('kps-body');if(!h||!b)return;
- buka=!!on;b.hidden=!buka;h.setAttribute('aria-expanded',buka?'true':'false');
- w.querySelector('.kps-act').textContent=buka?'Tutup':'Lihat';
- if(!buka)[].forEach.call(b.querySelectorAll('.kps-new'),function(e){e.classList.remove('kps-new')});
+ var w=$('kps-w'),c=w&&w.querySelector('.kps-card'),h=c&&c.querySelector('.kps-head');if(!h)return;
+ buka=!!on;c.classList.toggle('open',buka);h.setAttribute('aria-expanded',buka?'true':'false');
+}
+function klik(e){
+ var t=e.target&&e.target.closest?e.target.closest('[data-kps]'):null;if(!t)return;
+ var a=t.getAttribute('data-kps'),mc=window.__mc;
+ if(a==='toggle'){setBuka(!buka);return}
+ if(!mc)return;
+ if(a==='swap'&&mc.rotateWearers)mc.rotateWearers();
+ else if(a==='swapone'&&mc.swapWearers)mc.swapWearers(+t.getAttribute('data-a'),+t.getAttribute('data-b'));
 }
 function kerangka(w){
- w.innerHTML='<div class="kps-wrap"><button type="button" class="kps-head" aria-expanded="false" aria-controls="kps-body">'
-  +'<span class="kps-sq" aria-hidden="true">'+DOK+'</span><span class="kps-tx"><span class="kps-ttl">Prompt kamu</span><span class="kps-sub"></span></span>'
-  +'<span class="kps-act">Lihat</span><svg class="kps-chv" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>'
-  +'<div class="kps-bar" aria-hidden="true"></div><div class="kps-box" id="kps-body" hidden></div></div>';
- w.querySelector('.kps-head').addEventListener('click',function(){setBuka(!buka)});
+ w.innerHTML='<div class="kps-wrap"><section class="kps-card" aria-label="Prompt kamu">'
+  +'<button type="button" class="kps-head" data-kps="toggle" aria-expanded="false" aria-controls="kps-body"><span class="kps-stack" aria-hidden="true"></span>'
+  +'<span class="kps-tx"><b class="kps-ttl">Prompt kamu</b><small class="kps-sub"></small></span><span class="kps-chv" aria-hidden="true">'+CHEV+'</span></button>'
+  +'<div class="kps-fold"><div><div class="kps-in" id="kps-body"></div></div></div></section>'
+  +'<div class="kps-bar" aria-hidden="true"></div></div>';
+ w.addEventListener('click',klik);
+ setBuka(buka);
 }
 function render(){
  var w=$('kps-w');if(!w||typeof FS==='undefined')return;
  if(window.pbLokPose)window.pbLokPose();
- var a=build(),po=!!FS.povProduk||pvo('subjek',FS.subjek)==='produk',
- sig=(po?'p!':'')+a.map(function(x){return x.w||[x.k,x.l,x.i,x.p?x.p.length+x.p.slice(-16):''].join('|')}).join('~');
+ PHT={};PHN=0;
+ var M=model(),sig=JSON.stringify(M);
  if(w.dataset.sig===sig)return;w.dataset.sig=sig;
  if(!w.firstElementChild)kerangka(w);
- var now={},isi={},n=0,baru='',idx=-1,row=a.map(function(x,j){
-  if(x.w)return' '+esc(x.w)+' ';
-  var id=kunci(x);n++;isi[x.k]=1;now[id]=1;if(!prev[id])baru=id;
-  return bahan(x,j,'kps-tk'+(buka&&!prev[id]?' kps-new':''));
- });
+ var st=w.querySelector('.kps-stack');
+ st.className='kps-stack'+(M.people.length>2?' many':'');
+ st.innerHTML=M.people.length?M.people.map(function(m,i){return duo(m,i,'s')}).join(''):'<span class="kps-duo solo">'+av(M.lead,'s0','','empty c')+'</span>';
+ w.querySelector('.kps-sub').textContent=ringkas(M);
+ $('kps-body').innerHTML=isiKotak(M);
+ w.querySelector('.kps-bar').innerHTML=(M.slotP?SLOT_P:SLOT).map(function(k){return'<i'+(M.isi[k]?' class="on"':'')+'></i>'}).join('');
+ [].forEach.call(w.querySelectorAll('[data-ph]'),function(e){var p=PHT[e.getAttribute('data-ph')];if(p)e.style.backgroundImage=p});
+ /* bulatan yang baru muncul "melompat" sebentar (yang sudah ada sebelumnya diam) */
+ var now={};
+ [].forEach.call(w.querySelectorAll('[data-k]'),function(e){var k=e.getAttribute('data-k');now[k]=1;if(prev&&!prev[k])e.classList.add('kps-pop')});
  prev=now;
- /* "terakhir" = bahan yang paling baru berubah; kalau bahan itu sudah dibatalkan, pakai bahan paling ujung kalimat */
- if(baru)akhir=baru;
- a.forEach(function(x,j){if(!x.w&&kunci(x)===akhir)idx=j});
- if(idx<0){a.forEach(function(x,j){if(!x.w)idx=j});akhir=idx<0?'':kunci(a[idx])}
- w.querySelector('.kps-sub').innerHTML=n?n+' bahan \u00b7 terakhir:'+bahan(a[idx],idx,'kps-last'+(baru?' kps-new':'')):'Belum ada bahan';
- w.querySelector('.kps-bar').innerHTML=(po?SLOT_P:SLOT).map(function(k){return'<i'+(isi[k]?' class="on"':'')+'></i>'}).join('');
- /* titik akhir dikunci ke bahan terakhir supaya tidak menggantung sendirian di baris baru */
- var ujung=a.length>0&&!a[a.length-1].w;
- if(ujung)row[row.length-1]='<span class="kps-nw">'+row[row.length-1]+'.</span>';
- $('kps-body').innerHTML=a.length?'<div class="kps-s">'+row.join('').replace(/\s+$/,'')+(ujung?'':'.')+'</div>':'<div class="kps-empty">Pilih bahan foto di bawah, gambaran promptmu muncul di sini.</div>';
- [].forEach.call(w.querySelectorAll('[data-j]'),function(e){var x=a[+e.dataset.j];if(x&&x.p){var c=e.firstChild;c.style.backgroundImage=x.p;c.textContent='';c.classList.add('ph')}});
 }
 window.pstSync=render;
 var kf=$('foto'),kb=$('pfa-bar'),kw=$('kps-w');

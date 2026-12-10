@@ -5,8 +5,9 @@
    1) JUMLAH KARAKTER 1-4. Chip "Karakter" (Step Foto Referensi): setelah dipilih, di bawah ikonnya muncul panah kecil. Ketuk panah ->
       panah menghadap ke bawah dan muncul angka 1-4 (bawaan 1). Angka 2+ = mode multi karakter (FS.mcN). Tiap karakter = satu foto "wajah"
       (r.mcN = nomor karakternya).
-   2) OUTFIT MENGIKUTI JUMLAH KARAKTER. Chip "Outfit" dipilih -> jumlah foto outfit otomatis = jumlah karakter. Di "Detail tiap foto" user WAJIB
-      memilih tiap outfit dipakai karakter yang mana (r.wearer). Kalau tinggal satu outfit + satu karakter yang tersisa, otomatis terisi.
+   2) OUTFIT MENGIKUTI JUMLAH KARAKTER. Chip "Outfit" dipilih -> jumlah foto outfit otomatis = jumlah karakter. Pasangan outfit -> karakter (r.wearer)
+      terisi OTOMATIS urut (Outfit 1 -> Karakter 1, dst.; 10 Des 2026), jadi tidak ada langkah wajib lagi. Mau ditukar: tombol "Tukar outfit" atau
+      ketuk bulatan outfit di kotak "Prompt kamu" (swapWearers / rotateWearers di bawah), atau pilih manual di "Detail tiap foto".
    3) PRODUK opsional: boleh dipasangkan ke karakter tertentu (r.holder) atau dilewati.
    4) UPLOAD FOTO (gambaran saja): ketuk chip = pilih foto; fotonya tampil KECIL di dalam ikon (tidak memenuhi lingkaran). Foto TIDAK ikut ke prompt
       dan tidak disimpan di FS / riwayat (hanya di memori halaman, MC.photos). Tombol ikon di pojok kanan atas (di atas "N dipilih"): ketuk -> muncul
@@ -57,6 +58,7 @@ function dropRefs(fn){
 function wearerOk(){
   var o=refsOf('outfit');
   if(!o.length||!mcOn())return true;
+  autoFill(); /* pasangan yang masih kosong diisi otomatis dulu, jadi tidak pernah menahan tombol Konfirmasi */
   var seen={};
   for(var i=0;i<o.length;i++){
     var w=o[i].wearer;
@@ -65,16 +67,20 @@ function wearerOk(){
   }
   return true;
 }
+/* pasangan outfit -> karakter terisi otomatis (10 Des 2026): pilihan yang sah dan tidak kembar dipertahankan, sisanya diisi urut dengan nomor
+   karakter yang masih kosong (Outfit 1 -> Karakter 1, dst.). Aturan yang sama dipakai pasang() di foto-kotak-prompt-sederhana.js. */
 function autoFill(){
   var n=getN();
   var o=refsOf('outfit');
   if(n<2||!o.length)return;
   var used={};
-  o.forEach(function(r){if(r.wearer>n)r.wearer=0;if(r.wearer)used[r.wearer]=1;});
-  var un=o.filter(function(r){return !r.wearer;});
+  o.forEach(function(r){
+    if(r.wearer>n||used[r.wearer])r.wearer=0;
+    if(r.wearer)used[r.wearer]=1;
+  });
   var free=[];
   for(var k=1;k<=n;k++)if(!used[k])free.push(k);
-  if(un.length===1&&free.length===1)un[0].wearer=free[0];
+  o.forEach(function(r){if(!r.wearer&&free.length)r.wearer=free.shift();});
 }
 /* samakan jumlah slot foto Karakter dan Outfit dengan angka karakter */
 function syncSlots(){
@@ -120,6 +126,7 @@ function refreshAll(){
   try{fRenderList();}catch(e){}
   try{fRenderPreview();}catch(e){}
   renderAll();
+  call('pstSync'); /* kotak "Prompt kamu" ikut diperbarui */
 }
 function setN(n){
   n=Math.max(1,Math.min(MAXN,n|0));
@@ -350,7 +357,7 @@ function renderUpBtn(){
 /* ───────── tampilan: baris "Detail tiap foto" ───────── */
 var CAMERA='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2l1.1-1.6A1.5 1.5 0 0 1 10 3.8h4a1.5 1.5 0 0 1 1.2.6L16.3 6h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.2"/></svg>';
 function chipsHtml(kind,r,n,cur,optional){
-  var h='<div class="mc-pick'+((kind==='wear'&&MC.attempted&&!cur)?' need':'')+'" data-mc-id="'+r.id+'"><span>'+(kind==='wear'?'Dipakai oleh':'Ditaruh pada')+(kind==='wear'?' (wajib)':' (opsional)')+'</span>';
+  var h='<div class="mc-pick'+((kind==='wear'&&MC.attempted&&!cur)?' need':'')+'" data-mc-id="'+r.id+'"><span>'+(kind==='wear'?'Dipakai oleh':'Ditaruh pada (opsional)')+'</span>';
   if(optional)h+='<button type="button" data-mc-'+kind+'="0" class="'+(!cur?'on':'')+'">Tidak diatur</button>';
   for(var k=1;k<=n;k++)h+='<button type="button" data-mc-'+kind+'="'+k+'" class="'+(cur===k?'on':'')+'">Karakter '+k+'</button>';
   return h+'</div>';
@@ -377,7 +384,36 @@ function decorateList(){
     row.appendChild(d);
   });
 }
-function renderList(){try{fRenderList();}catch(e){}renderAll();}
+function renderList(){try{fRenderList();}catch(e){}renderAll();call('pstSync');}
+/* ───────── tukar pasangan outfit (dipanggil dari kotak "Prompt kamu"; aturan konfirmasi sama dengan pilihan "Dipakai oleh") ───────── */
+var MSG_TUKAR='Mengubah siapa yang memakai outfit akan mereset semua pilihan setelah Foto Referensi. Lanjutkan?';
+var TOAST_TUKAR='Pasangan outfit diubah — ulangi dari Step berikutnya ya';
+function outfitDariKarakter(k){return refsOf('outfit').filter(function(r){return r.wearer===k;})[0];}
+/* tukar outfit antara karakter nomor a dan b */
+function swapWearers(a,b){
+  if(!mcOn()||!a||!b||a===b)return;
+  autoFill();
+  var ra=outfitDariKarakter(a),rb=outfitDariKarakter(b);
+  if(!ra&&!rb)return;
+  structChange(function(){
+    if(ra)ra.wearer=b;
+    if(rb)rb.wearer=a;
+    autoFill();
+    renderList();
+  },MSG_TUKAR,TOAST_TUKAR);
+}
+/* geser semua outfit satu karakter ke depan (2 karakter = saling tukar; 3-4 karakter = berputar) */
+function rotateWearers(){
+  if(!mcOn())return;
+  autoFill();
+  var o=refsOf('outfit'),n=getN();
+  if(o.length<2)return;
+  structChange(function(){
+    o.forEach(function(r){r.wearer=(r.wearer%n)+1;});
+    autoFill();
+    renderList();
+  },MSG_TUKAR,TOAST_TUKAR);
+}
 function renderAll(){
   cleanPhotos();
   renderCtl();
@@ -731,6 +767,6 @@ function boot(){
   }
 }
 /* untuk uji: akses internal */
-window.__mc={MC:MC,getN:getN,mcOn:mcOn,syncSlots:syncSlots,setN:setN,wearerOk:wearerOk,mcTransform:mcTransform,renderAll:renderAll};
+window.__mc={MC:MC,getN:getN,mcOn:mcOn,syncSlots:syncSlots,setN:setN,wearerOk:wearerOk,mcTransform:mcTransform,renderAll:renderAll,autoFill:autoFill,swapWearers:swapWearers,rotateWearers:rotateWearers};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 })();
