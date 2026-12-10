@@ -230,7 +230,7 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
   return [
-    'Aku ingin kamu bikin satu klip video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, asalkan kamu bisa membuat produk yang terlihat di foto referensi tetap sama. Kalau kamu tidak bisa, atau ketika pergantian scene produknya malah tidak sama lagi seperti di foto referensi, jangan dipaksakan. Aku akan anggap kamu gagal, jadi kerjakan dengan super hati-hati.',
+    'Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, mulai dari close up produk dan lain-lain. pokoknya pergantian scene/transisi nya harus cocok dengan konteks vidio. dan kerjakan dengan super hati-hati.',
     'Lokasinya tetap di lokasi pada foto referensi.',
     'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, mengalir sesuai urutan adegan sehingga kata-katanya kurang lebih cocok dengan apa yang terlihat.'
       +(cta?'\nIni klip penutup (lanjutan klip hook): suara narator harus sama persis dengan klip sebelumnya.':'\nIni klip pembuka (hook) dari video 16 detik.'),
@@ -311,6 +311,9 @@ function ringkasPrompt(teks){
     function dua(x){return String(x).split(',').slice(0,2).map(function(y){return y.trim();}).join(', ');}
     return ',tone:'+dua(tn)+',accent:'+dua(ac)+',script:"';
   });
+  if(t.key==='p_2'){ // pembuka p_2 diganti (permintaan user, 10 Des 2026); bagian dialogue dst. tetap dari mesin prompt
+    r=r.replace(/^[\s\S]*? dialogue:voice_character:/,'Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, mulai dari close up produk, wajah dan lain-lain. pokoknya pergantian scene/transisi nya harus cocok dengan konteks vidio. dan kerjakan dengan super hati-hati. Lokasinya tetap di lokasi pada foto referensi. dialogue:voice_character:');
+  }
   if(t.key==='start'&&!t.multicut){
     r=r.replace(/\s+$/,'');
     r+=(/[.!?]$/.test(r)?' ':'. ')+'kamera: diam.';
