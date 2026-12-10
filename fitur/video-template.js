@@ -302,13 +302,28 @@ function pasTinggi(t){
 // lebar layar berubah (HP diputar dsb.): tinggi kolom skrip dihitung ulang supaya teks tidak terpotong
 window.addEventListener('resize',function(){[].forEach.call(document.querySelectorAll('.pb-tp-wz-ta'),pasTinggi);});
 function frame(){var t=T();return !!(t&&t.rumah);}
+/* 10 Des 2026 (permintaan user): prompt template berskrip (p_1, p_2) diringkas. tone dan accent dipotong jadi 2 bagian pertama, baris delivery dibuang,
+   dan khusus p_1 (Start Frame tanpa Multi Cut) ditambah "kamera: diam." di akhir. Hanya berlaku di template ini, wizard tidak berubah. */
+function ringkasPrompt(teks){
+  var t=T();
+  if(!t||!t.rumah||t.editorial||t.selfie)return teks;
+  var r=String(teks).replace(/,tone:(.*?),accent:(.*?)(?:,delivery:.*?)?,script:"/,function(m,tn,ac){
+    function dua(x){return String(x).split(',').slice(0,2).map(function(y){return y.trim();}).join(', ');}
+    return ',tone:'+dua(tn)+',accent:'+dua(ac)+',script:"';
+  });
+  if(t.key==='start'&&!t.multicut){
+    r=r.replace(/\s+$/,'');
+    r+=(/[.!?]$/.test(r)?' ':'. ')+'kamera: diam.';
+  }
+  return r;
+}
 // tulis ulang teks prompt SATU kartu dari ucapan yang diedit user (kartu ke-0 Hook, 1 Cerita, 2 CTA)
 function teksKartu(k,ucapan){
   var it=S.items[k.pi];if(!it)return k.text;
   if(T().selfie)return promptSelfie(String(ucapan||'').trim());
   var nama=it.produk.trim(),d=k.label==='Hook'?0:(k.label==='Cerita'?1:2);
   if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'),charVal(k.pi,'accent'));
-  return isolasi(function(){return _vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d);},nama,k.pi);
+  return ringkasPrompt(isolasi(function(){return _vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d);},nama,k.pi));
 }
 function segarKataKartu(a,k){
   var w=a.querySelector('.pb-tp-wz-wc');if(!w)return;
@@ -340,7 +355,7 @@ function susunKartu(skrip,nama,i){
   return isolasi(function(){
     return daftar.map(function(d){
       var i2=infoSkrip(d[2]),ucapan=String(skrip[d[2]]||'').trim();
-      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:_vbBuildFlowText(ucapan,nama,'','',1,d[1])};
+      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:ringkasPrompt(_vbBuildFlowText(ucapan,nama,'','',1,d[1]))};
     });
   },nama,i);
 }
