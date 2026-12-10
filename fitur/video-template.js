@@ -1061,6 +1061,30 @@ function munculDariTile(key){
     {transform:'none',opacity:1}
   ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
+/* 10 Des 2026 (permintaan user): kebalikan munculDariTile. Kartu besar menyusut masuk lagi ke kotak kecilnya, lalu tidak ada kartu terpilih.
+   Dipicu: ketuk kotak yang sama sekali lagi, atau ketuk di luar kartu dan kotak. */
+var SEDANG_TUTUP=false;
+function tutupKeTile(){
+  var pg=$page();if(!pg||!TPL_PILIH||SEDANG_TUTUP)return;
+  var key=TPL_PILIH;
+  function beres(){SEDANG_TUTUP=false;if(TPL_PILIH===key){TPL_PILIH=null;gambar();}}
+  var tile=pg.querySelector('.pb-tp-tile[data-tpl="'+key+'"] .pb-tp-tile-gambar'),kartu=pg.querySelector('.pb-tp-galeri>.pb-tp-kartu');
+  var diam=false;
+  try{diam=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){}
+  if(!tile||!kartu||!kartu.animate||diam){beres();return;}
+  var a=tile.getBoundingClientRect(),c=kartu.getBoundingClientRect();
+  if(!c.width||!a.width){beres();return;}
+  var sk=a.width/c.width,dx=(a.left+a.width/2)-(c.left+c.width/2),dy=(a.top+a.height/2)-(c.top+c.height/2);
+  SEDANG_TUTUP=true;
+  kartu.style.pointerEvents='none';
+  var an=kartu.animate([
+    {transform:'none',opacity:1},
+    {opacity:1,offset:.6},
+    {transform:'translate('+dx+'px,'+dy+'px) scale('+sk+')',opacity:0}
+  ],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  an.onfinish=beres;an.oncancel=beres;
+  setTimeout(function(){if(SEDANG_TUTUP)beres();},700); // jaga-jaga kalau animasi tidak selesai
+}
 function bungkamSemuaVideo(){var pg=$page();if(!pg)return;[].forEach.call(pg.querySelectorAll('video'),function(v){try{v.pause();}catch(e){}});}
 function bunyikan(kotak){
   var v=kotak.querySelector('video');if(!v)return;
@@ -1308,9 +1332,12 @@ function pasangEvent(pg){
     if(sedangMengetik()&&t.closest(BISA_DIKETUK))document.activeElement.blur();
     var vid=t.closest('.pb-tp-vid');
     if(vid){bunyikan(vid);return;}
-    var b=t.closest('button');if(!b||!pg.contains(b)||SIBUK)return;
+    var b=t.closest('button');
+    /* ketuk di luar kartu besar dan kotak kecil (bukan tombol lain) -> kartu menyusut masuk ke kotaknya */
+    if(!b&&TPL_PILIH&&pg.getAttribute('data-view')==='galeri'&&!t.closest('.pb-tp-kartu')&&!t.closest('.pb-tp-tile')&&!t.closest('.pb-tp-grup')){tutupKeTile();return;}
+    if(!b||!pg.contains(b)||SIBUK)return;
     if(b.hasAttribute('data-grup')){GRUP_KEY=b.getAttribute('data-grup');TPL_PILIH=null;gambar();return;}
-    if(b.hasAttribute('data-tpl')){var kT=b.getAttribute('data-tpl');if(TPL_PILIH===kT)return;TPL_PILIH=kT;gambar();munculDariTile(kT);return;}
+    if(b.hasAttribute('data-tpl')){var kT=b.getAttribute('data-tpl');if(SEDANG_TUTUP)return;if(TPL_PILIH===kT){tutupKeTile();return;}TPL_PILIH=kT;gambar();munculDariTile(kT);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
