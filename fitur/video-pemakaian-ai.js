@@ -587,7 +587,7 @@ async function _vbExportUsageCsv(){
     var usd=_vbCalcUsd(e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,e.model);
     var estTokE=e.outEstTok||0,estUsdE=_vbCalcUsd(0,0,0,estTokE,e.model);
     var fotoUsd=_vbEstFotoUsd(e.fotoCount||0,e.model);
-    rows.push([_vbDayKey(e.ts),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),e.sesiId||'-',e.sesiLabel||'-',e.sesiTotal||1,e.kind==='fix'?'Perbaikan Kata':(e.kind==='cek'?'Cek Contoh':'Generate'),e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'-'),e.produkCount||1,e.fotoCount||0,fotoUsd.toFixed(6),e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,_vbModelLabel(e.model||''),estTokE,estUsdE.toFixed(6),usd.toFixed(6)]);
+    rows.push([_vbDayKey(e.ts),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),e.sesiId||'-',e.sesiLabel||'-',e.sesiTotal||1,e.kind==='fix'?'Perbaikan Kata':(e.kind==='cek'?'Tim Kreatif':'Generate'),e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'-'),e.produkCount||1,e.fotoCount||0,fotoUsd.toFixed(6),e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,_vbModelLabel(e.model||''),estTokE,estUsdE.toFixed(6),usd.toFixed(6)]);
   });
   var arc=_vbLoadUsageArchive();
   Object.keys(arc).sort().forEach(function(day){
@@ -602,7 +602,7 @@ async function _vbExportUsageCsv(){
         var tk=sp[k]||_vbEmptyTok();
         var u=_vbCalcUsd(tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,k);
         var eu=_vbCalcUsd(0,0,0,tk.outEstTok,k);
-        rows.push([day,'(ringkasan harian)','-','-','-',kind==='fix'?'Perbaikan Kata':(kind==='cek'?'Cek Contoh':'Generate'),ki===0?('Single:'+b.single+' Bulk:'+b.bulk):'(lanjutan)','-','-','-',tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,_vbModelLabel(k==='unknown'?'':k),tk.outEstTok,eu.toFixed(6),u.toFixed(6)]);
+        rows.push([day,'(ringkasan harian)','-','-','-',kind==='fix'?'Perbaikan Kata':(kind==='cek'?'Tim Kreatif':'Generate'),ki===0?('Single:'+b.single+' Bulk:'+b.bulk):'(lanjutan)','-','-','-',tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,_vbModelLabel(k==='unknown'?'':k),tk.outEstTok,eu.toFixed(6),u.toFixed(6)]);
       });
     });
   });
@@ -853,7 +853,7 @@ function _vbRenderUsageBadge(s){
   var allT=_vbPeriodTotals(0,now+1,archiveData,logAll);
   var modeHtml='Generate — Single: '+allT.generate.single+'x, Bulk: '+allT.generate.bulk+'x ($'+_vbBucketUsd(allT.generate).toFixed(4)+')'
     +'<br>Perbaikan Kata — Single: '+allT.fix.single+'x, Bulk: '+allT.fix.bulk+'x ($'+_vbBucketUsd(allT.fix).toFixed(4)+')'
-    +(allT.cek.calls>0?'<br>Cek Contoh — Single: '+allT.cek.single+'x, Bulk: '+allT.cek.bulk+'x ($'+_vbBucketUsd(allT.cek).toFixed(4)+')':''); // baris sendiri (2 Des 2026): cek AI skrip menyontek contoh referensi
+    +(allT.cek.calls>0?'<br>Tim Kreatif — Single: '+allT.cek.single+'x, Bulk: '+allT.cek.bulk+'x ($'+_vbBucketUsd(allT.cek).toFixed(4)+')':''); // baris sendiri (2 Des 2026): cek AI skrip menyontek contoh referensi
   // PERBANDINGAN MINI CHAT vs CHAT PENUH (permintaan user, 9 Okt 2026): dihitung dari baris riwayat perbaikan kata
   // yang punya label chatMode. Panggilan sebelum update ini tidak punya label, jadi tidak ikut.
   var cmAgg={mini:{calls:0,sesi:{},nc:0,cr:0,out:0,usd:0},full:{calls:0,sesi:{},nc:0,cr:0,out:0,usd:0}};
@@ -904,7 +904,7 @@ function _vbRenderUsageBadge(s){
         detailHtml='<div style="margin-top:8px;padding:8px 10px;border-radius:var(--radius-xs,8px);background:var(--bg-subtle,rgba(127,127,127,0.08));">'
           +g.entries.map(function(e){
             var modeLabel=e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'?');
-            var kindLabel=e.kind==='fix'?('Perbaikan Kata'+(e.chatMode==='mini'?' · Mini chat':(e.chatMode==='full'?' · Chat penuh':''))):(e.kind==='cek'?'Cek Contoh':'Generate');
+            var kindLabel=e.kind==='fix'?('Perbaikan Kata'+(e.chatMode==='mini'?' · Mini chat':(e.chatMode==='full'?' · Chat penuh':''))):(e.kind==='cek'?'Tim Kreatif':'Generate');
             var cacheLabel=e.cacheReadInTok>0?'cache HIT (diskon ~90%)':(e.cacheWriteInTok>0?'nulis cache baru (+25%)':'tanpa cache');
             var evUsd=_vbCalcUsd(e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,e.model);
             var modelLbl=esc(_vbModelLabel(e.model||''));

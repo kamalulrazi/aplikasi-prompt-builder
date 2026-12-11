@@ -11,6 +11,10 @@
 // Tiap kali skrip diminta ke AI, SATU opsi dipilih acak tanpa pengulangan berurutan.
 // 2 Des 2026 (permintaan user): VERSI MEDAN tiap contoh bawaan 16 detik ada di VB_REFERENCE_MEDAN_16 (kunci = nama opsi, mis. 'Opsi 1'; isi sama bentuknya dengan def). Dipakai OTOMATIS hanya kalau
 // aksen yang dipilih = 'light Medan accent' (lewat _vbRefText); aksen lain tetap memakai def. Struktur, produk, dan tanda kurung kamera tiap opsi sama dengan versi aslinya; tiap bagian 23-28 kata. Opsi milik user (own:1) tidak disentuh.
+// 11 Des 2026 (permintaan user): contoh skrip referensi TIDAK lagi dikirim ke AI. Instruksi skrip kini berbasis STRUKTUR KONTEN
+// (VB_STRUKTUR_KONTEN di video-prompt-sistem-dan-perbaikan-skrip.js) dan hasilnya diperiksa AI "tim kreatif" (_vbTimKreatifStep).
+// Daftar contoh di file ini TIDAK dihapus. true = contoh dikirim ke prompt lagi seperti dulu (blok REFERENCE, SAMPLE BOUNDARY, CAMERA CUE, cek contoh).
+var VB_REFERENCE_IN_PROMPT=false;
 var VB_REFERENCE_HEAD='REFERENCE (MAIN SCRIPT): the sample below is a finished script for a DIFFERENT product. Use it as your base and rewrite it yourself for the product in DATA: keep its structure (what hook and cta each do, in the same order), sentence rhythm, casual voice, slang level and the way it talks to the viewer, but change the situation, wording and details so everything truly fits DATA. Never keep its product, its scenario or its exact sentences, and never mention its product. Product, use, daily problem and benefits come ONLY from DATA (benefits only from its advantages), and the script must say the product name from DATA. Pronouns and address follow Greeting/REGISTER, not the sample. If the sample tone or accent differs from DATA, use it for structure only. If the sample is already written in the same regional accent as DATA, keep the same density of regional wording (a clear regional marker in every sentence) but never its sentences. If a rule below conflicts with the sample, the rule wins. If a REVISION note includes a CURRENT SCRIPT, keep its wording and change only what the note asks.\n';
 
 var VB_REFERENCE_OPTIONS=[];     // durasi 24 detik (3 bagian: hook, story, cta) — kosong
@@ -190,7 +194,7 @@ var VB_REFERENCE_SUNDA_16={
   'Opsi 33':"hook: baju kotor masih ditaruh di ember, aduh itu gaya jaman dulu pisan, mana baunya nyebar ke mana-mana, mending pakai rotan ieu atuh, rapi meni.\ncta: tinggal ditutup wae, bau teu nyebar, tampilannya juga estetik pisan. aku teu tau harganya berapa, mending kamu cek sendiri di bawah heula, siapa tau cocok."
 };
 function _vbRefBuiltin(){return _vbIsDua()?VB_REFERENCE_OPTIONS_DUA:(_vb16()?VB_REFERENCE_OPTIONS_16:VB_REFERENCE_OPTIONS);}
-function _vbRefOpts(){var _u=(typeof pbUserRefOpts==='function')?pbUserRefOpts(_vbRefBuiltin):null;if(_u)return _u;return _vbRefBuiltin();}
+function _vbRefOpts(){if(!VB_REFERENCE_IN_PROMPT)return [];var _u=(typeof pbUserRefOpts==='function')?pbUserRefOpts(_vbRefBuiltin):null;if(_u)return _u;return _vbRefBuiltin();}
 // 25 Okt 2026: contoh referensi diacak TANPA ulangan: semua opsi dikocok dulu, dipakai satu per satu (tiap panggilan AI = 1 opsi baru),
 // baru dikocok lagi kalau habis; opsi pertama putaran baru dijamin beda dari opsi terakhir putaran sebelumnya.
 var _vbRefBag=[],_vbRefLast=-1;

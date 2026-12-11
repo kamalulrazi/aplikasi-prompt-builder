@@ -185,6 +185,7 @@
   // Hasil: true (langsung lanjut, tanpa dialog) atau Promise<boolean> (false = user menekan Batal).
   window.pbPilihSumberSkrip=function(diminta){
     try{
+      if(typeof VB_REFERENCE_IN_PROMPT!=='undefined'&&!VB_REFERENCE_IN_PROMPT)return true; // 11 Des 2026: contoh tidak dikirim ke AI, jadi tidak ada pilihan sumber skrip
       if(lewatiDialog())return true;
       if(!(diminta&&diminta.length)&&!modeBoleh())return true; // Percobaan: langsung pakai bawaan, tanpa dialog
       var a=load();

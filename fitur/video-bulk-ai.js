@@ -103,7 +103,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   // Bagian gambar dikirim terpisah dari teks (format multimodal Gemini),
   // urutannya SAMA seperti "Gambar N" yang disebut di produkListText di atas.
   let _hasPV=batch.some(function(p){return p.pitch||p.accent;});
-  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Tone or Accent uses that for its script instead of the global Tone/Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and the product name must be said in HOOK or STORY. The sample is about a different product: follow its structure and style only.\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
+  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Tone or Accent uses that for its script instead of the global Tone/Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and the product name must be said in HOOK or STORY. '+(_vbRefOpts().length?'The sample is about a different product: follow its structure and style only.':'Follow the CONTENT STRUCTURE and the word range from the system prompt.')+'\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
   let _imgAttached=0;
   batch.forEach(function(p){
     if(p.fotoBase64&&_imgAttached<_maxImgThisCall){
@@ -352,6 +352,14 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
       try{_vbDraftPush(arr,_byNo);}catch(_eDp2){} // ada panggilan buat-ulang (ikut mengisi kotak skrip dengan data sebagian) -> segarkan lagi dengan hasil akhir
     }
   }catch(eRefChk){console.warn('[_vbCallBulkBatch] cek contoh referensi dilewati:',eRefChk);}
+  // 11 Des 2026 (permintaan user): AI "TIM KREATIF" memeriksa skrip yang baru jadi: bagian yang tidak sesuai struktur konten, bagian yang kaku/tidak natural,
+  // dan jumlah kata (harus pas rentang). 1 panggilan AI per batch, jalan di SEMUA jalur karena semuanya lewat fungsi ini. Lihat _vbTimKreatifStep di
+  // video-prompt-sistem-dan-perbaikan-skrip.js. Gagal apa pun = skrip dipakai apa adanya. Perbaikan kata (_vbApplyShortFix) di bawah tetap jadi jaring pengaman.
+  try{
+    if(await _vbTimKreatifStep(arr,batch,_byNo,range,{extraNote:extraNote,onWait:onWait})){
+      try{_vbDraftPush(arr,_byNo);}catch(_eDp3){} // ada bagian yang direvisi tim kreatif -> segarkan kotak skrip
+    }
+  }catch(eTim){console.warn('[_vbCallBulkBatch] tim kreatif dilewati:',eTim);}
   if(fixShort)await _vbApplyShortFix(arr,_byNo?arr.map(function(o){return batch[o._bi];}):batch,range,onWait,{system:_vbEffectiveSystemPrompt,text:(_promptParts&&_promptParts[0]&&_promptParts[0].text)||''});
 
   for(let pi=0;pi<arr.length;pi++){
