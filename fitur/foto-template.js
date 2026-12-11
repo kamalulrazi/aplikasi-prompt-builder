@@ -350,7 +350,7 @@ function isiGaleriDi(R){
 window.pbFotoTemplateBuka=function(){
   if(PG)return;
   PG=document.createElement('div');PG.id='pb-ft-page';PG.setAttribute('role','dialog');PG.setAttribute('aria-modal','true');PG.setAttribute('aria-label','Template foto');
-  PG.innerHTML='<div class="pb-ft-bar"><button type="button" class="pb-ft-back" data-x aria-label="Kembali">‹</button><h2>Template</h2></div><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-ri"></p><p class="pb-ft-desc">Pilih contoh foto, lalu ubah bagian yang kamu mau.</p><div class="pb-ft-tiles"></div>';
+  PG.innerHTML='<div class="pb-ft-bar"><button type="button" class="pb-ft-back" data-x aria-label="Kembali">‹</button><h2>Template</h2></div><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
   isiGaleri();
   PG.addEventListener('click',function(e){
     if(e.target.closest('[data-x]')){tutupHalaman();return;}
@@ -372,7 +372,7 @@ function kunciInline(e){if(e.key!=='Escape'||PG)return;if(ZM){e.preventDefault()
 function pasangInline(){
   var box=document.getElementById('pb-ft-inline');if(!box||INL)return;
   INL=box;INL.setAttribute('aria-label','Template foto');
-  INL.innerHTML='<div class="pb-ft-bar"><h2>Template</h2></div><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-ri"></p><p class="pb-ft-desc">Pilih contoh foto, lalu ubah bagian yang kamu mau</p><div class="pb-ft-tiles"></div>';
+  INL.innerHTML='<div class="pb-ft-bar"><h2>Template</h2></div><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
   isiGaleriDi(INL);
   INL.addEventListener('click',klikGaleri);
   document.addEventListener('keydown',kunciInline);
