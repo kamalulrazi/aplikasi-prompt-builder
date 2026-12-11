@@ -102,6 +102,8 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
    (vbkp-foto1/2.jpg) sampai foto dari user dikirim; nanti cukup ganti alamat FOTO_A1 / FOTO_A2 di sini. */
 /* 11 Des 2026 (permintaan user): foto kecil Asset p_1 diganti foto dari user. Foto 1 = karakter (Aleena, sheet 9 pose), Foto 2 = produk (tas corduroy hijau). */
 var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
+/* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
+var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -189,6 +191,17 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true},
+  /* 11 Des 2026 (permintaan user): Asset p_2 = Asset p_1 + foto 3 (lokasi). Tidak ada langkah Lokasi (tanpaLokasi:true), karena lokasinya dari foto 3.
+     Catatan efek sama dengan p_1 (semua mati). Teks prompt lewat promptAsset() cabang p_2. */
+  {key:'asset_p2',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya diambil dari foto 3.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,video:VIDEO_A2,lencana:['Cocok semua produk'],
+   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
+   bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
+          {src:FOTO_A3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
+   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true}
 ];
 
@@ -223,7 +236,7 @@ function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggul
 /* 11 Des 2026 (permintaan user): bawaan efek video per template (bisa diubah user di isian).
    Frame p_1 = emotikon mati; Frame p_2 & p_3 = hanya tulisan estetik; Asset p_1 = semua mati. Template lain: aktif semua. */
 var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx:false,vis:false},
-  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false}};
+  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false}};
 function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
@@ -352,7 +365,7 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
-  return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. '+kalimatLokasiAsset()+' Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
+  return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. '+(T().tanpaLokasi?'foto 3 adalah lokasinya.':kalimatLokasiAsset())+' Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
     +'Dialog:\n'
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
@@ -498,7 +511,7 @@ function daftarWajib(){
   S.items.forEach(function(x,i){d.push('produk.'+i);});
   d.push('gender','age');
   if(t.suasana)d.push('lokasi','lighting');
-  if(t.asset&&S.sendiri.lokasiAset)d.push('lokasiAset'); // Asset p_1: lokasi tulis sendiri wajib diisi
+  if(t.asset&&!t.tanpaLokasi&&S.sendiri.lokasiAset)d.push('lokasiAset'); // Asset p_1: lokasi tulis sendiri wajib diisi
   if(t.pilihSkrip)d.push('cara');
   if(skripManual()){S.items.forEach(function(x,i){kolomSkrip().forEach(function(k){d.push(k+'.'+i);});});}
   else if(skripAI())d.push('target');
@@ -833,7 +846,7 @@ function tampilForm(){
          +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
          +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>'),t.rumah);
   }
-  if(t.asset)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);
+  if(t.asset&&!t.tanpaLokasi)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
     ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
      +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
