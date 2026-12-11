@@ -662,8 +662,10 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
     +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
-    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak':'sudah')+' mengaktifkan</p><ul>'
-      +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek'+(t.demoMati?' pb-tp-demo-silang':'')+'" aria-hidden="true">'+(t.demoMati?'&#10005;':'&#10003;')+'</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
+    /* 11 Des 2026 (permintaan user): Frame menampilkan ketiga efek; yang ada di demoEfek dicentang, sisanya diberi palang (seperti Asset) */
+    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
+      +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
+        .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
     +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
@@ -1966,6 +1968,7 @@ function css(){
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
     '.pb-tp-demo{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--accent-dim-bg);border:1px solid var(--border-hi);}',
+    '.pb-tp-demo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
     '.pb-tp-demo-j{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
     '.pb-tp-demo ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;}',
     '.pb-tp-demo li{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
