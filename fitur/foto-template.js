@@ -380,8 +380,34 @@ function pasangInline(){
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasangInline);else pasangInline();
 /* PINTU DARI TAB AKUN & PANDUAN (11 Des 2026): Prompt Foto AI dan Karakter Sheet hidup di tab Foto, jadi tab Foto dinyalakan dulu.
    Outfit Studio overlay sendiri (di luar tab), jadi langsung dibuka. */
+/* KEMBALI KE PANDUAN (11 Des 2026, audit): kalau Prompt Foto AI / Karakter Sheet dibuka dari tab Akun & Panduan, tombol kembali (‹ di
+   Prompt Foto AI) dan "Tutup" / selesai salin di Karakter Sheet membawa user balik ke tab Akun & Panduan, bukan ke galeri Template.
+   Penanda DARI dihapus begitu user pindah tab sendiri lewat nav bawah. Kalau Prompt Foto AI dibuka dari Outfit Studio (__osPfa),
+   aturan Outfit Studio yang dipakai. */
+var DARI='';
+function balikPanduan(){
+  DARI='';
+  var fo=document.getElementById('foto');if(fo&&!fo.classList.contains('active'))return;
+  var nb=document.getElementById('ntab-panduan');
+  if(nb){try{window.switchPage('panduan',nb);}catch(e){}}
+}
+document.addEventListener('click',function(e){
+  var t=e.target;if(!t||!t.closest)return;
+  if(t.closest('.ntab')){DARI='';return;}
+  if(DARI==='pfa'&&t.closest('.pfa-back')&&!window.__osPfa)setTimeout(balikPanduan,0);
+});
+(function(){
+  var asli=window.csCloseModal;
+  if(typeof asli!=='function')return;
+  window.csCloseModal=function(){
+    var r=asli.apply(this,arguments);
+    if(DARI==='cs')setTimeout(balikPanduan,0);
+    return r;
+  };
+})();
 window.pbBukaFotoFitur=function(k){
   if(k==='os'){if(typeof window.osOpen==='function')window.osOpen();return;}
+  DARI=k;
   var fo=document.getElementById('foto');
   if(fo&&!fo.classList.contains('active')){
     var nav=document.querySelector('.ntab[onclick*="\'foto\'"]')||document.querySelector('.ntab');
