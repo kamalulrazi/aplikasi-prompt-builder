@@ -3,7 +3,7 @@
    SEJAK 11 Des 2026: galeri TIDAK lagi dibuka lewat tombol "Template". Ketuk ikon Foto di nav bawah = galeri langsung tampil
    (dipasang ke #pb-ft-inline di #foto-tools lewat pasangInline()). Halaman layar penuh lama (pbFotoTemplateBuka) tetap ada tapi tidak dipakai.
    pbBukaFotoFitur('pfa'|'cs'|'os') di bawah = pintu Prompt Foto AI / Karakter Sheet / Outfit Studio dari tab Akun & Panduan.
-   Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (4 foto per baris)
+   Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (HP: 2 foto per baris, layar lebar 700px ke atas: 4)
    → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
    LEMBAR "Apa yang mau diubah?" (9 Des 2026): semua bagian TERTUTUP saat dibuka (akordeon), (tidak ada yang otomatis terbuka); KUNCI: kalau ada isian tanpa pilihan (Nama produk), bagian lain + tombol "Buat prompt" terkunci sampai nama produk diketik; isian tanpa pilihan ("Nama produk") diberi SOROTAN berdenyut + lencana "Isi di sini" sampai diketuk; tiap baris menampilkan
@@ -447,18 +447,18 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-rc.on{border-color:var(--accent,#7c8cff);background:var(--accent-dim-bg,rgba(124,140,255,.12));color:var(--accent-2,#aab4ff);}',
     '#pb-ft-page .pb-ft-ri{margin:10px 0 0;font-size:var(--fs-sm,13px);color:var(--text,#e9edf7);}',
     '#pb-ft-page .pb-ft-kosong{grid-column:1/-1;margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
-    '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:16px;}',
+    '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:16px;}',
     '#pb-ft-page .pb-ft-cell{display:flex;flex-direction:column;gap:8px;min-width:0;}',
-    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:3px;padding-top:14px;}',
-    '#pb-ft-page .pb-ft-tw{position:relative;flex:1 1 0;min-width:0;max-width:38px;}',
-    '#pb-ft-page .pb-ft-no{position:absolute;left:0;right:0;top:-14px;text-align:center;font-size:10px;font-weight:600;line-height:12px;color:var(--muted,#8b96b3);pointer-events:none;}',
-    '#pb-ft-page .pb-ft-th{display:block;width:100%;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
+    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:4px;padding-top:19px;}',
+    '#pb-ft-page .pb-ft-tw{position:relative;flex:1 1 0;min-width:0;max-width:60px;}',
+    '#pb-ft-page .pb-ft-no{position:absolute;left:0;right:0;top:-19px;text-align:center;font-size:14px;font-weight:700;line-height:16px;color:var(--text,#e9edf7);pointer-events:none;}',
+    '#pb-ft-page .pb-ft-th{display:block;width:100%;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:10px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
-    '#pb-ft-page .pb-ft-plus{flex:none;font-size:13px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
+    '#pb-ft-page .pb-ft-plus{flex:none;font-size:15px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
     '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
-    '#pb-ft-page .pb-ft-nama{font-size:11px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-ft-page .pb-ft-nama{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '#pb-ft-zoom{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.9);animation:pbFtFade .2s ease both;}',
     '#pb-ft-zoom img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;border-radius:14px;}',
     '#pb-ft-zoom .pb-ft-zc{margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
@@ -511,6 +511,8 @@ window.pbBukaFotoFitur=function(k){
   });
   ext.push('#pb-ft-inline{display:block;padding:2px 0 8px;}');
   ext.push('#pb-ft-inline .pb-ft-bar{min-height:44px;}');
+  /* layar lebar (tablet/laptop) tetap 4 per baris; ditaruh paling akhir supaya tidak tertimpa aturan HP */
+  ext.push('@media (min-width:700px){#pb-ft-page .pb-ft-tiles,#pb-ft-inline .pb-ft-tiles{grid-template-columns:repeat(4,minmax(0,1fr));}}');
   st.textContent=RULES.concat(ext).join('\n');
   document.head.appendChild(st);
 })();
