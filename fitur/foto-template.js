@@ -405,8 +405,16 @@ document.addEventListener('click',function(e){
     return r;
   };
 })();
+/* Outfit Studio dibuka dari Panduan: kalau di dalamnya user sempat ke Prompt Foto AI (tab Foto jadi aktif), saat Outfit Studio
+   ditutup user dikembalikan ke Panduan. osClose dibungkus saat pertama dipakai karena filenya dimuat sesudah file ini. */
+function bungkusOsClose(){
+  var asli=window.osClose;
+  if(typeof asli!=='function'||asli.__pbBalik)return;
+  var w=function(){var r=asli.apply(this,arguments);if(DARI==='os')setTimeout(balikPanduan,0);return r;};
+  w.__pbBalik=true;window.osClose=w;
+}
 window.pbBukaFotoFitur=function(k){
-  if(k==='os'){if(typeof window.osOpen==='function')window.osOpen();return;}
+  if(k==='os'){DARI='os';bungkusOsClose();if(typeof window.osOpen==='function')window.osOpen();return;}
   DARI=k;
   var fo=document.getElementById('foto');
   if(fo&&!fo.classList.contains('active')){
