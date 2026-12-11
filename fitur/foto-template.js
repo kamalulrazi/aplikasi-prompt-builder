@@ -1,5 +1,8 @@
 /* ============================================================
    FOTO · TEMPLATE (9 Des 2026, permintaan user)
+   SEJAK 11 Des 2026: galeri TIDAK lagi dibuka lewat tombol "Template". Ketuk ikon Foto di nav bawah = galeri langsung tampil
+   (dipasang ke #pb-ft-inline di #foto-tools lewat pasangInline()). Halaman layar penuh lama (pbFotoTemplateBuka) tetap ada tapi tidak dipakai.
+   pbBukaFotoFitur('pfa'|'cs'|'os') di bawah = pintu Prompt Foto AI / Karakter Sheet / Outfit Studio dari tab Akun & Panduan.
    Tab Foto → tombol "Template" (#pb-ft-entry, di #foto-tools) → halaman galeri (4 foto per baris)
    → ketuk foto → lembar dari bawah "Apa yang mau diubah?" (pilihan dari prompt template) → "Buat prompt"
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
@@ -221,7 +224,7 @@ TEMPLATES.push({
   }
 });
 
-var V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
+var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
    "Buat prompt" terkunci sampai user mengetik nama produk. Kosongkan lagi = terkunci lagi. Template tanpa nama produk tidak terkunci. */
@@ -333,12 +336,13 @@ function bukaZoom(f){
   document.body.appendChild(ZM);
 }
 function refAktif(){return REF.filter(function(r){return r.key===AKTIF;})[0]||REF[0];}
-function isiGaleri(){
+function isiGaleri(){[PG,INL].forEach(function(R){if(R)isiGaleriDi(R);});}
+function isiGaleriDi(R){
   var r=refAktif();
-  PG.querySelector('.pb-ft-rf').innerHTML=REF.map(function(x){return '<button type="button" class="pb-ft-rc'+(x.key===r.key?' on':'')+'" data-r="'+esc(x.key)+'" aria-pressed="'+(x.key===r.key)+'"><b>'+esc(x.nama)+'</b><small>'+x.jumlah+' foto referensi</small></button>';}).join('');
-  PG.querySelector('.pb-ft-ri').textContent=r.info;
+  R.querySelector('.pb-ft-rf').innerHTML=REF.map(function(x){return '<button type="button" class="pb-ft-rc'+(x.key===r.key?' on':'')+'" data-r="'+esc(x.key)+'" aria-pressed="'+(x.key===r.key)+'"><b>'+esc(x.nama)+'</b><small>'+x.jumlah+' foto referensi</small></button>';}).join('');
+  R.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
-  PG.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
+  R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
     var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button></span>';}).join('');
     return '<div class="pb-ft-cell">'+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
@@ -350,20 +354,51 @@ window.pbFotoTemplateBuka=function(){
   isiGaleri();
   PG.addEventListener('click',function(e){
     if(e.target.closest('[data-x]')){tutupHalaman();return;}
+    klikGaleri(e);
+  });
+  document.body.appendChild(PG);document.addEventListener('keydown',kunci,true);
+};
+function klikGaleri(e){
     var th=e.target.closest('.pb-ft-th');
     if(th){var tt=TEMPLATES.filter(function(t){return t.key===th.getAttribute('data-z');})[0];if(tt&&tt.foto)bukaZoom(tt.foto[+th.getAttribute('data-zi')]);return;}
     var rc=e.target.closest('.pb-ft-rc');
     if(rc){AKTIF=rc.getAttribute('data-r');isiGaleri();return;}
     var b=e.target.closest('.pb-ft-tile');if(!b)return;
     var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0]);
-  });
-  document.body.appendChild(PG);document.addEventListener('keydown',kunci,true);
+}
+/* GALERI LANGSUNG DI TAB FOTO (11 Des 2026): isi sama dengan halaman lama, tanpa tombol kembali. Esc di galeri ini hanya
+   menutup lembar / foto besar (lewat kunciInline), bukan menutup tab. */
+function kunciInline(e){if(e.key!=='Escape'||PG)return;if(ZM){e.preventDefault();tutupZoom();}else if(LS){e.preventDefault();tutupLembar();}}
+function pasangInline(){
+  var box=document.getElementById('pb-ft-inline');if(!box||INL)return;
+  INL=box;INL.setAttribute('aria-label','Template foto');
+  INL.innerHTML='<div class="pb-ft-bar"><h2>Template</h2></div><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-ri"></p><p class="pb-ft-desc">Pilih contoh foto, lalu ubah bagian yang kamu mau</p><div class="pb-ft-tiles"></div>';
+  isiGaleriDi(INL);
+  INL.addEventListener('click',klikGaleri);
+  document.addEventListener('keydown',kunciInline);
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasangInline);else pasangInline();
+/* PINTU DARI TAB AKUN & PANDUAN (11 Des 2026): Prompt Foto AI dan Karakter Sheet hidup di tab Foto, jadi tab Foto dinyalakan dulu.
+   Outfit Studio overlay sendiri (di luar tab), jadi langsung dibuka. */
+window.pbBukaFotoFitur=function(k){
+  if(k==='os'){if(typeof window.osOpen==='function')window.osOpen();return;}
+  var fo=document.getElementById('foto');
+  if(fo&&!fo.classList.contains('active')){
+    var nav=document.querySelector('.ntab[onclick*="\'foto\'"]')||document.querySelector('.ntab');
+    try{window.switchPage('foto',nav);}catch(e){}
+  }
+  setTimeout(function(){
+    try{
+      if(k==='pfa'&&typeof window.pfaOpen==='function')window.pfaOpen();
+      else if(k==='cs'&&typeof window.csOpenModal==='function')window.csOpenModal();
+    }catch(e){}
+  },0);
 };
 
 (function css(){
   if(document.getElementById('pb-ft-css'))return;
   var st=document.createElement('style');st.id='pb-ft-css';
-  st.textContent=[
+  var RULES=[
     '#pb-ft-page,#pb-ft-lembar,#pb-ft-zoom{color:var(--text,#e9edf7);}',
     '#pb-ft-page button,#pb-ft-lembar button{margin:0;letter-spacing:0;text-transform:none;font:inherit;cursor:pointer;touch-action:manipulation;}',
     '#pb-ft-page{position:fixed;inset:0;z-index:8800;overflow:auto;overscroll-behavior:contain;padding:calc(10px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:var(--bg,#0b0f19);}',
@@ -431,7 +466,18 @@ window.pbFotoTemplateBuka=function(){
     '@keyframes pbFtFade{from{opacity:0;}}',
     '@keyframes pbFtGlow{0%,100%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 0 rgba(124,140,255,.45);}50%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 7px rgba(124,140,255,0);}}',
     '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv,#pb-ft-lembar .pb-ft-f.sorot{animation:none;transition:none;}}'
-  ].join('\n');
+  ];
+  /* Galeri di tab Foto (#pb-ft-inline) memakai gaya yang sama dengan halaman #pb-ft-page, kecuali aturan layar penuhnya. */
+  var ext=[];
+  RULES.forEach(function(r){
+    if(r.charAt(0)==='@')return;
+    var i=r.indexOf('{'),sel=r.slice(0,i),bd=r.slice(i);
+    var add=sel.split(',').filter(function(x){x=x.trim();return x.indexOf('#pb-ft-page')===0&&!(x==='#pb-ft-page'&&bd.indexOf('position:fixed')>-1);}).map(function(x){return x.trim().replace('#pb-ft-page','#pb-ft-inline');});
+    if(add.length)ext.push(add.join(',')+bd);
+  });
+  ext.push('#pb-ft-inline{display:block;padding:2px 0 8px;}');
+  ext.push('#pb-ft-inline .pb-ft-bar{min-height:44px;}');
+  st.textContent=RULES.concat(ext).join('\n');
   document.head.appendChild(st);
 })();
 })();
