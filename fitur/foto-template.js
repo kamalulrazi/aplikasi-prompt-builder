@@ -250,9 +250,25 @@ function tandaiTile(tile,on){
   else if(!on&&m)m.parentNode.removeChild(m);
 }
 function gerakKurang(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){return false;}}
+/* TOMBOL KEMBALI HP (11 Des 2026): lembar & zoom foto mendorong satu entri riwayat saat dibuka. Tombol Kembali HP/browser = menutup
+   lapisan paling atas (zoom dulu, baru lembar), bukan keluar aplikasi. Kalau ditutup lewat ✕ / area gelap / Esc, entri itu dilepas lagi
+   (history.back) supaya riwayat tidak menumpuk. ABAIKAN = jumlah popstate buatan kita sendiri yang tidak boleh diproses ulang. */
+var HLS=false,HZM=false,ABAIKAN=0,DARI_POP=false;
+function dorong(){try{history.pushState({pbFt:1},'');return true;}catch(e){return false;}}
+function lepas(){ABAIKAN++;try{history.back();}catch(e){ABAIKAN--;}}
+function balik(){
+  if(ABAIKAN>0){ABAIKAN--;return;}
+  DARI_POP=true;
+  try{
+    if(ZM&&HZM){HZM=false;tutupZoom();}
+    else if(LS&&HLS){HLS=false;tutupLembar();}
+  }finally{DARI_POP=false;}
+}
+window.addEventListener('popstate',balik);
 function hapusLembar(){
   var tl=TILE;TILE=null;SEDANG_TUTUP=false;tandaiTile(tl,false);
-  if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;
+  if(LS){if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
+  if(HLS){HLS=false;if(!DARI_POP)lepas();}
 }
 function geserDariTile(ls,tile){ // kotak foto -> posisi lembar: {dx,dy,sk} untuk transform (titik tengah ke titik tengah, skala lebar)
   var g=tile&&tile.isConnected?tile.querySelector('.pb-ft-img'):null;if(!g||!ls)return null;
@@ -289,7 +305,7 @@ function tutupLembar(){
   an.onfinish=beres;an.oncancel=beres;
   setTimeout(beres,700); // jaga-jaga kalau animasi tidak selesai
 }
-function tutupZoom(){if(ZM&&ZM.parentNode)ZM.parentNode.removeChild(ZM);ZM=null;}
+function tutupZoom(){if(ZM&&ZM.parentNode)ZM.parentNode.removeChild(ZM);ZM=null;if(HZM){HZM=false;if(!DARI_POP)lepas();}}
 function tutupHalaman(){tutupZoom();hapusLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
 function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(ZM)tutupZoom();else if(LS)tutupLembar();else tutupHalaman();}
 
@@ -390,10 +406,10 @@ function bukaLembar(t,tile){
   /* SOROTAN NAMA PRODUK (9 Des 2026): isian tanpa pilihan (Nama produk) diberi sorotan berdenyut + lencana "Isi di sini"
      supaya user tahu itu bagian utama yang perlu diisi. Tetap tertutup; sorotan hilang begitu barisnya diketuk. */
   NAMA_OK=false;SOROT={};t.isian.forEach(function(f){if(!f.opsi)SOROT[f.k]=true;});
-  document.body.appendChild(LS);tampilForm();munculDariFoto();
+  document.body.appendChild(LS);tampilForm();munculDariFoto();HLS=dorong();
 }
 function bukaZoom(f){
-  tutupZoom();
+  tutupZoom();HZM=dorong();
   ZM=document.createElement('div');ZM.id='pb-ft-zoom';ZM.setAttribute('role','dialog');ZM.setAttribute('aria-modal','true');ZM.setAttribute('aria-label','Foto '+f.foto+' · '+f.nama);
   ZM.innerHTML='<img src="'+esc(f.besar)+'" alt=""><p class="pb-ft-zc">Foto '+f.foto+' · '+esc(f.nama)+'</p><button type="button" class="pb-ft-zx" aria-label="Tutup">✕</button>';
   ZM.addEventListener('click',tutupZoom);
