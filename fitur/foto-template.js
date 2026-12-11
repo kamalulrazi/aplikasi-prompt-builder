@@ -509,8 +509,10 @@ window.pbBukaFotoFitur=function(k){
     var add=sel.split(',').filter(function(x){x=x.trim();return x.indexOf('#pb-ft-page')===0&&!(x==='#pb-ft-page'&&bd.indexOf('position:fixed')>-1);}).map(function(x){return x.trim().replace('#pb-ft-page','#pb-ft-inline');});
     if(add.length)ext.push(add.join(',')+bd);
   });
-  ext.push('#pb-ft-inline{display:block;padding:2px 0 8px;}');
-  ext.push('#pb-ft-inline .pb-ft-bar{min-height:44px;}');
+  ext.push('#pb-ft-inline{display:block;padding:0 0 8px;}');
+  /* judul "Prompt Foto" sejajar dengan "Prompt Video": tab Video punya padding atas 8px, tab Foto clamp(12px,2.5vh,20px) — selisihnya ditiadakan */
+  ext.push('#foto-tools{margin-top:calc(8px - clamp(12px,2.5vh,20px));}');
+  ext.push('#pb-ft-inline .pb-ft-bar{min-height:0;}');
   ext.push('#pb-ft-inline h2{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.4px;}'); /* samakan dengan judul "Prompt Video" */
   /* layar lebar (tablet/laptop) tetap 4 per baris; ditaruh paling akhir supaya tidak tertimpa aturan HP */
   ext.push('@media (min-width:700px){#pb-ft-page .pb-ft-tiles,#pb-ft-inline .pb-ft-tiles{grid-template-columns:repeat(4,minmax(0,1fr));}}');
