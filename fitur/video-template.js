@@ -173,7 +173,6 @@ var TEMPLATES=[
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
 var DURASI=[['16','16 detik','2 klip: hook, CTA'],['24','24 detik','3 klip: hook, cerita, CTA']];
-var DURASI10=[['10','10 detik','1 klip']]; // p_4 (Mirror Selfie): hanya satu pilihan
 /* p_4–p_7: lama Teks hook tampil di layar (detik 0 sampai N). Bawaan 3; user mengubahnya lewat angka, paling kecil 1 dan paling besar sepanjang video. */
 var HOOK_DUR_AWAL=3;
 var GENDER=[['male','Laki-laki'],['female','Perempuan']];
@@ -925,7 +924,8 @@ function revisiUndo(i){
 function ringkasHook(){
   var it=S.items[0],h=it?String(it.hook||'').replace(/\s+/g,' ').trim():'';
   if(!h)return 'Tanpa teks';
-  return '“'+(h.length>24?h.slice(0,24).trim()+'…':h)+'” · detik 0–'+durHook();
+  var c=Array.from(h); // per karakter utuh, supaya emoji tidak terbelah saat dipotong
+  return '“'+(c.length>24?c.slice(0,24).join('').trim()+'…':h)+'” · detik 0–'+durHook();
 }
 function ketHookDur(){return 'Tampil dari detik 0 sampai detik '+durHook()+' (angka 1–'+(+S.dur||10)+').';}
 function langkahSelfie(no,judul,ringkas,isi){
@@ -1237,8 +1237,7 @@ function skripKosong(daftar){
 // salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
 function salinSemua(b){
   if(skripKosong(S.hasil))return;
-  var banyak=S.items.length>1,awal=b.getAttribute('data-awal'),selesai=S.hasil.length>1?'Semua tersalin':'Tersalin';
-  if(!awal){awal=b.textContent;b.setAttribute('data-awal',awal);}
+  var banyak=S.items.length>1,awal=T().selfie?'Salin prompt':'Salin semua',selesai=T().selfie?'Tersalin':'Semua tersalin';
   // p_4–p_7: satu prompt, disalin apa adanya (tanpa baris penomoran "1. Hook")
   var teks=T().selfie?S.hasil[0].text:S.hasil.map(function(k,i){return (banyak?'Produk '+(k.pi+1)+' · '+k.produk+'\n':'')+(i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n');
   salin(teks,function(){
@@ -1705,7 +1704,8 @@ function bukaLembar(){
   if(t.selfie){ // p_4–p_7: tidak ada isian wajib, langsung layar tunggal (langkah tertutup + prompt terlihat)
     el.setAttribute('data-selfie','1');
     el.querySelector('[data-lb="salin-semua"]').textContent='Salin prompt';
-    tampilkanHasil(false);
+    try{tampilkanHasil(false);}
+    catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
   }else{
     pg.setAttribute('data-view','form');
     gambar();
