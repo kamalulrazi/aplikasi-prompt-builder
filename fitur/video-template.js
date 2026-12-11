@@ -94,6 +94,8 @@
 (function(){
 'use strict';
 
+/* 11 Des 2026 (permintaan user): label video p_1, p_2, p_3 (Frame) dan p_1 (Asset) jadi satu: "Cocok semua produk" (sebelumnya Polos / Multi cut / Karakter + produk).
+   Berlaku di kotak galeri (labelTile) dan di kartu besar. p_4–p_7 tetap "Khusus fashion". */
 /* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
 var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4';
 /* 11 Des 2026 (permintaan user): template p_1 di bagian Asset. Video pratinjau dari user. Foto kecil SEMENTARA memakai foto Raw Asset
@@ -120,7 +122,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Gerakan kamera : polos','Cocok untuk semua produk'],
+  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -129,14 +131,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai transisi. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai transisi. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Gerakan kamera : multi cut','Cocok untuk semua produk'],
+  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -180,7 +182,7 @@ var TEMPLATES=[
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
      ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
-  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya disesuaikan oleh AI.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A1,lencana:['Karakter + produk','Cocok untuk semua produk'],
+  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya disesuaikan oleh AI.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A1,lencana:['Cocok semua produk'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
