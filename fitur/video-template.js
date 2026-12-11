@@ -84,6 +84,10 @@
    Tulisan Estetik membawa Sound Effect (kalimat sound effect mengacu ke tulisan estetik). Tidak mengubah skrip, jadi tidak memakai jatah.
    Template yang punya video pratinjau diberi keterangan bahwa videonya dibuat dengan ketiganya aktif.
 
+   BAGIAN ASSET (11 Des 2026, permintaan user): tab kedua "Asset" di layar pilihan ikon Video (GRUP_VIDEO). Template p_1 (key 'asset_p1',
+   flag asset:true): foto 1 karakter + foto 2 produk, isian sama dengan Frame ditambah kartu Lokasi (data-sek 4, urutan URUT_SEK) yang
+   bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) aktif bawaannya.
+
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
    ============================================================ */
@@ -92,6 +96,9 @@
 
 /* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
 var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4';
+/* 11 Des 2026 (permintaan user): template p_1 di bagian Asset. Video pratinjau dari user. Foto kecil SEMENTARA memakai foto Raw Asset
+   (vbkp-foto1/2.jpg) sampai foto dari user dikirim; nanti cukup ganti alamat FOTO_A1 / FOTO_A2 di sini. */
+var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1=FOTO1,FOTO_A2=FOTO2;
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -168,7 +175,18 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
    awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:false,banyak:false}
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
+     Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
+     ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
+  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya disesuaikan oleh AI.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A1,lencana:['Karakter + produk','Cocok untuk semua produk'],
+   desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
+   bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
+   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true}
 ];
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
@@ -201,7 +219,7 @@ function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].ke
 function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggulan:'',topik:'',hookType:'',hookCustom:'',foto:null,fotoKe:0,ai:null,lama:'',charOvr:{},revisiBackup:null};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false},teks:{lokasi:'',lighting:'',target:''},
-  efek:{aesthetic:true,sfx:true,vis:true},
+  efek:{aesthetic:true,sfx:true,vis:true},lokasiAset:'ai',
   cara:'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
@@ -308,6 +326,32 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   ].concat(efek).join('\n\n');
 }
 
+/* ───────── teks prompt Asset p_1 (permintaan user, 11 Des 2026) ─────────
+   Kalimat dari user apa adanya. Yang berubah hanya: nama produk, jenis kelamin + usia, aksen (kalau Malaysia dipilih), naskah,
+   dan kalimat efek video (sama dengan Frame) di akhir. Lokasi di layar tampil \"AI sesuaikan\", di prompt tetap kalimat user. */
+function promptAsset(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  var cta=(label==='CTA');
+  var jk=gender==='male'?'Laki-laki':'Perempuan';
+  var um='dewasa muda, sekitar 20\u201330 tahun';
+  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var efek=[];
+  if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
+  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
+  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
+  return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. Lokasi: kamu aja yang sesuaikan. Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
+    +'Dialog:\n'
+    +'Suara karakter:\n'
+    +'- Usia: '+jk+', '+um+'\n'
+    +'- Nada: energi ceria dan jenaka, celetukan menggoda yang cepat, ada senyum tertawa dalam suaranya, volume sedang-keras\n'
+    +(accent==='light Malaysian accent'
+      ?'- Aksen: aksen Melayu Malaysia ringan yang tetap mudah dimengerti orang Indonesia, tempo cepat, cerah,\n'
+      :'- Aksen: aksen Jakarta santai, tempo cepat, cerah,\n')
+    +'- terdengar: kalo karakter jauh dari kamera maka suaranya jauh kalo karakter dekat dengan kamera maka suaranya pun ikut dekat.\n'
+    +'-naskah: "'+n+'".'
+  ].concat(efek).join('\n\n');
+}
+
 /* ───────── isolasi pemanggilan mesin prompt & mesin skrip ───────── */
 // ganti state wizard dengan state bersih milik template; nilai baliknya = fungsi untuk memulihkan
 // i (opsional) = indeks produk: kalau >=0, jenis kelamin/usia/gaya bicara/aksen EFEKTIF produk itu dipakai
@@ -365,7 +409,7 @@ function frame(){var t=T();return !!(t&&t.rumah);}
    dan khusus p_1 (Start Frame tanpa Multi Cut) ditambah "kamera: diam." di akhir. Hanya berlaku di template ini, wizard tidak berubah. */
 function ringkasPrompt(teks){
   var t=T();
-  if(!t||!t.rumah||t.editorial||t.selfie)return teks;
+  if(!t||!t.rumah||t.editorial||t.selfie||t.asset)return teks;
   var r=String(teks).replace(/,tone:(.*?),accent:(.*?)(?:,delivery:.*?)?,script:"/,function(m,tn,ac){
     function dua(x){return String(x).split(',').slice(0,2).map(function(y){return y.trim();}).join(', ');}
     return ',tone:'+dua(tn)+',accent:'+dua(ac)+',script:"';
@@ -385,6 +429,7 @@ function teksKartu(k,ucapan){
   if(T().selfie)return promptSelfie(String(ucapan||'').trim());
   var nama=it.produk.trim(),d=k.label==='Hook'?0:(k.label==='Cerita'?1:2);
   if(T().editorial)return promptEditorial(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'),charVal(k.pi,'accent'));
+  if(T().asset)return promptAsset(nama,String(ucapan||'').trim(),k.label,charVal(k.pi,'gender'),charVal(k.pi,'age'),charVal(k.pi,'accent'));
   return ringkasPrompt(isolasi(function(){return _vbBuildFlowText(String(ucapan||'').trim(),nama,'','',1,d);},nama,k.pi));
 }
 function segarKataKartu(a,k){
@@ -406,6 +451,13 @@ function ubahUcapan(n,v){
 // skrip = objek berisi hook/story/cta (atau narasi untuk Produk Editorial); nama = nama produknya; i = indeks produk (lihat pinjamState)
 function susunKartu(skrip,nama,i){
   if(T().selfie){var uc=String(skrip.hook||'').trim();return [{label:'Hook',judul:'Teks hook',waktu:'detik 0–'+durHook(),ucapan:uc,text:promptSelfie(uc)}];}
+  if(T().asset){
+    // Asset p_1, 16 detik = 2 prompt per produk (Hook detik 0-8, CTA detik 8-16), teks lewat promptAsset
+    return [['Hook','hook'],['CTA','cta']].map(function(d){
+      var i2=infoSkrip(d[1]),ucapan=String(skrip[d[1]]||'').trim();
+      return {label:d[0],judul:i2.judul,waktu:i2.waktu,ucapan:ucapan,text:promptAsset(nama,ucapan,d[0],charVal(i,'gender'),charVal(i,'age'),charVal(i,'accent'))};
+    });
+  }
   if(T().editorial){
     // Produk Editorial 16 detik = 2 prompt per produk: Hook (detik 0-8) dan CTA (detik 8-16), tiap klip ada karakternya
     return [['Hook','hook'],['CTA','cta']].map(function(d){
@@ -557,7 +609,11 @@ function ubahEfek(k){
   segarIsian();
 }
 // polos = tanpa judul bernomor (template rumah)
-var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip'};
+var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip',4:'Lokasi'};
+// urutan kartu di lembar: Lokasi (4, hanya Asset) ada di antara Karakter dan Skrip
+var URUT_SEK=[1,2,4,3];
+// Asset p_1: pilihan Lokasi (sementara hanya satu, bawaan). Nilai 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."
+var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok']];
 function bagian(no,judul,isi,polos){
   if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'<small class="pbi-sub"></small></span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'+isi+'</section>';
   return '<section class="pb-tp-sek" data-sek="'+no+'"><h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>'+isi+'</section>';
@@ -589,8 +645,8 @@ function kartuSatu(t,rumah){
     +(rumah?'':'<p class="pb-tp-desk">'+esc(t.desk)+'</p>')
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
-    +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
-    +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
+    +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
+    +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':t.asset?'Foto 1 berisi karakter utama, foto 2 berisi produk yang ingin kamu promosikan.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat sudah mengaktifkan</p><ul>'
       +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek" aria-hidden="true">&#10003;</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
@@ -606,7 +662,7 @@ function tampilGaleri(){
 /* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
 var GRUP_KEY='frame',TPL_PILIH=null;
 var KOLOM_TILE=4; // harus sama dengan repeat(4,...) di .pb-tp-tiles
-var GRUP_VIDEO=[{id:'frame',nama:'Frame'}];
+var GRUP_VIDEO=[{id:'frame',nama:'Frame'},{id:'asset',nama:'Asset'}]; // 11 Des 2026: bagian Asset (permintaan user)
 /* 10 Des 2026 (permintaan user): kotak pilihan template dibuat seperti kartu template video, bukan album foto: rasio 9:16, tombol putar,
    label gerakan kamera, nama + jumlah foto di kaki kartu. Kontrak DOM untuk animasi tetap: .pb-tp-tile > .pb-tp-tile-gambar */
 var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
@@ -761,6 +817,7 @@ function tampilForm(){
          +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
          +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>'),t.rumah);
   }
+  if(t.asset)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihan('lokasiAset',LOKASI_ASET,1)),t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
     ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
      +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
@@ -1581,15 +1638,17 @@ function sekAda(n){return !!(LEMBAR&&LEMBAR.pg.querySelector('[data-sek="'+n+'"]
 function sekSelesai(n){
   if(n===1)return S.items.every(function(it){return it.produk.trim();});
   if(n===2)return !kosong('gender')&&!kosong('age');
+  if(n===4)return true; // Lokasi Asset: sudah terisi bawaan "AI sesuaikan"
   return skripAI()?!kosong('target'):skripBeres();
 }
 // kartu pertama yang belum lengkap (null kalau semua sudah lengkap)
 function sekBelumLengkap(){
-  for(var n=1;n<=3;n++){if(sekAda(n)&&!sekSelesai(n))return n;}
+  for(var x=0;x<URUT_SEK.length;x++){var n=URUT_SEK[x];if(sekAda(n)&&!sekSelesai(n))return n;}
   return null;
 }
 function nilaiKartu(n){
   if(n===1){var p=sekSelesai(1);return {ok:p,t:p?S.items.map(function(it){return it.produk.trim();}).join(', '):'Perlu diisi'};}
+  if(n===4)return {ok:true,t:labelDari(LOKASI_ASET,S.lokasiAset)||'AI sesuaikan'};
   if(n===2){var k=sekSelesai(2);return {ok:k,t:k?labelDari(GENDER,S.gender)+', '+labelDari(USIA,S.age).toLowerCase():'Perlu diisi'};}
   var s3=sekSelesai(3);return {ok:s3,t:s3?(skripAI()?'Dibantu AI':'Sudah diisi'):'Perlu diisi'};
 }
@@ -1606,7 +1665,7 @@ function segarCek(){
     return;
   }
   var ada=0,total=0,nxt=sekBelumLengkap();
-  [1,2,3].forEach(function(n){
+  URUT_SEK.forEach(function(n){
     var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
     total++;
     var v=nilaiKartu(n),kep=sek.querySelector('.pbi-kepala'),dot=kep.querySelector('.pbi-dot'),nl=kep.querySelector('.pbi-nilai'),sub=kep.querySelector('.pbi-sub');
@@ -1851,6 +1910,9 @@ function css(){
     '.pb-tp-minis.pb-tp-minis-ket{display:flex;align-items:flex-start;gap:10px;}',
     '.pb-tp-minis-ket figure{flex:none;}',
     '.pb-tp-minis-ket .pb-tp-wajib{flex:1;min-width:0;margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
+    /* Asset p_1 (2 foto): keterangan turun ke baris sendiri di bawah foto supaya tidak terjepit */
+    '.pb-tp-minis-ket.pb-tp-minis-2{flex-wrap:wrap;}',
+    '.pb-tp-minis-ket.pb-tp-minis-2 .pb-tp-wajib{flex:1 1 100%;}',
     /* galeri */
     '.pb-tp-galeri{display:flex;flex-direction:column;gap:14px;}',
     '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--border-hi);border-radius:14px;}',
@@ -2123,6 +2185,7 @@ function css(){
     /* kartu Nama produk & Karakter: tanpa label/keterangan ganda, gaya sama dengan preview C */
     '#pb-tp-isi-lembar .pb-tp-ket{display:none!important;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="1"]>.pb-tp-bid>.pb-tp-lbl{display:none;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="4"]>.pb-tp-bid>.pb-tp-lbl{display:none;}', /* Lokasi Asset: judul sudah ada di kepala kartu */
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rd,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rg,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-n{display:none!important;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid>.pb-tp-lbl{text-align:left;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid .pb-tp-err{text-align:left;}',
