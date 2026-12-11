@@ -98,7 +98,8 @@
 var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4';
 /* 11 Des 2026 (permintaan user): template p_1 di bagian Asset. Video pratinjau dari user. Foto kecil SEMENTARA memakai foto Raw Asset
    (vbkp-foto1/2.jpg) sampai foto dari user dikirim; nanti cukup ganti alamat FOTO_A1 / FOTO_A2 di sini. */
-var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1=FOTO1,FOTO_A2=FOTO2;
+/* 11 Des 2026 (permintaan user): foto kecil Asset p_1 diganti foto dari user. Foto 1 = karakter (Aleena, sheet 9 pose), Foto 2 = produk (tas corduroy hijau). */
+var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
