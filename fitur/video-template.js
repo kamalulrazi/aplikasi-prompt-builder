@@ -647,7 +647,7 @@ function kartuSatu(t,rumah){
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
-    +(rumah?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':t.asset?'Foto 1 berisi karakter utama, foto 2 berisi produk yang ingin kamu promosikan.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
+    +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat sudah mengaktifkan</p><ul>'
       +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek" aria-hidden="true">&#10003;</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
