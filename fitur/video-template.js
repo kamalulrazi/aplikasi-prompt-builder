@@ -1086,7 +1086,8 @@ function gambar(){
   pg.querySelector('.pb-tp-kembali').hidden=rumah&&v==='galeri';
   desk.hidden=v==='form'&&!!T().rumah; // isian template rumah: tanpa deskripsi
   judul.hidden=v==='form'&&!!T().rumah; // Start Frame & Produk Editorial: tanpa judul, sama seperti Frame
-  if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='Mau bikin video yang mana? Pilih dulu.';isi.innerHTML=tampilPilihan();}
+  judul.style.marginBottom=''; // reset: hanya galeri video rumah yang memberi jarak sendiri (di bawah)
+  if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='';desk.hidden=true;judul.style.marginBottom='16px';isi.innerHTML=tampilPilihan();}
   else if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
   else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+T().bahan.length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
