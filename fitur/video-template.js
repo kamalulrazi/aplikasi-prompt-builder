@@ -180,7 +180,7 @@ var TEMPLATES=[
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
      ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
-  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya disesuaikan oleh AI.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A1,lencana:['Karakter + produk','Cocok untuk semua produk'],
+  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya disesuaikan oleh AI.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A1,lencana:['Karakter + produk','Cocok untuk semua produk'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -649,8 +649,8 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
     +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
-    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat sudah mengaktifkan</p><ul>'
-      +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek" aria-hidden="true">&#10003;</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
+    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak':'sudah')+' mengaktifkan</p><ul>'
+      +t.demoEfek.map(function(e){return '<li><span class="pb-tp-demo-cek'+(t.demoMati?' pb-tp-demo-silang':'')+'" aria-hidden="true">'+(t.demoMati?'&#10005;':'&#10003;')+'</span>'+esc(e)+'</li>';}).join('')+'</ul></div>':'')
     +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
@@ -1956,6 +1956,8 @@ function css(){
     '.pb-tp-demo-j{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
     '.pb-tp-demo ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;}',
     '.pb-tp-demo li{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
+    /* 11 Des 2026 (permintaan user): Asset p_1, ketiga efek MATI di video pratinjau, jadi diberi palang (bukan centang) */
+    '.pb-tp-demo-cek.pb-tp-demo-silang{background:rgba(224,108,108,.18);color:#E06C6C;box-shadow:inset 0 0 0 1px rgba(224,108,108,.45);}',
     '.pb-tp-demo-cek{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--bg);font-size:11px;font-weight:700;line-height:1;}',
     '.pb-tp-cat{grid-column:1/-1;padding:11px 14px;border-top:1px solid var(--border);font-size:var(--fs-2xs);color:var(--muted2);line-height:1.55;}',
     '.pb-tp-segera{text-align:center;font-size:var(--fs-sm);color:var(--muted2);}',
