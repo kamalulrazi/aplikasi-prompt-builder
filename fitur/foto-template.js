@@ -224,7 +224,7 @@ TEMPLATES.push({
   }
 });
 
-var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
+var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
    "Buat prompt" terkunci sampai user mengetik nama produk. Kosongkan lagi = terkunci lagi. Template tanpa nama produk tidak terkunci. */
@@ -240,9 +240,57 @@ function perbaruiKunci(){
   var s=LS.querySelector('.pb-ft-sub');if(s)s.textContent=teksSub();
   var b=LS.querySelector('[data-buat]');if(b)b.disabled=adaNama()&&!NAMA_OK;
 }
-function tutupLembar(){if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;}
+/* 11 Des 2026 (permintaan user, disamakan dengan Prompt Video): foto yang diketuk diberi tanda "Sedang dipakai"; lembar muncul tumbuh dari foto itu,
+   dan saat ditutup menyusut masuk lagi ke fotonya. hapusLembar = tutup langsung tanpa animasi (dipakai saat ganti lembar / tutup halaman). */
+function tandaiTile(tile,on){
+  if(!tile)return;
+  tile.classList.toggle('on',!!on);tile.setAttribute('aria-pressed',on?'true':'false');
+  var g=tile.querySelector('.pb-ft-img'),m=g&&g.querySelector('.pb-ft-pakai');
+  if(on&&g&&!m){m=document.createElement('span');m.className='pb-ft-pakai';m.textContent='Sedang dipakai';g.appendChild(m);}
+  else if(!on&&m)m.parentNode.removeChild(m);
+}
+function gerakKurang(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){return false;}}
+function hapusLembar(){
+  var tl=TILE;TILE=null;SEDANG_TUTUP=false;tandaiTile(tl,false);
+  if(!LS)return;if(LS.parentNode)LS.parentNode.removeChild(LS);LS=null;
+}
+function geserDariTile(ls,tile){ // kotak foto -> posisi lembar: {dx,dy,sk} untuk transform (titik tengah ke titik tengah, skala lebar)
+  var g=tile&&tile.isConnected?tile.querySelector('.pb-ft-img'):null;if(!g||!ls)return null;
+  var a=g.getBoundingClientRect(),c=ls.getBoundingClientRect();
+  if(!a.width||!c.width)return null;
+  return {sk:a.width/c.width,dx:(a.left+a.width/2)-(c.left+c.width/2),dy:(a.top+a.height/2)-(c.top+c.height/2)};
+}
+function munculDariFoto(){
+  if(!LS||!TILE||gerakKurang())return;
+  var ls=LS.querySelector('.pb-ft-ls');if(!ls||!ls.animate)return;
+  ls.style.animation='none'; // gantikan animasi naik dari bawah
+  var g=geserDariTile(ls,TILE);if(!g)return;
+  ls.style.transformOrigin='50% 50%';
+  ls.animate([
+    {transform:'translate('+g.dx+'px,'+g.dy+'px) scale('+g.sk+')',opacity:0},
+    {opacity:1,offset:.3},
+    {transform:'none',opacity:1}
+  ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
+}
+function tutupLembar(){
+  if(!LS||SEDANG_TUTUP)return;
+  var ref=LS,ls=LS.querySelector('.pb-ft-ls'),sc=LS.querySelector('.pb-ft-scrim');
+  var g=(ls&&ls.animate&&!gerakKurang())?geserDariTile(ls,TILE):null;
+  function beres(){if(LS===ref)hapusLembar();}
+  if(!g){beres();return;}
+  SEDANG_TUTUP=true;
+  ls.style.animation='none';ls.style.transformOrigin='50% 50%';
+  var an=ls.animate([
+    {transform:'none',opacity:1},
+    {opacity:1,offset:.6},
+    {transform:'translate('+g.dx+'px,'+g.dy+'px) scale('+g.sk+')',opacity:0}
+  ],{duration:320,easing:'cubic-bezier(.4,0,.2,1)',fill:'forwards'});
+  if(sc&&sc.animate){sc.style.animation='none';sc.animate([{opacity:1},{opacity:0}],{duration:320,easing:'ease',fill:'forwards'});}
+  an.onfinish=beres;an.oncancel=beres;
+  setTimeout(beres,700); // jaga-jaga kalau animasi tidak selesai
+}
 function tutupZoom(){if(ZM&&ZM.parentNode)ZM.parentNode.removeChild(ZM);ZM=null;}
-function tutupHalaman(){tutupZoom();tutupLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
+function tutupHalaman(){tutupZoom();hapusLembar();if(PG&&PG.parentNode)PG.parentNode.removeChild(PG);PG=null;document.removeEventListener('keydown',kunci,true);}
 function kunci(e){if(e.key!=='Escape')return;e.preventDefault();e.stopPropagation();if(ZM)tutupZoom();else if(LS)tutupLembar();else tutupHalaman();}
 
 /* teks ringkas isi saat ini untuk baris yang tertutup: nama chip kalau cocok, kalau tidak teks tulisan sendiri */
@@ -318,15 +366,15 @@ function ketik(e){
   segar(k);
   if(!cari(k).opsi){NAMA_OK=s!=='';perbaruiKunci();}
 }
-function bukaLembar(t){
-  tutupLembar();T=t;V={};OPEN={};t.isian.forEach(function(f){V[f.k]=f.awal;});
+function bukaLembar(t,tile){
+  hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};OPEN={};t.isian.forEach(function(f){V[f.k]=f.awal;});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Apa yang mau diubah?"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);
   /* SOROTAN NAMA PRODUK (9 Des 2026): isian tanpa pilihan (Nama produk) diberi sorotan berdenyut + lencana "Isi di sini"
      supaya user tahu itu bagian utama yang perlu diisi. Tetap tertutup; sorotan hilang begitu barisnya diketuk. */
   NAMA_OK=false;SOROT={};t.isian.forEach(function(f){if(!f.opsi)SOROT[f.k]=true;});
-  document.body.appendChild(LS);tampilForm();
+  document.body.appendChild(LS);tampilForm();munculDariFoto();
 }
 function bukaZoom(f){
   tutupZoom();
@@ -364,7 +412,8 @@ function klikGaleri(e){
     var rc=e.target.closest('.pb-ft-rc');
     if(rc){AKTIF=rc.getAttribute('data-r');isiGaleri();return;}
     var b=e.target.closest('.pb-ft-tile');if(!b)return;
-    var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0]);
+    if(SEDANG_TUTUP)return;
+    var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0],b);
 }
 /* GALERI LANGSUNG DI TAB FOTO (11 Des 2026): isi sama dengan halaman lama, tanpa tombol kembali. Esc di galeri ini hanya
    menutup lembar / foto besar (lewat kunciInline), bukan menutup tab. */
@@ -458,6 +507,9 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
     '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '#pb-ft-page .pb-ft-img{position:relative;}',
+    '#pb-ft-page .pb-ft-tile.on .pb-ft-img{border-color:var(--accent,#7c8cff);}',
+    '#pb-ft-page .pb-ft-pakai{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:4px;background:rgba(0,0,0,.58);color:var(--accent-2,#aab4ff);font-size:13px;font-weight:700;line-height:1.3;text-align:center;}',
     '#pb-ft-page .pb-ft-nama{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '#pb-ft-zoom{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.9);animation:pbFtFade .2s ease both;}',
     '#pb-ft-zoom img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;border-radius:14px;}',
