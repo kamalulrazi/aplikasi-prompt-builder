@@ -1698,7 +1698,7 @@ const VB_ACCENT_VIDEO_MAP={
   'light Javanese accent':'Javanese accent, unhurried tempo, gliding phrases ending in a falling tone, final vowels slightly lengthened, even stress',
   'light Sundanese accent':'Sundanese accent, lively sing-song lilt, melody rising then falling, particles like teh, atuh, mah and pisan lightly drawn out, playful, even stress',
   'light Medan accent':'Medan city accent of a native Medan speaker (everyday Medan Indonesian, not Batak), fast loud open delivery, brisk direct and punchy rhythm, short clipped phrases with crisp consonants, firm falling endings, sharp stress on emphasis words like kali, lah and pulak, kau said short and blunt, assertive and straight to the point, never sing-song and never drawn out',
-  'light Malaysian accent':'Malaysian accent, relaxed sing-song Malay cadence, smooth even rhythm, less clipped than Jakarta slang, lah and je at phrase ends carry a light lift, easy to understand'
+  'light Malaysian accent':'Malaysia santai'
 };
 // 2 Des 2026 (permintaan user): teks aksen Sunda di prompt video khusus durasi 16 detik (bukan mode 2 Suara); durasi lain tetap VB_ACCENT_VIDEO_MAP.
 const VB_ACCENT_VIDEO_SUNDA_16='Sundanese accent of a native Bandung speaker (Indonesian with a Sundanese lilt), lively bouncy sing-song melody that rises then falls inside each phrase, soft rounded consonants, final vowels gently lengthened, particles teh, atuh, mah, pisan and meni lightly drawn out with a rising lift, playful flowing rhythm, energetic and cheerful but never sweet or breathy';
@@ -1714,7 +1714,7 @@ function _vbAccentDelivery(a){
   var out=[];
   var sk=(typeof VB!=='undefined'&&VB&&VB.accentStyleFor===a)?VB.accentStyle:'';
   if(sk&&typeof VB_AKSEN_STYLE!=='undefined')(VB_AKSEN_STYLE[a]||[]).forEach(function(it){if(it[0]===sk)out.push(String(it[2]).replace(/^Delivery:\s*/,'').replace(/[\".\s]+$/,'').replace(/"/g,"'"));});
-  if(a!=='casual Jakarta accent')out.push('the melody and rhythm follow the accent; the tone changes only energy and volume');
+  if(a!=='casual Jakarta accent'&&a!=='light Malaysian accent')out.push('the melody and rhythm follow the accent; the tone changes only energy and volume');
   return out.join('; ');
 }
 
