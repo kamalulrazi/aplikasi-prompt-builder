@@ -1694,7 +1694,7 @@ function _vbEsc(s){
 // dibangun. Teks yang diketik user sendiri (tidak ada di kamus) dipakai apa adanya.
 const VB_ACCENT_VIDEO_MAP={
   'neutral standard accent':'neutral standard Indonesian accent, clear even standard cadence at a moderate pace, neutral stress, no regional lilt',
-  'casual Jakarta accent':'casual Jakarta accent, fast bright clipped tempo, quick light lift on particles like sih, dong and deh, stress on intensifiers like banget, short phrases, no drawn-out vowels',
+  'casual Jakarta accent':'santai',
   'light Javanese accent':'Javanese accent, unhurried tempo, gliding phrases ending in a falling tone, final vowels slightly lengthened, even stress',
   'light Sundanese accent':'Sundanese accent, lively sing-song lilt, melody rising then falling, particles like teh, atuh, mah and pisan lightly drawn out, playful, even stress',
   'light Medan accent':'Medan city accent of a native Medan speaker (everyday Medan Indonesian, not Batak), fast loud open delivery, brisk direct and punchy rhythm, short clipped phrases with crisp consonants, firm falling endings, sharp stress on emphasis words like kali, lah and pulak, kau said short and blunt, assertive and straight to the point, never sing-song and never drawn out',
@@ -1714,7 +1714,7 @@ function _vbAccentDelivery(a){
   var out=[];
   var sk=(typeof VB!=='undefined'&&VB&&VB.accentStyleFor===a)?VB.accentStyle:'';
   if(sk&&typeof VB_AKSEN_STYLE!=='undefined')(VB_AKSEN_STYLE[a]||[]).forEach(function(it){if(it[0]===sk)out.push(String(it[2]).replace(/^Delivery:\s*/,'').replace(/[\".\s]+$/,'').replace(/"/g,"'"));});
-  out.push('the melody and rhythm follow the accent; the tone changes only energy and volume');
+  if(a!=='casual Jakarta accent')out.push('the melody and rhythm follow the accent; the tone changes only energy and volume');
   return out.join('; ');
 }
 
@@ -1722,13 +1722,13 @@ function _vbAccentDelivery(a){
 function _vbToneFor(){
   return 'casual and relaxed, like chatting with a close friend, medium volume';
 }
-// Mode 2 Suara: ganti "aksen anak Jakarta" bawaan dengan aksen yang dipilih (Jakarta/kosong = tidak berubah).
+// Mode 2 Suara: ganti "aksen santai" bawaan dengan aksen yang dipilih (Jakarta/kosong = tidak berubah).
 function _vbDuaAccentSwap(str,idx){
   var a=String(_vbCharVal(idx,'accent')||'').trim();
   if(!a||a==='casual Jakarta accent')return str;
   var en=VB_ACCENT_VIDEO_MAP[a]||(a);
   var dl=_vbAccentDelivery(a);
-  var _rp='accent: '+en+(dl?'; '+dl:'');return str.replace(/aksen anak Jakarta( \(gaya gaul:[^)]*\))?/,function(){return _rp;});
+  var _rp='accent: '+en+(dl?'; '+dl:'');return str.replace(/aksen santai/,function(){return _rp;});
 }
 const VB_EN_MAP={
   'ruang tamu mewah':'luxurious living room',

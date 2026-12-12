@@ -2965,7 +2965,7 @@ function _vbBuildDuaSystemPrompt(range,count,accent,pitch,gender,offGender,age,r
     'LINES (same order in both conversations):\n1 OFF-SCREEN VOICE: a short, curious question or reaction (about the product shown or what the CHARACTER is doing).\n2 CHARACTER: the longest line, answers with the main point.\n3 OFF-SCREEN VOICE: a very short reaction or follow-up question.\n4 CHARACTER: a very short closing reply.\nThe CHARACTER is holding or showing the product, so lines may point at it visually ("ini", "yang ini") but the product name must be said by someone at least once in "hook", as spoken, 2-3 words (not the full listing name).',
     (_ref?'HOOK: line 1 opens with an everyday problem or a curious question that makes the audience stop scrolling. Line 2 reveals the product as the answer, with one concrete benefit felt in daily life. Lines 3 and 4 react warmly. Follow the HOOK style in DATA if any.\nCTA: continues the SAME place and moment, no new greeting. Line 1 asks how the product helps in daily life, line 2 answers with what the viewer feels once the problem is gone, line 3 asks where to get it or what it costs, and line 4 is ONE short sentence inviting the viewer to check the "keranjang bawah" (the cart button on screen, not a physical object). Never mention limited stock, price claims or keranjang kuning.':('CONTENT STRUCTURE\n'+_vbStrukturText('dua'))),
     (_ref?((count>1&&refPlan&&refPlan.length===count?_vbReferenceBlockMulti(pitch,accent,refPlan):_vbReferenceBlock(pitch,accent,(refPlan&&refPlan.length===1)?refPlan[0]:null))):''),
-    'SPEAKING STYLE: spoken, natural, playful, not written. Both voices sound like friends chatting in Jakarta-style casual Indonesian unless the accent in DATA says otherwise. '+_lg.gaya,
+    'SPEAKING STYLE: spoken, natural, playful, not written. Both voices sound like friends chatting in casual Indonesian unless the accent in DATA says otherwise. '+_lg.gaya,
     _nd,
     _vbAksenToneRule(accent,pitch),
     'REGISTER: both speakers use the same casual register; never mix gue/lo/gw with kak or aku/kamu.',
@@ -3001,14 +3001,14 @@ function _vbBuildDuaJson(scriptText,produkOverride,idx){
       role:'Karakter 1 - ON-SCREEN (terlihat di kamera)',
       appearance:'Sesuai foto referensi, '+mw+ageTxt,
       voice:_vbDuaAccentSwap(main==='male'
-        ?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen anak Jakarta (gaya gaul: 'banget', 'dong', 'nggak')"
-        :"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen anak Jakarta (gaya gaul: 'banget', 'dong', 'nggak')",idx),
+        ?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen santai"
+        :"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",idx),
       behavior:'Bibir bergerak (lip-sync) HANYA saat dialog miliknya. Saat Karakter 2 bicara, mulut Karakter 1 TERTUTUP/diam, ia menyimak sambil menoleh sedikit ke arah kamera, tersenyum, menunjukkan produk.'
     },
     character_2:{
       role:'Karakter 2 - OFF-SCREEN VOICE ONLY (suara di balik kamera, seperti orang yang merekam)',
       appearance:'TIDAK TAMPIL di frame sama sekali. Tidak ada wajah, tubuh, bayangan, atau pantulan.',
-      voice:_vbDuaAccentSwap('Suara '+ow+' remaja usia 15 tahun, '+(off==='male'?'nada lebih berat dan lebih rendah':'nada lebih tinggi dan lebih ringan')+' dari Karakter 1, antusias, aksen anak Jakarta. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.',idx),
+      voice:_vbDuaAccentSwap('Suara '+ow+' remaja usia 15 tahun, '+(off==='male'?'nada lebih berat dan lebih rendah':'nada lebih tinggi dan lebih ringan')+' dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.',idx),
       behavior:'Hanya audio. Tidak ada gerakan bibir di frame yang cocok dengan suaranya.'
     },
     audio_rules:[
@@ -3115,7 +3115,7 @@ function vbShowMode3PhotoOrderNotice(){
 // contoh kata supaya logatnya benar-benar terasa di teks. Isian "tulis sendiri" dikirim apa adanya.
 var VB_LOGAT_SCRIPT_GUIDE={
   'neutral standard accent':'standard everyday Indonesian, no regional slang',
-  'casual Jakarta accent':'gue/lo, banget, nih, sih, dong (skip gue/lo if it clashes with the Greeting)',
+  'casual Jakarta accent':'adjust the wording to the target audience',
   'light Javanese accent':'light Javanese words (wis, ora, tenan), understandable to everyone',
   'light Sundanese accent':'Sundanese-flavored everyday Indonesian that most Indonesians still understand, written so EVERY sentence feels Sundanese on the page even in Indonesian spelling: use particles teh, atuh, mah, pisan, wae, da, meni, and swap everyday words for the Sundanese ones (teu instead of gak or tidak, aya instead of ada, naon instead of apa, kumaha instead of gimana, nu instead of yang, hayu instead of ayo, ieu instead of ini); keep it light, never deep Sundanese, never rude words (no maneh), at most 2 Sundanese words in a row, and the tone stays direct and lively, never soft or sweet',
   'light Medan accent':'real everyday Medan speech like a native from Medan, written so EVERY sentence has at least one clear Medan marker and the whole text feels Medan on the page: kali as the intensifier instead of banget (enak kali, murah kali), lah and pulak at phrase ends, tengok instead of lihat, cemana instead of gimana, cemana pulak as a rhetorical how come or how on earth question meaning bagaimana, kek mana as another way to say how, kek instead of kayak, dah instead of udah, kau instead of kamu or lo (with aku as the matching I), kalen instead of kalian, yok instead of ayo, paten kali or gila kali as praise, alah at the start of a sentence as a dismissive or disbelieving reaction, pala bapak kau as a blunt exclamation of disbelief or annoyance used at most once per script and only where the tone is blunt; put kali right after the adjective it strengthens and never use banget, sih, nih, dong, deh, gue or lo; NEVER write the word bah, not at the start and not anywhere in the text; everyday Medan city Indonesian only, it is not Batak, so no regional-language words (no lae, amang, inang, ito, horas)',
@@ -3127,6 +3127,7 @@ function _vbSunda16(val){try{return String(val==null?'':val).trim()==='light Sun
 function _vbAccentScriptText(val){
   val=String(val==null?'':val).trim();
   var g=_vbSunda16(val)?VB_LOGAT_SCRIPT_GUIDE_SUNDA_16:VB_LOGAT_SCRIPT_GUIDE[val];
+  if(val==='casual Jakarta accent')return g;
   return g?val+': '+g:val;
 }
 // GAYA PER LOGAT (permintaan user, 3 Okt 2026): baris "GAYA" & "Contoh irama" di system prompt mengikuti logat yang dipilih.
@@ -3137,7 +3138,7 @@ var VB_GAYA_BY_LOGAT={
     gaya:'Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'. Use whichever fit (sih, nih, dong, loh) per part. No regional words from any other region.'
   },
   'casual Jakarta accent':{
-    gaya:'Fast, direct, current, like chatting at a hangout, short quick sentences. Casual connectors (tapi, jadi, biar, udah, banget), '+VB_GAYA_FORMAL_BAN+'. Use whichever fit (sih, nih, dong, deh) per part.'
+    gaya:'Relaxed, casual way of talking.'
   },
   'light Javanese accent':{
     gaya:'Easygoing and direct, never preachy, like chatting with a neighbor, flowing comma-linked sentences. Never soft or sweet. Casual connectors (tapi, jadi, biar, wis), '+VB_GAYA_FORMAL_BAN+'.'
