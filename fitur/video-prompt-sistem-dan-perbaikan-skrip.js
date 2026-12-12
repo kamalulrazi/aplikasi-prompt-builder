@@ -113,8 +113,8 @@ function _vbBuildSingleModeSystemPrompt(range,count,accent,pitch,gender,age,refP
     (_ref?((count>1&&refPlan&&refPlan.length===count?_vbReferenceBlockMulti(pitch,accent,refPlan):_vbReferenceBlock(pitch,accent,(refPlan&&refPlan.length===1)?refPlan[0]:null))):''),
     (_vbRefOpts().length?'SAMPLE BOUNDARY: from the sample take only structure, rhythm and voice. Its place, objects, people (child, mother), problem and slang tied to its own product (wardrobe, bedroom, kitchen, seller, khilaf) must NOT appear unless DATA itself says so. Never mention, compare or swap in any product other than the one named in DATA.':''),
     (_ref?'CAMERA CUE: only if the sample has a parenthetical like (kamera mendekat memperlihatkan ...), write one for the product in DATA in the same part and the same position as in the sample. Copy the parenthetical of the sample exactly in wording and form, for example (kamera mendekat memperlihatkan <the product or one visible detail from DATA>), and change only the product or detail so it fits DATA (if the parenthetical does not mention the product, for example a gesture or a short explanation of a word, copy it unchanged). Attach it to the sentence the same way the sample does (with or without a space before it) and keep the parentheses themselves, never drop them or swap them for another symbol. Write as many parentheticals per part as the sample has, never more, nowhere else and for nothing else; the words inside the parentheses do not count toward LENGTH. If the sample has no parentheses, write none.':''),
-    'TONE LOCK: whatever the accent or tone, never soft, gentle, sweet, polite or overly friendly; keep the voice direct, lively and punchy. For Medan or Sundanese, write every sentence in that regional wording as the Accent line describes, never plain Indonesian with just a particle added.',
-    'SPEAKING STYLE: spoken, not written, quips welcome. '+_lg.gaya,
+    'ACCENT LOCK: for Medan or Sundanese, write every sentence in that regional wording as the Accent line describes, never plain Indonesian with just a particle added.',
+    'SPEAKING STYLE: spoken, not written. '+_lg.gaya,
     _pv,
     _nd,
     _vbAksenToneRule(accent,pitch),
@@ -839,10 +839,9 @@ function _vbTimKreatifSystem(range){
   ].join('\n');
 }
 function _vbTimKreatifVoice(){
-  var t=String(VB.pitch||VB.pitchLabel||'').trim();if(t==='bercanda')t='joking';
   var a='';try{a=_vbAccentScriptText(VB.accent||VB.accentLabel);}catch(eAc){a=String(VB.accent||VB.accentLabel||'');}
   var g=(typeof VB_SAPAAN==='string'?VB_SAPAAN.replace(/[\r\n"]+/g,' ').trim():'');
-  return 'VOICE (keep it): Tone: '+t+'. Accent: '+a+'.'+(g?' Greeting: '+g+'.':'');
+  return 'VOICE (keep it): Tone: like chatting with your own close friend. Accent: '+a+'.'+(g?' Greeting: '+g+'.':'');
 }
 // Produk yang akan diperiksa: semua yang punya skrip dan bisa dipetakan ke produk di batch.
 function _vbTimKreatifItems(arr,batch,byNo,range){
@@ -865,7 +864,7 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
     items.push({
       oi:oi,bi:bi,bp:bp,keys:present,
       prod:_vbRefCheckClean(bp.nama,160)+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):''),
-      own:(bp.pitch||bp.accent)?((bp.pitch?'Tone: '+(bp.pitch==='bercanda'?'joking':bp.pitch)+'. ':'')+(bp.accent?'Accent: '+_vbRefCheckClean(bp.accent,80)+'.':'')).trim():'',
+      own:bp.accent?'Accent: '+_vbRefCheckClean(bp.accent,80)+'.':'',
       script:lines.join('\n'),counts:counts.join('; ')
     });
   }

@@ -29,7 +29,6 @@ function _vbCharFields(){
     {key:'motion',title:'Pembawaan',none:'Tidak dipakai',ph:'Atau isi sendiri, contoh: anggun dan kalem',max:80,chips:VB_MOTION_OPTS.filter(function(o){return !o.legacy&&!o.nadaOnly;}).map(function(o){return [o.k,o.label];})},
     {key:'gender',title:'Jenis Kelamin',chips:[['male','Laki-laki'],['female','Perempuan']]},
     {key:'age',title:'Usia',ph:'Atau isi sendiri, contoh: elderly woman, around 65 years old',max:120,chips:[['child, approximately 5-10 years old','Anak-anak'],['teenager, approximately 15-20 years old','Remaja'],['young adult, approximately 20-30 years old','Dewasa Muda'],['adult, approximately 30-45 years old','Dewasa'],['middle-aged adult, approximately 45-60 years old','Paruh Baya']]},
-    {key:'pitch',title:'Gaya Bicara',ph:'Atau tulis sendiri, contoh: lelah tapi tetap ramah',max:80,chips:[['bercanda','Suka bercanda'],['gaul','Gaul'],['toxic','Toxic']]},
     {key:'accent',title:'Aksen',ph:'Atau tulis sendiri, contoh: logat Bali yang ramah',max:120,chips:[['neutral standard accent','Netral'],['casual Jakarta accent','Jakarta'],['light Sundanese accent','Sunda'],['light Medan accent','Medan'],['light Malaysian accent','Malaysia']]}
   ];
   // Gerakan Kamera & Visual Hook (hanya mode Start Frame / Frame Asset / Raw Asset) — bisa diganti per produk setelah skrip muncul.

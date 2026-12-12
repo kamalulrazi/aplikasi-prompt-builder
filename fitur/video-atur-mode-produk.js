@@ -480,7 +480,7 @@ async function goNext(){
 // PERBAIKAN (16 Nov 2026): A4, validasi wizard SEBELUM snapshot/switchMode (cermin cek di vbGenerateBulkAI)
 function preflight(){
   if(typeof _vbGuardGenerating==="function"&&_vbGuardGenerating()){toast("Tunggu proses sebelumnya selesai dulu.","error");return false;}
-  if(!VB.gender||!VB.age||!VB.pitch||!VB.accent){toast("Lengkapi dulu step Jenis Kelamin, Usia, Gaya Bicara, dan Aksen ya","error");return false;}
+  if(!VB.gender||!VB.age||!VB.accent){toast("Lengkapi dulu step Jenis Kelamin, Usia, dan Aksen ya","error");return false;}
   var ta=(($("vb-bulk-target")||{}).value||"").trim();
   var preset=(typeof VB_TA_PRESET!=="undefined")&&VB_TA_PRESET["vb-bulk-target"];
   var n=cnt();

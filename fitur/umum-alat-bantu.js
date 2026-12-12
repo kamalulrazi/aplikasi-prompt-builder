@@ -309,7 +309,6 @@ const CS_FIELDS={
   f7:{input:'f7-custom',confirm:'fPickCahayaCustom'},
   f8:{input:'f8-custom',confirm:'fPickAngleCustom'},
   f9:{input:'f9-custom',confirm:'fPickMoodCustom'},
-  v3:{input:'v3-custom',confirm:'vbPickPitchCustom'},
   v4:{input:'v4-custom',confirm:'vbPickAccentCustom'},
   vm3lok:{input:'vb-mode3-lokasi-custom',confirm:'vbPickMode3LokasiCustom'},
   vm3light:{input:'vb-mode3-lighting-custom',confirm:'vbPickMode3LightingCustom'}

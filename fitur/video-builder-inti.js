@@ -3,7 +3,7 @@
 // ============================================================
 // VIDEO BUILDER — Reference + Dialogue (voice_character)
 // ============================================================
-let VB={age:'',ageLabel:'',gender:'',genderLabel:'',pitch:'',pitchLabel:'',motion:'',accent:'',accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',refMode:'satu',mode3Produk:'',mode3Lokasi:'',mode3LokasiLabel:'',mode3Lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:''};
+let VB={age:'',ageLabel:'',gender:'',genderLabel:'',pitch:'teman',pitchLabel:'Ngobrol sama teman',motion:'',accent:'',accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',refMode:'satu',mode3Produk:'',mode3Lokasi:'',mode3LokasiLabel:'',mode3Lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:''};
 
 // FITUR BARU (permintaan user): klik foto produk yang sudah diupload (di
 // mana pun tampilnya di builder Video — slot foto tunggal AI/Manual, baris
@@ -3195,19 +3195,9 @@ function _vbStockPhraseParts(prod,bp){
   });
   return hit;
 }
-function _vbNadaLine(pitch){
-  var k=String(pitch==null?'':pitch).trim();
-  if(!k)return '';
-  if(k==='bercanda'||k==='joking'){
-    return 'TONE joking: one funny moment per part from a relatable everyday situation.';
-  }
-  if(k==='gaul'||k==='casual slang'){
-    return 'TONE gaul: often uses current, trendy gaul language.';
-  }
-  if(k==='toxic'||k==='snarky'){
-    return 'TONE toxic: blunt and unfiltered, insults the viewer. EVERY part has a clear put-down or sharp sarcasm aimed at the viewer\'s habit, choice or situation, using blunt everyday words (norak, kampungan, jadul, lebay, alay, ceroboh, sok tau and the like). The viewer may feel offended; that is the point.';
-  }
-  return 'TONE: follow the Tone line in DATA (text written by the user).';
+function _vbNadaLine(){
+  // 12 Des 2026 (permintaan user): pilihan Nada Bicara dihapus, satu instruksi untuk semua skrip.
+  return 'TONE: talk the way you would chat with your own close friend.';
 }
 // Logat tulis-sendiri (custom) atau kosong -> pola netral + ikuti baris Accent di DATA.
 function _vbGayaForLogat(accent){
@@ -3267,27 +3257,10 @@ function vbPickAge(val,el,label){
   vbCheckV2Done();
 }
 
-// Pelat Geser Nada Bicara (10 Okt 2026): tandai baris terpilih + geser pelat. val kosong = tidak ada pilihan (pelat hilang).
-function vbPitchPlate(val){
-  var bx=document.getElementById('v3-box'); if(!bx)return;
-  bx.querySelectorAll('.pb-fk').forEach(function(b){
-    var on=!!val&&b.getAttribute('data-v')===val;
-    b.classList.toggle('sel',on);
-    b.setAttribute('aria-checked',on?'true':'false');
-    b.tabIndex=(!val||on)?0:-1;
-  });
-  var cur=bx.getAttribute('data-sel')||'';
-  if(val===cur)return;
-  if(val&&!cur){ // pilihan pertama: pelat muncul (fade) di barisnya, tidak meluncur dari atas
-    bx.classList.add('nt');bx.setAttribute('data-sel',val);void bx.offsetWidth;
-    requestAnimationFrame(function(){bx.classList.remove('nt');});
-  }else if(val)bx.setAttribute('data-sel',val);
-  else bx.removeAttribute('data-sel');
-}
-// navigasi panah (radiogroup) untuk Nada Bicara, Pembawaan & Aksen
+// navigasi panah (radiogroup) untuk Pembawaan & Aksen
 document.addEventListener('keydown',function(e){
   var t=e.target; if(!t||!t.closest)return;
-  var grp=t.closest('#v3-box,#vmotion-chips,#v4-box'); if(!grp)return; // Nada Bicara + Pembawaan + Aksen
+  var grp=t.closest('#vmotion-chips,#v4-box'); if(!grp)return; // Pembawaan + Aksen
   var k=e.key,d=(k==='ArrowDown'||k==='ArrowRight')?1:((k==='ArrowUp'||k==='ArrowLeft')?-1:0);
   if(!d)return;
   var rows=Array.prototype.slice.call(grp.querySelectorAll('.pb-fk')),i=rows.indexOf(t);
@@ -3295,24 +3268,6 @@ document.addEventListener('keydown',function(e){
   e.preventDefault();
   var n=rows[(i+d+rows.length)%rows.length]; n.focus(); n.click();
 });
-function vbPickPitch(val,el,label){
-  vbPitchPlate(val);
-  fShowConfirm('v3', el, function(){ vbPickPitchConfirmed(val,label); });
-}
-function vbPickPitchConfirmed(val,label){
-  VB.pitch=val;VB.pitchLabel=label;
-  try{_vbCamAdaptSync();}catch(e){}
-  try{vbSyncMotionNada();}catch(e){} // saring pilihan pembawaan sesuai nada ini (+ kosongkan yang tidak cocok)
-  let _wasEdit=doneCard('v3','va3',label);
-  vbAdvanceStep(_wasEdit,'v4',4,'Aksen'); // Step Pembawaan dihapus dari wizard (21 Okt 2026): edit lewat ikon pensil
-}
-function vbPickPitchCustom(){
-  let val=document.getElementById('v3-custom').value.trim();
-  if(!val){showToast('Isi dulu ya','error');return;}
-  vbPitchPlate('');
-  vbPickPitchConfirmed(val,val.length>24?val.substring(0,24)+'...':val);
-}
-
 // ── STEP 4: MOTION KARAKTER (opsional) ──
 // DAFTAR PRESET MOTION (Okt 2026). g: 'f'=perempuan, 'm'=laki-laki, 'fm'=keduanya.
 // k  = nilai yang disimpan di VB.motion (tetap key Indonesia pendek; 'lebay banget'
@@ -3615,27 +3570,6 @@ var VB_AKSEN_STYLE={
     ['mesra','Ramah mesra','Delivery: warm polite Malaysian manner, gentle and friendly.'],
     ['selamba','Lawak selamba','Delivery: deadpan selamba humor, the punchline dropped casually.']]
 };
-// Petunjuk kombinasi nada x aksen (1 baris, tanpa kalimat jadi). Netral/logat tulis-sendiri tidak punya.
-var VB_NADA_AKSEN_HINT={
-  toxic:{
-    'light Medan accent':'toxic put-downs come as blunt, loud-mouthed teasing straight to the face, with kau, kalen, kali, lah, alah and rhetorical cemana pulak questions, and pala bapak kau as an exclamation at most once.',
-    'light Malaysian accent':'toxic put-downs come as sharp sarcastic Malay scolds (apa ni weh, tolonglah), blunt but not shouting.',
-    'light Javanese accent':'toxic put-downs come as shouting, snapping scolds in a Javanese flow.',
-    'light Sundanese accent':'toxic put-downs come as shouting, snapping scolds in a Sundanese flow.',
-    'casual Jakarta accent':'toxic put-downs come as fast, loud-mouthed roasting in everyday gaul words.'},
-  joking:{
-    'light Medan accent':'jokes are blunt and deadpan, teasing a friend straight to the face, the punchline said straight.',
-    'light Malaysian accent':'jokes are selamba and dry, the punchline dropped casually with a lah/je.',
-    'light Javanese accent':'jokes are relaxed guyonan that tease gently.',
-    'light Sundanese accent':'jokes are light and playful.',
-    'casual Jakarta accent':'likes joking around with slang terms.'},
-  gaul:{
-    'light Medan accent':'easygoing Medan street slang (kali, lah, pulak, yok, gas) mixed with light everyday gaul, spoken fast and straight.',
-    'light Malaysian accent':'mix Malaysian slang (best, gila, jom, spill) into a relaxed flow.',
-    'light Javanese accent':'mix slang into a relaxed Javanese flow.',
-    'light Sundanese accent':'a relaxed, friendly flow with light slang.',
-    'casual Jakarta accent':'full Jakarta gaul rhythm.'}
-};
 var VB_AKSEN_STYLE_PENDING='';
 function _vbAksenLabelFor(val,label){
   if(label)return label;
@@ -3693,16 +3627,13 @@ function _vbAksenStyleSelLabel(list){
   (list||[]).forEach(function(it){if(it[0]===VB_AKSEN_STYLE_PENDING)t=it[1];});
   el.textContent=t?': '+t:'';
 }
-function _vbAksenToneRule(accent,pitch){
-  var a=String(accent==null?'':accent).trim(),p=String(pitch==null?'':pitch).trim();
-  var pk=(p==='bercanda'||p==='joking')?'joking':(p==='gaul'||p==='casual slang')?'gaul':(p==='toxic'||p==='snarky')?'toxic':'';
+function _vbAksenToneRule(accent){
+  var a=String(accent==null?'':accent).trim();
   var out=[];
-  var combo=pk&&VB_NADA_AKSEN_HINT[pk]?VB_NADA_AKSEN_HINT[pk][a]:'';
-  if(combo)out.push(combo.charAt(0).toUpperCase()+combo.slice(1));
   var sk=(typeof VB!=='undefined'&&VB&&VB.accentStyleFor===a)?VB.accentStyle:'';
   if(sk)(VB_AKSEN_STYLE[a]||[]).forEach(function(it){if(it[0]===sk)out.push(it[2]);});
   if(!out.length)return '';
-  return 'ACCENT x TONE (delivery only; the TONE rules above still apply): '+out.join(' ');
+  return 'ACCENT (delivery only; the TONE rule above still applies): '+out.join(' ');
 }
 // Pelat Geser Aksen (opsi B preview-aksen, 11 Okt 2026): tandai baris terpilih, buka contoh ucapannya, luncurkan pelat. val kosong = tidak ada pilihan (pelat hilang).
 var _vbAksenRO=null,_vbAksenObs=null;
@@ -3829,7 +3760,7 @@ function vbSelectScriptMode(mode){
 // User ketik langsung di kartu, JSON di bawahnya update realtime lewat
 // vbBulkUpdateJson (sudah ada, dipakai bareng oleh mode AI/manual/bulk).
 function vbManualLiveInit(){
-  if(!VB.gender||!VB.age||!VB.pitch||!VB.accent){
+  if(!VB.gender||!VB.age||!VB.accent){
     showToast('Lengkapi dulu step Jenis Kelamin, Usia, Gaya Bicara, dan Aksen ya','error');
     return;
   }

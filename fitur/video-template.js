@@ -129,7 +129,7 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
-   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
@@ -138,14 +138,14 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
-   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto Produk</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik). Pakai Foto Produk yang sama untuk kedua nomor, mulai dari nomor 1 (hook), lalu nomor 2 (CTA).',
-   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 9 Des 2026 (permintaan user): p_4 = Mirror Selfie, khusus fashion. User hanya mengisi Panjang video (hanya 10 detik) dan Teks hook;
      prompt tetap bahasa Inggris lewat promptSelfie(). Tanpa suara, tanpa nama produk, tanpa karakter/skrip. */
@@ -154,7 +154,7 @@ var TEMPLATES=[
    bahan:[{src:FOTO_SELFIE,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
-   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_5 = p_4 Mirror Selfie persis sama (isian, alur, Teks hook opsional),
      bedanya hanya teks prompt: karakter BERDIRI (lihat promptSelfie, cabang berdiri). */
@@ -163,7 +163,7 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P5,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
-   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_6 = p_4/p_5 Mirror Selfie persis sama, bedanya hanya gerakan di teks prompt (gerak:'p6'). */
   {key:'selfie_samping',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_6',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p6',video:VIDEO_P6,lencana:['Khusus fashion'],
@@ -171,7 +171,7 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P6,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
-   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_7 = p_4/p_5/p_6 Mirror Selfie persis sama, bedanya hanya gerakan di teks prompt (gerak:'p7'). */
   {key:'selfie_mundur',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_7',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p7',video:VIDEO_P7,lencana:['Khusus fashion'],
@@ -179,7 +179,7 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P7,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
-   awal:{dur:10,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
@@ -190,7 +190,7 @@ var TEMPLATES=[
           {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 11 Des 2026 (permintaan user): Asset p_2 = Asset p_1 + foto 3 (lokasi). Tidak ada langkah Lokasi (tanpaLokasi:true), karena lokasinya dari foto 3.
      Catatan efek sama dengan p_1 (semua mati). Teks prompt lewat promptAsset() cabang p_2. */
@@ -201,7 +201,7 @@ var TEMPLATES=[
           {src:FOTO_A3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'bercanda',accent:'casual Jakarta accent'},
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true}
 ];
 
@@ -213,7 +213,7 @@ var GENDER=[['male','Laki-laki'],['female','Perempuan']];
 var USIA=[['child, approximately 5-10 years old','Anak-anak','5–10 th'],['teenager, approximately 15-20 years old','Remaja','15–20 th'],['young adult, approximately 20-30 years old','Dewasa muda','20–30 th'],['adult, approximately 30-45 years old','Dewasa','30–45 th'],['middle-aged adult, approximately 45-60 years old','Paruh baya','45–60 th']];
 var LOKASI=[['ruang tamu mewah','Ruang tamu mewah'],['kamar tidur estetik','Kamar tidur estetik'],['dapur minimalis modern','Dapur minimalis'],['taman outdoor rumah','Taman outdoor'],['cafe estetik','Cafe estetik']];
 var LIGHTING=[['cahaya ruangan natural','Ruangan natural'],['golden hour sore hari','Golden hour sore'],['cahaya lampu hangat malam hari','Lampu hangat malam'],['cahaya jendela pagi hari','Jendela pagi']];
-var GAYA=[['ramah','Ramah'],['bercanda','Suka bercanda'],['gaul','Gaul'],['toxic','Toxic']];
+var GAYA=[['teman','Ngobrol sama teman']];
 var AKSEN=[['neutral standard accent','Netral'],['casual Jakarta accent','Jakarta'],['light Sundanese accent','Sunda'],['light Medan accent','Medan'],['light Malaysian accent','Malaysia']];
 var CARA=[['manual','Isi sendiri','Kamu tulis ucapannya'],['ai','Dibantu AI','AI yang isi']];
 // penonton untuk "Dibantu AI": nilainya sama dengan preset Target Audience di wizard
@@ -386,7 +386,7 @@ function pinjamState(nama,i){
   i=(i===undefined?-1:i);
   var sVB=VB,sC=VB_CHAR_OVR,sH=VB_HOOK_OVERLAY,sT=VB_CARD_TAMPIL,sL=VB_CARD_LOKASI,sF=VB_PRODUCT_FOTOCOUNT,t=T();
   var g=i>=0?charVal(i,'gender'):S.gender,a=i>=0?charVal(i,'age'):S.age,p=i>=0?charVal(i,'pitch'):S.pitch,ac=i>=0?charVal(i,'accent'):S.accent;
-  VB={age:a,ageLabel:'',gender:g,genderLabel:'',pitch:p,pitchLabel:'',motion:'',
+  VB={age:a,ageLabel:'',gender:g,genderLabel:'',pitch:'teman',pitchLabel:'',motion:'',
       accent:ac,accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',
       refMode:t.mode,mode3Produk:nama||'',mode3Lokasi:t.suasana?S.lokasi:'',mode3LokasiLabel:'',
       mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
@@ -843,7 +843,6 @@ function tampilForm(){
         :'')
       +(t.rumah?'' // template rumah: gaya bicara & aksen dikunci ke nilai bawaan (t.awal), tidak bisa diubah user
         :'<details class="pb-tp-lanjut"><summary><span>Gaya bicara dan aksen<small data-ringkas></small></span><em></em></summary>'
-         +bidang('pitch','Gaya bicara',pilihan('pitch',GAYA,2))
          +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>'),t.rumah);
   }
   if(t.asset&&!t.tanpaLokasi)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);

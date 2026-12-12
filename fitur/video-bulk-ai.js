@@ -65,7 +65,6 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
     // prompt video (lihat _vbOverlaySentence).
     let _hookDir=_vbHookDirectiveInline(p.hookType,p.hookCustom);
     if(_hookDir)line+=' — HOOK style: '+_hookDir;
-    if(p.pitch)line+=' — Tone: '+(p.pitch==='bercanda'?'joking':p.pitch);
     if(p.accent)line+=' — Accent: '+_vbAccentScriptText(p.accent);
     if(_vbRefPlan&&batch.length>1&&_vbRefOpts()[_vbRefPlan[i]])line+=' — SAMPLE: '+_vbRefOpts()[_vbRefPlan[i]].nama+' (structure and style only, never its topic or claims)';
     if(p.fotoBase64&&_imgCounter<_maxImgThisCall){
@@ -87,13 +86,11 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   // catatan revisi/hook yang sudah dipakai) — dikirim sebagai pesan user.
   let _sapaanVal=(typeof VB_SAPAAN==='string'?VB_SAPAAN.replace(/[\r\n"]+/g,' ').trim():'');
   // Motion karakter (VB.motion) TIDAK dikirim ke AI penulis skrip (permintaan user, 3 Okt 2026) - hanya dipakai di prompt video (_vbBuildFlowText).
-  let _toneVal=String(VB.pitch||VB.pitchLabel||'').trim();
-  if(_toneVal==='bercanda')_toneVal='joking'; // preset chip -> English (custom text tetap apa adanya)
   // DIPADATKAN (30 Sep 2026): label ditulis Inggris (lebih hemat token); isi data user tetap apa adanya.
   let prompt='Character: '+(VB.gender||VB.genderLabel)+', age '+(VB.age||VB.ageLabel)+'\n'
     +(_vbIsDua()?'Off-screen voice (heard only, never visible; teenage, about 15): '+_vbOffOpposite(VB.gender==='male'?'male':'female')+'\n':'')
     +(_sapaanVal?'Greeting: '+_sapaanVal+'\n':'')
-    +'Tone: '+_toneVal+'\n'
+    +'Tone: like chatting with your own close friend\n'
     +'Accent: '+_vbAccentScriptText(VB.accent||VB.accentLabel)+'\n'
     +(targetAudience?'Audience: '+_vbCleanField(targetAudience,300)+'\n':'')+'\n'
     +'Products ('+batch.length+'):\n'+produkListText+'\n'
@@ -102,8 +99,8 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
 
   // Bagian gambar dikirim terpisah dari teks (format multimodal Gemini),
   // urutannya SAMA seperti "Gambar N" yang disebut di produkListText di atas.
-  let _hasPV=batch.some(function(p){return p.pitch||p.accent;});
-  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Tone or Accent uses that for its script instead of the global Tone/Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and the product name must be said in HOOK or STORY. '+(_vbRefOpts().length?'The sample is about a different product: follow its structure and style only.':'Follow the CONTENT STRUCTURE and the word range from the system prompt.')+'\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
+  let _hasPV=batch.some(function(p){return p.accent;});
+  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Accent uses that for its script instead of the global Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and the product name must be said in HOOK or STORY. '+(_vbRefOpts().length?'The sample is about a different product: follow its structure and style only.':'Follow the CONTENT STRUCTURE and the word range from the system prompt.')+'\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
   let _imgAttached=0;
   batch.forEach(function(p){
     if(p.fotoBase64&&_imgAttached<_maxImgThisCall){
@@ -480,7 +477,7 @@ async function vbGenerateBulkAI(){
   let errBox=document.getElementById('vb-bulk-error');
   errBox.classList.add('hidden');errBox.innerHTML='';
 
-  if(!VB.gender||!VB.age||!VB.pitch||!VB.accent){
+  if(!VB.gender||!VB.age||!VB.accent){
     showToast('Lengkapi dulu step Jenis Kelamin, Usia, Gaya Bicara, dan Aksen ya','error');
     return;
   }

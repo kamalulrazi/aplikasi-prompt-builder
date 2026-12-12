@@ -1718,48 +1718,9 @@ function _vbAccentDelivery(a){
   return out.join('; ');
 }
 
-// TONE per gaya bicara x aksen (v17.9): isi tone: di prompt video sekarang menyesuaikan Nada Bicara DAN Aksen (emosi, energi, volume; alunan tetap dari accent:).
-// Nada/aksen tulis-sendiri atau kombinasi tak dikenal -> pakai nilai lama (_vbEn).
-var VB_TONE_MATRIX={
- "bercanda": {
-  "neutral standard accent": "playful and cheerful, light teasing energy, smiling voice, medium volume",
-  "casual Jakarta accent": "upbeat playful energy, quick teasing banter, laughing smile in the voice, medium-loud",
-  "light Javanese accent": "relaxed playful guyonan, easy teasing, smiling voice, medium volume, punchline dropped lightly",
-  "light Sundanese accent": "cheerful giggly humor, playful teasing, smiling voice, medium volume, punchline dropped with a grin",
-  "light Medan accent": "blunt deadpan humor, loud-mouthed friendly teasing, punchline said straight, medium-loud",
-  "light Malaysian accent": "dry selamba humor, relaxed teasing, punchline dropped casually, medium volume"
- },
- "gaul": {
-  "neutral standard accent": "casual trendy energy, relaxed and confident, medium volume",
-  "casual Jakarta accent": "high-energy trendy hangout vibe, confident and quick, medium-loud",
-  "light Javanese accent": "relaxed easygoing street-smart vibe, confident, medium volume",
-  "light Sundanese accent": "laid-back confident vibe, light and breezy, medium volume",
-  "light Medan accent": "bold easygoing street vibe, confident and direct, loud and open",
-  "light Malaysian accent": "chill relaxed vibe, casual and confident, medium volume"
- },
- "toxic": {
-  "neutral standard accent": "blunt sarcastic attitude, sharp put-downs, loud and snappy",
-  "casual Jakarta accent": "fast loud roasting attitude, sharp sarcastic bite, snappy",
-  "light Javanese accent": "sharp snapping scolds, loud and sarcastic",
-  "light Sundanese accent": "sharp sarcastic scolds, loud and snappy, the sting lands on the last words",
-  "light Medan accent": "loud-mouthed blunt put-downs, aggressive teasing straight to the face, very loud and forceful",
-  "light Malaysian accent": "sharp sarcastic scolds, blunt but not screaming, medium-loud"
- },
- "ramah": {
-  "neutral standard accent": "upbeat and clear, chatty and energetic, medium volume",
-  "casual Jakarta accent": "upbeat and chatty, quick and lively, medium volume",
-  "light Javanese accent": "easygoing and lively, straightforward, medium volume",
-  "light Sundanese accent": "lively and cheerful, playful lilt, medium volume",
-  "light Medan accent": "firm and familiar, direct, medium-loud",
-  "light Malaysian accent": "easygoing and lively, casual and direct, medium volume"
- }
-};
-function _vbToneFor(pitch,accent){
-  var p=String(pitch==null?'':pitch).trim(),a=String(accent==null?'':accent).trim();
-  var k=(p==='bercanda'||p==='joking')?'bercanda':(p==='gaul'||p==='casual slang')?'gaul':(p==='toxic'||p==='snarky')?'toxic':(p==='ramah')?'ramah':'';
-  var row=k?VB_TONE_MATRIX[k]:null;
-  var hit=row?row[a||'neutral standard accent']:'';
-  return hit||_vbEn(pitch);
+// 12 Des 2026 (permintaan user): pilihan gaya bicara dihapus, tone: di prompt video selalu sama.
+function _vbToneFor(){
+  return 'casual and relaxed, like chatting with a close friend, medium volume';
 }
 // Mode 2 Suara: ganti "aksen anak Jakarta" bawaan dengan aksen yang dipilih (Jakarta/kosong = tidak berubah).
 function _vbDuaAccentSwap(str,idx){

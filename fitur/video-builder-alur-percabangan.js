@@ -1,11 +1,11 @@
 // fitur/video-builder-alur-percabangan.js — (dulu js/18-pb-fork.js) dipindah dari <script id="pb-fork-js"> di index.html lama (baris 38003). Isi tidak diubah.
 /* ALUR PERCABANGAN BUILDER VIDEO (permintaan user, 7 Okt 2026, preview opsi B):
    Mode Referensi → Jenis Kelamin & Usia → Cara Bikin Script.
-   "Kami Bantu Isi" → + Nada Bicara, Pembawaan, Aksen, (Kamera, disesuaikan nada & aksen), Info Produk. "Tulis Manual Sendiri" → + (Kamera), Tulis Script
-   (nada = Ramah & aksen = Netral otomatis, supaya jalur manual tetap lengkap datanya). */
+   "Kami Bantu Isi" → + Pembawaan, Aksen, (Kamera, disesuaikan nada & aksen), Info Produk. "Tulis Manual Sendiri" → + (Kamera), Tulis Script
+   (aksen = Netral otomatis, supaya jalur manual tetap lengkap datanya). */
 (function(){
   var $=function(i){return document.getElementById(i);};
-  var NAME={v1:'Prompt Video AI',vdur:'Durasi Video',v2:'Jenis Kelamin & Usia',voff:'Karakter di Luar Layar',vcam:'Pergerakan Kamera',vfork:'Cara Bikin Script',v3:'Gaya Bicara',vmotion:'Pembawaan',v4:'Aksen',v5:'Script / Dialog'};
+  var NAME={v1:'Prompt Video AI',vdur:'Durasi Video',v2:'Jenis Kelamin & Usia',voff:'Karakter di Luar Layar',vcam:'Pergerakan Kamera',vfork:'Cara Bikin Script',vmotion:'Pembawaan',v4:'Aksen',v5:'Script / Dialog'};
   var prev=null;
   function inferred(){
     try{
@@ -26,13 +26,13 @@
     s.push(['v2',NAME.v2]);
     if(_vbIsDua())s.push(['voff',NAME.voff]);
     s.push(['vfork',NAME.vfork]);
-    if(p==='ai'){s.push(['v3',NAME.v3,1],['v4',NAME.v4,1]);if(cam)s.push(['vcam',NAME.vcam]);s.push(['v5','Info Produk & Audiens',1]);}
+    if(p==='ai'){s.push(['v4',NAME.v4,1]);if(cam)s.push(['vcam',NAME.vcam]);s.push(['v5','Info Produk & Audiens',1]);}
     else if(p==='manual'){if(cam)s.push(['vcam',NAME.vcam]);s.push(['v5','Tulis Script']);}
     return s;
   }
   window.pbStepTotal=function(){
     /* jalur belum dipilih: pakai total jalur terpanjang (AI) supaya bar tidak penuh lalu turun saat jalur dipilih */
-    if(!path())return 6+(_vbHasCamStep()?1:0)+(_vbHasDur()&&!_vbIsDua()?1:0)+(_vbIsDua()?1:0);
+    if(!path())return 5+(_vbHasCamStep()?1:0)+(_vbHasDur()&&!_vbIsDua()?1:0)+(_vbIsDua()?1:0);
     return steps().length;
   };
   Object.keys(NAME).forEach(function(id){
@@ -106,18 +106,16 @@
     VB.pbDone=p;
     if(old&&old!==p){
       we=false;
-      ['v3','v4','v5'].forEach(function(id){var c=$(id);if(c&&!c.classList.contains('done'))c.classList.add('pending');});
+      ['v4','v5'].forEach(function(id){var c=$(id);if(c&&!c.classList.contains('done'))c.classList.add('pending');});
     }
     if(p==='manual'){
-      if(!VB.pitch){VB.pitch='ramah';VB.pitchLabel='Ramah';VB.pbDefP=1;}
       if(!VB.accent){VB.accent='neutral standard accent';VB.accentLabel='Netral';VB.pbDefA=1;}
     }else{
-      if(VB.pbDefP){VB.pitch='';VB.pitchLabel='';VB.pbDefP=0;}
       if(VB.pbDefA){VB.accent='';VB.accentLabel='';VB.pbDefA=0;}
     }
     var nxt=(_vbHasCamStep()&&!($('vcam')&&$('vcam').classList.contains('done')))?'vcam':'v5';
     try{_vbCamAdaptSync();}catch(e){}
-    if(p==='ai'&&!['v3','v4'].every(function(id){var c=$(id);return c&&c.classList.contains('done');}))nxt='v3';
+    if(p==='ai'&&!($('v4')&&$('v4').classList.contains('done')))nxt='v4';
     vbAdvanceStep(we,nxt,0,'');
     try{vbSyncStep6Mode3();}catch(e){}
     render();
@@ -134,6 +132,6 @@
     return r;
   };
   var raf=0,mo=new MutationObserver(function(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render);});
-  ['v1','vdur','v2','voff','vcam','vfork','v3','vmotion','v4','v5'].forEach(function(id){var c=$(id);if(c)mo.observe(c,{attributes:true,attributeFilter:['class']});});
+  ['v1','vdur','v2','voff','vcam','vfork','vmotion','v4','v5'].forEach(function(id){var c=$(id);if(c)mo.observe(c,{attributes:true,attributeFilter:['class']});});
   render();
 })();

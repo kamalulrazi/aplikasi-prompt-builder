@@ -2,7 +2,7 @@
 /* Opsi B: progres bertahap, chip ringkasan yang bisa diketuk, tombol aksi menempel di bawah.
    Hanya tampilan; logika step & state VB tidak diubah. Dipanggil dari render() layer pb-fork. */
 (function(){
-  var $=function(i){return document.getElementById(i);},IDS=['v1','vdur','v2','voff','vcam','vfork','v3','vmotion','v4','v5'];
+  var $=function(i){return document.getElementById(i);},IDS=['v1','vdur','v2','voff','vcam','vfork','vmotion','v4','v5'];
   function act(c){return !!c&&!c.classList.contains('done')&&!c.classList.contains('pending')&&!c.classList.contains('hidden')&&c.style.display!=='none';}
   function vis(e){return getComputedStyle(e).display!=='none';}
   function navH(){var h=0;[].forEach.call(document.querySelectorAll('nav'),function(n){var s=getComputedStyle(n),r=n.getBoundingClientRect();if(s.position==='fixed'&&r.height>20&&r.bottom>=innerHeight-2)h=Math.round(r.height);});document.documentElement.style.setProperty('--pbw-nav',h+'px');}
@@ -25,7 +25,6 @@
     v2:function(){VB.gender='';VB.genderLabel='';VB.age='';VB.ageLabel='';off('#vb-gender-chips .chip,#vb-age-chips .chip');val('v2-custom','');try{v2RangeReset();}catch(e){}cnt('v2-counter','Maks. 120 tahun');},
     vcam:function(){VB.camMove='';VB.camHook='';off('#vcam .chip');try{_vbCamPendMove='';_vbCamPendHook='';_vbRenderCamChips();}catch(e){}try{vbCamTab('kamera',true);}catch(e){}},
     vfork:function(){if(window.pbSelectPath)window.pbSelectPath('');},
-    v3:function(){VB.pitch='';VB.pitchLabel='';off('#v3 .chip');try{vbPitchPlate('');}catch(e){}val('v3-custom','');cnt('v3-counter','0 / 80');},
     vmotion:function(){VB.motion='';off('#vmotion .chip');val('vmotion-custom','');cnt('vmotion-counter','0 / 80');try{_vbMotionDrawChips();}catch(e){}},
     v4:function(){VB.accent='';VB.accentLabel='';VB.accentStyle='';VB.accentStyleLabel='';VB.accentStyleFor='';off('#v4 .chip');try{vbAksenPlate('');}catch(e){}val('v4-custom','');cnt('v4-counter','0 / 120');try{VB_AKSEN_STYLE_PENDING='';vbRenderAksenStyleChips('');}catch(e){}},
     /* Script/Info Produk: kosongkan isian teks, audiens, sapaan. Foto produk & jumlah produk dibiarkan. */

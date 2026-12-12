@@ -17,7 +17,7 @@ function vbResetNow(){
     // atas). Akibatnya setelah reset, VB.hookType/hookTypeLabel jadi
     // `undefined` alih-alih string kosong — bentuk objek jadi tidak
     // konsisten dengan state awal. Disamakan lagi di sini.
-    VB={age:'',ageLabel:'',gender:'',genderLabel:'',pitch:'',pitchLabel:'',motion:'',accent:'',accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',refMode:'satu',mode3Produk:'',mode3Lokasi:'',mode3LokasiLabel:'',mode3Lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:''};
+    VB={age:'',ageLabel:'',gender:'',genderLabel:'',pitch:'teman',pitchLabel:'Ngobrol sama teman',motion:'',accent:'',accentLabel:'',accentStyle:'',accentStyleLabel:'',accentStyleFor:'',script:'',refMode:'satu',mode3Produk:'',mode3Lokasi:'',mode3LokasiLabel:'',mode3Lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:''};
     VB_BULK_PRODUCTS=[];
     // FIX BUG "SEMUA STEP VIDEO HILANG SELAMANYA SETELAH RESET": sama persis
     // dengan bug fResetFrom() di tab Foto — doneCard() SELALU menambahkan
@@ -51,7 +51,6 @@ function vbResetNow(){
     // tidak pernah disentuh, jadi chip lama tetap kelihatan ke-highlight
     // walau datanya sudah kosong. Tambahkan pembersihan untuk ketiganya.
     document.querySelectorAll('#vb-age-chips .chip').forEach(c=>c.classList.remove('sel'));
-    try{vbPitchPlate('');}catch(eP){} // Nada Bicara (pelat geser)
     try{vbAksenPlate('');}catch(eAp){} // Aksen (pelat geser + contoh ucapan)
     document.querySelectorAll('#v4 .chips .chip').forEach(c=>c.classList.remove('sel'));
     try{VB_AKSEN_STYLE_PENDING='';vbRenderAksenStyleChips('');}catch(eAs){} // chip "Gaya khas aksen" ikut disembunyikan
@@ -85,9 +84,7 @@ function vbResetNow(){
     let m3mp=document.getElementById('vb-manual-mode3-produk'); if(m3mp)m3mp.value='';
     document.querySelectorAll('#vb-mode3-lokasi-chips .chip,#vb-mode3-lighting-chips .chip').forEach(c=>c.classList.remove('sel'));
     vbMode3ResetSteps();
-    document.getElementById('v3-custom').value='';
     document.getElementById('v4-custom').value='';
-    let v3cnt=document.getElementById('v3-counter'); if(v3cnt){v3cnt.textContent='0 / 80';v3cnt.className='inp-counter';}
     let v4cnt=document.getElementById('v4-counter'); if(v4cnt){v4cnt.textContent='0 / 120';v4cnt.className='inp-counter';}
     VB_SINGLE_OVERLAY=null;
     VB_MODE4_OVERLAY_TEXT='';
