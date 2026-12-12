@@ -58,7 +58,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   const _vbRefPlan=batch.length>1?_vbPlanReferences(batch.length):[_vbPickReferenceIdx()];
   batch.forEach(function(p,i){var mk=_vbRefMemoKey(p.nama),m=_vbRefMemo[mk];if(_vbIsRev&&m!=null&&_vbRefOpts()[m])_vbRefPlan[i]=m;else _vbRefMemo[mk]=_vbRefPlan[i];}); // contoh referensi diacak per produk (dalam 1 panggilan); 25 Okt 2026: dipasang lagi dengan label 'TONE SAMPLE' + kalimat 'contoh nada saja, bukan topik'
   let produkListText=batch.map((p,i)=>{
-    let line=(i+1)+'. '+_vbCleanField(p.nama,160)+(p.keunggulan?' — advantages: '+_vbCleanField(p.keunggulan,400):'')+(p.topik?' — STORY focus: '+_vbCleanField(p.topik,400):'');
+    let line=(i+1)+'. '+_vbNamaAI(p.nama,_vbCleanField(p.nama,160))+(p.keunggulan?' — advantages: '+_vbCleanField(p.keunggulan,400):'')+(p.topik?' — STORY focus: '+_vbCleanField(p.topik,400):'');
     // FITUR BARU (permintaan user): gaya HOOK per produk dari "Atur Detail" di
     // form Bulk. HANYA gaya Hook yang dikirim ke AI — kolom "Isi" (teks
     // overlay) sengaja TIDAK disertakan di sini, itu cuma ditempel di akhir
@@ -100,7 +100,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   // Bagian gambar dikirim terpisah dari teks (format multimodal Gemini),
   // urutannya SAMA seperti "Gambar N" yang disebut di produkListText di atas.
   let _hasPV=batch.some(function(p){return p.accent;});
-  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Accent uses that for its script instead of the global Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and the product name must be said in HOOK or STORY. '+(_vbRefOpts().length?'The sample is about a different product: follow its structure and style only.':'Follow the CONTENT STRUCTURE and the word range from the system prompt.')+'\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
+  let _promptParts=[{text:'DATA\n'+prompt+(_hasPV?'\nNOTE: a product line with its own Accent uses that for its script instead of the global Accent above.':'')+'\nREMINDER: each script is ONLY about its own product in the list above, and it must be clear in the script what the product is (follow the PRODUCT NAME rule). '+(_vbRefOpts().length?'The sample is about a different product: follow its structure and style only.':'Follow the CONTENT STRUCTURE and the word range from the system prompt.')+'\nWrite '+batch.length+' script'+(batch.length>1?'s':'')+' now. Output the JSON array only.'}]; // audit Okt 2026: DATA user pindah dari system prompt ke pesan user
   let _imgAttached=0;
   batch.forEach(function(p){
     if(p.fotoBase64&&_imgAttached<_maxImgThisCall){
@@ -327,7 +327,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
         console.warn('[_vbCallBulkBatch] '+_offIdx.length+' skrip menyebut produk contoh referensi — dibuat ulang sekali.');
         let _saveMode=_vbCurrentCallMode,_savePC=_vbCurrentCallProdukCount,_saveFC=_vbCurrentCallFotoCount;
         try{
-          let _rr=await _vbCallBulkBatch(_offProd,targetAudience,'OFF-TOPIC RETRY: the previous draft talked about another product. Write ONLY about the product on each line of the list, using its own name and its own daily problem.'+(extraNote?' '+String(extraNote):''),onWait,undefined,usedHooks,cacheSystem,totalProdukInSesi);
+          let _rr=await _vbCallBulkBatch(_offProd,targetAudience,'OFF-TOPIC RETRY: the previous draft talked about another product. Write ONLY about the product on each line of the list, with its own daily problem.'+(extraNote?' '+String(extraNote):''),onWait,undefined,usedHooks,cacheSystem,totalProdukInSesi);
           (_rr||[]).forEach(function(o,j){
             if(!o||!o.hook||(!_vb16()&&!o.story)||!o.cta)return;
             let k=(o._bi!=null?o._bi:j),t=arr[_offIdx[k]];
