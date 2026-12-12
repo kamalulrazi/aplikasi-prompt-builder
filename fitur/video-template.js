@@ -366,6 +366,7 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
   return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. '+(T().tanpaLokasi?'foto 3 adalah lokasinya.':kalimatLokasiAsset())+' Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
+    +'aku ingin vidionya punya 4 pergantian scane yang sangat menarik dan sangat sesuai dengan konteks utama vidionya, jadi sesuaikan aja dengan isi skrip\n' // 12 Des 2026 (permintaan user): Asset p_1 & p_2
     +'Dialog:\n'
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
