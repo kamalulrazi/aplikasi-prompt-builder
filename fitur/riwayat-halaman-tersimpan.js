@@ -353,6 +353,9 @@ function _vbPackState(noPhoto){
 // Dipetakan ke nilai baru supaya chip kembali terpilih dan label lama tidak terkirim ke AI. Hanya dipakai saat memulihkan Riwayat.
 function _vbMigrateLegacyAccent(){
   var OLD='light Batak accent',NEW='light Medan accent';
+  // 12 Des 2026: pilihan gaya bicara dihapus, nada lama di entri tersimpan ikut diganti
+  try{if(typeof VB!=='undefined'&&VB){VB.pitch='teman';VB.pitchLabel='Ngobrol sama teman';}}catch(_p){}
+  try{if(typeof VB_CHAR_OVR!=='undefined'&&VB_CHAR_OVR)Object.keys(VB_CHAR_OVR).forEach(function(k){if(VB_CHAR_OVR[k])delete VB_CHAR_OVR[k].pitch;});}catch(_q){}
   try{
     if(typeof VB!=='undefined'&&VB&&VB.accent===OLD)VB.accent=NEW;
     if(typeof VB_CHAR_OVR!=='undefined'&&VB_CHAR_OVR){

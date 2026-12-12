@@ -337,10 +337,10 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     'Suara narator (off-screen):',
     'Durasi video: 8 detik, rasio 9:16\n'
     +'Gender dan usia: '+jk+', '+um+'\n'
-    +'Nada: suka bercanda, santai, ceria, dan jenaka; ada senyum yang terdengar di suara, volume sedang-keras\n'
+    +'Nada: santai, seperti ngobrol sama teman sendiri\n'
     +(accent==='light Malaysian accent'
-      ?'Aksen: Melayu Malaysia ringan yang tetap mudah dimengerti orang Indonesia; santai dan langsung, kalimat mengalir tidak terputus-putus; sesekali partikel seperti "lah", "je", "weh", "dah"; tempo sedang-cepat dan cerah\n'
-      :'Aksen: Jakarta santai; tempo cepat, cerah, dan tegas; sedikit naik ringan pada partikel seperti "sih", "dong", "deh"; penekanan pada kata penguat seperti "banget"; kalimat pendek-pendek, tanpa vokal yang dipanjang-panjangkan\n')
+      ?'Aksen: Malaysia santai\n'
+      :'Aksen: santai\n')
     +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
@@ -369,10 +369,10 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
     +'Dialog:\n'
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
-    +'- Nada: energi ceria dan jenaka, celetukan menggoda yang cepat, ada senyum tertawa dalam suaranya, volume sedang-keras\n'
+    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
     +(accent==='light Malaysian accent'
-      ?'- Aksen: aksen Melayu Malaysia ringan yang tetap mudah dimengerti orang Indonesia, tempo cepat, cerah,\n'
-      :'- Aksen: aksen Jakarta santai, tempo cepat, cerah,\n')
+      ?'- Aksen: Malaysia santai\n'
+      :'- Aksen: santai\n')
     +'- terdengar: kalo karakter jauh dari kamera maka suaranya jauh kalo karakter dekat dengan kamera maka suaranya pun ikut dekat.\n'
     +'-naskah: "'+n+'".'
   ].concat(efek).join('\n\n');
