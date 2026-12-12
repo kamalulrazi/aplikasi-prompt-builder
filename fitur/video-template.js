@@ -328,20 +328,14 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
   return [
-    'Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, mulai dari close up produk dan lain-lain. pokoknya pergantian scene/transisi nya harus cocok dengan konteks vidio. dan kerjakan dengan super hati-hati.',
+    'Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan 4 pergantian scene, mulai dari close up produk dan lain-lain. pokoknya pergantian scene/transisi nya harus cocok dengan konteks vidio, jadi sesuaikan dengan isi skrip dan kerjakan dengan super hati-hati.',
     'Lokasinya tetap di lokasi pada foto referensi.',
-    'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, mengalir sesuai urutan adegan sehingga kata-katanya kurang lebih cocok dengan apa yang terlihat.'
-      +(cta?'\nIni klip penutup (lanjutan klip hook): suara narator harus sama persis dengan klip sebelumnya.':'\nIni klip pembuka (hook) dari video 16 detik.'),
+    'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, karakter suaranya ada di suara narator dibawah.',
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
-    'Suara narator (off-screen):',
-    'Durasi video: 8 detik, rasio 9:16\n'
-    +'Gender dan usia: '+jk+', '+um+'\n'
+    'Suara narator (off-screen): '+jk+', '+um+'\n'
     +'Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +(accent==='light Malaysian accent'
-      ?'Aksen: Malaysia santai\n'
-      :'Aksen: santai\n')
-    +'Penyampaian: melodi dan ritme mengikuti aksen; nada hanya mengubah energi dan volume',
+    +(accent==='light Malaysian accent'?'Aksen: Malaysia santai':'Aksen: casual indonesia'),
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
   ].concat(efek).join('\n\n');
