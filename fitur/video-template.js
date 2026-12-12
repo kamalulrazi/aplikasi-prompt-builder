@@ -735,6 +735,11 @@ function fotoProduk(i){
     +'<input type="file" accept="image/*" data-file="foto" data-i="'+i+'" aria-label="Foto produk '+(i+1)+'"></label>'
     +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" data-i="'+i+'" aria-label="Hapus foto produk '+(i+1)+'" hidden>\u2715</button></div>';
 }
+/* 12 Des 2026 (permintaan user): foto produk ikut tampil di bagian Skrip dan di layar Hasil, supaya produk bernama sama tidak tertukar */
+function fotoMini(it){
+  return it&&it.foto?'<img class="pb-tp-mini" alt="Foto produk" src="data:'+it.foto.mime+';base64,'+it.foto.base64+'">':'';
+}
+function judulProduk(i){var n=S.items[i].produk.trim();return 'Produk '+(i+1)+(n?' \u00b7 '+n:'');}
 function bidangProduk(){
   var t=T(),n=S.items.length,h='<div class="pb-tp-bid"><div class="pb-tp-lbl">Nama produk</div>';
   if(t.banyak)h+='<p class="pb-tp-ket pb-tp-ket-foto">Boleh lebih dari satu produk. Tiap produk dapat skrip dan prompt sendiri.</p>';
@@ -771,6 +776,7 @@ function isianBantuIsi(){
   var h=bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'));
   // aksen dipilih DI AWAL, sebelum AI menulis skrip (setelah skrip jadi, ikon pensil tidak punya pilihan aksen lagi)
   if(T().rumah)h+=bidang('accent','Aksen',pilihan('accent',AKSEN_PENSIL,2));
+  h='<div class="pb-tp-deret" data-deret-foto hidden></div>'+h;
   var sapa=[];try{sapa=VB_SAPAAN_BY_LOGAT[S.accent]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}
   h+='<details class="pb-tp-lanjut pb-tp-adv"'+(S.lanjutan?' open':'')+'><summary><span>Lanjutan<small data-ringkas-l></small></span><em></em></summary><div class="pb-tp-adv-isi">'
     +'<label class="pb-tp-lbl" for="pb-tp-sapaan">Sapaan</label><div class="pb-tp-grid pb-tp-g3" data-sapa-grid>'
@@ -893,7 +899,7 @@ function panelRevisi(i){
 }
 function blokKepalaProduk(pi,banyak){
   var it=S.items[pi],bisaPensil=!S.dariAI,h=''; // 8 Des 2026: skrip dari AI = aksen sudah dipilih di isian, pensil tidak punya aksen lagi
-  var judul=banyak?'<span class="pb-tp-prod-nama">Produk '+(pi+1)+' \u00b7 '+esc(it.produk)+'</span>':'<span></span>';
+  var judul=banyak||it.foto?'<span class="pb-tp-prod-nama">'+fotoMini(it)+'<span>'+esc(judulProduk(pi))+'</span></span>':'<span></span>';
   var tombol='';
   if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Atur aksen produk ini">'+IKON_PENSIL+(frame()?'':'<span>Aksen</span>')+'</button>';
   if(S.dariAI)tombol+='<button type="button" class="pb-tp-revisi" data-aksi="revisi-buka" data-i="'+pi+'">Revisi</button>';
@@ -1137,8 +1143,18 @@ function segarIsian(){
   // judul "Produk 1 · nama" per blok hanya kalau produknya lebih dari satu; keadaan "Lanjutan"
   [].forEach.call(pg.querySelectorAll('[data-item]'),function(w){
     var i=+w.getAttribute('data-item'),it=S.items[i],h=w.querySelector('[data-judul-item]');if(!it)return;
-    if(h){h.hidden=!banyak;h.textContent=banyak?'Produk '+(i+1)+(it.produk.trim()?' · '+it.produk.trim():''):'';}
+    if(h){
+      var isi=fotoMini(it)+(banyak||it.foto?'<span>'+esc(judulProduk(i))+'</span>':'');
+      h.hidden=!isi;
+      if(h.pbIsi!==isi){h.pbIsi=isi;h.innerHTML=isi;} // tidak digambar ulang tiap ketikan supaya foto tidak berkedip
+    }
   });
+  var deret=pg.querySelector('[data-deret-foto]');
+  if(deret){
+    var kartu=S.items.map(function(it,i){return it.foto?'<figure>'+fotoMini(it)+'<figcaption>'+esc(judulProduk(i))+'</figcaption></figure>':'';}).join('');
+    deret.hidden=!kartu;
+    if(deret.pbIsi!==kartu){deret.pbIsi=kartu;deret.innerHTML=kartu;}
+  }
   segarLanjutan(pg);
   [].forEach.call(pg.querySelectorAll('.pb-tp-salah'),function(b){if(!kosong(b.getAttribute('data-bid')))b.classList.remove('pb-tp-salah');});
   var wajib=daftarWajib(),sisa=wajib.filter(kosong),terisi=wajib.length-sisa.length;
@@ -2151,6 +2167,13 @@ function css(){
     '.pb-tp-prodh{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
     '.pb-tp-prod-nama{font-size:var(--fs-md2);font-weight:600;letter-spacing:-.2px;}',
     '.pb-tp-prodh-aksi{display:flex;align-items:center;gap:8px;flex-shrink:0;}',
+    '.pb-tp-mini{width:64px;height:64px;flex:none;object-fit:cover;border-radius:12px;display:block;}',
+    '.pb-tp-itemh,.pb-tp-prod-nama{display:flex;align-items:center;gap:10px;min-width:0;}',
+    '.pb-tp-itemh[hidden],.pb-tp-deret[hidden]{display:none;}',
+    '.pb-tp-deret{display:flex;gap:10px;overflow-x:auto;margin-top:14px;padding-bottom:4px;}',
+    '.pb-tp-deret figure{margin:0;width:88px;flex:none;}',
+    '.pb-tp-deret .pb-tp-mini{width:88px;height:88px;}',
+    '.pb-tp-deret figcaption{font-size:12px;margin-top:4px;overflow-wrap:anywhere;}',
     '#pb-tp-page .pb-tp-pensil,#pb-tp-page .pb-tp-revisi{display:inline-flex;align-items:center;gap:5px;min-height:36px;margin:0;padding:0 12px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--muted);font:inherit;font-size:var(--fs-sm);letter-spacing:0;text-transform:none;box-shadow:none;cursor:pointer;touch-action:manipulation;}',
     '.pb-tp-pensil svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;}',
     '#pb-tp-page .pb-tp-pensil.pb-tp-pensil-on{border-color:var(--accent);color:var(--accent-2);}',
