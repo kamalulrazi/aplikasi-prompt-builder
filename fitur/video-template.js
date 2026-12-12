@@ -147,14 +147,17 @@ var TEMPLATES=[
    unggah:'Di Google Flow, upload <b>Foto Produk</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik). Pakai Foto Produk yang sama untuk kedua nomor, mulai dari nomor 1 (hook), lalu nomor 2 (CTA).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  /* 9 Des 2026 (permintaan user): p_4 = Mirror Selfie, khusus fashion. User hanya mengisi Panjang video (hanya 10 detik) dan Teks hook;
-     prompt tetap bahasa Inggris lewat promptSelfie(). Tanpa suara, tanpa nama produk, tanpa karakter/skrip. */
-  {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,video:VIDEO_SELFIE,lencana:['Khusus fashion'],
-   desk:'Video mirror selfie 10 detik: karakter duduk, HP menutupi wajah, sambil memperlihatkan outfit. Tanpa bicara dan tanpa musik.',
+  /* 9 Des 2026 (permintaan user): p_4 = Mirror Selfie, khusus fashion. User hanya mengisi Panjang video dan Teks hook;
+     prompt tetap bahasa Inggris lewat promptSelfie(). Tanpa suara, tanpa nama produk, tanpa karakter/skrip.
+     12 Des 2026 (permintaan user): p_4 sekarang punya 2 pilihan Panjang video, 8 detik (bawaan) dan 10 detik (lihat durasiSelfie
+     di bawah dan cabang 8 detik di promptSelfie()). Durasi lain (p_5–p_7) tetap tunggal 10 detik, tidak berubah. */
+  {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,
+   durasiSelfie:[['8','8 detik'],['10','10 detik']],video:VIDEO_SELFIE,lencana:['Khusus fashion'],
+   desk:'Video mirror selfie 8 atau 10 detik: karakter duduk, HP menutupi wajah, sambil memperlihatkan outfit. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_SELFIE,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 10 detik).',
-   awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_5 = p_4 Mirror Selfie persis sama (isian, alur, Teks hook opsional),
      bedanya hanya teks prompt: karakter BERDIRI (lihat promptSelfie, cabang berdiri). */
@@ -299,6 +302,16 @@ function promptSelfie(hook){
     'Camera: the phone held by the character, its position stays in front of the face and barely moves. Only a slight natural hand shake.\n'
     +'The phone is visible in the mirror because the character is holding it, but there is no other camera or other phone in the frame.\n'
     +'No music. The character does not speak and makes no sound at all.'
+  ]:(+S.dur===8?[
+    /* p_4, 8 detik (permintaan user, 12 Des 2026): teks dari user apa adanya; hanya "and" penyambung dua kalimat di detik 5-8 dirapikan */
+    'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
+    'This is a mirror selfie video. The character sits, holding a phone in front of their face and taking a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all. The character stays seated throughout the video.',
+    'Seconds 0-2.5: The character sits facing the mirror, one hand holding the phone covering the face, the other hand resting on the lap. The free hand then slowly rises to adjust the sleeve.\n'
+    +'Seconds 2.5-5: The free hand rises to adjust the area beside the head, then comes down to touch the chest and the neckline of the outfit.\n'
+    +'Seconds 5-8: The free hand stretches out to the side to show the sleeve, then returns to near the chest. The free hand alternately touches the arm and the stomach. The body tilts slightly and moves slowly while showing off the outfit.',
+    'Camera: the phone held by the character, its position stays in front of the face and barely moves. Only a slight natural hand shake.\n'
+    +'The phone is visible in the mirror because the character is holding it, but there is no other camera or other phone in the frame.\n'
+    +'No music. The character does not speak and makes no sound at all.'
   ]:[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character sits, holding a phone in front of their face and taking a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all. The character stays seated throughout the video.',
@@ -309,7 +322,7 @@ function promptSelfie(hook){
     'Camera: the phone held by the character, its position stays in front of the face and barely moves. Only a slight natural hand shake.\n'
     +'The phone is visible in the mirror because the character is holding it, but there is no other camera or other phone in the frame.\n'
     +'No music. The character does not speak and makes no sound at all.'
-  ];
+  ]);
   if(h)p.push('At seconds 0-'+durHook()+', an aesthetic text appears as a visual hook. The text that appears: "'+h+'"');
   return p.join('\n\n');
 }
@@ -1025,8 +1038,12 @@ function langkahSelfie(no,judul,ringkas,isi){
 }
 function tampilSelfie(){
   var mak=+S.dur||10,it=S.items[0],ph=infoSkrip('hook').ph;
-  var durasi='<div class="pb-tp-grid pb-tp-g1" role="group" aria-label="Panjang video">'
-    +'<button type="button" class="pb-tp-pil" data-set="dur" data-v="'+mak+'" aria-pressed="true"><span>'+mak+' detik</span><small>1 klip</small></button></div>'
+  /* p_4 (permintaan user, 12 Des 2026): bisa punya beberapa pilihan Panjang video (lihat durasiSelfie di template);
+     p_5–p_7 tanpa durasiSelfie tetap satu tombol seperti semula. */
+  var opsiDur=T().durasiSelfie||[[String(mak),mak+' detik']];
+  var durasi='<div class="pb-tp-grid pb-tp-g'+opsiDur.length+'" role="group" aria-label="Panjang video">'
+    +opsiDur.map(function(o){return '<button type="button" class="pb-tp-pil" data-set="dur" data-v="'+o[0]+'" aria-pressed="'+(+o[0]===mak?'true':'false')+'"><span>'+o[1]+'</span><small>1 klip</small></button>';}).join('')
+    +'</div>'
     +'<p class="pb-tp-sf-ket">Prompt ini dibuat khusus untuk video '+mak+' detik.</p>';
   var hook='<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Tulisan di layar</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-wz="0" aria-label="Teks hook" placeholder="'+esc(ph)+'">'+esc(it?it.hook:'')+'</textarea></label>'
@@ -1061,8 +1078,10 @@ function ubahDurHook(el,akhir){
 }
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
+  /* p_4 (permintaan user, 12 Des 2026): angka detik di petunjuk unggah ikut Panjang video yang dipilih (8/10 detik) */
+  var unggah=t.selfie?t.unggah.replace(/\d+ detik\)/,(+S.dur||10)+' detik)'):t.unggah;
   var h='<div class="pb-tp-petunjuk"><div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.judul,'',b.kelas);}).join('')+'</div>'
-    +'<p>'+t.unggah+(banyak?' Tiap produk pakai fotonya sendiri, untuk prompt milik produk itu.':'')+'</p></div>';
+    +'<p>'+unggah+(banyak?' Tiap produk pakai fotonya sendiri, untuk prompt milik produk itu.':'')+'</p></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
   h+=S.hasil.map(function(k,i){
     var kepala='';
@@ -1531,7 +1550,15 @@ function catatRiwayat(){
 
 function pilih(g,v){
   var aksenLama=S.accent;
-  if(g==='dur')S.dur=+v;
+  if(g==='dur'){
+    S.dur=+v;
+    /* p_4 (permintaan user, 12 Des 2026): ganti Panjang video (8/10 detik) -> tulis ulang prompt & label waktu hook,
+       lalu gambar ulang layar hasil supaya tombol durasi, prompt, dan "detik tampil" ikut sesuai yang baru dipilih. */
+    if(T().selfie){
+      var k=S.hasil[0];
+      if(k){k.waktu='detik 0\u2013'+durHook();k.text=promptSelfie(String(k.ucapan||'').trim());}
+    }
+  }
   else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
   else if(g==='gender'||g==='age'||g==='pitch'||g==='accent'||g==='cara')S[g]=v;
   else return;
@@ -1542,6 +1569,7 @@ function pilih(g,v){
   }
   tampilGalat('');
   segarIsian();
+  if(T().selfie&&g==='dur'){var pg=$page();if(pg&&pg.getAttribute('data-view')==='hasil')gambar();}
   if(v===SENDIRI){var i=$page('input[data-f="'+g+'"]');if(i)try{i.focus();}catch(e){}}
 }
 /* Saat keyboard HP terbuka, menyentuh tombol memindahkan fokus, lalu menu bawah dan bar langsung muncul lagi di tengah
