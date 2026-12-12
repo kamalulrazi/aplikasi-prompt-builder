@@ -273,6 +273,42 @@ TEMPLATES.push((function(){
   };
 })());
 
+/* TEMPLATE p_3 · kelompok Karakter+Outfit+Lokasi (13 Des 2026): sama seperti p_1/p_2 (foto 1-3 pakai file foto p_1), tapi POSE TERKUNCI = selfie cermin sambil berdiri.
+   Hanya Sudut kamera yang bisa diubah. Gambar template: media/template-karakter-outfit-lokasi-p3.jpg */
+TEMPLATES.push((function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='outfit-lokasi-p1';})[0],POSE_MIRROR="selfie cermin sambil berdiri";
+  return {
+    key:'outfit-lokasi-p3',ref:b.ref,nama:'p_3',gambar:'media/template-karakter-outfit-lokasi-p3.jpg',
+    foto:b.foto,
+    isian:[P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')],
+    susun:function(v){return b.susun({pose:POSE_MIRROR,sudut:v.sudut});}
+  };
+})());
+
+/* TEMPLATE p_4 · kelompok Karakter+Outfit+Lokasi (13 Des 2026): sama seperti p_1-p_3 (foto 1-3 pakai file foto p_1), tapi POSE TERKUNCI = duduk mirror selfie, wajah tertutup hp, satu tangan memegang hp.
+   Hanya Sudut kamera yang bisa diubah. Gambar template: media/template-karakter-outfit-lokasi-p4.jpg */
+TEMPLATES.push((function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='outfit-lokasi-p1';})[0],POSE_DUDUK="Sitting and taking a mirror selfie, but the face is covered by the phone held by the character, with only one hand holding the phone";
+  return {
+    key:'outfit-lokasi-p4',ref:b.ref,nama:'p_4',gambar:'media/template-karakter-outfit-lokasi-p4.jpg',
+    foto:b.foto,
+    isian:[P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')],
+    susun:function(v){return b.susun({pose:POSE_DUDUK,sudut:v.sudut});}
+  };
+})());
+
+/* TEMPLATE p_5 · kelompok Karakter+Outfit+Lokasi (13 Des 2026): sama seperti p_1-p_4 (foto 1-3 pakai file foto p_1), tapi POSE TERKUNCI = berdiri mirror selfie, wajah tertutup hp, satu tangan memegang hp.
+   Hanya Sudut kamera yang bisa diubah. Gambar template: media/template-karakter-outfit-lokasi-p5.jpg */
+TEMPLATES.push((function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='outfit-lokasi-p1';})[0],POSE_BERDIRI="Standing and taking a mirror selfie, but the face is covered by the phone held by the character, with only one hand holding the phone";
+  return {
+    key:'outfit-lokasi-p5',ref:b.ref,nama:'p_5',gambar:'media/template-karakter-outfit-lokasi-p5.jpg',
+    foto:b.foto,
+    isian:[P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')],
+    susun:function(v){return b.susun({pose:POSE_BERDIRI,sudut:v.sudut});}
+  };
+})());
+
 var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
