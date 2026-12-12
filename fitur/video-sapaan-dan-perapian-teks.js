@@ -227,7 +227,7 @@ function _vbFixSystemFor(base){
   if(_vbFixMixed)out=out.replace(/regional words \([^)]*\)/,"regional words exactly as in each item's Words line, never words from another region");
   else if(W)out=out.replace(/regional words \([^)]*\)/,W);
   // v11.25: kalimat lama "Inserted words must match the text's character: <slang>..." DIGANTI: tambahan = frasa konkret di tengah kalimat.
-  var _padRule='To add words, INSERT ONE concrete phrase inside a sentence (a place, person, action or small scene detail that fits the context, in the same voice), never at the very end of the text. Never add fake stock urgency (stok terbatas). Do not invent or add product features, materials, textures, sizes, colors or claims that the text does not already state. Do not repeat a word already in the text. Stay in the text\'s accent'+(W&&/NEVER[\s\S]*$/.test(W)?'; '+W.match(/NEVER[\s\S]*$/)[0]:'')+'.';
+  var _padRule='To add words, INSERT ONE concrete phrase inside a sentence (an action, feeling or small detail that really fits the product and the sentence, in the same voice; never tack on a place such as di rumah), never at the very end of the text. Never add fake stock urgency (stok terbatas). Do not invent or add product features, materials, textures, sizes, colors or claims that the text does not already state. Do not repeat a word already in the text. Stay in the text\'s accent'+(W&&/NEVER[\s\S]*$/.test(W)?'; '+W.match(/NEVER[\s\S]*$/)[0]:'')+'.';
   out=out.replace(/Inserted words must match the text's character:[\s\S]*?Keep it smooth and spoken\./,_padRule+' Keep it smooth and spoken.');
   out=out.replace(/Added words must carry the text's flavor:[\s\S]*?Write in Indonesian\./,_padRule+' Write in Indonesian.');
   return out;
