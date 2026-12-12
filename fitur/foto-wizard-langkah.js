@@ -767,6 +767,43 @@ function fSyncWajahOutfitDefault(){
   });
 }
 
+// PENGECUALIAN OUTFIT (permintaan user): kolom Ambil diakhiri "kecuali", kolom Abaikan diakhiri "dan abaikan".
+// Barang yang diketik setelahnya (mis. "tas") otomatis muncul di kedua kolom (disimpan di r.kecuali).
+// Kalau belum diisi apa-apa, kedua kata penutup itu TIDAK ikut masuk prompt.
+var F_KEC={
+  extractCustom:{re:/\bkecuali\b/gi,mark:' kecuali',off:'kecOffAmbil',other:'ignoreCustom'},
+  ignoreCustom:{re:/\bdan\s+abaikan\b/gi,mark:'. dan abaikan',off:'kecOffAbaikan',other:'extractCustom'}
+};
+function _fKecRapi(s){return String(s||'').replace(/[\s.,;:]+$/,'');}
+function _fKecCari(s,key){
+  var re=F_KEC[key].re,m,last=null;
+  re.lastIndex=0;
+  while((m=re.exec(s)))last=m;
+  return last;
+}
+// Teks satu kolom: untuk tampilan (forPrompt=false) atau untuk prompt (forPrompt=true).
+function fKecText(r,key,forPrompt){
+  var def=FTYPE[r.type]||{};
+  var base=String(r[key]!==undefined?r[key]:(key==='extractCustom'?def.extract:def.ignore)||'');
+  if(r.type!=='outfit'||r[F_KEC[key].off]||_fKecCari(base,key))return base;
+  var item=r.kecuali||'';
+  if(forPrompt&&!item)return base;
+  var rapi=_fKecRapi(base);
+  var mark=rapi?F_KEC[key].mark:F_KEC[key].mark.replace(/^[.\s]+/,'');
+  return rapi+mark+(item?' '+item:'');
+}
+function fKecInput(r,key,val){
+  var cfg=F_KEC[key],m=_fKecCari(val,key);
+  if(!m){r[key]=val;r[cfg.off]=true;return;} // kata penutup dihapus user: teks kolom ini dipakai apa adanya
+  r[cfg.off]=false;
+  r[key]=_fKecRapi(val.slice(0,m.index));
+  r.kecuali=val.slice(m.index+m[0].length).trim();
+  var o=cfg.other,om=_fKecCari(String(r[o]||''),o);
+  if(om)r[o]=_fKecRapi(String(r[o]).slice(0,om.index)); // teks hasil impor yang sudah berisi kata penutup
+  var ta=document.getElementById('kec-'+o+'-'+r.id);
+  if(ta)ta.value=fKecText(r,o);
+}
+
 // ADD FOTO REF
 let _fAddRefLastTimeByType={};
 const F_MAX_REFS=8; // FIX #11: batas maksimum foto referensi agar prompt tidak melebihi context limit AI
@@ -1253,9 +1290,9 @@ function fRenderList(){
             <textarea class="desc-ta" style="font-size:var(--fs-xs2);min-height:44px;margin-bottom:8px;" placeholder="${esc(phText)}" id="detail-input-${r.id}" oninput="fUpdateRef('${r.id}','focus',this.value)" onclick="event.stopPropagation()">${esc(r.focus)}</textarea>
             `}
             <div style="font-size:var(--fs-2xs);font-weight:500;color:var(--green);margin-bottom:3px;"><svg class="icon"><use href="#ic-check"></use></svg> AMBIL</div>
-            <textarea class="desc-ta" style="font-size:var(--fs-xs);min-height:44px;" oninput="fUpdateRef('${r.id}','extractCustom',this.value)" onclick="event.stopPropagation()">${esc(r.extractCustom)}</textarea>
+            <textarea class="desc-ta" id="kec-extractCustom-${r.id}" style="font-size:var(--fs-xs);min-height:44px;" oninput="fUpdateRef('${r.id}','extractCustom',this.value)" onclick="event.stopPropagation()">${esc(fKecText(r,'extractCustom'))}</textarea>
             <div style="font-size:var(--fs-2xs);font-weight:500;color:var(--red);margin:6px 0 3px;"><svg class="icon"><use href="#ic-close"></use></svg> ABAIKAN</div>
-            <textarea class="desc-ta red" style="font-size:var(--fs-xs);min-height:44px;" oninput="fUpdateRef('${r.id}','ignoreCustom',this.value)" onclick="event.stopPropagation()">${esc(r.ignoreCustom)}</textarea>
+            <textarea class="desc-ta red" id="kec-ignoreCustom-${r.id}" style="font-size:var(--fs-xs);min-height:44px;" oninput="fUpdateRef('${r.id}','ignoreCustom',this.value)" onclick="event.stopPropagation()">${esc(fKecText(r,'ignoreCustom'))}</textarea>
           </div>
         </div>
       `:`
@@ -1311,7 +1348,8 @@ function fToggleAdv(id,label){
 }
 
 function fUpdateRef(id,key,val){
-  let r=FS.refs.find(x=>x.id===id);if(r)r[key]=val;
+  let r=FS.refs.find(x=>x.id===id);
+  if(r){ if(r.type==='outfit'&&F_KEC[key]) fKecInput(r,key,val); else r[key]=val; }
   // User mengedit manual field ambil/abaikan di kartu foto wajah — jangan
   // ditimpa lagi oleh fSyncWajahOutfitDefault() (lihat definisinya).
   if(r && r.type==='wajah' && (key==='extractCustom'||key==='ignoreCustom')) r.autoSyncOutfit=false;

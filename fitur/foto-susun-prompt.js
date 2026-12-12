@@ -398,8 +398,8 @@ function _fBuildImportedPromptJSON(ov){
         let def = FTYPE[r.type];
         if(!def) return null;
         photoCounterImp++;
-        let extractText = (r.extractCustom !== undefined ? r.extractCustom : def.extract).trim();
-        let ignoreText = (r.ignoreCustom !== undefined ? r.ignoreCustom : def.ignore).trim();
+        let extractText = fKecText(r,'extractCustom',true).trim();
+        let ignoreText = fKecText(r,'ignoreCustom',true).trim();
         let obj = { photo_number: photoCounterImp, type: def.label };
         if(extractText) obj.extract_only = extractText + (r.ukuran && r.type==='produk' ? '. Product physical size: '+r.ukuran+' — render the product accurately to this size ratio relative to the scene.' : '');
         if(ignoreText) obj.ignore_completely = ignoreText;
@@ -1016,8 +1016,8 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
       ex = def.extract;
       ig = String(def.ignore || '').replace(/[.\s]+$/, '') + '; also ignore the background, lighting, camera angle, and framing of this photo';
     }
-    if(r.extractCustom !== undefined) ex = String(r.extractCustom).trim();
-    if(r.ignoreCustom !== undefined) ig = String(r.ignoreCustom).trim();
+    if(r.extractCustom !== undefined) ex = fKecText(r,'extractCustom',true).trim();
+    if(r.ignoreCustom !== undefined) ig = fKecText(r,'ignoreCustom',true).trim();
     if(ex) obj2.extract_only = ex;
     if(ig) obj2.ignore_completely = ig;
     if(r.type !== 'lokasi') _fApplyFaceRule(obj2, r, realRefs);  // identity_rule di level atas sudah menyebut orang di foto lokasi
@@ -1095,8 +1095,8 @@ function _fBuildPromptJSON(ov){
     // teks default (perubahan user tidak ngefek). Sekarang: cek eksplisit
     // apakah field pernah diisi (bukan undefined), lalu trim. Kalau memang
     // sengaja dikosongkan, key-nya di-OMIT total dari JSON — beneran hilang.
-    let extractText = (r.extractCustom !== undefined ? r.extractCustom : def.extract).trim();
-    let ignoreText = (r.ignoreCustom !== undefined ? r.ignoreCustom : def.ignore).trim();
+    let extractText = fKecText(r,'extractCustom',true).trim();
+    let ignoreText = fKecText(r,'ignoreCustom',true).trim();
     let obj = {
       photo_number: photoCounter,
       type: def.label
