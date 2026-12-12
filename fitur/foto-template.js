@@ -467,7 +467,6 @@ function klik(e){
   if(g){tog(g.getAttribute('data-tog'));return;}
   var rs=t.closest('[data-reset]');
   if(rs){var k=rs.getAttribute('data-reset'),f=cari(k);V[k]=f.awal;var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value=f.awal;segar(k);return;}
-  if(c){var k=c.getAttribute('data-f');V[k]=cari(k).opsi[+c.getAttribute('data-i')][1];var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value='';segar(k);setBuka(k,false);return;}
   if(t.closest('[data-buat]'))tampilHasil();
   else if(t.closest('[data-ubah]'))tampilForm();
   else if(t.closest('[data-salin]'))salin();
