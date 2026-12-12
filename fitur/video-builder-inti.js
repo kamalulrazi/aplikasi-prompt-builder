@@ -3150,7 +3150,7 @@ var VB_GAYA_BY_LOGAT={
     gaya:'Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'. Use whichever fit (sih, nih, dong, loh) per part. No regional words from any other region.'
   },
   'casual Jakarta accent':{
-    gaya:'Relaxed, casual way of talking.'
+    gaya:'Casual everyday Indonesian, never formal.'
   },
   'light Javanese accent':{
     gaya:'Easygoing and direct, never preachy, like chatting with a neighbor, flowing comma-linked sentences. Never soft or sweet. Casual connectors (tapi, jadi, biar, wis), '+VB_GAYA_FORMAL_BAN+'.'

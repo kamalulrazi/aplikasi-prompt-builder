@@ -24,16 +24,16 @@ var VB_POLA_KONTEN=[
 var VB_ATURAN_POLA='ANGLE: a product line with ANGLE must follow that flow when opening and leading into the product (it wins over the problem-first wording in the CONTENT STRUCTURE; sentence counts and CTA stay the same). Use the idea, never copy the angle words.';
 var VB_STRUKTUR_KONTEN={
   s16:{
-    hook:'HOOK PART (the "hook" part, one continuous flow in this order): (1) HOOK = exactly ONE sentence that stops the scroll by stirring the audience\'s emotions with an everyday situation or problem they know; (2) PROBLEM = make the viewer aware of that problem and what it costs them in daily life; (3) SOLUTION = present the product by name as the answer to that same problem. Never talk about the character\'s personal experience with the product. Follow the HOOK style in DATA if any.',
+    hook:'HOOK PART (the "hook" part, one continuous flow in this order): (1) HOOK = exactly ONE sentence with a punchy start that stops the scroll, about something they know from daily life; (2) PROBLEM = let the viewer feel that hassle, like a friend who gets it, never lecturing; (3) SOLUTION = bring in the product by name as the easy way out, as casually as recommending it to a friend. Never talk about the character\'s personal experience with the product. Follow the HOOK style in DATA if any.',
     cta:'CTA PART: first '+VB_STRUKTUR_ALASAN+' Use one or two sentences that continue from the HOOK PART; never open with the invitation. Then '+VB_STRUKTUR_AJAKAN
   },
   s24:{
-    hook:'HOOK: exactly ONE sentence that stops the scroll by stirring the audience\'s emotions with an everyday situation or problem they know. No product pitch yet. Follow the HOOK style in DATA if any.',
-    story:'STORY: make the viewer aware of the problem from the HOOK and what it costs them in daily life, then present the product by name as the solution to that same problem. Never talk about the character\'s personal experience with the product.',
+    hook:'HOOK: exactly ONE sentence, never two. Its first few words are punchy enough to stop the scroll, then it flows on naturally about something they know from daily life. No product pitch yet. Follow the HOOK style in DATA if any.',
+    story:'STORY: continue the HOOK so the viewer feels that hassle, like a friend who gets it, never lecturing, then bring in the product by name as the easy way out, as casually as recommending it to a friend. Never talk about the character\'s personal experience with the product.',
     cta:'CTA: first '+VB_STRUKTUR_ALASAN+' Use one or two sentences that continue from the HOOK; never open with the invitation. Then '+VB_STRUKTUR_AJAKAN
   },
   dua:{
-    hook:'HOOK conversation: line 1 is the HOOK, ONE short sentence (a curious question or reaction about an everyday problem) that stops the scroll. Line 2 makes the viewer aware of that problem and reveals the product as the solution. Lines 3 and 4 react naturally. Follow the HOOK style in DATA if any.',
+    hook:'HOOK conversation: line 1 is the HOOK, ONE short sentence (a curious question or reaction about an everyday problem) that stops the scroll. Line 2 shows they get that hassle and casually brings in the product as the easy way out. Lines 3 and 4 react naturally. Follow the HOOK style in DATA if any.',
     cta:'CTA conversation: continues the SAME place and moment, no new greeting. Lines 1 to 3 give the reason to buy now. '+VB_STRUKTUR_ALASAN+' Line 1 asks how the product helps in daily life, line 2 answers with what the viewer gets or feels right away once the problem is gone, line 3 reacts or asks where to get it. Line 4 is ONE short sentence inviting the viewer to check the price in the "keranjang bawah" (the cart button on screen, not a physical object). Never mention keranjang kuning.'
   }
 };
@@ -845,9 +845,9 @@ function _vbTimKreatifSystem(range){
     'You are the CREATIVE TEAM of a short-video ad studio. Each ITEM is a draft spoken script (the CHARACTER talking to camera) for ONE product. Make every script lively and sound like a real friend talking, never formal or stiff. Keep what already works; rewrite a whole part when it is flat, stiff or generic.',
     'CONTENT STRUCTURE every script must follow:\n'+_vbStrukturText(dua?'dua':(s16?'s16':'s24')),
     'For every part of every item run these 4 checks, in order:',
-    '1 STRUCTURE: does the part do exactly what the CONTENT STRUCTURE says (the right number of sentences, the problem made clear, the product named as the solution, a true reason to buy now, one closing invitation)? Fix only what is missing or wrong and keep the draft\'s own ideas and words where they already work.',
+    '1 STRUCTURE: does the part do exactly what the CONTENT STRUCTURE says (the right number of sentences, the problem made clear, the product named as the solution, a true reason to buy now, one closing invitation)? Fix only what is missing or wrong and keep the draft\'s own ideas and words where they already work. An item with an ANGLE or HOOK style opens that way; never turn it back into a problem-first opening.',
     '2 NATURAL: spoken, not written. Rewrite only the phrases that sound stiff, bookish, translated, like ad copy or like a template (formal connectors, repeated sentence openers, textbook explanations, forced slang, filler that adds nothing). Read it aloud: if nobody would say it that way to a friend, say it differently. Keep the voice, tone, accent, slang level and the greeting/pronouns exactly as in the draft (never mix gue/lo/gw with kak or aku/kamu).',
-    '3 CREATIVE: the opening must stop the scroll with something specific and easy to picture, following the item\'s ANGLE if it has one. No two items may open or invite the same way: change the repeated ones.',
+    '3 CREATIVE: the opening must stop the scroll with something specific and easy to picture, following the item\'s ANGLE or HOOK style if it has one. No two items may open or invite the same way: change the repeated ones.',
     '4 LENGTH: '+(dua?'count all 4 lines of a part together':'count each part')+', words inside parentheses are not counted. Each item shows its current word count. The final text MUST be '+range.min+'-'+range.max+' words (target '+tgt+'). Fix it in the same edit by adding or cutting inside the same idea. Never pad with filler or new product claims.',
     'HARD RULES: Keep the language of each script (Indonesian or Malaysian Malay), never translate it; no emoji, quotation marks or square brackets; keep any text inside parentheses exactly as written and in the same place; keep the product name as spoken in the draft and never add a name marked LONG NAME; mention product facts only if they are in the item\'s advantages, and never invent facts, limited stock or price claims; the last sentence of a CTA part is the only invitation and must still mention "keranjang bawah".'+(dua?' Each part is ONE string of exactly 4 lines joined with " || " in the same speaker order; never merge, split or reorder lines.':''),
     'If a USER NOTE is given, anything it asks for is allowed and wins over checks 1 to 3, but never over check 4 or the HARD RULES.',
@@ -880,7 +880,7 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
     });
     items.push({
       oi:oi,bi:bi,bp:bp,keys:present,
-      prod:_vbNamaAI(bp.nama,_vbRefCheckClean(bp.nama,160))+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):'')+(bp.pola?' — ANGLE: '+bp.pola:''),
+      prod:_vbNamaAI(bp.nama,_vbRefCheckClean(bp.nama,160))+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):'')+(bp.pola?' — ANGLE: '+bp.pola:'')+(_vbHookDirectiveInline(bp.hookType,bp.hookCustom)?' — HOOK style: '+_vbHookDirectiveInline(bp.hookType,bp.hookCustom):''),
       own:bp.accent?'Accent: '+_vbRefCheckClean(bp.accent,80)+'.':'',
       script:lines.join('\n'),counts:counts.join('; ')
     });
@@ -889,7 +889,7 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
 }
 function _vbTimKreatifMessage(items,note){
   var out=[_vbTimKreatifVoice()];
-  if(note)out.push('USER NOTE (anything it asks for is allowed): '+note);
+  if(note)out.push('USER NOTE (anything it asks for is allowed): '+note+'\nThis is a REVISION: never rewrite a whole part and never change an opening or invitation just for variety; only do what the note asks, fix stiff phrases and fix length.');
   out.push('\nITEMS:');
   items.forEach(function(it,k){
     out.push('[no: '+(k+1)+']\nPRODUCT: '+it.prod+(it.own?'\nOWN VOICE: '+it.own:'')+'\nSCRIPT:\n'+it.script+'\nWORD COUNT: '+it.counts+'\n');
