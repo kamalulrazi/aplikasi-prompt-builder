@@ -260,6 +260,7 @@ function pbOpenUpgradeModal(){
   }
   ov.style.display='flex';
   try{pbUpgInit();}catch(e){}
+  try{ if(pbGetTier()==='free') pbPlayRestore(true); }catch(e){}
 }
 function pbCloseUpgradeModal(){
   var ov=document.getElementById('upgrade-modal-overlay');
@@ -357,6 +358,7 @@ async function pbSelectUpgradeTier(tier){
       showToast('Pembayaran masih menunggu konfirmasi Google Play. Paket aktif otomatis begitu pembayaran selesai.','success');
       return;
     }
+    try{ localStorage.removeItem('pb_play_chk'); }catch(e){}
     showToast('Pembelianmu tercatat di Google Play, tapi paket belum aktif. Tutup lalu buka lagi aplikasinya; paket akan aktif otomatis.','error');
   }catch(e){
     showToast('Terjadi kesalahan saat membeli. Coba lagi.','error');
@@ -375,15 +377,16 @@ async function pbPlayRestore(force){
   if(!force&&Date.now()-last<6*3600*1000) return;
   try{
     var res=await NP.getPurchases({productType:'subs'});
-    var list=(res&&res.purchases)||[], changed=false, noauth=false;
+    var list=(res&&res.purchases)||[], changed=false, noauth=false, hadErr=false;
     for(var i=0;i<list.length;i++){
       var p=list[i], pid=p&&p.productIdentifier;
       if((pid!=='standar'&&pid!=='premium')||!p.purchaseToken) continue;
       var v=await _pbPlayVerify(pid,p.purchaseToken);
       if(v.status==='noauth') noauth=true;
+      if(v.status==='error') hadErr=true;
       if(v.status==='active') changed=true;
     }
-    if(!noauth){ try{ localStorage.setItem('pb_play_chk',String(Date.now())); }catch(e){} }
+    if(!noauth&&!hadErr){ try{ localStorage.setItem('pb_play_chk',String(Date.now())); }catch(e){} }
     if(changed&&window.pbReloadTier){ try{ await window.pbReloadTier(); }catch(e){} }
   }catch(e){}
 }
