@@ -57,6 +57,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   const _vbIsRev=typeof extraNote==='string'&&extraNote.trim()!==''&&extraNote.indexOf('OFF-TOPIC RETRY')!==0; // revisi (catatan REVISION, dengan/tanpa skrip lama): contoh yang sama dipakai lagi per produk; retry skrip nyasar tetap pakai contoh baru (audit 13 Nov 2026)
   const _vbRefPlan=batch.length>1?_vbPlanReferences(batch.length):[_vbPickReferenceIdx()];
   batch.forEach(function(p,i){var mk=_vbRefMemoKey(p.nama),m=_vbRefMemo[mk];if(_vbIsRev&&m!=null&&_vbRefOpts()[m])_vbRefPlan[i]=m;else _vbRefMemo[mk]=_vbRefPlan[i];}); // contoh referensi diacak per produk (dalam 1 panggilan); 25 Okt 2026: dipasang lagi dengan label 'TONE SAMPLE' + kalimat 'contoh nada saja, bukan topik'
+  const _vbPola=_vbDeal(VB_POLA_KONTEN,batch.length); // 12 Des 2026: alur diacak per produk supaya struktur tidak itu-itu saja
   let produkListText=batch.map((p,i)=>{
     let line=(i+1)+'. '+_vbNamaAI(p.nama,_vbCleanField(p.nama,160))+(p.keunggulan?' — advantages: '+_vbCleanField(p.keunggulan,400):'')+(p.topik?' — STORY focus: '+_vbCleanField(p.topik,400):'');
     // FITUR BARU (permintaan user): gaya HOOK per produk dari "Atur Detail" di
@@ -65,6 +66,8 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
     // prompt video (lihat _vbOverlaySentence).
     let _hookDir=_vbHookDirectiveInline(p.hookType,p.hookCustom);
     if(_hookDir)line+=' — HOOK style: '+_hookDir;
+    p.pola=(_vbIsRev||_hookDir)?'':_vbPola[i]; // revisi & gaya hook pilihan user tidak diberi alur acak (dibaca juga oleh tim kreatif)
+    if(p.pola)line+=' — ANGLE: '+p.pola;
     if(p.accent)line+=' — Accent: '+_vbAccentScriptText(p.accent);
     if(_vbRefPlan&&batch.length>1&&_vbRefOpts()[_vbRefPlan[i]])line+=' — SAMPLE: '+_vbRefOpts()[_vbRefPlan[i]].nama+' (structure and style only, never its topic or claims)';
     if(p.fotoBase64&&_imgCounter<_maxImgThisCall){
