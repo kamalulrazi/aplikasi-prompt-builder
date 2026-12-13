@@ -653,9 +653,16 @@ function kotakVideo(src,lencana){
     +'<span class="pb-tp-snd" aria-hidden="true">'+IKON_BISU+'<span>Ketuk untuk bunyi</span></span></div>';
 }
 // kelas vbfoto-img = ketuk untuk memperbesar (ditangani video-builder-inti.js)
+/* 13 Des 2026 (permintaan user): keterangan "Karakter + produk" dst. tampil sebagai ikon + ikon dengan nama kecil di bawah tiap ikon. Teks lain tetap teks biasa. */
+var IKON_B={karakter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',outfit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 6.5 5.5 10 8 9v11h8V9l2.5 1L21 6.5 16 3c-.6 1.6-2.2 2.5-4 2.5S8.6 4.6 8 3z"/></svg>',produk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',lokasi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+function ketIkon(ket){
+  var p=String(ket||'').split('+').map(function(x){return x.trim().toLowerCase();});
+  if(!p.length||!p.every(function(k){return IKON_B[k];}))return '';
+  return '<span class="pb-tp-ikr" aria-label="'+esc(ket)+'">'+p.map(function(k){return '<span class="pb-tp-ikb">'+IKON_B[k]+'<i>'+esc(k.charAt(0).toUpperCase()+k.slice(1))+'</i></span>';}).join('<span class="pb-tp-ikp" aria-hidden="true">+</span>')+'</span>';
+}
 function foto(src,judul,ket,kelas){
   return '<figure><img class="vbfoto-img'+(kelas?' '+kelas:'')+'" src="'+esc(src)+'" alt="'+esc(ket?judul+': '+ket:judul)+'" loading="lazy">'
-    +'<figcaption>'+(ket?'<b>'+esc(judul)+'</b>'+esc(ket):esc(judul))+'</figcaption></figure>';
+    +'<figcaption>'+(ket?'<b>'+esc(judul)+'</b>'+(ketIkon(ket)||esc(ket)):esc(judul))+'</figcaption></figure>';
 }
 function tombolPil(grup,o,kelas){
   return '<button type="button" class="pb-tp-pil'+(kelas?' '+kelas:'')+'" data-set="'+grup+'" data-v="'+esc(o[0])+'" aria-pressed="false">'
@@ -2122,6 +2129,11 @@ function css(){
     '.pb-tp-alur figure{min-width:0;text-align:center;}',
     '.pb-tp-alur img,.pb-tp-alur .pb-tp-vid{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;}',
     '.pb-tp-alur figcaption{margin-top:7px;font-size:var(--fs-2xs);line-height:1.4;color:var(--muted);}',
+    '.pb-tp-ikr{display:flex;justify-content:center;align-items:flex-start;gap:4px;margin-top:5px;}',
+    '.pb-tp-ikb{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;}',
+    '.pb-tp-ikb svg{width:24px;height:24px;padding:4px;box-sizing:content-box;border-radius:10px;background:var(--surface2);color:var(--accent-2,var(--text));}',
+    '.pb-tp-ikb i{font-style:normal;font-size:var(--fs-2xs);line-height:1.2;color:var(--muted);}',
+    '.pb-tp-ikp{padding-top:11px;font-size:14px;font-weight:700;line-height:1;color:var(--muted);}',
     '.pb-tp-alur figcaption b{display:block;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
     '.pb-tp-alur .pb-tp-snd{left:5px;bottom:5px;width:26px;padding:0;justify-content:center;}',
     '.pb-tp-alur .pb-tp-snd span{display:none;}',

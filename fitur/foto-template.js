@@ -322,6 +322,9 @@ TEMPLATES.push((function(){
   };
 })());
 
+/* 13 Des 2026 (permintaan user): kelompok referensi tampil sebagai ikon + ikon (mudah dipahami audiens), nama foto kecil jadi keterangan di bawah fotonya. Ikon dari key kelompok (karakter-outfit-lokasi -> 3 ikon). */
+var IKON_F={karakter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',outfit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 6.5 5.5 10 8 9v11h8V9l2.5 1L21 6.5 16 3c-.6 1.6-2.2 2.5-4 2.5S8.6 4.6 8 3z"/></svg>',produk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',lokasi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
+function ikonKelompok(key){return String(key).split('-').map(function(k){return '<span class="pb-ft-i">'+(IKON_F[k]||'')+'</span>';}).join('<span class="pb-ft-ip" aria-hidden="true">+</span>');}
 var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
@@ -516,11 +519,11 @@ function refAktif(){return REF.filter(function(r){return r.key===AKTIF;})[0]||RE
 function isiGaleri(){[PG,INL].forEach(function(R){if(R)isiGaleriDi(R);});}
 function isiGaleriDi(R){
   var r=refAktif();
-  R.querySelector('.pb-ft-rf').innerHTML=REF.map(function(x){return '<button type="button" class="pb-ft-rc'+(x.key===r.key?' on':'')+'" data-r="'+esc(x.key)+'" aria-pressed="'+(x.key===r.key)+'"><b>'+esc(x.nama)+'</b><small>'+x.jumlah+' foto referensi</small></button>';}).join('');
+  R.querySelector('.pb-ft-rf').innerHTML=REF.map(function(x){return '<button type="button" class="pb-ft-rc'+(x.key===r.key?' on':'')+'" data-r="'+esc(x.key)+'" aria-pressed="'+(x.key===r.key)+'" aria-label="'+esc(x.nama)+', '+x.jumlah+' foto referensi" title="'+esc(x.nama)+'"><span class="pb-ft-ik">'+ikonKelompok(x.key)+'</span><small>'+x.jumlah+' foto</small></button>';}).join('');
   R.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
-    var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button></span>';}).join('');
+    var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button><span class="pb-ft-cap" aria-hidden="true">'+esc(f.nama)+'</span></span>';}).join('');
     return '<div class="pb-ft-cell">'+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
@@ -632,6 +635,13 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-no{position:absolute;left:0;right:0;top:-19px;text-align:center;font-size:14px;font-weight:700;line-height:16px;color:var(--text,#e9edf7);pointer-events:none;}',
     '#pb-ft-page .pb-ft-th{display:block;width:100%;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:10px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
+    '#pb-ft-page .pb-ft-rc{align-items:center;}',
+    '#pb-ft-page .pb-ft-ik{display:flex;align-items:center;gap:5px;}',
+    '#pb-ft-page .pb-ft-i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.06);}',
+    '#pb-ft-page .pb-ft-i svg{width:20px;height:20px;}',
+    '#pb-ft-page .pb-ft-ip{font-size:14px;font-weight:700;line-height:1;opacity:.8;}',
+    '#pb-ft-page .pb-ft-refs{padding-bottom:17px;}',
+    '#pb-ft-page .pb-ft-cap{position:absolute;left:-6px;right:-6px;top:100%;margin-top:4px;text-align:center;font-size:10px;line-height:1.2;color:var(--muted,#8b96b3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}',
     '#pb-ft-page .pb-ft-plus{flex:none;font-size:15px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
