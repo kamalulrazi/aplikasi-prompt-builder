@@ -1089,7 +1089,7 @@ function ringkasOutfit(){var o=String(S.outfit||'').replace(/\s+/g,' ').trim();r
 function ketHookDur(){return 'Tampil dari detik 0 sampai detik '+durHook()+' (angka 1–'+(+S.dur||10)+').';}
 function langkahSelfie(no,judul,ringkas,isi){
   return '<section class="pb-tp-sek pb-tp-sf" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala aria-expanded="false">'
-    +'<span class="pbi-nm">'+esc(judul)+'<small class="pbi-sub">'+esc(ringkas)+'</small></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'
+    +'<span class="pbi-nm">'+esc(judul)+'<small class="pbi-sub'+(no===3&&outfitKosong()?' pb-tp-wajib':'')+'">'+esc(ringkas)+'</small></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'
     +'<div class="pb-tp-sf-isi">'+isi+'</div></section>';
 }
 function tampilSelfie(){
@@ -1655,7 +1655,7 @@ function pilih(g,v){
   }
   tampilGalat('');
   segarIsian();
-  if(T().selfie&&g==='dur'){var pg=$page();if(pg&&pg.getAttribute('data-view')==='hasil')gambar();}
+  if(T().selfie&&g==='dur'){var pg=$page();if(pg&&pg.getAttribute('data-view')==='hasil'){gambar();segarCek();}} // segarCek: langkah yang sedang terbuka (mis. Jenis outfit p_8) tidak ikut menutup saat layar digambar ulang
   if(v===SENDIRI){var i=$page('input[data-f="'+g+'"]');if(i)try{i.focus();}catch(e){}}
 }
 /* Saat keyboard HP terbuka, menyentuh tombol memindahkan fokus, lalu menu bawah dan bar langsung muncul lagi di tengah
