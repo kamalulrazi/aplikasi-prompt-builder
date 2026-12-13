@@ -393,3 +393,4 @@ Kalau user bilang "peta belum diperbarui", kerjakan langkah di atas lebih dulu s
 - **13 Des 2026** — v19.9: **template Foto p_4 (Karakter+Produk+Lokasi)** (permintaan user), `foto-template.js`. Sama seperti p_1, pose terkunci berdiri menjelaskan produk. Media baru hanya `media/template-karakter-produk-lokasi-p4.jpg`.
 - **13 Des 2026** — v20.0: **template Foto p_2 (Karakter+Outfit+Produk+Lokasi)** (permintaan user), `foto-template.js`. Sama seperti p_1, pose terkunci duduk menjelaskan produk. Media baru hanya `media/template-karakter-outfit-produk-lokasi-p2.jpg`.
 - **13 Des 2026** — v20.1: **template Foto p_2 (Karakter+Outfit+Produk)** (permintaan user), `foto-template.js`. Sama seperti p_1, pose terkunci duduk menjelaskan produk. Media baru hanya `media/template-karakter-outfit-produk-p2.jpg`.
+- **13 Des 2026** — v20.2: **loading 2 detik setelah "Buat prompt"** di Template Foto (permintaan user), `foto-template.js` (`buatDenganLoading`, `LAMA_BUAT`).
