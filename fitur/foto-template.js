@@ -309,6 +309,19 @@ TEMPLATES.push((function(){
   };
 })());
 
+/* TEMPLATE p_6 · kelompok Karakter+Outfit+Lokasi (13 Des 2026): sama seperti p_1-p_5 (foto 1-3 pakai file foto p_1), tapi POSE TERKUNCI = berdiri di depan cermin,
+   satu tangan memegang HP di bagian perut, tangan lainnya menarik ujung baju, full body vertikal dari bawah dagu sampai ujung sepatu (wajah tidak terlihat).
+   Teks pose dari user apa adanya (bahasa Indonesia). Hanya Sudut kamera yang bisa diubah. Gambar template: media/template-karakter-outfit-lokasi-p6.jpg */
+TEMPLATES.push((function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='outfit-lokasi-p1';})[0],POSE_P6="Berdiri di depan cermin sambil memegang HP dengan satu tangan yang posisinya di bagian perut dan tangan lainnya menarik ujung baju , dengan framing full body vertikal dari bawah dagu sampai ujung sepatu sehingga wajah tidak terlihat dan fokus penuh ke outfit.";
+  return {
+    key:'outfit-lokasi-p6',ref:b.ref,nama:'p_6',gambar:'media/template-karakter-outfit-lokasi-p6.jpg',
+    foto:b.foto,
+    isian:[P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')],
+    susun:function(v){return b.susun({pose:POSE_P6,sudut:v.sudut});}
+  };
+})());
+
 var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
