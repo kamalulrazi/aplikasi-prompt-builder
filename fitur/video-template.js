@@ -759,7 +759,7 @@ function tampilGaleri(){
 }
 /* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
 var GRUP_KEY='frame',TPL_PILIH=null;
-var KOLOM_TILE=4; // harus sama dengan repeat(4,...) di .pb-tp-tiles
+var KOLOM_TILE=2; // harus sama dengan repeat(2,...) di .pb-tp-tiles (13 Des 2026: 4 -> 2 kotak per baris karena di HP kekecilan)
 var GRUP_VIDEO=[{id:'frame',nama:'Frame'},{id:'asset',nama:'Asset'}]; // 11 Des 2026: bagian Asset (permintaan user)
 /* 10 Des 2026 (permintaan user): kotak pilihan template dibuat seperti kartu template video, bukan album foto: rasio 9:16, tombol putar,
    label gerakan kamera, nama + jumlah foto di kaki kartu. Kontrak DOM untuk animasi tetap: .pb-tp-tile > .pb-tp-tile-gambar */
@@ -1373,13 +1373,43 @@ function siapVideo(){
   });
   segarTile();
 }
-/* Video di kotak kecil pilihan template: SEMUA beku di gambar pertama (8 Des 2026, permintaan user). Yang terpilih (.on) diberi tulisan
-   "Sedang dipakai"; videonya tidak diputar di kotak kecil lagi karena sudah diputar di kartu besar. */
+/* Video di kotak kecil pilihan template. 13 Des 2026 (permintaan user): kotak yang terlihat di layar (ditambah sedikit di atas dan bawahnya) DIPUTAR,
+   yang jauh dari layar dijeda (tetap di gambar terakhirnya). Paling banyak MAKS_TILE video kecil jalan bersamaan (yang paling dekat tengah layar),
+   karena HP punya batas decoder dan baterai. Kotak terpilih (.on, tulisan "Sedang dipakai") tidak diputar karena sudah diputar di kartu besar.
+   Tanpa IntersectionObserver / pengguna minta animasi dikurangi: kembali beku di gambar pertama. */
+var MAKS_TILE=6,ioTile=null,DEKAT=[];
+function kurangiGerak(){try{return !!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){return false;}}
+function aturTile(){
+  var pg=$page();if(!pg)return;
+  var tengah=(window.innerHeight||800)/2,list=[];
+  DEKAT=DEKAT.filter(function(v){return v.isConnected;});
+  DEKAT.forEach(function(v){
+    var t=v.closest('.pb-tp-tile');if(t&&t.classList.contains('on'))return;
+    var r=v.getBoundingClientRect();list.push({v:v,d:Math.abs(r.top+r.height/2-tengah)});
+  });
+  list.sort(function(a,b){return a.d-b.d;});
+  var main=list.slice(0,MAKS_TILE).map(function(x){return x.v;});
+  [].forEach.call(pg.querySelectorAll('.pb-tp-tile-vid'),function(v){
+    if(main.indexOf(v)>-1)putar(v);else{try{v.pause();}catch(e){}}
+  });
+}
 function segarTile(){
   var pg=$page();if(!pg)return;
+  var hidup=('IntersectionObserver' in window)&&!kurangiGerak();
+  if(hidup&&!ioTile){
+    ioTile=new IntersectionObserver(function(es){
+      es.forEach(function(e){
+        var i=DEKAT.indexOf(e.target);
+        if(e.isIntersecting){if(i<0)DEKAT.push(e.target);}else if(i>-1)DEKAT.splice(i,1);
+      });
+      aturTile();
+    },{rootMargin:'20% 0px',threshold:0});
+  }
+  if(ioTile){ioTile.disconnect();DEKAT=[];}
   [].forEach.call(pg.querySelectorAll('.pb-tp-tile-vid'),function(v){
     if(!v.getAttribute('src')){var u=v.getAttribute('data-src');if(u)v.src=u+'#t=0.1';}
-    try{v.pause();v.currentTime=0.1;}catch(e){}
+    if(hidup&&ioTile)ioTile.observe(v);
+    else{try{v.pause();v.currentTime=0.1;}catch(e){}}
   });
 }
 /* 8 Des 2026 (permintaan user): ketuk kotak kecil -> kartu besar (video + keterangan + tombol) tumbuh dari kotak itu */
@@ -2082,7 +2112,7 @@ function css(){
     '.pb-tp-grup-b{background:none;border:0;border-radius:10px;padding:10px 6px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;}',
     '.pb-tp-grup-b:only-child{grid-column:1/-1;flex:1;}',
     '.pb-tp-grup-b.on{background:var(--accent-dim-bg);color:var(--accent-2);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-dim);}',
-    '.pb-tp-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:start;}',
+    '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;}',
     '.pb-tp-tiles>.pb-tp-kartu{grid-column:1/-1;min-width:0;margin:6px 0;}',
     '.pb-tp-tile{position:relative;display:flex;flex-direction:column;min-width:0;padding:4px;background:var(--surface);border:1px solid var(--border-hi);border-radius:16px;color:var(--text);font:inherit;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent;transition:transform .18s ease,border-color .18s ease,background .18s ease;}',
     '.pb-tp-tile:active{transform:scale(.97);}',
