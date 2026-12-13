@@ -13,6 +13,7 @@
    TAMBAH KELOMPOK BARU: tambah satu objek di REF (key, nama, jumlah, info), lalu beri ref itu di template-nya.
    FOTO REFERENSI KECIL (9 Des 2026): tiap template boleh punya foto:[{foto,nama,kecil,besar}, ...] — tampil sebagai foto kecil + tanda plus di atas gambar template; ketuk = diperbesar (ketuk lagi / Esc = tutup).
    NOMOR FOTO KECIL (9 Des 2026): tiap foto kecil diberi nomor urut kecil (1, 2, ...) di atasnya (kelas pb-ft-no), sesuai urutan foto referensi.
+   TAMPILAN KARTU TEMPLATE (13 Des 2026, permintaan user): foto kecil (nomor + nama) sekarang DI DALAM gambar pratinjau (strip di bawah gambar: .pb-ft-ov > .pb-ft-refs), bukan di luar/atas lagi. Pojok kiri atas ada lencana "Template" (LENCANA) supaya kartu langsung terbaca sebagai template tanpa deskripsi; teks deskripsi kelompok (.pb-ft-ri, isi REF.info) tidak ditampilkan lagi (disembunyikan secara visual, tetap terbaca pembaca layar).
    EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    BAGIAN TERKUNCI (9 Des 2026): bagian yang tak boleh diubah user (Pose di p_2) TIDAK dimasukkan ke isian dan nilainya ditanam tetap di susun().
@@ -325,6 +326,8 @@ TEMPLATES.push((function(){
 /* 13 Des 2026 (permintaan user): kelompok referensi tampil sebagai ikon + ikon (mudah dipahami audiens), nama foto kecil jadi keterangan di bawah fotonya. Ikon dari key kelompok (karakter-outfit-lokasi -> 3 ikon). */
 var IKON_F={karakter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',outfit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 6.5 5.5 10 8 9v11h8V9l2.5 1L21 6.5 16 3c-.6 1.6-2.2 2.5-4 2.5S8.6 4.6 8 3z"/></svg>',produk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',lokasi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
 function ikonKelompok(key){return String(key).split('-').map(function(k){return '<span class="pb-ft-i">'+(IKON_F[k]||'')+'</span>';}).join('<span class="pb-ft-ip" aria-hidden="true">+</span>');}
+/* 13 Des 2026 (permintaan user): lencana "Template" di pojok kiri atas gambar pratinjau (ikon tata letak + kata Template). */
+var LENCANA='<span class="pb-ft-bj" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="9" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>Template</span>';
 var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,OPEN={},SOROT={},NAMA_OK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* KUNCI SEBELUM NAMA PRODUK (9 Des 2026): kalau template punya isian tanpa pilihan (Nama produk), semua bagian lain + tombol
@@ -524,7 +527,7 @@ function isiGaleriDi(R){
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
     var fr=(t.foto||[]).map(function(f,i){return (i?'<span class="pb-ft-plus" aria-hidden="true">+</span>':'')+'<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><button type="button" class="pb-ft-th" data-z="'+esc(t.key)+'" data-zi="'+i+'" aria-label="Perbesar foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></button><span class="pb-ft-cap" aria-hidden="true">'+esc(f.nama)+'</span></span>';}).join('');
-    return '<div class="pb-ft-cell">'+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button></div>';
+    return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span><span class="pb-ft-nama">'+esc(t.nama)+'</span></button><div class="pb-ft-ov">'+LENCANA+(fr?'<div class="pb-ft-refs">'+fr+'</div>':'')+'</div></div></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 window.pbFotoTemplateBuka=function(){
@@ -626,23 +629,27 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-rc b{font-size:var(--fs-sm,13px);font-weight:600;}',
     '#pb-ft-page .pb-ft-rc small{font-size:11px;opacity:.85;}',
     '#pb-ft-page .pb-ft-rc.on{border-color:var(--accent,#7c8cff);background:var(--accent-dim-bg,rgba(124,140,255,.12));color:var(--accent-2,#aab4ff);}',
-    '#pb-ft-page .pb-ft-ri{margin:10px 0 0;font-size:var(--fs-sm,13px);color:var(--text,#e9edf7);}',
+    '#pb-ft-page .pb-ft-ri{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;border:0;}',
     '#pb-ft-page .pb-ft-kosong{grid-column:1/-1;margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
     '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px;margin-top:16px;}',
     '#pb-ft-page .pb-ft-cell{display:flex;flex-direction:column;gap:8px;min-width:0;}',
-    '#pb-ft-page .pb-ft-refs{display:flex;align-items:center;justify-content:center;gap:4px;padding-top:19px;}',
-    '#pb-ft-page .pb-ft-tw{position:relative;flex:1 1 0;min-width:0;max-width:60px;}',
-    '#pb-ft-page .pb-ft-no{position:absolute;left:0;right:0;top:-19px;text-align:center;font-size:14px;font-weight:700;line-height:16px;color:var(--text,#e9edf7);pointer-events:none;}',
-    '#pb-ft-page .pb-ft-th{display:block;width:100%;aspect-ratio:1/1;padding:0;border:1px solid var(--border-hi,#252d45);border-radius:10px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:none;}',
+    '#pb-ft-page .pb-ft-card{position:relative;display:flex;flex-direction:column;min-width:0;}',
+    '#pb-ft-page .pb-ft-ov{position:absolute;left:0;right:0;top:0;aspect-ratio:3/4;z-index:2;overflow:hidden;border-radius:12px;pointer-events:none;transition:opacity .2s ease;}',
+    '#pb-ft-page .pb-ft-tile.on~.pb-ft-ov{opacity:0;}',
+    '#pb-ft-page .pb-ft-bj{position:absolute;left:6px;top:6px;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;border-radius:999px;background:rgba(8,10,16,.68);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:700;letter-spacing:.3px;line-height:1;}',
+    '#pb-ft-page .pb-ft-bj svg{display:block;width:11px;height:11px;flex:none;}',
+    '#pb-ft-page .pb-ft-refs{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;gap:2px;padding:20px 5px 18px;background:linear-gradient(to top,rgba(6,8,13,.9) 0%,rgba(6,8,13,.62) 58%,rgba(6,8,13,0) 100%);}',
+    '#pb-ft-page .pb-ft-tw{position:relative;flex:1 1 0;min-width:0;max-width:40px;}',
+    '#pb-ft-page .pb-ft-no{position:absolute;left:-4px;top:-5px;z-index:1;width:15px;height:15px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:9px;font-weight:800;line-height:15px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);}',
+    '#pb-ft-page .pb-ft-th{display:block;width:100%;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;border:1.5px solid rgba(255,255,255,.88);border-radius:9px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:auto;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
     '#pb-ft-page .pb-ft-rc{align-items:center;}',
     '#pb-ft-page .pb-ft-ik{display:flex;align-items:center;gap:5px;}',
     '#pb-ft-page .pb-ft-i{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:rgba(255,255,255,.06);}',
     '#pb-ft-page .pb-ft-i svg{width:20px;height:20px;}',
     '#pb-ft-page .pb-ft-ip{font-size:14px;font-weight:700;line-height:1;opacity:.8;}',
-    '#pb-ft-page .pb-ft-refs{padding-bottom:17px;}',
-    '#pb-ft-page .pb-ft-cap{position:absolute;left:-6px;right:-6px;top:100%;margin-top:4px;text-align:center;font-size:10px;line-height:1.2;color:var(--muted,#8b96b3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}',
-    '#pb-ft-page .pb-ft-plus{flex:none;font-size:15px;font-weight:700;line-height:1;color:var(--muted,#8b96b3);}',
+    '#pb-ft-page .pb-ft-cap{position:absolute;left:-5px;right:-5px;top:100%;margin-top:3px;text-align:center;font-size:9px;font-weight:500;line-height:1.2;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}',
+    '#pb-ft-page .pb-ft-plus{flex:none;font-size:11px;font-weight:700;line-height:1;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
     '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
