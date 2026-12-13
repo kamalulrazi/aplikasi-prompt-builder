@@ -97,7 +97,7 @@
 /* 11 Des 2026 (permintaan user): label video p_1, p_2, p_3 (Frame) dan p_1 (Asset) jadi satu: "Cocok semua produk" (sebelumnya Polos / Multi cut / Karakter + produk).
    Berlaku di kotak galeri (labelTile) dan di kartu besar. p_4–p_7 tetap "Khusus fashion". */
 /* 10 Des 2026 (permintaan user): video & foto bahan p_1 diganti (media/p1-video-v2.mp4, media/p1-foto-ai-v2.jpg). */
-var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4',FOTO_P8='media/p8-foto.jpg',VIDEO_P8='media/p8-video.mp4';
+var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-foto2.jpg',FOTO_AI='media/vbref-foto.jpg',FOTO_P1='media/p1-foto-ai-v2.jpg',FOTO_P2='media/p2-foto-ai.jpg',VIDEO_P1='media/p1-video-v2.mp4',VIDEO_P2='media/p2-video-v4.mp4',FOTO_EDIT='media/p3-foto.jpg',VIDEO_EDIT='media/p3-video.mp4',FOTO_SELFIE='media/selfie-foto.jpg',VIDEO_SELFIE='media/selfie-video.mp4',FOTO_P5='media/p5-foto.jpg',VIDEO_P5='media/p5-video.mp4',FOTO_P6='media/p6-foto.jpg',VIDEO_P6='media/p6-video.mp4',FOTO_P7='media/p7-foto.jpg',VIDEO_P7='media/p7-video.mp4',FOTO_P8='media/p8-foto.jpg',VIDEO_P8='media/p8-video.mp4',FOTO_P9='media/p9-foto.jpg',VIDEO_P9='media/p9-video.mp4';
 /* 11 Des 2026 (permintaan user): template p_1 di bagian Asset. Video pratinjau dari user. Foto kecil SEMENTARA memakai foto Raw Asset
    (vbkp-foto1/2.jpg) sampai foto dari user dikirim; nanti cukup ganti alamat FOTO_A1 / FOTO_A2 di sini. */
 /* 11 Des 2026 (permintaan user): foto kecil Asset p_1 diganti foto dari user. Foto 1 = karakter (Aleena, sheet 9 pose), Foto 2 = produk (tas corduroy hijau). */
@@ -193,6 +193,15 @@ var TEMPLATES=[
    bahan:[{src:FOTO_P8,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b> (foto outfit yang dipakai karakter), tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 13 Des 2026 (permintaan user): p_9 = p_6/p_7 Mirror Selfie persis sama (layar tunggal, Teks hook opsional), bedanya hanya gerakan di teks prompt
+     (gerak:'p9', promptP9) dan durasinya tunggal 8 detik. Tidak ada isian wajib (tanpa jenis outfit). */
+  {key:'selfie_p9',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_9',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p9',video:VIDEO_P9,lencana:['Khusus fashion'],
+   desk:'Video mirror selfie 8 detik: karakter berdiri, bingkai dari atas hidung sampai kaki sehingga wajah tidak terlihat, merapikan outfit lalu memperlihatkan outfit dari depan. Tanpa bicara dan tanpa musik.',
+   bahan:[{src:FOTO_P9,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
@@ -306,10 +315,24 @@ function promptP8(){
     +'No music. No physical camera and no physical phone visible in the frame. The character does not speak and makes no sound at all.');
   return p;
 }
+/* p_9 (permintaan user, 13 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan. 8 detik. */
+function promptP9(){
+  return [
+    'A natural, ordinary video recording, not a professional studio shoot. Just make it natural.',
+    'This is a mirror selfie video. The character stands in front of the mirror and holds a phone with one hand. The framing is cropped from above the nose down to the feet, so the character\'s face is never visible from the first second until the video ends.',
+    'Seconds 0-2: The character stands upright facing the mirror, one hand raised holding the phone, the other hand down at the side. The body is slightly tilted.\n'
+    +'Seconds 2-4: The free hand rises and tidies the bottom edge of the outfit at the waist.\n'
+    +'Seconds 4-6: The free hand comes down to the side. The body faces the front, then tilts slightly, showing the outfit from the front.\n'
+    +'Seconds 6-8: The character stands upright and still, the free hand down at the side until the video ends.',
+    'Camera: the phone held by the character, its position stays beside the head and barely moves. Only a slight natural hand shake.\n'
+    +'The phone is slightly visible at the top edge of the frame because the character is holding it, but there is no other camera or other phone in the frame.\n'
+    +'No music. The character does not speak and makes no sound at all.'
+  ];
+}
 function promptSelfie(hook){
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
-  var p=(T()&&T().gerak==='p8')?promptP8():(T()&&T().berdiri)?[
+  var p=(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character holds a phone in front of their face and takes a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all.',
     (T().gerak==='p7')?
