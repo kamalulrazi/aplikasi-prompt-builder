@@ -694,6 +694,21 @@ function tampilForm(){
   LS.querySelector('.pb-ft-isi').innerHTML=formHtml();
   LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-buat'+((adaNama()&&!NAMA_OK)?' disabled':'')+'>Buat prompt</button>';
 }
+/* 13 Des 2026 (permintaan user): ketuk "Buat prompt" = loading 2 detik dulu, baru hasilnya tampil. Selama loading isian terkunci (inert);
+   kalau lembarnya ditutup sebelum 2 detik, hasil tidak ditampilkan (dicek lewat lembar === LS). */
+var LAMA_BUAT=2000;
+function buatDenganLoading(tombol){
+  if(tombol.getAttribute('aria-busy')==='true')return;
+  var lembar=LS,isi=lembar.querySelector('.pb-ft-isi');
+  tombol.setAttribute('aria-busy','true');tombol.disabled=true;
+  tombol.innerHTML='<span class="pb-ft-putar" aria-hidden="true"></span>Membuat prompt…';
+  isi.setAttribute('inert','');isi.classList.add('pb-ft-sibuk');
+  setTimeout(function(){
+    if(LS!==lembar)return;
+    isi.removeAttribute('inert');isi.classList.remove('pb-ft-sibuk');
+    tampilHasil();
+  },LAMA_BUAT);
+}
 function tampilHasil(){
   LS.querySelector('h2').textContent='Prompt siap';
   LS.querySelector('.pb-ft-isi').innerHTML='<pre class="pb-ft-pre" id="pb-ft-pre">'+esc(JSON.stringify(T.susun(V),null,2))+'</pre>';
@@ -713,7 +728,7 @@ function klik(e){
   if(g){tog(g.getAttribute('data-tog'));return;}
   var rs=t.closest('[data-reset]');
   if(rs){var k=rs.getAttribute('data-reset'),f=cari(k);V[k]=f.awal;var i=LS.querySelector('.pb-ft-in[data-f="'+k+'"]');if(i)i.value=f.awal;segar(k);return;}
-  if(t.closest('[data-buat]'))tampilHasil();
+  if(t.closest('[data-buat]'))buatDenganLoading(t.closest('[data-buat]'));
   else if(t.closest('[data-ubah]'))tampilForm();
   else if(t.closest('[data-salin]'))salin();
 }
@@ -911,6 +926,10 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-lembar .pb-ft-f.kunci .pb-ft-kc{display:inline-block;}',
     '#pb-ft-lembar .pb-ft-f.kunci .pb-ft-cv{display:none;}',
     '#pb-ft-lembar .pb-ft-go[disabled]{opacity:.45;cursor:not-allowed;}',
+    '#pb-ft-lembar .pb-ft-go[aria-busy="true"]{opacity:1;cursor:progress;display:flex;align-items:center;justify-content:center;gap:10px;}',
+    '#pb-ft-lembar .pb-ft-putar{width:18px;height:18px;flex:none;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pb-ft-putar .7s linear infinite;}',
+    '@keyframes pb-ft-putar{to{transform:rotate(360deg);}}',
+    '#pb-ft-lembar .pb-ft-sibuk{opacity:.5;pointer-events:none;}',
     '#pb-ft-lembar .pb-ft-f.sorot .pb-ft-cv{color:var(--accent-2,#aab4ff);}',
     '#pb-ft-lembar .pb-ft-fb{display:none;padding:0 0 16px;}',
     '#pb-ft-lembar .pb-ft-f.buka .pb-ft-fb{display:block;}',
