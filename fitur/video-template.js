@@ -1427,13 +1427,37 @@ function munculDariTile(key){
     {transform:'none',opacity:1}
   ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
 }
+/* 13 Des 2026 (permintaan user): sebelum ini cuma kartu besarnya yang dianimasikan (munculDariTile/tutupKeTile);
+   kotak-kotak kecil lain di galeri ikut melompat tiba-tiba karena seluruh galeri digambar ulang (gambar()) dan
+   posisinya berubah akibat kartu besar disisipkan/dibuang dari grid. catatPosisiTile dipanggil SEBELUM gambar
+   ulang untuk mencatat posisi tiap kotak; flipkanTile dipanggil SESUDAHNYA untuk menganimasikan tiap kotak yang
+   pindah dari posisi lama ke posisi baru secara halus, jadi semuanya ikut bergerak bersamaan, bukan melompat. */
+function catatPosisiTile(){
+  var pg=$page();if(!pg)return null;
+  var m={};
+  [].forEach.call(pg.querySelectorAll('.pb-tp-tile[data-tpl]'),function(el){m[el.getAttribute('data-tpl')]=el.getBoundingClientRect();});
+  return m;
+}
+function flipkanTile(lama){
+  if(!lama)return;
+  var pg=$page();if(!pg)return;
+  var diam=false;
+  try{diam=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){}
+  if(diam)return;
+  [].forEach.call(pg.querySelectorAll('.pb-tp-tile[data-tpl]'),function(el){
+    var k=el.getAttribute('data-tpl'),a=lama[k];if(!a||!el.animate)return;
+    var b=el.getBoundingClientRect(),dx=a.left-b.left,dy=a.top-b.top;
+    if(Math.abs(dx)<1&&Math.abs(dy)<1)return; // kotak ini tidak pindah, lewati
+    el.animate([{transform:'translate('+dx+'px,'+dy+'px)'},{transform:'none'}],{duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  });
+}
 /* 10 Des 2026 (permintaan user): kebalikan munculDariTile. Kartu besar menyusut masuk lagi ke kotak kecilnya, lalu tidak ada kartu terpilih.
    Dipicu: ketuk kotak yang sama sekali lagi, atau ketuk di luar kartu dan kotak. */
 var SEDANG_TUTUP=false;
 function tutupKeTile(){
   var pg=$page();if(!pg||!TPL_PILIH||SEDANG_TUTUP)return;
   var key=TPL_PILIH;
-  function beres(){SEDANG_TUTUP=false;if(TPL_PILIH===key){TPL_PILIH=null;gambar();}}
+  function beres(){SEDANG_TUTUP=false;if(TPL_PILIH===key){var lama=catatPosisiTile();TPL_PILIH=null;gambar();flipkanTile(lama);}}
   var tile=pg.querySelector('.pb-tp-tile[data-tpl="'+key+'"] .pb-tp-tile-gambar'),kartu=pg.querySelector('.pb-tp-tiles>.pb-tp-kartu');
   var diam=false;
   try{diam=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){}
@@ -1715,7 +1739,7 @@ function pasangEvent(pg){
     if(!b&&TPL_PILIH&&pg.getAttribute('data-view')==='galeri'&&!t.closest('.pb-tp-kartu')&&!t.closest('.pb-tp-tile')&&!t.closest('.pb-tp-grup')){tutupKeTile();return;}
     if(!b||!pg.contains(b)||SIBUK)return;
     if(b.hasAttribute('data-grup')){GRUP_KEY=b.getAttribute('data-grup');TPL_PILIH=null;gambar();return;}
-    if(b.hasAttribute('data-tpl')){var kT=b.getAttribute('data-tpl');if(SEDANG_TUTUP)return;if(TPL_PILIH===kT){tutupKeTile();return;}TPL_PILIH=kT;var y0=posisiGulir();gambar();gulirKe(y0);munculDariTile(kT);return;}
+    if(b.hasAttribute('data-tpl')){var kT=b.getAttribute('data-tpl');if(SEDANG_TUTUP)return;if(TPL_PILIH===kT){tutupKeTile();return;}var lama=catatPosisiTile();TPL_PILIH=kT;var y0=posisiGulir();gambar();gulirKe(y0);flipkanTile(lama);munculDariTile(kT);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
