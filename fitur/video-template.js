@@ -1457,7 +1457,7 @@ var SEDANG_TUTUP=false;
 function tutupKeTile(){
   var pg=$page();if(!pg||!TPL_PILIH||SEDANG_TUTUP)return;
   var key=TPL_PILIH;
-  function beres(){SEDANG_TUTUP=false;if(TPL_PILIH===key){var lama=catatPosisiTile();TPL_PILIH=null;gambar();flipkanTile(lama);}}
+  function beres(){SEDANG_TUTUP=false;if(TPL_PILIH===key){var lama=catatPosisiTile(),y0=posisiGulir();TPL_PILIH=null;gambar();gulirKe(y0);flipkanTile(lama);}}
   var tile=pg.querySelector('.pb-tp-tile[data-tpl="'+key+'"] .pb-tp-tile-gambar'),kartu=pg.querySelector('.pb-tp-tiles>.pb-tp-kartu');
   var diam=false;
   try{diam=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion:reduce)').matches);}catch(e){}
