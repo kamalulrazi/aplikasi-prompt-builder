@@ -24,7 +24,9 @@
   function muat(){
     try{
       var d=JSON.parse(localStorage.getItem(KUNCI));
-      if(d&&Array.isArray(d.pemain)&&Array.isArray(d.dialog)&&d.pemain.length)return d;
+      if(d&&Array.isArray(d.pemain)&&Array.isArray(d.dialog)&&d.pemain.length&&d.dialog.length&&typeof d.cerita==='string'
+        &&d.pemain.every(function(p){return p&&typeof p.nama==='string';})
+        &&d.dialog.every(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});}))return d;
     }catch(e){}
     return kosong();
   }
@@ -56,6 +58,12 @@
   function promptVideo(){
     return 'kita akan buat film pendek, adegan nya sudah aku berikan yaitu foto 1, itu adalah storyboard, jadi kerjakan dengan super serius supaya bisa menghasilkan adegan yang sesuai dengan storyboard.\n'
       +cerita()+'\n'+daftarFoto(2)+'\n'+dialog();
+  }
+
+  // dialog konfirmasi milik aplikasi (bukan confirm() bawaan HP)
+  function tanya(pesan,tombol,lanjut){
+    if(typeof showConfirm==='function')showConfirm(pesan,lanjut,null,tombol);
+    else if(confirm(pesan))lanjut();
   }
 
   // ── tampilan ────────────────────────────────────────────────────
@@ -231,19 +239,33 @@
       [r,'aduh kalian ini bisa gak sehari aja gak ribut?'],[a,'lah ngatur kau..']].map(function(x){return {id:++urut,siapa:x[0],teks:x[1]};});
     S={urut:urut,pemain:p,cerita:CERITA_CONTOH,dialog:baris,tahap:'isi',jadi:false};
   }
+  function hapusPemain(id){
+    S.pemain=S.pemain.filter(function(p){return p.id!==id;});
+    S.dialog=S.dialog.filter(function(d){return d.siapa!==id;});
+    if(!S.dialog.length)S.dialog=[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
+    if(foto[id]){URL.revokeObjectURL(foto[id]);delete foto[id];}
+    ubah();gambar();
+  }
+  function gantiIsian(jenis){
+    Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
+    if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
+    if(jenis==='contoh')isiContoh();else S=kosong();
+    simpan();gambar();
+  }
   function klik(e){
     var t=e.target.closest('button');if(!t)return;
     var a=t.getAttribute('data-aksi'),id;
-    if(t.hasAttribute('data-salin')){copyText(prompts[+t.getAttribute('data-salin')],t);return;}
+    if(t.hasAttribute('data-salin')){
+      // ketukan kedua saat masih "Tersalin!" diabaikan, kalau tidak labelnya macet di "Tersalin!"
+      if(t.textContent.indexOf('Tersalin')<0)copyText(prompts[+t.getAttribute('data-salin')],t);
+      return;
+    }
     if(t.hasAttribute('data-hapus-pemain')){
       id=+t.getAttribute('data-hapus-pemain');
       var punya=S.dialog.some(function(d){return d.siapa===id&&d.teks.trim();});
-      if(punya&&!confirm('Hapus '+nama(id)+' beserta dialognya?'))return;
-      S.pemain=S.pemain.filter(function(p){return p.id!==id;});
-      S.dialog=S.dialog.filter(function(d){return d.siapa!==id;});
-      if(!S.dialog.length)S.dialog=[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
-      if(foto[id]){URL.revokeObjectURL(foto[id]);delete foto[id];}
-      ubah();gambar();return;
+      if(punya)tanya('Hapus '+nama(id)+' beserta dialognya?','Ya, hapus',function(){hapusPemain(id);});
+      else hapusPemain(id);
+      return;
     }
     if(t.hasAttribute('data-hapus-baris')){
       id=+t.getAttribute('data-hapus-baris');
@@ -261,11 +283,9 @@
       S.dialog.push(baru);ubah();gambar();
       var kolom=cariEl('[data-teks="'+baru.id+'"]');if(kolom)kolom.focus();
     }else if(a==='contoh'||a==='baru'){
-      if(adaIsian()&&!confirm(a==='contoh'?'Isian kamu akan diganti dengan contoh. Lanjut?':'Kosongkan semua isian?'))return;
-      Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
-      if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-      if(a==='contoh')isiContoh();else S=kosong();
-      simpan();gambar();
+      if(!adaIsian())gantiIsian(a);
+      else if(a==='contoh')tanya('Isian kamu akan diganti dengan contoh.','Ya, ganti',function(){gantiIsian(a);});
+      else tanya('Kosongkan semua isian?','Ya, kosongkan',function(){gantiIsian(a);});
     }else if(a==='buat'){
       var salah=kurang();
       if(salah){cariEl('[data-err]').textContent=salah;return;}
@@ -318,7 +338,7 @@
       P+'.pb-fp-baris{background:var(--surface2);border-radius:12px;padding:9px;margin-top:9px;}',
       P+'.pb-fp-kata{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:8px;}',
       P+'.pb-fp-kata:empty{display:none;}',
-      P+'.pb-fp-kata span{display:inline-flex;gap:5px;align-items:center;background:var(--surface3);border-radius:7px;padding:2px 7px 2px 3px;font-size:var(--fs-sm);}',
+      P+'.pb-fp-kata span{max-width:100%;overflow-wrap:anywhere;display:inline-flex;gap:5px;align-items:center;background:var(--surface3);border-radius:7px;padding:2px 7px 2px 3px;font-size:var(--fs-sm);}',
       P+'.pb-fp-kata i{font-style:normal;font-size:11px;font-weight:700;line-height:18px;min-width:18px;text-align:center;border-radius:5px;background:var(--accent);color:#17130a;}',
       P+'.pb-fp-kata span.lebih{background:rgba(248,113,113,.18);color:#FCA5A5;}',
       P+'.pb-fp-kata span.lebih i{background:#F87171;}',
@@ -343,10 +363,11 @@
 
   function init(){
     try{css();}catch(e){}
-    // Menekan tab Akun & Panduan selalu kembali ke halaman utama tab itu.
+    // Pindah tab (atau menekan tab Akun & Panduan lagi) menutup halaman film dan melepas entri riwayatnya,
+    // supaya tombol Kembali HP di tab lain tidak "kosong". Isian tetap tersimpan.
     var sp=window.switchPage;
     if(typeof sp==='function'&&!sp.__pbFp){
-      var w=function(id){var r=sp.apply(this,arguments);if(id==='panduan'){try{window.pbFilmTutup();}catch(e){}}return r;};
+      var w=function(){try{window.pbFilmTutup();}catch(e){}return sp.apply(this,arguments);};
       w.__pbFp=1;window.switchPage=w;
     }
   }
