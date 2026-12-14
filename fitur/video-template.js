@@ -1446,6 +1446,11 @@ function bukaPop(tile){
     +'<div class="pb-tp-pop-kotak" tabindex="-1" role="dialog" aria-modal="true" aria-label="'+esc(dataTemplate(key).nama)+'">'
     +'<button type="button" class="pb-tp-pop-x" data-tutup-pop aria-label="Tutup">\u2715</button>'
     +'<div class="pb-tp-pop-isi">'+kartuSatu(dataTemplate(key),true)+'</div></div>';
+  /* 14 Des 2026 (permintaan user): semua popup seukuran p_4. Isi di atas tombol dibungkus, tombolnya selalu menempel di bawah */
+  var isiK=el.querySelector('.pb-tp-kartu-isi'),teks=document.createElement('div'),tbl=isiK.querySelector('.pb-tp-pakai');
+  teks.className='pb-tp-pop-teks';
+  while(isiK.firstChild&&isiK.firstChild!==tbl)teks.appendChild(isiK.firstChild);
+  isiK.insertBefore(teks,tbl);
   document.body.appendChild(el);
   POP=el;
   var v=el.querySelector('.pb-tp-vid video');
@@ -2144,7 +2149,23 @@ function css(){
     '#pb-tp-pop .pb-tp-pop-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbTpPopGelap .2s ease both;}',
     '#pb-tp-pop .pb-tp-pop-kotak{position:relative;width:100%;max-width:380px;animation:pbTpPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;outline:none;}',
     '#pb-tp-pop .pb-tp-pop-isi{max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:var(--bg);}',
-    '#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{margin:0;}',
+    '#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{margin:0;height:344px;grid-template-rows:minmax(0,1fr);grid-template-columns:42% minmax(0,1fr);}',
+    '@media (max-width:374px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:39% minmax(0,1fr);}#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{font-size:10.5px;line-height:1.3;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:5px 0 4px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:5px;padding:5px 7px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:40px;}}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-kartu-isi{min-height:0;padding:10px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-pop-teks{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{margin-top:0;font-size:11.5px;line-height:1.45;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:8px 0 5px;padding:0;font-size:11.5px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:46px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figcaption{margin-top:2px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket{gap:8px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket .pb-tp-wajib{font-size:11px;line-height:1.4;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:8px;padding:7px 8px;border-radius:10px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-j{display:none;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo::before{content:"Efek di video contoh";display:block;font-size:10.5px;color:var(--muted);}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo ul{margin-top:5px;gap:4px 8px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo li{gap:4px;font-size:10.5px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-cek{width:13px;height:13px;font-size:8px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .btn.pb-tp-pakai{flex:none;min-height:42px;margin-top:8px;font-size:13px;}',
     '#pb-tp-pop .pb-tp-pop-x{position:absolute;top:-48px;right:0;z-index:3;width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:16px;cursor:pointer;}',
     '#pb-tp-pop.keluar{opacity:0;pointer-events:none;transition:opacity .18s ease;}',
     '@keyframes pbTpPopGelap{from{opacity:0;}}',
