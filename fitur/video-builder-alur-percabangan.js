@@ -98,8 +98,11 @@
     if(p==='manual'&&_vbHasCamStep()){var cv=$('vcam');if(cv&&!cv.classList.contains('done'))return;}
     if(p==='ai'?a.classList.contains('hidden'):m.classList.contains('hidden'))vbSelectScriptMode(p);
   }
-  window.pbSelectPath=function(p){VB.pbPath=p;render();};
+  /* "Tulis Manual Sendiri" khusus admin (permintaan user, 15 Des 2026): user biasa selalu dialihkan ke jalur "Kami Bantu Isi" */
+  function _pbAdm(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
+  window.pbSelectPath=function(p){if(p==='manual'&&!_pbAdm())p='ai';VB.pbPath=p;render();};
   window.pbConfirmPath=function(){
+    if(VB.pbPath==='manual'&&!_pbAdm())VB.pbPath='ai';
     var p=VB.pbPath;if(!p)return;
     var old=VB.pbDone||'';
     var we=doneCard('vfork','vafork',p==='ai'?'Kami Bantu Isi':'Tulis Manual Sendiri');
