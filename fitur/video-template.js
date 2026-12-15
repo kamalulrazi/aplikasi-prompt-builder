@@ -264,7 +264,7 @@ function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
   efek:efekAwal(t.key),lokasiAset:'ai',
-  cara:'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
+  cara:t.pilihSkrip?'ai':'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
   var t=dataTemplate(key),d=SIMPAN[key]||(SIMPAN[key]=baru(t));
@@ -565,8 +565,9 @@ function susunKartu(skrip,nama,i){
 
 /* ───────── aturan isian ───────── */
 function kolomSkrip(){return S.dur===16?['hook','cta']:['hook','story','cta'];}
-function skripManual(){return !T().pilihSkrip||S.cara==='manual';}
-function skripAI(){return T().pilihSkrip&&S.cara==='ai';}
+function pakaiAI(){if(T().pilihSkrip&&!S.cara)S.cara='ai';} // pilihan "Isi sendiri" dihapus (15 Des 2026): draf lama tanpa pilihan otomatis jadi Dibantu AI
+function skripManual(){pakaiAI();return !T().pilihSkrip||S.cara==='manual';}
+function skripAI(){pakaiAI();return T().pilihSkrip&&S.cara==='ai';}
 function daftarWajib(){
   var t=T(),d=[];
   if(t.selfie)return []; // p_4–p_7: tidak ada isian wajib (layar tunggal, lihat tampilSelfie)
@@ -918,8 +919,7 @@ function tampilForm(){
   }
   if(t.asset&&!t.tanpaLokasi)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
-    ?bidang('cara','Ucapannya?',pilihan('cara',CARA,2))
-     +'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
+    ?'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
     :isianSkripSendiri(),t.rumah);
   if(t.rumah)h+=isianEfek();
   h+=KOTAK_GALAT;
