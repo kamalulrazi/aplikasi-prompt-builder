@@ -2080,7 +2080,13 @@ function pasangTukar(){
   /* hanya ketukan user di ikon Video (onclick bawaannya sudah jalan duluan) */
   document.addEventListener('click',function(e){if(e.isTrusted&&e.target.closest&&e.target.closest('#ntab-video'))bukaRumah();});
   /* app dibuka lagi dengan tab Video sebagai tab terakhir */
-  window.addEventListener('load',function(){if(tadi!=='wizard')bukaRumah();});
+  /* Jangan tunggu 'load' (semua gambar/video selesai): splash bisa hilang duluan dan wizard lama sempat berkedip.
+     setTimeout 0 = jalan tepat setelah semua pendengar DOMContentLoaded, termasuk pemulihan tab terakhir. */
+  if(tadi!=='wizard'){
+    var terpasang=false;
+    setTimeout(function(){bukaRumah();var v=document.getElementById('video');terpasang=!!(v&&v.classList.contains('pb-tp-on'));},0);
+    window.addEventListener('load',function(){if(!terpasang)bukaRumah();}); // cadangan: hanya kalau pemasangan awal gagal, supaya user yang sudah pindah layar tidak ditarik balik
+  }
 }
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',pasangTukar);else pasangTukar();
 
