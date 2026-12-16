@@ -47,7 +47,7 @@ window.pbPmSkip=function(i){return PM.skip?PM.skip(i):false;};
 window.pbPmIsFashion=function(i){return (cnt()>1||!!PM.queue)&&(!!PM.queue||groupable())&&eff(i)==="fashion";};
 // 20 Nov 2026: pilihan Gaya Bicara & Aksen per produk di sheet Atur Mode Produk. Kosong = ikut pilihan wizard.
 var VOICE_PITCH=[["bercanda","Suka bercanda"],["gaul","Gaul"],["toxic","Toxic"]];
-var VOICE_ACC=[["neutral standard accent","Netral"],["casual Jakarta accent","Jakarta"],["light Sundanese accent","Sunda"],["light Medan accent","Medan"],["light Malaysian accent","Malaysia"]];
+var VOICE_ACC=[["casual Jakarta accent","Indonesia"],["light Medan accent","Anak Medan"],["light Malaysian accent","Malaysia"]];
 function voiceHtml(i){
   if(eff(i)==="fashion")return "";
   var v=(PM.voice&&PM.voice[i])||{};

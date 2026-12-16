@@ -112,7 +112,7 @@
       ['v4','v5'].forEach(function(id){var c=$(id);if(c&&!c.classList.contains('done'))c.classList.add('pending');});
     }
     if(p==='manual'){
-      if(!VB.accent){VB.accent='neutral standard accent';VB.accentLabel='Netral';VB.pbDefA=1;}
+      if(!VB.accent){VB.accent='casual Jakarta accent';VB.accentLabel='Indonesia';VB.pbDefA=1;}
     }else{
       if(VB.pbDefA){VB.accent='';VB.accentLabel='';VB.pbDefA=0;}
     }

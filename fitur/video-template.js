@@ -237,7 +237,7 @@ var USIA=[['child, approximately 5-10 years old','Anak-anak','5–10 th'],['teen
 var LOKASI=[['ruang tamu mewah','Ruang tamu mewah'],['kamar tidur estetik','Kamar tidur estetik'],['dapur minimalis modern','Dapur minimalis'],['taman outdoor rumah','Taman outdoor'],['cafe estetik','Cafe estetik']];
 var LIGHTING=[['cahaya ruangan natural','Ruangan natural'],['golden hour sore hari','Golden hour sore'],['cahaya lampu hangat malam hari','Lampu hangat malam'],['cahaya jendela pagi hari','Jendela pagi']];
 var GAYA=[['teman','Ngobrol sama teman']];
-var AKSEN=[['neutral standard accent','Netral'],['casual Jakarta accent','Jakarta'],['light Sundanese accent','Sunda'],['light Medan accent','Medan'],['light Malaysian accent','Malaysia']];
+var AKSEN=[['casual Jakarta accent','Indonesia'],['light Medan accent','Anak Medan'],['light Malaysian accent','Malaysia']];
 var CARA=[['manual','Isi sendiri','Kamu tulis ucapannya'],['ai','Dibantu AI','AI yang isi']];
 // penonton untuk "Dibantu AI": nilainya sama dengan preset Target Audience di wizard
 var TARGET=[['Gen Z women','Gen Z perempuan'],['bunda','Bunda-bunda']];
@@ -946,7 +946,7 @@ function skalaUsiaItem(i){
 }
 /* 8 Des 2026 (permintaan user): ikon pensil di layar Hasil HANYA mengatur Aksen, dan pilihannya cuma Jakarta dan Malaysia
    (jenis kelamin, usia, dan gaya bicara tidak bisa diubah dari sini). Nilai aksen sama dengan AKSEN di atas. */
-var AKSEN_PENSIL=[['casual Jakarta accent','Jakarta'],['light Malaysian accent','Malaysia']];
+var AKSEN_PENSIL=[['casual Jakarta accent','Indonesia'],['light Malaysian accent','Malaysia']];
 function panelPensil(i){
   return '<div class="pb-tp-pensil-panel" data-pensil="'+i+'" hidden>'
     +'<div class="pb-tp-lbl">Aksen</div>'+pilihanItem('accent',AKSEN_PENSIL,2,i)

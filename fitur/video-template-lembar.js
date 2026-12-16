@@ -16,7 +16,7 @@
 var KONFIG={
   // start (Frame) & editorial: lembar isian sekarang ada di video-template.js (bukaLembar), tidak lewat sini
   raw:{nama:'Raw Asset Cepat',
-    ada:[['Panjang video','24 detik'],['Gaya bicara','Ramah'],['Aksen','Netral']],
+    ada:[['Panjang video','24 detik'],['Gaya bicara','Ramah'],['Aksen','Indonesia']],
     perlu:['Nama produk','Karakter','Lokasi dan cahaya','Skrip']}
 };
 var LS=null;

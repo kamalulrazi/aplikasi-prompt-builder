@@ -62,7 +62,8 @@ document.addEventListener('click',function(e){
 // membaca konstanta ini, jadi cukup diubah di sini.
 // 2 Okt 2026 (permintaan user): rentang 22-26 (target 24) -> 24-27 (target 25). 9 Okt 2026: 24-27 -> 24-25 (target 25).
 // 21 Okt 2026 (permintaan user, prompt baru): rentang 24-25 -> 24-27 (target 25).
-const VB_FIXED_WORD_RANGE={min:24,max:27,target:25};
+// 16 Des 2026 (permintaan user): rentang 24-27 -> 24-26 (target 25), tidak boleh lebih atau kurang.
+const VB_FIXED_WORD_RANGE={min:24,max:26,target:25};
 // Rentang kata khusus mode Percobaan (voice over banyak adegan). Sekarang SAMA dengan rentang umum;
 // ubah min/max/target di sini saja kalau mau beda. Prompt AI, penghitung kata, & pemotong batas atas ikut otomatis.
 const VB_PERCOBAAN_WORD_RANGE={min:24,max:27,target:25};
@@ -3116,12 +3117,9 @@ function vbShowMode3PhotoOrderNotice(){
 // ("Natural Indonesian intonation, {nilai}"). Khusus untuk AI penulis skrip, nilai chip diperluas dengan
 // contoh kata supaya logatnya benar-benar terasa di teks. Isian "tulis sendiri" dikirim apa adanya.
 var VB_LOGAT_SCRIPT_GUIDE={
-  'neutral standard accent':'standard everyday Indonesian, no regional slang',
-  'casual Jakarta accent':'adjust the wording to the target audience',
-  'light Javanese accent':'light Javanese words (wis, ora, tenan), understandable to everyone',
-  'light Sundanese accent':'Sundanese-flavored everyday Indonesian that most Indonesians still understand, written so EVERY sentence feels Sundanese on the page even in Indonesian spelling: use particles teh, atuh, mah, pisan, wae, da, meni, and swap everyday words for the Sundanese ones (teu instead of gak or tidak, aya instead of ada, naon instead of apa, kumaha instead of gimana, nu instead of yang, hayu instead of ayo, ieu instead of ini); keep it light, never deep Sundanese, never rude words (no maneh), at most 2 Sundanese words in a row, and the tone stays direct and lively, never soft or sweet',
-  'light Medan accent':'real everyday Medan speech like a native from Medan, written so EVERY sentence has at least one clear Medan marker and the whole text feels Medan on the page: kali as the intensifier instead of banget (enak kali, murah kali), lah and pulak at phrase ends, tengok instead of lihat, cemana instead of gimana, cemana pulak as a rhetorical how come or how on earth question meaning bagaimana, kek mana as another way to say how, kek instead of kayak, dah instead of udah, kau instead of kamu or lo (with aku as the matching I), kalen instead of kalian, yok instead of ayo, paten kali or gila kali as praise, alah at the start of a sentence as a dismissive or disbelieving reaction, pala bapak kau as a blunt exclamation of disbelief or annoyance used at most once per script and only where the tone is blunt; put kali right after the adjective it strengthens and never use banget, sih, nih, dong, deh, gue or lo; NEVER write the word bah, not at the start and not anywhere in the text; everyday Medan city Indonesian only, it is not Batak, so no regional-language words (no lae, amang, inang, ito, horas)',
-  'light Malaysian accent':'adjust the wording to the target audience, in Malaysian Malay (Bahasa Melayu Malaysia)'
+  // 16 Des 2026 (permintaan user): aksen skrip tinggal 3 (Indonesia, Anak Medan, Malaysia). Aturan detail kata khas Medan dan Melayu DIHAPUS;
+  // AI cukup diberi nama aksennya (baris Accent di DATA). Bahasa skrip Malaysia tetap Melayu lewat _vbLangName.
+  'casual Jakarta accent':'adjust the wording to the target audience'
 };
 // 2 Des 2026 (permintaan user): panduan logat Sunda khusus durasi 16 detik (bukan mode 2 Suara). Durasi lain tetap memakai VB_LOGAT_SCRIPT_GUIDE biasa.
 // Bahasa skrip: aksen Malaysia ditulis dalam bahasa Melayu Malaysia, aksen lain bahasa Indonesia.
@@ -3139,30 +3137,16 @@ function _vbSunda16(val){try{return String(val==null?'':val).trim()==='light Sun
 function _vbAccentScriptText(val){
   val=String(val==null?'':val).trim();
   var g=_vbSunda16(val)?VB_LOGAT_SCRIPT_GUIDE_SUNDA_16:VB_LOGAT_SCRIPT_GUIDE[val];
-  if(val==='casual Jakarta accent'||val==='light Malaysian accent')return g;
+  if(val==='casual Jakarta accent')return g;
   return g?val+': '+g:val;
 }
 // GAYA PER LOGAT (permintaan user, 3 Okt 2026): baris "GAYA" & "Contoh irama" di system prompt mengikuti logat yang dipilih.
 // Kata khas tiap logat tetap dari VB_LOGAT_SCRIPT_GUIDE (dikirim di baris Accent pada DATA); di sini hanya nada, penghubung, batas kata khas, dan contoh irama.
 var VB_GAYA_FORMAL_BAN='connect like people talk (soalnya, makanya), never formal connectors such as namun, sehingga, merupakan, dapat, serta, and the like';
 var VB_GAYA_BY_LOGAT={
-  'neutral standard accent':{
-    gaya:'Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'. Use whichever fit (sih, nih, dong, loh) per part. No regional words from any other region.'
-  },
+  // 16 Des 2026 (permintaan user): gaya detail Medan, Melayu, Jawa, Sunda, Netral dihapus. Aksen lain jatuh ke aturan umum di _vbGayaForLogat.
   'casual Jakarta accent':{
     gaya:'Casual everyday Indonesian, never formal.'
-  },
-  'light Javanese accent':{
-    gaya:'Easygoing and direct, never preachy, like chatting with a neighbor, flowing comma-linked sentences. Never soft or sweet. Casual connectors (tapi, jadi, biar, wis), '+VB_GAYA_FORMAL_BAN+'.'
-  },
-  'light Sundanese accent':{
-    gaya:'Lively, playful and melodic, flowing comma-linked sentences that end with a light particle (mah, atuh, pisan). Never soft, sweet or overly polite. Casual connectors (tapi, jadi, biar, udah), '+VB_GAYA_FORMAL_BAN+'.'
-  },
-  'light Medan accent':{
-    gaya:'Firm, direct, blunt, loud-mouthed and quick like a Medan native talking to a close friend: short punchy sentences that end firmly with kali, lah or pulak, Medan wording in every sentence, and at least one rhetorical question (cemana, cemana pulak) or dismissive alah per script. Casual connectors (tapi, jadi, biar, dah), '+VB_GAYA_FORMAL_BAN+'.'
-  },
-  'light Malaysian accent':{
-    gaya:'Relaxed, casual way of talking.'
   }
 };
 // NADA BICARA (permintaan user, 3 Okt 2026): pilihan Nada Bicara mempengaruhi ISI skrip, bukan hanya label di DATA.
