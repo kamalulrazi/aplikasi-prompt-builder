@@ -1772,7 +1772,7 @@ kl.addEventListener('click',e=>{const el=e.target.closest('[data-kc]');if(!el)re
  else if(c==='acx'){if(ADLR){ADLR.cx=true;ADLR.kx();toast('Membatalkan…')}}
  else if(c==='osa')drOpen();else if(c==='adela')ask('Hapus Album '+AV+' beserta semua fotonya?',async()=>{try{await aq('readwrite',x=>{x.index('al').openKeyCursor(IDBKeyRange.only(AV)).onsuccess=ev=>{const k=ev.target.result;if(k){x.delete(k.primaryKey);k.continue()}}});AM.dn=AM.dn.filter(n=>n!==AV);asv();AV=AM.cur;ar();abadge();toast('Album dihapus')}catch(x){toast('Gagal menghapus album')}},'Ya, hapus')});
 /* v17.7: TEMPLATE TEKS + GANTI MODEL — poster seperti contoh (tulisan besar di kiri, model di kanan). Foto model baru dipotong dari latarnya dengan MediaPipe (dimuat dari CDN saat pertama dipakai); kalau gagal/offline, foto dipakai utuh. Tulisan bisa diedit & digeser; teks tersimpan di localStorage 'pb_kol_z_v1'. */
-const ZK='pb_kol_z_v1',ZF='Anton,Impact,"Arial Narrow",sans-serif',ZV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',zdef=()=>({t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',h:'@namaakun',q:'Simpan untuk nanti',c:'#111111',ts:100,ss:100,tx:8.5,ty:17.8,hx:10,hy:3.4,qx:null,qy:null,ms:100,mx:73,my:99.5,cut:true,ed:8,sp:'klasik',mc:null,mn:null,tmx:22,tmy:99.5,th:0,no:'',ti:'Choco Harmony',ph:'Semuanya ada di link bio dengan nomor:',lb:'',gy:'gelap',bl:'auto'});
+const ZK='pb_kol_z_v1',ZF='Anton,Impact,"Arial Narrow",sans-serif',ZV='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14',zdef=()=>({t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',h:'@namaakun',q:'Simpan untuk nanti',c:'#111111',ts:100,ss:100,tx:8.5,ty:17.8,hx:10,hy:3.4,qx:null,qy:null,ms:100,mx:73,my:99.5,cut:true,ed:8,sp:'klasik',mc:null,mn:null,tmx:22,tmy:99.5,th:0,bg:'asli',no:'',ti:'Choco Harmony',ph:'Semuanya ada di link bio dengan nomor:',lb:'',gy:'gelap',bl:'auto'});
 /* v18.47: GAYA TULISAN ESTETIK. Pilihan gaya (font + warna + contoh teks) untuk Template teks; semua font sudah dimuat di <head>. Gaya terpilih (z.sp), Ukuran model (ms), Rapatkan tepi (ed), posisi model (mc = mode potong, mn = tanpa potong) dan centang Hapus latar (zcp) ikut disimpan di localStorage ZK, jadi jadi default saat fitur dibuka lagi. */
 const ZS=[
 {id:'klasik',n:'Klasik',f:ZF,w:400,i:0,u:0,lh:1.1,c:'#111111',t:'Inspirasi\nOutfit buat\nKalian yg\nBingung\nCari outfit',q:'Simpan untuk nanti'},
@@ -1795,17 +1795,17 @@ function zbShow(on){const ap=document.querySelector('.app');if(ap)ap.inert=on;if
 function zbOn(m){zbEl();if(!zbn){try{const a=document.activeElement;if(a&&a!==document.body&&a.blur)a.blur()}catch(x){}const p=$('zbp');if(p){p.classList.add('ind');p.firstChild.style.width=''}zbShow(true)}zbn++;zbMsg(m||'Menyiapkan…');return zbG}
 function zbOff(g){if(g!==zbG||!zbn)return;if(--zbn>0)return;clearTimeout(zbT);zbShow(false);sched()}
 function zbForce(){if(!zbn)return;zbG++;zbn=0;++ztk;zbShow(false);if(zimg){try{zlast();return}catch(e){}}zst('');toast('Terlalu lama menunggu. Coba lagi.')}
-try{const j=JSON.parse(localStorage.getItem(ZK)||'null');if(j&&typeof j==='object'){if(j.ed===34)delete j.ed;z={...z,...j}}}catch(e){}
+try{const j=JSON.parse(localStorage.getItem(ZK)||'null');if(j&&typeof j==='object'){if(j.ed===34)delete j.ed;if(!j.bg){delete j.ms;delete j.gy}z={...z,...j}}}catch(e){}
 let zcp=z.cut;
-const zsv=()=>{clearTimeout(zT);zT=setTimeout(()=>{try{const r=v=>+(+v).toFixed(1);if(zimg){if(z.cut&&zcut)z.mc=[r(z.mx),r(z.my)];else if(!z.cut)z.mn=[r(z.mx),r(z.my)]}const{t,h,q,c,ts,ss,tx,ty,hx,hy,qx,qy,ms,ed,sp,mc,mn,tmx,tmy,gy,bl}=z;localStorage.setItem(ZK,JSON.stringify({t,h,q,c,ts,ss,tx,ty,hx,hy,qx,qy,ms,ed,sp,mc,mn,tmx,tmy,gy,bl,cut:zcp}))}catch(e){}},200)};
+const zsv=()=>{clearTimeout(zT);zT=setTimeout(()=>{try{const r=v=>+(+v).toFixed(1);if(zimg){if(z.cut&&zcut)z.mc=[r(z.mx),r(z.my)];else if(!z.cut)z.mn=[r(z.mx),r(z.my)]}const{t,h,q,c,ts,ss,tx,ty,hx,hy,qx,qy,ms,ed,sp,mc,mn,tmx,tmy,gy,bg}=z;localStorage.setItem(ZK,JSON.stringify({t,h,q,c,ts,ss,tx,ty,hx,hy,qx,qy,ms,ed,sp,mc,mn,tmx,tmy,gy,bg,cut:zcp}))}catch(e){}},200)};
 const zpos=c=>{const p=c?z.mc:z.mn,o=Array.isArray(p)&&p.length===2&&typeof p[0]==='number'&&typeof p[1]==='number'&&isFinite(p[0])&&isFinite(p[1])&&p[0]>=0&&p[0]<=100&&p[1]>=(c?20:0)&&p[1]<=(c?150:100);z.mx=o?+p[0]:c?73:50;z.my=o?+p[1]:c?99.5:50},zst=m=>{const e=$('kzs');if(e)e.textContent=m||'';zbMsg(m)};
 function fillZ(){kl.querySelectorAll('[data-zp]').forEach(el=>{const v=z[el.dataset.zp];if(el.type==='checkbox')el.checked=!!v;else el.value=v});const sp=zsty().id;kl.querySelectorAll('[data-zs]').forEach(b=>{const on=b.dataset.zs===sp;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});KP()}
 const zrg=(l,p,a,b)=>KR(l,"data-zp",p,a,b,1);
-const zui=()=>`<label class="kauto" data-kp="2" style="margin-top:10px"><input type="file" accept="image/*" hidden data-zf="1"><b>Template teks &amp; ganti model</b><small>Pilih foto model. Hasilnya poster bertulisan di kiri, modelnya diganti foto ini</small></label>
+const zui=()=>`<label class="kauto" data-kp="2" style="margin-top:10px"><input type="file" accept="image/*" hidden data-zf="1"><b>Template teks &amp; ganti model</b><small>Pilih foto model. Latar foto tetap asli, tulisannya ditaruh di belakang model</small></label>
 <div class="kg kz"><h3>Template teks</h3><p class="hint" style="text-align:left">Geser tulisan atau model langsung di gambar.</p><p class="hint" id="kzs" style="text-align:left;color:var(--accent-2)"></p>
-<label class="kck"><input type="checkbox" data-zp="th">Tema poster (latar &amp; tulisan otomatis)</label><div class="zthf">
-<label class="kf">Gaya tema<select class="inp" data-zp="gy"><option value="gelap">Gelap premium</option><option value="terang">Terang stiker (lama)</option></select></label>
-<label class="kf zgl">Latar foto<select class="inp" data-zp="bl"><option value="auto">Otomatis (foto gelap dipakai asli)</option><option value="studio">Selalu studio gelap</option><option value="asli">Selalu latar asli foto</option></select></label>
+<label class="kck"><input type="checkbox" data-zp="th">Tema poster (tulisan otomatis)</label><div class="zthf">
+<label class="kf">Gaya tema<select class="inp" data-zp="gy"><option value="gelap">Gelap premium</option><option value="terang">Terang stiker (latar diganti)</option></select></label>
+<label class="kf zgl">Latar foto<select class="inp" data-zp="bg"><option value="asli">Asli dari foto</option><option value="studio">Studio gelap (latar diganti)</option></select></label>
 <label class="kf">Judul tema (dibuat AI sesuai outfit; kata pertama = judul besar)<input class="inp" maxlength="40" data-zp="ti"></label><div class="kzb"><button type="button" class="btn ghost sm" id="zttl">Judul baru (AI)</button></div>
 <label class="kf">Label item (1 baris = 1 label, terisi otomatis dari nomor album)<textarea class="inp" rows="3" maxlength="120" data-zp="lb"></textarea></label><p class="hint" id="zlbm" style="text-align:left"></p>
 <label class="kf">Tulisan sebelum nomor<input class="inp" maxlength="60" data-zp="ph"></label>
@@ -1816,9 +1816,9 @@ const zui=()=>`<label class="kauto" data-kp="2" style="margin-top:10px"><input t
 <label class="kf zold">Tulisan kecil di bawah<input class="inp" maxlength="40" data-zp="q"></label>
 ${zrg('Ukuran tulisan utama','ts',40,160)}${zrg('Ukuran tulisan kecil','ss',60,220)}
 <label class="kf zold">Warna tulisan<input type="color" data-zp="c"></label>
-<label class="kck"><input type="checkbox" data-zp="cut">Hapus latar foto model</label>
+<label class="kck"><input type="checkbox" data-zp="cut">Tulisan di belakang model (latar tetap asli)</label>
 <div class="kzb" style="margin-top:8px"><button type="button" class="btn ghost sm" data-zc="edit">Rapikan latar (kuas)</button><button type="button" class="btn ghost sm" data-zc="ai">Potong ulang (AI)</button></div>
-${zrg('Rapatkan tepi model','ed',0,100)}${zrg('Ukuran model','ms',50,250)}
+${zrg('Rapatkan tepi model','ed',0,100)}${zrg('Perbesar foto','ms',100,250)}
 <div class="kzb"><label class="btn ghost sm"><input type="file" accept="image/*" hidden data-zf="1">Ganti foto</label><button type="button" class="btn ghost sm" data-zc="back">Kembali ke kolase</button></div></div>`;
 /* v18.72: TEMA CHOCO HARMONY. Dipakai saat "Ganti model" dari Album: latar dihapus, model diberi garis putih (stiker), latar krem-taupe + garis titik, judul miring, label item (dicari dari nomor album di link koleksi, tanpa harga) dan tulisan "Semuanya ada di link bio dengan nomor: 003". Bisa dimatikan lewat kotak "Tema Choco Harmony". */
 let zlt=0,chF=0,chK=null,zti0='Choco Harmony';
@@ -1949,6 +1949,24 @@ function gBackdrop(){if(gBgC)return gBgC;
  const gr=gCv(180,180),gx=gr.getContext('2d'),gi=gx.createImageData(180,180);for(let i=0;i<gi.data.length;i+=4){const v=R()*255|0;gi.data[i]=gi.data[i+1]=gi.data[i+2]=v;gi.data[i+3]=255}gx.putImageData(gi,0,0);
  g.globalAlpha=.045;g.fillStyle=g.createPattern(gr,'repeat');g.fillRect(0,0,1080,1350);g.globalAlpha=1;
  return gBgC=o}
+/* Latar asli foto: hasil hapus latar HANYA dipakai untuk menaruh tulisan di belakang model (potongan memakai piksel foto asli) */
+const G_DK='#241b17';
+function zAsli(x){const g=zimg.gd||(zimg.gd={x:0,y:0}),c=z.cut&&zcut&&!gInfo().full?zcut:null,top=c?c.o.y+c.b.y:0,
+ fit=c&&top+c.b.h<zimg.height*.99?H*.95/c.b.h:1e9, /* diperkecil hanya kalau kaki ikut terfoto */
+ k=Math.min(Math.max(W/zimg.width,H/zimg.height),fit)*Math.max(1,z.ms/100),dw=zimg.width*k,dh=zimg.height*k,
+ pos=(v,d,D)=>d<D-1?(D-d)/2:cl(v,D-d,0);
+ const bx=pos(c?W/2-(c.o.x+c.b.x+c.b.w/2)*k:(W-dw)/2,dw,W),by=pos(c?Math.max(H/2-(top+c.b.h/2)*k,H*.04-top*k):(H-dh)*.2,dh,H),px=pos(bx+g.x,dw,W),py=pos(by+g.y,dh,H);
+ g.x=px-bx;g.y=py-by;
+ if(dw<W-1||dh<H-1){/* foto diperkecil supaya model utuh: sisa ruang diisi foto yang sama, diburamkan */
+  if(!zimg.bk){const a=gCv(27,34),q=a.getContext('2d'),m=Math.max(27/zimg.width,34/zimg.height);q.drawImage(zimg,(27-zimg.width*m)/2,(34-zimg.height*m)/2,zimg.width*m,zimg.height*m);zimg.bk=a}
+  x.imageSmoothingQuality='high';x.drawImage(zimg.bk,0,0,W,H)}
+ x.drawImage(zimg,px,py,dw,dh);return{px,py,k}}
+function zFront(x,R){const c=zcut;if(!c.r){const a=gCv(c.c.width,c.c.height),q=a.getContext('2d');q.drawImage(zimg,c.o.x,c.o.y,a.width,a.height,0,0,a.width,a.height);q.globalCompositeOperation='destination-in';q.drawImage(c.c,0,0);c.r=a}
+ x.drawImage(c.r,R.px+c.o.x*R.k,R.py+c.o.y*R.k,c.r.width*R.k,c.r.height*R.k)}
+/* terang/gelapnya latar (atas, tengah, bawah): warna tulisan menyesuaikan, foto tidak digelapkan */
+function zTone(){if(zimg.tn)return zimg.tn;const c=gCv(48,60),t=c.getContext('2d',{willReadFrequently:true});t.drawImage(zimg,0,0,48,60);const d=t.getImageData(0,0,48,60).data,S=[0,0,0],N=[0,0,0];
+ for(let i=0;i<d.length;i+=4){const p=i/4,u=p%48,v=p/48|0;if(v>11&&u>11&&u<36)continue;const j=v/20|0;S[j]+=.3*d[i]+.59*d[i+1]+.11*d[i+2];N[j]++}
+ return zimg.tn=S.map((a,j)=>a/N[j]>145)}
 /* Info potongan, dihitung sekali per hasil potong: full = potongan gagal (seluruh foto terambil), dark = latar asli sudah gelap */
 function gInfo(){if(zcut.gi)return zcut.gi;const k=96/Math.max(zimg.width,zimg.height),w=Math.max(1,Math.round(zimg.width*k)),h=Math.max(1,Math.round(zimg.height*k)),c=gCv(w,h),t=c.getContext('2d',{willReadFrequently:true}),o=zcut.o||{x:0,y:0};
  try{t.drawImage(zimg,0,0,w,h);const A=t.getImageData(0,0,w,h).data;t.clearRect(0,0,w,h);t.drawImage(zcut.c,o.x*k,o.y*k,zcut.c.width*k,zcut.c.height*k);const M=t.getImageData(0,0,w,h).data,L=[];let s=0,r=0,g=0,b=0;
@@ -1961,13 +1979,13 @@ function gProf(){if(zcut.pf)return zcut.pf;const b=zcut.b,w=120,h=Math.max(2,Mat
  const d=t.getImageData(0,0,w,h).data,L=[],R=[];for(let y=0;y<h;y++){let l=-1,r=-1;for(let x=0;x<w;x++)if(d[(y*w+x)*4+3]>128){if(l<0)l=x;r=x}L.push(l<0?null:l/w);R.push(r<0?null:(r+1)/w)}
  return zcut.pf={L,R,h}}
 const gExt=(m,y0,y1)=>{if(!m)return null;const p=gProf();let l=1e9,r=-1e9;for(let i=Math.max(0,Math.floor((y0-m.y)/m.h*p.h)),n=Math.min(p.h-1,Math.ceil((y1-m.y)/m.h*p.h));i<=n;i++)if(p.L[i]!=null){l=Math.min(l,m.x+p.L[i]*m.w);r=Math.max(r,m.x+p.R[i]*m.w)}return l<r?[l,r]:null},
-gAcc=p=>{const neu=!p||/^(Noir|Pearl|Misty)$/.test(p.name),h=Math.round(neu?38:p.h),s=Math.round((neu?.36:Math.max(.36,Math.min(.62,p.s)))*100),f=(l,a)=>'hsla('+h+','+s+'%,'+l+'%,'+a+')';return{a:f(72,1),glow:f(44,.34),halo:f(78,.22)}},
+gAcc=p=>{const neu=!p||/^(Noir|Pearl|Misty)$/.test(p.name),h=Math.round(neu?38:p.h),s=Math.round((neu?.36:Math.max(.36,Math.min(.62,p.s)))*100),f=(l,a)=>'hsla('+h+','+s+'%,'+l+'%,'+a+')';return{a:f(72,1),d:f(30,1),glow:f(44,.34),halo:f(78,.22)}},
 /* tinggi badan tempat tiap jenis item (0 = puncak kepala, 1 = kaki) */
 gAt=t=>{const A=[[/hijab|pashmina|kerudung|khimar|bergo|ciput|topi|kacamata|glasses|anting/i,.1],[/kalung|necklace/i,.27],[/dress|gamis|abaya|jumpsuit|overall|one ?set|setelan/i,.52],[/\btas\b|sling|tote|\bbag\b|ransel/i,.37],[/\bjam\b|arloji|gelang|cincin|sabuk|belt/i,.47],[/celana|\brok\b|jeans|kulot|baggy|pants|skirt|trouser|cargo|legging/i,.68],[/sepatu|sandal|sendal|heels|sneaker|loafer|boots|shoes|mules/i,.95],[/kaos|kemeja|blouse|blus|atasan|\btop\b|sweater|sweatshirt|cardigan|kardigan|outer|jaket|jacket|blazer|vest|rompi|hoodie|crewneck|tunik|shirt|rajut|knit|manset/i,.31]];for(const[r,v]of A)if(r.test(t))return v;return null};
 /* Potongan untuk studio gelap: tepi dikikis tipis supaya sisa latar terang tidak jadi garis putih */
 function gTrim(){if(zcut.tr)return zcut.tr;const b=zcut.b,w=Math.max(1,Math.round(b.w)),h=Math.max(1,Math.round(b.h)),c=gCv(w,h),t=c.getContext('2d'),r=Math.max(1,h*.0014);
  t.drawImage(zcut.c,b.x,b.y,b.w,b.h,0,0,w,h);t.globalCompositeOperation='destination-in';[[r,0],[-r,0],[0,r],[0,-r]].forEach(([dx,dy])=>t.drawImage(zcut.c,b.x,b.y,b.w,b.h,dx,dy,w,h));return zcut.tr=c}
-function gLabels(x,acc,m,top,bot,ss,SC){const L=(z.lb||'').split('\n').map(q=>q.trim()).filter(Boolean).slice(0,5).map(q=>q.length>22?q.slice(0,21)+'…':q);if(!L.length)return;
+function gLabels(x,acc,m,top,bot,ss,SC,dk){const L=(z.lb||'').split('\n').map(q=>q.trim()).filter(Boolean).slice(0,5).map(q=>q.length>22?q.slice(0,21)+'…':q);if(!L.length)return;
  const fs=Math.round(32*ss),I=L.map((q,i)=>{const f=gAt(q);return{q,f:f==null?.24+i*.16:f}}).sort((a,b)=>a.f-b.f),last={0:-1e9,1:-1e9};
  x.textBaseline='middle';
  I.forEach((o,k)=>{const rt=k%2,gap=fs*2.5;let y=m?m.y+m.h*o.f:top+(bot-top)*(k+.5)/I.length;y=Math.min(bot,Math.max(y,top,last[rt]+gap));last[rt]=y;
@@ -1977,18 +1995,18 @@ function gLabels(x,acc,m,top,bot,ss,SC){const L=(z.lb||'').split('\n').map(q=>q.
   if(wid()>room){f=Math.max(23*Math.min(1,ss),f*room/wid());x.font=gFS(500,f)}
   const mw=wid(),end=rt?W-52-mw-16:52+mw+16;
   if(!m)dot=rt?end-44:end+44;else dot=rt?Math.min(dot,end-18):Math.max(dot,end+18);
-  x.save();x.shadowColor='rgba(0,0,0,.92)';x.shadowBlur=10*SC;
-  x.strokeStyle='rgba(243,238,230,.62)';x.lineWidth=1.8;x.beginPath();x.moveTo(end,y);x.lineTo(dot,y);x.stroke();
-  x.fillStyle=G_IV;x.beginPath();x.arc(dot,y,5,0,6.3);x.fill();x.strokeStyle=acc.a;x.lineWidth=2.4;x.beginPath();x.arc(dot,y,11,0,6.3);x.stroke();
+  x.save();x.shadowColor=dk?'rgba(255,255,255,.95)':'rgba(0,0,0,.92)';x.shadowBlur=10*SC;
+  x.strokeStyle=dk?'rgba(36,27,23,.65)':'rgba(243,238,230,.62)';x.lineWidth=1.8;x.beginPath();x.moveTo(end,y);x.lineTo(dot,y);x.stroke();
+  x.fillStyle=dk?G_DK:G_IV;x.beginPath();x.arc(dot,y,5,0,6.3);x.fill();x.strokeStyle=dk?acc.d:acc.a;x.lineWidth=2.4;x.beginPath();x.arc(dot,y,11,0,6.3);x.stroke();
   x.textAlign=rt?'right':'left';T.forEach((q,i)=>x.fillText(q,rt?W-52:52,y+(i-(T.length-1)/2)*f*1.16));x.restore()});x.textBaseline='alphabetic'}
 /* kalimat link bio (kiri) dan nomor besar (kanan), di ruang kosong samping kaki */
-function gFoot(x,m,sc,ss,SC,dim){const pt=(z.ph||'').trim(),no=(z.no||'').trim();if(!pt&&!no)return H-60;
+function gFoot(x,m,sc,ss,SC,dim,dk){const pt=(z.ph||'').trim(),no=(z.no||'').trim();if(!pt&&!no)return H-60;
  const q=x.createLinearGradient(0,H*.68,0,H);q.addColorStop(0,'rgba(5,5,6,0)');q.addColorStop(.55,'rgba(5,5,6,'+dim*.55+')');q.addColorStop(1,'rgba(5,5,6,'+dim+')');x.fillStyle=q;x.fillRect(0,H*.68,W,H*.32);
  const e=gExt(m,H-250,H-60),base=H-64;let top=base;
- x.save();x.shadowColor='rgba(0,0,0,.9)';x.shadowBlur=14*SC;x.textBaseline='alphabetic';
- if(no){const room=cl(e?W-56-e[1]-20:360,250,440);x.font=gFN(100);const fn=Math.min(188*sc,100*(no.length>4?W*.5:room)/x.measureText(no).width);x.font=gFN(fn);x.fillStyle=G_IV;x.textAlign=pt?'right':'center';x.fillText(no,pt?W-56:W/2,base);if(!pt)top=base-fn*.74}
+ x.save();x.shadowColor=dk?'rgba(255,255,255,.95)':'rgba(0,0,0,.9)';x.shadowBlur=14*SC;x.textBaseline='alphabetic';
+ if(no){const room=cl(e?W-56-e[1]-20:360,250,440);x.font=gFN(100);const fn=Math.min(188*sc,100*(no.length>4?W*.5:room)/x.measureText(no).width);x.font=gFN(fn);x.fillStyle=dk?G_DK:G_IV;x.textAlign=pt?'right':'center';x.fillText(no,pt?W-56:W/2,base);if(!pt)top=base-fn*.74}
  if(pt){const room=no?cl(e?e[0]-56-20:430,270,470):W*.8;let f=34*ss,Ls;for(let i=0;i<6;i++){x.font=gFS(400,f);Ls=chWrap(x,pt,room);if(Ls.length<=3&&Math.max(...Ls.map(s=>x.measureText(s).width))<=room+2)break;f*=.91}
-  x.fillStyle='rgba(243,238,230,.88)';x.textAlign=no?'left':'center';const lh=f*1.34,y0=(no?base:top-28)-(Ls.length-1)*lh;Ls.forEach((s,i)=>x.fillText(s,no?56:W/2,y0+i*lh));top=y0-f}
+  x.fillStyle=dk?G_DK:'rgba(243,238,230,.88)';x.textAlign=no?'left':'center';const lh=f*1.34,y0=(no?base:top-28)-(Ls.length-1)*lh;Ls.forEach((s,i)=>x.fillText(s,no?56:W/2,y0+i*lh));top=y0-f}
  x.restore();return top-52}
 /* Bagian huruf kata pertama yang turun di bawah garis dasar, khusus di rentang x tertentu (pakai ukuran asli tiap huruf) */
 function gDesc(t,size,xa,xb){const x=cx;x.save();x.font=gFT(size);x.textAlign='left';x.textBaseline='alphabetic';let p=(W-x.measureText(t).width)/2,d=0;
@@ -2003,22 +2021,13 @@ function gSide(t1,by,tf,f,tw,m){const y0=by+f*1.06,rm=(rt,y)=>{const e=gExt(m,y-
 function drawGL(){const K=chPalOf();if(K&&!K.tq&&!zbn){K.tq=1;chAuto(K)}gFonts();
  cx.textBaseline='alphabetic';const x=cx,SC=Math.max(1,(cx.getTransform&&cx.getTransform().a)||1),sc=z.ts/100,ss=z.ss/100,acc=gAcc(K&&K.pal);zb={};zl=null;
  if(!zimg){x.drawImage(gBackdrop(),0,0,W,H);x.fillStyle='rgba(243,238,230,.6)';x.font=gFS(500,36);x.textAlign='center';x.textBaseline='middle';x.fillText('Foto model',W/2,H/2);return true}
- const info=z.cut&&zcut?gInfo():null,cut=!!info&&!info.full,asli=!cut||z.bl==='asli'||(z.bl!=='studio'&&info.dark),dg=zimg.gd||{x:0,y:0};
+ const info=z.cut&&zcut?gInfo():null,cut=!!info&&!info.full,asli=!cut||z.bg!=='studio',L3=asli?zTone():[0,0,0],dg=zimg.gd||{x:0,y:0};
  /* ukuran judul: kata pertama selebar poster */
  const Tw=(z.ti||'').trim().split(/\s+/).filter(Boolean),t1=Tw[0]||'',t2=Tw.slice(1).join(' ');let tf=0,asc=190;
  if(t1){x.font=gFT(100);const w1=x.measureText(t1).width;tf=Math.min(Math.min(330,100*W*.86/w1)*sc,100*W*.93/w1);x.font=gFT(tf);asc=x.measureText(t1).actualBoundingBoxAscent}
  let m=null,py=0,px=0,k=1,o=null;
  if(cut){o=zcut.o||{x:0,y:0}}
- if(asli){const IW=zimg.width,IH=zimg.height;k=Math.max(W/IW,H/IH)*z.ms/100;const dw=IW*k,dh=IH*k;px=(W-dw)/2;py=(H-dh)/2;
-  if(cut){const b=zcut.b,head=(o.y+b.y)*k,foot=(o.y+b.y+b.h)*k,whole=o.y+b.y+b.h<IH-6;
-   if(dw>W+1)px=Math.min(0,Math.max(W-dw,W/2-(o.x+b.x+b.w/2)*k));
-   let ny=Math.max(py,Math.min(asc*.78+56-head,H*.1));if(whole)ny=Math.max(py,Math.min(ny,H-24-foot));py=ny}
-  px+=dg.x;py+=dg.y;
-  x.fillStyle=info&&!info.full?info.edge:'#0b0b0c';x.fillRect(0,0,W,H);
-  x.drawImage(zimg,px,py,dw,dh);
-  if(py>0){x.save();x.translate(0,py);x.scale(1,-1);x.drawImage(zimg,0,0,IW,Math.min(IH,py/k),px,0,dw,Math.min(dh,py));x.restore()}
-  const q=x.createLinearGradient(0,0,0,H*.34);q.addColorStop(0,'rgba(4,4,5,.62)');q.addColorStop(1,'rgba(4,4,5,0)');x.fillStyle=q;x.fillRect(0,0,W,H*.34);
-  if(cut){const b=zcut.b;m={x:px+(o.x+b.x)*k,y:py+(o.y+b.y)*k,w:b.w*k,h:b.h*k}}}
+ if(asli){const R=zAsli(x);px=R.px;py=R.py;k=R.k;if(cut){const b=zcut.b;m={x:px+(o.x+b.x)*k,y:py+(o.y+b.y)*k,w:b.w*k,h:b.h*k}}}
  else{const b=zcut.b,whole=o.y+b.y+b.h<zimg.height-6,base=whole?H*.87:H,room=base-Math.max(210,asc*.78+56);
   k=Math.min(room/b.h,W*.84/b.w)*z.ms/100;m={w:b.w*k,h:b.h*k};m.x=(W-m.w)/2+dg.x;m.y=base-m.h+dg.y;
   x.drawImage(gBackdrop(),0,0,W,H);
@@ -2027,21 +2036,21 @@ function drawGL(){const K=chPalOf();if(K&&!K.tq&&!zbn){K.tq=1;chAuto(K)}gFonts()
   q=x.createRadialGradient(W/2,gy,0,W/2,gy,Math.max(260,m.h*.38));q.addColorStop(0,'rgba(255,244,235,.11)');q.addColorStop(1,'rgba(255,244,235,0)');x.fillStyle=q;x.fillRect(0,0,W,H)}
  /* judul DI BELAKANG kepala: garis dasarnya sedikit di bawah puncak model */
  const head=m?m.y:H*.24,by=Math.min(H*.36,Math.max(asc+52,head+asc*.22));
- if(t1){x.save();x.font=gFT(tf);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=G_IV;x.shadowColor='rgba(0,0,0,.55)';x.shadowBlur=24*SC;x.fillText(t1,W/2,by);x.restore()}
+ if(t1){x.save();x.font=gFT(tf);x.textAlign='center';x.textBaseline='alphabetic';x.fillStyle=L3[0]?G_DK:G_IV;x.shadowColor=L3[0]?'rgba(255,255,255,.85)':'rgba(0,0,0,.55)';x.shadowBlur=24*SC;x.fillText(t1,W/2,by);x.restore()}
  if(cut){const b=zcut.b;
-  if(asli)x.drawImage(zcut.c,px+o.x*k,py+o.y*k,zcut.c.width*k,zcut.c.height*k);
+  if(asli)zFront(x,{px,py,k});
   else{if(o.y+b.y+b.h<zimg.height-6){const e=gExt(m,m.y+m.h*.95,m.y+m.h)||[m.x,m.x+m.w],cxx=(e[0]+e[1])/2,rw=Math.max(150,(e[1]-e[0])*.72),fy=m.y+m.h-4;
      x.save();x.translate(cxx,fy);x.scale(1,.13);const q=x.createRadialGradient(0,0,0,0,0,rw);q.addColorStop(0,'rgba(0,0,0,.9)');q.addColorStop(.6,'rgba(0,0,0,.55)');q.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=q;x.fillRect(-rw,-rw,rw*2,rw*2);x.restore()}
    x.save();x.shadowColor=acc.halo;x.shadowBlur=46*SC;x.drawImage(gTrim(),m.x,m.y,m.w,m.h);x.restore()}}
  /* tepi poster digelapkan halus */
- const v=x.createRadialGradient(W/2,H*.48,H*.38,W/2,H*.48,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=v;x.fillRect(0,0,W,H);
- const ft=gFoot(x,m,sc,ss,SC,asli?.9:.62);
+ if(!asli){const v=x.createRadialGradient(W/2,H*.48,H*.38,W/2,H*.48,H*.78);v.addColorStop(0,'rgba(0,0,0,0)');v.addColorStop(1,'rgba(0,0,0,.42)');x.fillStyle=v;x.fillRect(0,0,W,H)}
+ const ft=gFoot(x,m,sc,ss,SC,asli?0:.62,L3[2]);
  /* kata kedua: di sisi yang paling lega, di bawah kata pertama */
  let lt=by+70;
  if(t2){let f=Math.max(48,Math.min(92,tf*.3))*sc;x.font=gFT(f);const tw=x.measureText(t2).width,{rt,y,sp}=gSide(t1,by,tf,f,tw,m);
   x.font=gFT(f);if(tw>sp){f*=sp/tw;x.font=gFT(f)}
-  x.save();x.fillStyle=acc.a;x.textBaseline='alphabetic';x.textAlign=rt?'right':'left';x.shadowColor='rgba(0,0,0,.85)';x.shadowBlur=14*SC;x.fillText(t2,rt?W-52:52,y);x.restore();lt=y+68}
- gLabels(x,acc,m,lt,Math.min(ft,H-190),ss,SC);
+  x.save();x.fillStyle=L3[0]?acc.d:acc.a;x.textBaseline='alphabetic';x.textAlign=rt?'right':'left';x.shadowColor=L3[0]?'rgba(255,255,255,.9)':'rgba(0,0,0,.85)';x.shadowBlur=14*SC;x.fillText(t2,rt?W-52:52,y);x.restore();lt=y+68}
+ gLabels(x,acc,m,lt,Math.min(ft,H-190),ss,SC,L3[1]);
  return true}
 async function zlabItem(no){no=String(no||'').replace(/\D/g,'');let u='';try{u=(localStorage.getItem('pb_kol_link_v1')||'').trim()}catch(e){}const my=++zlt,prev=z.lb,say=m=>{['kzs','zlbm'].forEach(i=>{const e=$(i);if(e)e.textContent=m||''})};
  if(!no||!u){say(!no?'Nama album tidak berisi nomor. Isi Label item manual.':'Link koleksi belum diisi. Isi Label item manual.');return}
@@ -2052,22 +2061,22 @@ async function zlabItem(no){no=String(no||'').replace(/\D/g,'');let u='';try{u=(
   z.lb=r.items.slice(0,5).map(q=>String(q).replace(/\s+/g,' ').trim().replace(/(^|\s)\S/g,c=>c.toUpperCase())).join('\n');fillZ();sched();say('Label item terisi dari nomor '+no+'.')}
  catch(e){if(my===zlt)say('Gagal mencari item: '+(e&&e.message?e.message:'koneksi bermasalah')+'. Isi Label item manual.')}}
 function drawZ(){kl.classList.toggle('ztr',z.gy==='terang');if(kl.classList.toggle('zth',!!z.th)&&(z.gy==='terang'?drawCH():drawGL()))return;const x=cx,rx=Math.round(W*.46);x.fillStyle='#fff';x.fillRect(0,0,W,H);
- if(!zimg)ph(x,rx,W-rx,'Foto model','#f3efe9');
- else if(z.cut&&zcut){const b=zcut.b,k=Math.min(H*.97/b.h,W*.5/b.w)*z.ms/100,dw=b.w*k,dh=b.h*k;let px=W*z.mx/100-dw/2,py=H*z.my/100-dh;if(!isFinite(px)||!isFinite(py)||px+dw<W*.1||px>W*.9||py+dh<H*.1||py>H*.9){z.mx=73;z.my=99.5;px=W*.73-dw/2;py=H*.995-dh;zsv()}x.drawImage(zcut.c,b.x,b.y,b.w,b.h,px,py,dw,dh)}
- else{const rw=W-rx,k=panelScale(zimg,rw,H)*z.ms/100,dw=zimg.width*k,dh=zimg.height*k,px=rx+(rw-dw)*z.mx/100,py=(H-dh)*z.my/100;x.save();x.beginPath();x.rect(rx,0,rw,H);x.clip();edgeFill(x,zimg,rx,rw,H,px,py,dw,dh);x.drawImage(zimg,px,py,dw,dh);x.restore();zl={dw,dh}}
+ let R=null;if(!zimg)ph(x,rx,W-rx,'Foto model','#f3efe9');else R=zAsli(x);
+ x.save();if(R){const n=parseInt(z.c.slice(1),16),tg=.3*(n>>16)+.59*(n>>8&255)+.11*(n&255)>140;x.shadowColor=tg?'rgba(0,0,0,.75)':'rgba(255,255,255,.9)';x.shadowBlur=16*((cx.getTransform&&cx.getTransform().a)||1)}
  zb={};x.fillStyle=z.c;x.textAlign='left';x.textBaseline='middle';
  const ST=zsty(),FT=px=>(ST.i?'italic ':'')+ST.w+' '+px+'px '+ST.f,L=z.t.split('\n').map(l=>l.trim()).filter(Boolean).map(l=>ST.u?l.toUpperCase():l),lx=W*z.tx/100,ly=H*z.ty/100;zpt=H*.125;zbot=ly;
- if(L.length){x.font=FT(100);let w=1;L.forEach(l=>{w=Math.max(w,x.measureText(l).width)});const fs=Math.min(.118*H,100*W*.44/w)*z.ts/100;zpt=fs*ST.lh;x.font=FT(fs);let mw=0;
+ if(L.length){x.font=FT(100);let w=1;L.forEach(l=>{w=Math.max(w,x.measureText(l).width)});const fw=R&&z.cut&&zcut&&!gInfo().full?cl(R.px+(zcut.o.x+zcut.b.x)*R.k-lx+W*.02,W*.2,W*.44):W*.44,fs=Math.min(.118*H,100*fw/w)*z.ts/100;zpt=fs*ST.lh;x.font=FT(fs);let mw=0;
   L.forEach((l,i)=>{x.fillText(l,lx,ly+i*zpt);mw=Math.max(mw,x.measureText(l).width)});zb.t={x:lx,y:ly-zpt/2,w:mw,h:L.length*zpt};zbot=ly+(L.length-1)*zpt+zpt/2}
  const sz=W*.026*z.ss/100;x.font='700 '+sz+'px Arial,Helvetica,sans-serif';
  if(z.h.trim()){const X=W*z.hx/100,Y=H*z.hy/100;x.fillText(z.h,X,Y);zb.h={x:X,y:Y-sz/2,w:x.measureText(z.h).width,h:sz}}
- if(z.q.trim()){const X=z.qx==null?lx:W*z.qx/100,Y=z.qy==null?zbot+zpt*.45:H*z.qy/100;x.fillText(z.q,X,Y);zb.q={x:X,y:Y-sz/2,w:x.measureText(z.q).width,h:sz}}}
+ if(z.q.trim()){const X=z.qx==null?lx:W*z.qx/100,Y=z.qy==null?zbot+zpt*.45:H*z.qy/100;x.fillText(z.q,X,Y);zb.q={x:X,y:Y-sz/2,w:x.measureText(z.q).width,h:sz}}
+ x.restore();if(R&&z.cut&&zcut&&!gInfo().full)zFront(x,R)}
 function zwire(){let d=null;const hz=(b,p)=>b&&p.x>=b.x-16&&p.x<=b.x+b.w+16&&p.y>=b.y-16&&p.y<=b.y+b.h+16;
  cv.addEventListener('pointerdown',e=>{if(!zon)return;e.stopImmediatePropagation();const p=pt(e),k=hz(zb.q,p)?'q':hz(zb.h,p)?'h':hz(zb.t,p)?'t':'m';
   if(k==='q'&&z.qx==null){z.qx=zb.q.x/W*100;z.qy=(zb.q.y+zb.q.h/2)/H*100}
   d={k,x:p.x,y:p.y,id:e.pointerId};try{cv.setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
  cv.addEventListener('pointermove',e=>{if(!zon||!d||e.pointerId!==d.id)return;e.stopImmediatePropagation();const p=pt(e),dx=p.x-d.x,dy=p.y-d.y,k=d.k;d.x=p.x;d.y=p.y;
-  if(k==='m'){if(z.th&&z.gy!=='terang'){if(zimg){const g=zimg.gd||(zimg.gd={x:0,y:0});g.x=cl(g.x+dx,-W*.3,W*.3);g.y=cl(g.y+dy,-H*.2,H*.2)}}else if(z.th){if(z.cut&&zcut){z.tmx=cl(z.tmx+dx/W*100,-20,75);z.tmy=cl(z.tmy+dy/H*100,20,150)}}else if(z.cut&&zcut){z.mx=cl(z.mx+dx/W*100,0,100);z.my=cl(z.my+dy/H*100,20,150)}else if(zl){const sx=(W-Math.round(W*.46))-zl.dw,sy=H-zl.dh;if(Math.abs(sx)>1)z.mx=cl(z.mx+dx/sx*100,0,100);if(Math.abs(sy)>1)z.my=cl(z.my+dy/sy*100,0,100)}}
+  if(k==='m'){if(!z.th||z.gy!=='terang'){if(zimg){const g=zimg.gd||(zimg.gd={x:0,y:0});g.x=cl(g.x+dx,-W*.3,W*.3);g.y=cl(g.y+dy,-H*.2,H*.2)}}else if(z.th){if(z.cut&&zcut){z.tmx=cl(z.tmx+dx/W*100,-20,75);z.tmy=cl(z.tmy+dy/H*100,20,150)}}else if(z.cut&&zcut){z.mx=cl(z.mx+dx/W*100,0,100);z.my=cl(z.my+dy/H*100,20,150)}else if(zl){const sx=(W-Math.round(W*.46))-zl.dw,sy=H-zl.dh;if(Math.abs(sx)>1)z.mx=cl(z.mx+dx/sx*100,0,100);if(Math.abs(sy)>1)z.my=cl(z.my+dy/sy*100,0,100)}}
   else{const a=k==='t'?['tx','ty']:k==='h'?['hx','hy']:['qx','qy'];z[a[0]]+=dx/W*100;z[a[1]]+=dy/H*100}
   sched();zsv()});
  const end=e=>{if(zon&&d&&e.pointerId===d.id){e.stopImmediatePropagation();d=null}};cv.addEventListener('pointerup',end);cv.addEventListener('pointercancel',end)}
