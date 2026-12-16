@@ -10,7 +10,7 @@ function _vbKeAI(t,penuh,dua){
   t=t.replace(/call[- ]to[- ]action/gi,'invitation').replace(/\b(hook)(?= style)/gi,'opening').replace(/\bhooks\b/gi,'openings');
   // penuh = instruksi sistem (semua diganti). Selain itu hanya label, supaya isian user (mis. produk "hook gantungan") tidak berubah.
   // Tanpa regex lookbehind supaya tetap jalan di iPhone lama.
-  var re=penuh?/(^|[^A-Za-z])(hook|story|cta)(?![A-Za-z])/gi:/(^|[^A-Za-z])(HOOK(?![A-Za-z])|STORY(?![A-Za-z])|CTA(?![A-Za-z])|(?:[Hh]ook|[Ss]tory|[Cc]ta)(?=:| focus)|(?:hook|story|cta)(?="\s*:))/g;
+  var re=penuh?/(^|[^A-Za-z])(hook|story|cta)(?![A-Za-z])/gi:/(^|[^A-Za-z])(HOOK(?![A-Za-z])|STORY(?![A-Za-z])|CTA(?![A-Za-z])|(?:[Hh]ook|[Ss]tory|[Cc]ta)(?=:| focus| = )|(?:hook|story|cta)(?="\s*:))/g;
   return t.replace(re,function(all,depan,kata){return depan+ganti(kata);});
 }
 function _vbDariAI(t,dua){
