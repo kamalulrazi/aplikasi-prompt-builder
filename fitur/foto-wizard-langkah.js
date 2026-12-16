@@ -3495,7 +3495,7 @@ function fGenerate(){
 
 function _fDoGenerate(){
   let built = _fBuildPromptJSON();
-  document.getElementById('f-prompt-full').textContent = JSON.stringify(built.fullJson, null, 2);
+  document.getElementById('f-prompt-full').textContent = fotoTeks(built.fullJson);
 
   // ── Urutan foto — tampil langsung di label (ganti popup notifikasi lama) ──
   fBuildUploadNotice(built.realRefs, built.randomRefs);

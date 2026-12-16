@@ -711,7 +711,7 @@ function buatDenganLoading(tombol){
 }
 function tampilHasil(){
   LS.querySelector('h2').textContent='Prompt siap';
-  LS.querySelector('.pb-ft-isi').innerHTML='<pre class="pb-ft-pre" id="pb-ft-pre">'+esc(JSON.stringify(T.susun(V),null,2))+'</pre>';
+  LS.querySelector('.pb-ft-isi').innerHTML='<pre class="pb-ft-pre" id="pb-ft-pre">'+esc(window.fotoTeks(T.susun(V)))+'</pre>';
   LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-salin>Salin prompt</button><button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>';
   LS.querySelector('.pb-ft-ls').scrollTop=0;
 }
