@@ -66,7 +66,7 @@ document.addEventListener('click',function(e){
 const VB_FIXED_WORD_RANGE={min:24,max:26,target:25};
 // Rentang kata khusus mode Percobaan (voice over banyak adegan). Sekarang SAMA dengan rentang umum;
 // ubah min/max/target di sini saja kalau mau beda. Prompt AI, penghitung kata, & pemotong batas atas ikut otomatis.
-const VB_PERCOBAAN_WORD_RANGE={min:24,max:27,target:25};
+const VB_PERCOBAAN_WORD_RANGE={min:24,max:26,target:25};
 function vbGetWordRange(){
   if(typeof VB!=='undefined' && VB && VB.refMode==='dua')return VB_DUA_WORD_RANGE;
   if(typeof VB!=='undefined' && VB && (VB.refMode==='percobaan'||VB.refMode==='aset'))return VB_PERCOBAAN_WORD_RANGE;

@@ -122,7 +122,7 @@ var TEMPLATES=[
           {src:FOTO2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
    catatan:'Kurang cocok untuk produk fashion dan aksesori kecil dengan detail rumit.',
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
-   awal:{dur:24,pitch:'ramah',accent:'neutral standard accent'},
+   awal:{dur:24,pitch:'ramah',accent:'casual Jakarta accent'},
    suasana:true,pilihSkrip:false,banyak:false},
   {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
