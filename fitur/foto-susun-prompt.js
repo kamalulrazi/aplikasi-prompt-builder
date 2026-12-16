@@ -1172,7 +1172,20 @@ function _fBuildPromptJSON(ov){
   // Product block
   let produkBlock = null;
   let hasProdukRef = FS.refs.some(r=>r.type==='produk');
-  if(FS.produkMode !== 'tidak' && hasProdukRef){
+  // FIX BUG NAMA PRODUK HILANG DARI PROMPT: sebelumnya syaratnya HARUS
+  // hasProdukRef (ada foto produk ter-upload). Padahal mode 'dipakai'
+  // (worn di badan) dan 'pegang' (dipegang/ditunjuk) SENGAJA tidak pernah
+  // punya foto produk sendiri — user cuma mengetik nama produk lewat
+  // fKonfirmProdukManual() yang menulis ke FS.produkNama saja, tanpa
+  // pernah menambah FS.refs bertipe 'produk'. Akibatnya produkBlock
+  // (dan field "product" + kalimat "Hero product: ..." di JSON) TIDAK
+  // PERNAH dibuat untuk kedua mode itu — nama produk yang diketik user
+  // hilang total dari hasil generate, walau sudah benar tampil di
+  // Ringkasan (yang baca FS.produkNama langsung, bukan produkBlock).
+  // Jalur import (_impBlockNoPhoto di atas) sudah lebih dulu menutup
+  // celah serupa untuk prompt yang diimpor; sekarang disamakan di jalur
+  // normal/live ini — tambah FS.produkNama sebagai syarat alternatif.
+  if(FS.produkMode !== 'tidak' && (hasProdukRef || FS.produkNama)){
     let placement = _fComputePlacement(ov);
     // FIX BUG: kalau subjek = "Produk Saja" dipakai lewat jalur generate utama
     // (bukan lewat checkbox multi-shot "Detail Produk"), holdKey/hold memang
