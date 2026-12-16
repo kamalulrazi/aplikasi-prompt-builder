@@ -760,6 +760,15 @@ function bukaZoom(f){
   ZM.addEventListener('click',tutupZoom);
   document.body.appendChild(ZM);
 }
+/* PRATINJAU FOTO BESAR (16 Des 2026, permintaan user): ketuk foto besar di kartu template = foto membesar ukuran SEDANG (kelas .sedang),
+   bukan layar penuh. Template dibuka lewat bagian kartu lain (nama, panah, area info). Pakai lapisan zoom yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). */
+function bukaPratinjau(t){
+  tutupZoom();HZM=dorong();
+  ZM=document.createElement('div');ZM.id='pb-ft-zoom';ZM.className='sedang';ZM.setAttribute('role','dialog');ZM.setAttribute('aria-modal','true');ZM.setAttribute('aria-label','Template '+t.nama);
+  ZM.innerHTML='<img src="'+esc(t.gambar)+'" alt=""><p class="pb-ft-zc">Template '+esc(t.nama)+'</p><button type="button" class="pb-ft-zx" aria-label="Tutup">✕</button>';
+  ZM.addEventListener('click',tutupZoom);
+  document.body.appendChild(ZM);
+}
 function refAktif(){return REF.filter(function(r){return r.key===AKTIF;})[0]||REF[0];}
 /* PILIH BAHAN (16 Des 2026, permintaan user, opsi D preview-model-foto.html): bagian "Foto referensi" bukan lagi 6 kartu kelompok,
    tapi 4 tombol nyala/mati: Foto Karakter (selalu nyala), Foto Outfit, Foto Produk, Foto Lokasi. Kombinasi bahan yang menyala = key REF aktif
@@ -785,14 +794,14 @@ function isiGaleriDi(R){
   R.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
-    var fr=(t.foto||[]).map(function(f,i){return '<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><span class="pb-ft-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></span><span class="pb-ft-tk" aria-hidden="true">'+(IKON_F[String(f.nama).toLowerCase()]||'')+'</span></span>';}).join('');
+    var fr=(t.foto||[]).map(function(f,i){return '<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><span class="pb-ft-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></span><span class="pb-ft-tk" aria-hidden="true">'+(IKON_F[String(f.nama).toLowerCase()]||'')+'</span></span>';}).join('<span class="pb-ft-plus" aria-hidden="true">+</span>');
     return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span></button><div class="pb-ft-info"><div class="pb-ft-hd"><span class="pb-ft-nama">'+esc(t.nama)+'</span>'+LENCANA+'<span class="pb-ft-ch" aria-hidden="true">\u203a</span></div>'+(fr?'<div class="pb-ft-refs" role="group" aria-label="Foto referensi, berurutan"><span class="pb-ft-rlab">Foto referensi</span>'+fr+'</div>':'')+'</div></div></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 window.pbFotoTemplateBuka=function(){
   if(PG)return;
   PG=document.createElement('div');PG.id='pb-ft-page';PG.setAttribute('role','dialog');PG.setAttribute('aria-modal','true');PG.setAttribute('aria-label','Template foto');
-  PG.innerHTML='<div class="pb-ft-bar"><button type="button" class="pb-ft-back" data-x aria-label="Kembali">‹</button><h2>Prompt Foto</h2></div><p class="pb-ft-desc">Pilih contoh foto, lalu ganti bagian yang kamu mau.</p><p class="pb-ft-rl"><b>Foto referensi</b></p><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-res"></p><p class="pb-ft-hint" role="status"></p><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
+  PG.innerHTML='<div class="pb-ft-bar"><button type="button" class="pb-ft-back" data-x aria-label="Kembali">‹</button><h2>Prompt Foto</h2></div><p class="pb-ft-rl"><b>Foto referensi</b></p><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-res"></p><p class="pb-ft-hint" role="status"></p><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
   isiGaleri();
   PG.addEventListener('click',function(e){
     if(e.target.closest('[data-x]')){tutupHalaman();return;}
@@ -809,6 +818,8 @@ function klikGaleri(e){
       isiGaleri();
       return;
     }
+    var im=e.target.closest('.pb-ft-tile');
+    if(im){var ti=TEMPLATES.filter(function(t){return t.key===im.getAttribute('data-t');})[0];if(ti){bukaPratinjau(ti);return;}}
     var b=e.target.closest('.pb-ft-tile');if(!b){var kartu=e.target.closest('.pb-ft-card');b=kartu&&kartu.querySelector('.pb-ft-tile');}if(!b)return;
     if(SEDANG_TUTUP)return;
     var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0],b);
@@ -819,7 +830,7 @@ function kunciInline(e){if(e.key!=='Escape'||PG)return;if(ZM){e.preventDefault()
 function pasangInline(){
   var box=document.getElementById('pb-ft-inline');if(!box||INL)return;
   INL=box;INL.setAttribute('aria-label','Template foto');
-  INL.innerHTML='<div class="pb-ft-bar"><h2>Prompt Foto</h2></div><p class="pb-ft-desc">Pilih contoh foto, lalu ganti bagian yang kamu mau.</p><p class="pb-ft-rl"><b>Foto referensi</b></p><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-res"></p><p class="pb-ft-hint" role="status"></p><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
+  INL.innerHTML='<div class="pb-ft-bar"><h2>Prompt Foto</h2></div><p class="pb-ft-rl"><b>Foto referensi</b></p><div class="pb-ft-rf" role="group" aria-label="Foto referensi"></div><p class="pb-ft-res"></p><p class="pb-ft-hint" role="status"></p><p class="pb-ft-ri"></p><div class="pb-ft-tiles"></div>';
   isiGaleriDi(INL);
   INL.addEventListener('click',klikGaleri);
   document.addEventListener('keydown',kunciInline);
@@ -908,6 +919,7 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-nama{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '#pb-ft-zoom{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.9);animation:pbFtFade .2s ease both;}',
     '#pb-ft-zoom img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;border-radius:14px;}',
+    '#pb-ft-zoom.sedang img{max-width:min(100%,320px);max-height:55vh;max-height:55dvh;}',
     '#pb-ft-zoom .pb-ft-zc{margin:0;font-size:var(--fs-sm,13px);color:var(--muted,#8b96b3);}',
     '#pb-ft-zoom .pb-ft-zx{position:absolute;top:calc(8px + env(safe-area-inset-top,0px));right:12px;display:grid;place-items:center;width:44px;height:44px;margin:0;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#e9edf7);font:inherit;font-size:18px;cursor:pointer;}',
     '#pb-ft-lembar{position:fixed;inset:0;z-index:9000;}',
@@ -1002,6 +1014,7 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-rlab{flex:0 0 100%;font-size:11px;font-weight:500;color:var(--muted,#8B8892);}',
     /* Foto kecil "Foto referensi" di kartu template. Semua gayanya cukup diatur di sini (satu tempat). */
     '#pb-ft-page .pb-ft-refs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 9px;}',
+    '#pb-ft-page .pb-ft-plus{flex:none;display:block;font-size:20px;font-weight:300;line-height:1;color:rgba(255,255,255,.38);pointer-events:none;user-select:none;}',
     '#pb-ft-page .pb-ft-tw{display:block;position:relative;flex:none;min-width:0;}',
     '#pb-ft-page .pb-ft-th{display:block;flex:none;width:42px;height:42px;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;border:1.5px solid rgba(255,255,255,.22);border-radius:11px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:auto;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
