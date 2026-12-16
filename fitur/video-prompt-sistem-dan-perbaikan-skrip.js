@@ -21,7 +21,12 @@ var VB_STRUKTUR_KONTEN={
     cta:'CLIP 2 (the "cta" part): (3) THE PRODUCT AS THE ANSWER: continue straight from clip 1 and bring in the product as the answer to that exact pain, selling the BENEFIT the viewer gets once the problem is gone (what they feel, how they look, what changes in their day), as casually as recommending it to a friend. Never open with the invitation. Then '+VB_STRUKTUR_AJAKAN
   }
 };
-function _vbStrukturText(key){var S=VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
+var VB_STRUKTUR_S24={
+  hook:'PART 1 (the "hook" part): (1) NAME THE PROBLEM: open with a punchy first sentence that names a problem the Audience in DATA faces in daily life. Do not bring in the product yet. Never talk about the character\'s personal experience with the product. Follow the HOOK style in DATA if any.',
+  story:'PART 2 (the "story" part): (2) DEEPEN THE PAIN: continue straight from part 1 and make the viewer feel how annoying, tiring or embarrassing that problem really is, like a friend who gets it, never lecturing. Still no product yet.',
+  cta:'PART 3 (the "cta" part): (3) THE PRODUCT AS THE ANSWER: bring in the product as the answer to that exact pain, selling the BENEFIT the viewer gets once the problem is gone, as casually as recommending it to a friend. Never open with the invitation. Then '+VB_STRUKTUR_AJAKAN
+};
+function _vbStrukturText(key){var S=(key==='s24')?VB_STRUKTUR_S24:VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
 function _vbBuildSingleModeSystemPrompt(range,count,accent,pitch,gender,age,refPlan){
   // v11.47 (6 Okt 2026, permintaan user: prompt dirapikan) — 6 kalimat kini bernomor 1-6, produk disebut sekali di kalimat 2 (REALIZE),
   //   STYLE -> SPEAKING STYLE (nada tetap TONE; label DATA 'Style:' -> 'Tone:'), RULES dipecah (FORMAT/LENGTH/PRODUCT NAME/IMAGES/PRODUCT FACTS), "and so on" dihapus.

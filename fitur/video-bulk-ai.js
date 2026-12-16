@@ -409,7 +409,7 @@ function _vbNoteWithOldScript(note,scripts){
   const L=['HOOK','STORY','CTA'];
   const old=L.map(function(l,i){const t=_vbCleanField(_vbIsDua()?String(scripts[i]||'').replace(/\s*\r?\n+\s*/g,' || '):(scripts[i]||''),600);return t?l+': '+t:'';}).filter(Boolean).join('\n');
   if(!old)return note;
-  return note+'\n\nCURRENT SCRIPT (change only what the note asks):\n'+old;
+  return note+'\n\nCURRENT SCRIPT (reference only, write the script again following the note):\n'+old;
 }
 function _vbOtherHooks(idx){
   const out=[];
