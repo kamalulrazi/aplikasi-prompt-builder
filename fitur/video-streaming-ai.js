@@ -1,6 +1,26 @@
 // fitur/video-streaming-ai.js — Video — pengiriman ke AI dengan streaming real-time, ulang otomatis, cadangan model.
 // Bagian dari js/10-main-app.js lama (baris 16171–16804). Isi tidak diubah.
+// Istilah hook/story/cta TIDAK dikirim ke AI: diganti part1/part2/part3 saat dikirim, lalu dikembalikan saat jawaban diterima.
+// Mode 2 bagian (16 detik / 2 Suara): story ikut part1, cta = part2.
+function _vbDuaBagian(){try{return !!((typeof _vb16==='function'&&_vb16())||(typeof _vbIsDua==='function'&&_vbIsDua()));}catch(e){return false;}}
+function _vbKeAI(t,penuh){
+  if(typeof t!=='string')return t;
+  var dua=_vbDuaBagian(),no={hook:1,story:dua?1:2,cta:dua?2:3};
+  function ganti(m){var k=m.toLowerCase();return (m===k?'part':m===m.toUpperCase()?'PART ':'Part ')+no[k];}
+  t=t.replace(/call[- ]to[- ]action/gi,'invitation').replace(/\b(hook)(?= style)/gi,'opening').replace(/\bhooks\b/gi,'openings');
+  // penuh = instruksi sistem (semua diganti). Selain itu hanya label, supaya isian user (mis. produk "hook gantungan") tidak berubah.
+  // Tanpa regex lookbehind supaya tetap jalan di iPhone lama.
+  var re=penuh?/(^|[^A-Za-z])(hook|story|cta)(?![A-Za-z])/gi:/(^|[^A-Za-z])(HOOK(?![A-Za-z])|STORY(?![A-Za-z])|CTA(?![A-Za-z])|(?:[Hh]ook|[Ss]tory|[Cc]ta)(?=:| focus)|(?:hook|story|cta)(?="\s*:))/g;
+  return t.replace(re,function(all,depan,kata){return depan+ganti(kata);});
+}
+function _vbDariAI(t){
+  var dua=_vbDuaBagian();
+  return String(t).replace(/(^|[^A-Za-z])part([123])(?![A-Za-z0-9])/gi,function(all,depan,n){return depan+(n==='1'?'hook':(n==='2'&&!dua)?'story':'cta');});
+}
 async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onWait,systemText,cacheSystem,maxOutputTokensOverride,maxTotalWaitMs,failFast,chatMsgs){
+  systemText=_vbKeAI(systemText,true);
+  promptParts=(promptParts||[]).map(function(p){return p&&p.text?Object.assign({},p,{text:_vbKeAI(p.text)}):p;});
+  if(chatMsgs)chatMsgs=chatMsgs.map(function(m){return Object.assign({},m,{text:_vbKeAI(m.text)});});
   if(cacheSystem===undefined)cacheSystem=true;
   const MAX_TOTAL_WAIT_MS=maxTotalWaitMs||3*60*1000; // opsional: panggilan tambahan (perbaikan skrip) pakai batas lebih pendek
   let totalWaited=0;
@@ -93,7 +113,7 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
       let _now=Date.now();
       if(!force&&_now-_partialAt<100)return;
       _partialAt=_now;
-      let _arr=_vbTryParsePartialJsonArray(textBuf);
+      let _arr=_vbTryParsePartialJsonArray(_vbDariAI(textBuf));
       if(_arr)try{onPartial(_arr);}catch(e){}
     };
     // FIX (audit — retry-after header Anthropic tidak pernah dibaca): diisi
@@ -233,6 +253,7 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
         }
       }else{
         try{rawText=await resp.text();}catch(e){rawText='';}
+        if(resp.ok)rawText=_vbDariAI(rawText);
         // FIX (audit — retry-after header): resp di sini masih Response asli
         // dari fetch() (belum ditimpa jadi objek sintetis apa pun di bawah),
         // jadi headernya masih bisa dibaca sekarang, sebelum hilang.
@@ -366,7 +387,7 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
       // Kalau stream berakhir tanpa event usage akhir (output_tokens masih 0 padahal
       // teks sudah mengalir), output dicatat sebagai perkiraan terpisah.
       try{_vbTrackUsage(usageInfo,{model:model,outEstTok:_vbEstInterruptedOutTok(usageInfo,textBuf.length,thinkChars,maxTokensWithThinking)});}catch(e){}
-      return{resp:{ok:true,status:200},rawText:JSON.stringify({candidates:[{content:{parts:[{text:textBuf}]},finishReason:finishReason}]}),usage:usageInfo};
+      return{resp:{ok:true,status:200},rawText:JSON.stringify({candidates:[{content:{parts:[{text:_vbDariAI(textBuf)}]},finishReason:finishReason}]}),usage:usageInfo};
     }
     // Stream gagal start (error jaringan/HTTP) — jatuh ke logika retry
     // yang sama persis seperti jalur non-streaming lama.
