@@ -24,6 +24,8 @@ var KAMUS=[
 ['taken entirely from reference photo','sepenuhnya mengikuti foto referensi'],
 ['with the same light direction, color temperature, softness, contrast, and shadow behavior','dengan arah cahaya, suhu warna, kelembutan, kontras, dan bayangan yang sama'],
 ['copied onto the character and outfit','diterapkan pada karakter dan outfit'],
+['copied onto all characters and their outfits','diterapkan pada semua karakter dan outfitnya'],
+['all characters look naturally present in the space with correct scale and perspective','semua karakter terlihat menyatu secara alami di tempat itu dengan skala dan perspektif yang tepat'],
 ['copied onto the product','diterapkan pada produk'],
 ['the exact body pose shown in reference photo','pose tubuh persis seperti di foto referensi'],
 ['same head tilt, gaze direction, hand and finger positions, arm and leg positions, posture, body lean, and facing direction, applied to the character','kemiringan kepala, arah pandang, posisi tangan, jari, lengan dan kaki, postur, kemiringan badan, serta arah hadapnya sama, diterapkan pada karakter'],
@@ -162,9 +164,18 @@ function susunTemplatePose(fj){
     blok('FOTO REFERENSI',['Foto '+C+' (Wajah): ambil wajah, warna kulit, dan rambutnya saja.','Foto '+P+' (Pose, foto dasar): jangan ambil wajah, kulit, identitas, pakaian asli, teks, atau tampilan aplikasinya.',
       'Foto '+o+' (Outfit): ambil semua pakaian dan aksesori dengan warna, motif, bahan, potongan, dan detail yang sama. Abaikan orang, pose, latar, dan pencahayaannya.',L?'Foto '+L+' (Lokasi): ambil lokasinya saja.':''].concat(
       refs.filter(function(r){return r.detail&&!/^Use this photo as the base template/.test(r.detail);}).map(function(r){return 'Catatan foto '+r.photo_number+': '+titik(tr(r.detail));}))),
+    blok('PERUBAHAN DARI KAMU',refs.reduce(function(a,r){
+      /* teks Ambil/Abaikan yang diubah user (mis. "kecuali tas") jangan sampai hilang */
+      var x=String(r.extract_only||''),g=String(r.ignore_completely||''),m;
+      if(x&&!/^(face only|EVERYTHING except|location$|all clothing and accessories)/.test(x))a.push('Foto '+r.photo_number+', ambil: '+titik(tr(x)));
+      else if((m=x.match(/\bkecuali\b.*$/)))a.push('Foto '+r.photo_number+', ambil semuanya '+titik(m[0]));
+      if(g&&!/^(the clothing and any head|the person|.*; also ignore the background)/.test(g))a.push('Foto '+r.photo_number+', abaikan: '+titik(tr(g)));
+      else if((m=g.match(/\bdan abaikan\b.*$/)))a.push('Foto '+r.photo_number+': '+titik(m[0]));
+      return a;
+    },[])),
     blok('ATURAN',['Gambar akhir hanya berisi satu orang, yaitu karakter dari foto '+C+'. Wajah orang di foto lain tidak boleh memengaruhi hasil. Tas atau barang bawaan dari foto outfit dibawa secara alami tanpa menutupi badan atau mengubah pose.',
       'Hasil berupa satu foto saja, tanpa tampilan aplikasi, username, tombol, jumlah like, caption, bingkai hitam, teks, atau watermark. Natural dan realistis, tanpa bokeh atau lampu studio tambahan.'])
-  ].join('\n\n');
+  ].filter(Boolean).join('\n\n');
 }
 
 function susun(fj){
@@ -172,7 +183,7 @@ function susun(fj){
   var faceless=!!fj.faceless_rule;
   if(/base template/i.test(String(fj.critical_rule||'')))return susunTemplatePose(fj);
   var charNos=refs.filter(function(r){return r.type==='Wajah Karakter';}).map(function(r){return r.photo_number;});
-  var adaOrang=!/^(hanya produk|product only)/i.test(String(fj.subject||''))&&(charNos.length>0||!!sc.pose||!!fj.identity_rule);
+  var adaOrang=faceless||(!/^product only/i.test(String(fj.subject||''))&&(!!fj.subject||charNos.length>0||!!sc.pose||!!fj.identity_rule));
   var bag=[];
 
   var buka=faceless?'Buat foto outfit check TikTok yang fotorealistis, vertikal 9:16, seperti dijepret pakai HP, dipotong rapat dari tulang selangka ke bawah.'
@@ -191,7 +202,7 @@ function susun(fj){
   if(fj.identity_rule){
     var w=[];
     if(charNos.length>1){
-      w.push('Ada tepat '+charNos.length+' orang di gambar akhir. '+charNos.map(function(n,i){return 'Wajah, warna kulit, dan rambut Karakter '+(i+1)+' HANYA dari foto '+n;}).join('; ')+'. Jangan menukar atau mencampur karakter.');
+      w.push('Ada tepat '+charNos.length+' orang di gambar akhir. '+charNos.map(function(n,i){return (i?'wajah':'Wajah')+', warna kulit, dan rambut Karakter '+(i+1)+' HANYA dari foto '+n;}).join('; ')+'. Jangan menukar atau mencampur karakter.');
     }else{
       var n=charNos[0]||1;
       w.push('Wajah dan identitas karakter (fitur wajah, warna kulit, rambut) HANYA dari foto '+n+'. Kalau ada konflik, foto '+n+' yang menang.');
@@ -204,6 +215,10 @@ function susun(fj){
     }
     bag.push(blok('WAJAH DAN ORANG',w));
   }
+
+  /* tanpa foto Karakter Sheet, larangan meniru wajah/orang tetap harus ikut */
+  if(!fj.identity_rule&&refs.some(function(r){return !!r.face_rule;}))
+    bag.push(blok('WAJAH DAN ORANG',['Foto referensi mungkin memuat orang sungguhan. Abaikan total wajah, rambut, warna kulit, bentuk tubuh, dan identitasnya; jangan disalin, dicampur, atau dimunculkan di hasil, termasuk orang di latar.']));
 
   if(fj.product){
     var p=fj.product,ins=String(p.instruction||'');
