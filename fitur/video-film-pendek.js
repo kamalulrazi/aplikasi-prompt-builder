@@ -7,6 +7,8 @@
 //  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
 //    instruksi apa pun. Yang boleh berubah hanya nomor foto, nama, deskripsi, dan dialog.
 //    Format "deskripsi:", "dialog:", dan "musik:" (musik hanya di prompt video) dari contoh user.
+//  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
+//    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
 //    Tulisan dalam (kurung) tidak dihitung.
 //
@@ -15,18 +17,21 @@
 // foto hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun).
 (function(){
   var MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1';
-  var halaman=null, S=null, foto={}, fotoLokasi='', prompts=['',''];
+  var halaman=null, S=null, foto={}, fotoLokasi='', prompts=['','',''];
 
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
   // ── data ────────────────────────────────────────────────────────
-  function kosong(){return {urut:3,pemain:[{id:1,nama:''},{id:2,nama:''}],dialog:[{id:3,siapa:1,teks:''}],tahap:'isi',jadi:false};}
+  function kosong(){return {urut:3,pemain:[{id:1,nama:''},{id:2,nama:''}],dialog:[{id:3,siapa:1,teks:''}],tahap:'isi',jadi:false,lanjut:[]};}
   function muat(){
     try{
       var d=JSON.parse(localStorage.getItem(KUNCI));
       if(d&&Array.isArray(d.pemain)&&Array.isArray(d.dialog)&&d.pemain.length&&d.dialog.length
         &&d.pemain.every(function(p){return p&&typeof p.nama==='string';})
-        &&d.dialog.every(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});}))return d;
+        &&d.dialog.every(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});})){
+        d.lanjut=(Array.isArray(d.lanjut)?d.lanjut:[]).filter(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});});
+        return d;
+      }
     }catch(e){}
     return kosong();
   }
@@ -34,14 +39,16 @@
   function cari(daftar,id){for(var i=0;i<daftar.length;i++)if(daftar[i].id===id)return daftar[i];return null;}
   function idBaru(){S.urut=(S.urut||0)+1;return S.urut;}
   function nama(id){var p=cari(S.pemain,id);if(!p)return '';return p.nama.trim()||('pemain '+(S.pemain.indexOf(p)+1));}
-  function adaIsian(){return !!(S.pemain.some(function(p){return p.nama.trim()||deskripsi(p);})||S.dialog.some(function(d){return d.teks.trim();}));}
+  function adaIsian(){return !!(S.pemain.some(function(p){return p.nama.trim()||deskripsi(p);})||S.dialog.some(function(d){return d.teks.trim();})||S.lanjut.some(function(d){return d.teks.trim();}));}
 
   // ── hitung kata ─────────────────────────────────────────────────
   function kata(t){
     return String(t||'').replace(/\([^)]*\)?/g,' ').match(/\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)||[];
   }
   function barisTerisi(){return S.dialog.filter(function(d){return d.teks.trim();});}
+  function barisLanjut(){return S.lanjut.filter(function(d){return d.teks.trim();});}
   function jumlahKata(){return S.dialog.reduce(function(n,d){return n+kata(d.teks).length;},0);}
+  function jumlahKataLanjut(){return S.lanjut.reduce(function(n,d){return n+kata(d.teks).length;},0);}
 
   // ── PROMPT (kalimat milik user) ─────────────────────────────────
   function hurufBesar(s){return s.charAt(0).toUpperCase()+s.slice(1);}
@@ -50,8 +57,8 @@
   function dialog(){return 'dialog:\n'+barisTerisi().map(function(d){return hurufBesar(nama(d.siapa).replace(/\s+/g,''))+': '+d.teks.trim();}).join('\n\n');}
   function dd(n){return (n<10?'0':'')+n;}
   // prompt foto: tabel Detik/Dialog, 1 baris dialog = 1 detik, "Nama ke nama:" kalau ada tujuannya
-  function dialogFoto(){
-    return 'Detik\tDialog\n'+barisTerisi().map(function(d,i){
+  function dialogFoto(daftar){
+    return 'Detik\tDialog\n'+(daftar||barisTerisi()).map(function(d,i){
       var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
       return '00:'+dd(i)+'\u201300:'+dd(i+1)+'\t'+hurufBesar(nama(d.siapa).replace(/\s+/g,''))+ke+': '+d.teks.trim();
     }).join('\n');
@@ -67,6 +74,12 @@
   function promptVideo(){
     return 'kita akan buat film pendek, adegan nya sudah aku berikan yaitu foto 1, itu adalah storyboard, jadi kerjakan dengan super serius supaya bisa menghasilkan adegan yang sesuai dengan storyboard.\n'
       +'\n'+daftarFoto(2)+'\n\n'+dialog()+'\n\nmusik: jangan berikan musik apapun.';
+  }
+
+  // prompt foto lanjutan adegan: storyboard adegan sebelumnya = foto setelah semua pemain
+  function promptLanjut(){
+    return 'lanjutkan adegan story board dari foto '+(S.pemain.length+1)+' yang kukirim\n\n'
+      +daftarFoto(1)+'\n\n'+dialogFoto(barisLanjut());
   }
 
   // dialog konfirmasi milik aplikasi (bukan confirm() bawaan HP)
@@ -95,14 +108,16 @@
   function opsiKe(pilih){
     return '<option value="0">ke siapa? (kosong)</option>'+opsiPemain(pilih);
   }
-  function htmlDialog(){
-    return S.dialog.map(function(d,i){
+  // daftar = S.dialog (adegan pertama, awalan '') atau S.lanjut (adegan lanjutan, awalan 'l-')
+  function htmlDialog(daftar,aw){
+    aw=aw||'';
+    return daftar.map(function(d,i){
       return '<div class="pb-fp-baris"><div class="pb-fp-row">'
-        +'<select class="pb-fp-in" data-siapa="'+d.id+'" aria-label="Siapa yang bicara di baris '+(i+1)+'">'+opsiPemain(d.siapa)+'</select>'
-        +'<select class="pb-fp-in" data-kepada="'+d.id+'" aria-label="Bicara ke siapa di baris '+(i+1)+'">'+opsiKe(d.kepada||0)+'</select>'
-        +(S.dialog.length>1?'<button type="button" class="pb-fp-x" data-hapus-baris="'+d.id+'" aria-label="Hapus baris '+(i+1)+'">✕</button>':'')
-        +'</div><input type="text" class="pb-fp-in pb-fp-jarak" data-teks="'+d.id+'" value="'+esc(d.teks)+'" placeholder="Dia bilang apa?" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off">'
-        +'<div class="pb-fp-kata" data-kata="'+d.id+'"></div></div>';
+        +'<select class="pb-fp-in" data-'+aw+'siapa="'+d.id+'" aria-label="Siapa yang bicara di baris '+(i+1)+'">'+opsiPemain(d.siapa)+'</select>'
+        +'<select class="pb-fp-in" data-'+aw+'kepada="'+d.id+'" aria-label="Bicara ke siapa di baris '+(i+1)+'">'+opsiKe(d.kepada||0)+'</select>'
+        +((aw||daftar.length>1)?'<button type="button" class="pb-fp-x" data-'+aw+'hapus-baris="'+d.id+'" aria-label="Hapus baris '+(i+1)+'">✕</button>':'')
+        +'</div><input type="text" class="pb-fp-in pb-fp-jarak" data-'+aw+'teks="'+d.id+'" value="'+esc(d.teks)+'" placeholder="Dia bilang apa?" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off">'
+        +'<div class="pb-fp-kata" data-'+aw+'kata="'+d.id+'"></div></div>';
     }).join('');
   }
   function htmlIsi(){
@@ -119,7 +134,10 @@
       +htmlPemain()+(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-btn pb-fp-jarak" data-aksi="tambah-pemain">+ Pemain</button>':'')+'</div>'
       +'<div class="pb-fp-kartu"><b>Foto lokasi</b><div class="pb-fp-row pb-fp-jarak">'+kotakFoto(fotoLokasi,'lokasi','Foto lokasi')+'<small>Jadi foto terakhir di prompt storyboard.</small></div></div>'
       +'<div class="pb-fp-kartu"><b>Dialog</b><small>Video 8 detik = maksimal '+MAKS_KATA+' kata. Satu baris = 1 detik, maksimal '+MAKS_BARIS+' baris. Tulisan dalam (kurung) tidak dihitung.</small>'
-      +htmlDialog()+(S.dialog.length<MAKS_BARIS?'<button type="button" class="pb-fp-btn pb-fp-jarak" data-aksi="tambah-baris">+ Baris dialog</button>':'')+'</div>'
+      +htmlDialog(S.dialog)+(S.dialog.length<MAKS_BARIS?'<button type="button" class="pb-fp-btn pb-fp-jarak" data-aksi="tambah-baris">+ Baris dialog</button>':'')+'</div>'
+      +'<div class="pb-fp-kartu"><b>Dialog adegan lanjutan <small style="display:inline">(boleh dikosongkan)</small></b><small>Kalau diisi, kamu dapat prompt foto lanjutan adegan dari storyboard di atas. Aturannya sama: maksimal '+MAKS_KATA+' kata, maksimal '+MAKS_BARIS+' baris.</small>'
+      +htmlDialog(S.lanjut,'l-')+(S.lanjut.length<MAKS_BARIS?'<button type="button" class="pb-fp-btn pb-fp-jarak" data-aksi="tambah-baris-l">+ Baris dialog lanjutan</button>':'')
+      +'<div class="pb-fp-hitung pb-fp-jarak" data-hitung-l aria-live="polite"></div></div>'
       +'<div class="pb-fp-bar"><div class="pb-fp-hitung" data-hitung aria-live="polite"></div><div class="pb-fp-err" data-err role="alert"></div>'
       +'<button type="button" class="pb-fp-emas" data-aksi="buat">Buat prompt</button></div>';
   }
@@ -130,7 +148,7 @@
   function htmlHasil(){
     var n=S.pemain.length;
     var h='<button type="button" class="pb-fp-kembali" data-aksi="kembali">‹ Ubah isian</button>'
-      +'<div class="sec-title pb-fp-judul">Tinggal 2 langkah lagi</div>'
+      +'<div class="sec-title pb-fp-judul">Tinggal '+(barisLanjut().length?3:2)+' langkah lagi</div>'
       +'<div class="pb-fp-kartu"><span class="pb-fp-tag flow">LANGKAH 1 · GOOGLE FLOW</span><b>Bikin foto storyboard</b><small>Upload foto sesuai nomor:</small>'
       +'<div class="pb-fp-up">'+S.pemain.map(function(p,i){return slot(i+1,foto[p.id],'👤',nama(p.id));}).join('')+slot(n+1,fotoLokasi,'📍','Lokasi')+'</div>'
       +'<pre>'+esc(prompts[0])+'</pre>'
@@ -144,19 +162,39 @@
         +'<pre>'+esc(prompts[1])+'</pre>'
         +'<button type="button" class="pb-fp-emas" data-salin="1">Salin prompt video</button>'+TOMBOL_FLOW+'</div>';
     }
+    if(barisLanjut().length){
+      if(!S.jadi){
+        h+='<div class="pb-fp-kartu kunci"><span class="pb-fp-tag flow">LANGKAH 3 · GOOGLE FLOW</span><b>Foto lanjutan adegan</b><small>Terbuka setelah storyboard jadi.</small></div>';
+      }else{
+        h+='<div class="pb-fp-kartu" data-lanjut><span class="pb-fp-tag flow">LANGKAH 3 · GOOGLE FLOW</span><b>Foto lanjutan adegan</b><small>Upload foto sesuai nomor, storyboard jadi foto '+(n+1)+':</small>'
+          +'<div class="pb-fp-up">'+S.pemain.map(function(p,i){return slot(i+1,foto[p.id],'👤',nama(p.id));}).join('')+slot(n+1,'','🖼️','Storyboard')+'</div>'
+          +'<pre>'+esc(prompts[2])+'</pre>'
+          +'<button type="button" class="pb-fp-emas" data-salin="2">Salin prompt lanjutan</button>'+TOMBOL_FLOW+'</div>';
+      }
+    }
     return h;
   }
 
+  function chips(daftar,aw){
+    var n=0;
+    daftar.forEach(function(d){
+      var w=cariEl('[data-'+aw+'kata="'+d.id+'"]');
+      var h=kata(d.teks).map(function(k){n++;return '<span'+(n>MAKS_KATA?' class="lebih"':'')+'><i>'+n+'</i>'+esc(k)+'</span>';}).join('');
+      if(w)w.innerHTML=h;
+    });
+    return n;
+  }
+  function infoHitung(n){
+    return '<b>'+n+' / '+MAKS_KATA+' kata</b> <small>'+(n>MAKS_KATA?'Kelebihan '+(n-MAKS_KATA)+' kata, kurangi dulu.':'Sisa '+(MAKS_KATA-n)+' kata.')+'</small>'
+      +'<div class="pb-fp-garis"><u style="width:'+Math.min(100,n/MAKS_KATA*100)+'%"></u></div>';
+  }
   function hitung(){
     var el=cariEl('[data-hitung]');if(!el)return;
-    var n=0;
-    S.dialog.forEach(function(d){
-      var w=cariEl('[data-kata="'+d.id+'"]');
-      if(w)w.innerHTML=kata(d.teks).map(function(k){n++;return '<span'+(n>MAKS_KATA?' class="lebih"':'')+'><i>'+n+'</i>'+esc(k)+'</span>';}).join('');
-    });
-    cariEl('.pb-fp-bar').classList.toggle('lewat',n>MAKS_KATA);
-    el.innerHTML='<b>'+n+' / '+MAKS_KATA+' kata</b> <small>'+(n>MAKS_KATA?'Kelebihan '+(n-MAKS_KATA)+' kata, kurangi dulu.':'Sisa '+(MAKS_KATA-n)+' kata.')+'</small>'
-      +'<div class="pb-fp-garis"><u style="width:'+Math.min(100,n/MAKS_KATA*100)+'%"></u></div>';
+    var n=chips(S.dialog,''),nl=chips(S.lanjut,'l-');
+    cariEl('.pb-fp-bar').classList.toggle('lewat',n>MAKS_KATA||nl>MAKS_KATA);
+    el.innerHTML=infoHitung(n);
+    var el2=cariEl('[data-hitung-l]');
+    if(el2)el2.innerHTML=S.lanjut.length?infoHitung(nl):'';
     cariEl('[data-err]').textContent='';
   }
   function kurang(){
@@ -165,11 +203,14 @@
     if(!barisTerisi().length)return 'Isi minimal 1 baris dialog.';
     if(barisTerisi().length>MAKS_BARIS)return 'Dialog '+barisTerisi().length+' baris. Maksimal '+MAKS_BARIS+' baris (1 baris = 1 detik).';
     var n=jumlahKata();
-    return n>MAKS_KATA?'Dialog '+n+' kata. Maksimal '+MAKS_KATA+' kata untuk 8 detik.':'';
+    if(n>MAKS_KATA)return 'Dialog '+n+' kata. Maksimal '+MAKS_KATA+' kata untuk 8 detik.';
+    if(barisLanjut().length>MAKS_BARIS)return 'Dialog lanjutan '+barisLanjut().length+' baris. Maksimal '+MAKS_BARIS+' baris (1 baris = 1 detik).';
+    n=jumlahKataLanjut();
+    return n>MAKS_KATA?'Dialog lanjutan '+n+' kata. Maksimal '+MAKS_KATA+' kata.':'';
   }
   function gambar(){
     if(S.tahap==='hasil'&&kurang()){S.tahap='isi';S.jadi=false;}
-    if(S.tahap==='hasil'){prompts=[promptFoto(),promptVideo()];halaman.innerHTML=htmlHasil();}
+    if(S.tahap==='hasil'){prompts=[promptFoto(),promptVideo(),barisLanjut().length?promptLanjut():''];halaman.innerHTML=htmlHasil();}
     else{halaman.innerHTML=htmlIsi();hitung();}
   }
   function keAtas(){try{window.scrollTo(0,0);}catch(e){}}
@@ -221,23 +262,30 @@
     var t=e.target,d;
     if(t.hasAttribute('data-nama')){
       d=cari(S.pemain,+t.getAttribute('data-nama'));d.nama=t.value;ubah();
-      [].forEach.call(halaman.querySelectorAll('select[data-siapa]'),function(s){
-        s.innerHTML=opsiPemain(cari(S.dialog,+s.getAttribute('data-siapa')).siapa);
-      });
-      [].forEach.call(halaman.querySelectorAll('select[data-kepada]'),function(s){
-        s.innerHTML=opsiKe(cari(S.dialog,+s.getAttribute('data-kepada')).kepada||0);
+      [['',S.dialog],['l-',S.lanjut]].forEach(function(x){
+        [].forEach.call(halaman.querySelectorAll('select[data-'+x[0]+'siapa]'),function(s){
+          s.innerHTML=opsiPemain(cari(x[1],+s.getAttribute('data-'+x[0]+'siapa')).siapa);
+        });
+        [].forEach.call(halaman.querySelectorAll('select[data-'+x[0]+'kepada]'),function(s){
+          s.innerHTML=opsiKe(cari(x[1],+s.getAttribute('data-'+x[0]+'kepada')).kepada||0);
+        });
       });
       cariEl('[data-err]').textContent='';
     }else if(t.hasAttribute('data-desk')){
       cari(S.pemain,+t.getAttribute('data-desk')).deskripsi=t.value.replace(/\n+/g,' ');ubah();
     }else if(t.hasAttribute('data-teks')){
       cari(S.dialog,+t.getAttribute('data-teks')).teks=t.value;ubah();hitung();
+    }else if(t.hasAttribute('data-l-teks')){
+      // dialog lanjutan tidak membatalkan "storyboard sudah jadi": storyboard adegan pertama tidak berubah
+      cari(S.lanjut,+t.getAttribute('data-l-teks')).teks=t.value;simpan();hitung();
     }
   }
   function ganti(e){
     var t=e.target;
     if(t.hasAttribute('data-kepada')){cari(S.dialog,+t.getAttribute('data-kepada')).kepada=+t.value;ubah();return;}
     if(t.hasAttribute('data-siapa')){cari(S.dialog,+t.getAttribute('data-siapa')).siapa=+t.value;ubah();return;}
+    if(t.hasAttribute('data-l-kepada')){cari(S.lanjut,+t.getAttribute('data-l-kepada')).kepada=+t.value;simpan();return;}
+    if(t.hasAttribute('data-l-siapa')){cari(S.lanjut,+t.getAttribute('data-l-siapa')).siapa=+t.value;simpan();return;}
     if(t.hasAttribute('data-foto')&&t.files&&t.files[0]){
       var k=t.getAttribute('data-foto'),url=URL.createObjectURL(t.files[0]);
       if(k==='lokasi'){if(fotoLokasi)URL.revokeObjectURL(fotoLokasi);fotoLokasi=url;}
@@ -257,12 +305,17 @@
     var baris=[[r,k,'rin, aduk kuahnya.'],[k,r,'Sudah, hampir matang.'],[a,0,'Aduh, lemas banget.'],[r,a,'Kak, bantu sebentar.'],
       [a,r,'Nggak kuat, Van.'],[k,a,'Kak, ambil piring.'],[a,k,'Jalannya jauh banget.'],[r,a,'Cuma dua langkah!']
     ].map(function(x){return {id:++urut,siapa:x[0],kepada:x[1],teks:x[2]};});
-    S={urut:urut,pemain:p,dialog:baris,tahap:'isi',jadi:false};
+    // dialog adegan lanjutan (contoh dari user): Revan, Rin, Aleena rebutan makanan
+    var lanjut=[[r,a,'Kak, tunggu dulu!'],[k,a,'Belum dibagi rata!'],[a,k,'Aku cuma lihat.'],[r,a,'Katanya lemas tadi?'],
+      [a,r,'Sudah sembuh mendadak.'],[k,a,'Kok bisa begitu?'],[a,k,'Begitu lihat makanan!'],[r,a,'Pura-pura lemas, ya?!']
+    ].map(function(x){return {id:++urut,siapa:x[0],kepada:x[1],teks:x[2]};});
+    S={urut:urut,pemain:p,dialog:baris,tahap:'isi',jadi:false,lanjut:lanjut};
   }
   function hapusPemain(id){
     S.pemain=S.pemain.filter(function(p){return p.id!==id;});
     S.dialog=S.dialog.filter(function(d){return d.siapa!==id;});
-    S.dialog.forEach(function(d){if(d.kepada===id)d.kepada=0;});
+    S.lanjut=S.lanjut.filter(function(d){return d.siapa!==id;});
+    S.dialog.concat(S.lanjut).forEach(function(d){if(d.kepada===id)d.kepada=0;});
     if(!S.dialog.length)S.dialog=[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
     if(foto[id]){URL.revokeObjectURL(foto[id]);delete foto[id];}
     ubah();gambar();
@@ -283,7 +336,7 @@
     }
     if(t.hasAttribute('data-hapus-pemain')){
       id=+t.getAttribute('data-hapus-pemain');
-      var punya=S.dialog.some(function(d){return d.siapa===id&&d.teks.trim();});
+      var punya=S.dialog.concat(S.lanjut).some(function(d){return d.siapa===id&&d.teks.trim();});
       if(punya||deskripsi(cari(S.pemain,id)))tanya('Hapus '+nama(id)+' beserta isiannya?','Ya, hapus',function(){hapusPemain(id);});
       else hapusPemain(id);
       return;
@@ -292,6 +345,11 @@
       id=+t.getAttribute('data-hapus-baris');
       S.dialog=S.dialog.filter(function(d){return d.id!==id;});
       ubah();gambar();return;
+    }
+    if(t.hasAttribute('data-l-hapus-baris')){
+      id=+t.getAttribute('data-l-hapus-baris');
+      S.lanjut=S.lanjut.filter(function(d){return d.id!==id;});
+      simpan();gambar();return;
     }
     if(a==='kembali'){ if(LAPIS>0)history.back(); else mundur(); }
     else if(a==='tambah-pemain'){
@@ -304,6 +362,13 @@
       var baru={id:idBaru(),siapa:S.pemain[i].id,teks:''};
       S.dialog.push(baru);ubah();gambar();
       var kolom=cariEl('[data-teks="'+baru.id+'"]');if(kolom)kolom.focus();
+    }else if(a==='tambah-baris-l'){
+      if(S.lanjut.length>=MAKS_BARIS)return;
+      var akhirL=S.lanjut[S.lanjut.length-1]||S.dialog[S.dialog.length-1];
+      var iL=akhirL?(S.pemain.indexOf(cari(S.pemain,akhirL.siapa))+1)%S.pemain.length:0;
+      var baruL={id:idBaru(),siapa:S.pemain[iL].id,teks:''};
+      S.lanjut.push(baruL);simpan();gambar();
+      var kolomL=cariEl('[data-l-teks="'+baruL.id+'"]');if(kolomL)kolomL.focus();
     }else if(a==='contoh'||a==='baru'){
       if(!adaIsian())gantiIsian(a);
       else if(a==='contoh')tanya('Isian kamu akan diganti dengan contoh.','Ya, ganti',function(){gantiIsian(a);});
