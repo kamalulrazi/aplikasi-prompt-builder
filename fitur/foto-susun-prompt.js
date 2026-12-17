@@ -206,7 +206,7 @@ function _fBuildImportedPromptJSON(ov){
   let _impReal = FS.refs ? fSortRefsForOrder(FS.refs.filter(function(r){return r.type!=='outfit_random';})) : [];
   let _poseNoA = !isProdukSaja ? _fRefNoOf(_impReal,'pose') : 0;
   if(_poseNoA) effAngle = _fPoseAngleDesc(_poseNoA);
-  else if(FS.angleLabel===_F_POSE_ANGLE_LBL && !ov.angleOverride) effAngle = 'natural eye-level camera angle';
+  else if(FS.angleLabel===_F_POSE_ANGLE_LBL && !ov.angleOverride) effAngle = 'Eye Level';
   let _charNoA = _fRefNoOf(_impReal,'wajah');
   let _idIntro = (_charNoA && !isProdukSaja && _impReal.length>1) ? _fIdentityIntro(_charNoA) : '';
   let _impIdRule = (_charNoA && !isProdukSaja && _impReal.length>1) ? _fIdentityRuleText(_charNoA) : '';
@@ -783,6 +783,9 @@ function fImportPrompt(){
     filled.push('Cahaya');
   }
   if(scene.camera_angle){
+    // prompt lama menyimpan kalimat panjang ("eye level shot — ...") -> diringkas jadi nama sudutnya saja
+    var _ak = String(scene.camera_angle).match(/^(low angle|high angle|eye level) shot \u2014 camera positioned/i);
+    if(_ak) scene.camera_angle = _ak[1].replace(/\b\w/g, function(c){return c.toUpperCase();});
     FS.angle = scene.camera_angle; FS.angleDesc = scene.camera_angle;
     let m = _fReverseLookupChip(scene.camera_angle,'fPickAngle');
     FS.angleLabel = m || 'Custom';
@@ -1145,7 +1148,7 @@ function _fBuildPromptJSON(ov){
   // v15.8: sudut kamera WAJIB ikut foto pose kalau ada; wajah hanya dari karakter sheet
   let _poseNoA = !isProdukSaja ? _fRefNoOf(realRefs,'pose') : 0;
   if(_poseNoA) effAngle = _fPoseAngleDesc(_poseNoA);
-  else if(FS.angleLabel===_F_POSE_ANGLE_LBL && !ov.angleOverride) effAngle = 'natural eye-level camera angle';
+  else if(FS.angleLabel===_F_POSE_ANGLE_LBL && !ov.angleOverride) effAngle = 'Eye Level';
   let _charNoA = _fRefNoOf(realRefs,'wajah');
   let _idIntro = (_charNoA && !isProdukSaja && realRefs.length>1) ? _fIdentityIntro(_charNoA) : '';
   // v18.41: MODE FACELESS (Outfit saja / Outfit + Lokasi): framing full-length + kepala di luar frame dikunci,
