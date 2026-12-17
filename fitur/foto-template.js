@@ -795,7 +795,7 @@ function isiGaleriDi(R){
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
     var fr=(t.foto||[]).map(function(f,i){return '<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><span class="pb-ft-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></span><span class="pb-ft-tk" aria-hidden="true">'+(IKON_F[String(f.nama).toLowerCase()]||'')+'</span></span>';}).join('<span class="pb-ft-plus" aria-hidden="true">+</span>');
-    return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span></button><div class="pb-ft-info"><div class="pb-ft-hd"><span class="pb-ft-nama">'+esc(t.nama)+'</span>'+LENCANA+'<span class="pb-ft-ch" aria-hidden="true">\u203a</span></div>'+(fr?'<div class="pb-ft-refs" role="group" aria-label="Foto referensi, berurutan"><span class="pb-ft-rlab">Foto referensi</span>'+fr+'</div>':'')+'</div></div></div>';
+    return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span></button><div class="pb-ft-info"><div class="pb-ft-hd"><span class="pb-ft-nama">'+esc(t.nama)+'</span>'+LENCANA+(fr?'<div class="pb-ft-refs" role="group" aria-label="Foto referensi, berurutan">'+fr+'</div>':'')+'<span class="pb-ft-ch" aria-hidden="true">\u203a</span></div></div></div></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 window.pbFotoTemplateBuka=function(){
@@ -977,11 +977,11 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-tiles{display:flex;flex-direction:column;gap:10px;margin-top:18px;}',
     '#pb-ft-page .pb-ft-card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;padding:4px 12px 4px 4px;background:linear-gradient(180deg,var(--surface2,#18181C),var(--surface,#121215));border:1px solid var(--border-hi,rgba(255,255,255,.14));border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:pointer;}',
     '#pb-ft-page .pb-ft-card:has(.pb-ft-tile.on){border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));}',
-    '#pb-ft-page .pb-ft-info{min-width:0;}',
-    '#pb-ft-page .pb-ft-hd{display:flex;align-items:center;gap:8px;margin-bottom:10px;}',
+    '#pb-ft-page .pb-ft-info{min-width:0;container-type:inline-size;}',
+    '#pb-ft-page .pb-ft-hd{display:flex;align-items:center;gap:8px;}',
     '#pb-ft-page .pb-ft-hd .pb-ft-nama{flex:none;font-size:15px;font-weight:600;color:var(--text,#F2F0EC);}',
-    '#pb-ft-page .pb-ft-hd .pb-ft-bj{position:static;height:auto;padding:3px 8px 3px 6px;border-radius:8px;border:1px solid rgba(217,184,118,.32);background:linear-gradient(135deg,rgba(217,184,118,.16),rgba(217,184,118,.05)),rgba(0,0,0,.58);color:var(--accent-2,#F0D9A0);font-weight:600;letter-spacing:0;}',
-    '#pb-ft-page .pb-ft-ch{margin-left:auto;color:var(--accent,#D9B876);font-size:22px;line-height:1;}',
+    '#pb-ft-page .pb-ft-hd .pb-ft-bj{flex:none;position:static;height:auto;padding:3px 8px 3px 6px;border-radius:8px;border:1px solid rgba(217,184,118,.32);background:linear-gradient(135deg,rgba(217,184,118,.16),rgba(217,184,118,.05)),rgba(0,0,0,.58);color:var(--accent-2,#F0D9A0);font-weight:600;letter-spacing:0;}',
+    '#pb-ft-page .pb-ft-ch{flex:none;margin-left:auto;color:var(--accent,#D9B876);font-size:22px;line-height:1;}',
     '#pb-ft-page .pb-ft-cap{position:static;margin:0;min-width:0;text-align:left;font-size:11px;font-weight:500;color:var(--text,#F2F0EC);text-shadow:none;}',
     '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv,#pb-ft-lembar .pb-ft-f.sorot{animation:none;transition:none;}}',
     '#pb-ft-page .pb-ft-rl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 0;}',
@@ -1011,16 +1011,15 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-res span b{font-size:inherit;}',
     '#pb-ft-page .pb-ft-hint{min-height:18px;margin:8px 2px 0;font-size:12px;color:var(--accent-2,#F0D9A0);}',
     '@media (prefers-reduced-motion:reduce){#pb-ft-page .pb-ft-bh,#pb-ft-page .pb-ft-bt,#pb-ft-page .pb-ft-sw,#pb-ft-page .pb-ft-sw::after{transition:none;}}',
-    '#pb-ft-page .pb-ft-rlab{flex:0 0 100%;font-size:11px;font-weight:500;color:var(--muted,#8B8892);}',
     /* Foto kecil "Foto referensi" di kartu template. Semua gayanya cukup diatur di sini (satu tempat). */
-    '#pb-ft-page .pb-ft-refs{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px 9px;}',
-    '#pb-ft-page .pb-ft-plus{flex:none;display:block;font-size:20px;font-weight:300;line-height:1;color:rgba(255,255,255,.38);pointer-events:none;user-select:none;}',
-    '#pb-ft-page .pb-ft-tw{display:block;position:relative;flex:none;min-width:0;}',
-    '#pb-ft-page .pb-ft-th{display:block;flex:none;width:42px;height:42px;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;border:1.5px solid rgba(255,255,255,.22);border-radius:11px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:0 2px 6px rgba(0,0,0,.5);pointer-events:auto;}',
+    '#pb-ft-page .pb-ft-refs{display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;padding:4px 0;}',
+    '#pb-ft-page .pb-ft-plus{flex:none;display:block;font-size:14px;font-weight:300;line-height:1;color:rgba(255,255,255,.34);pointer-events:none;user-select:none;}',
+    '#pb-ft-page .pb-ft-tw{display:block;position:relative;flex:0 1 30px;min-width:0;}',
+    '#pb-ft-page .pb-ft-th{display:block;width:100%;height:auto;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
-    '#pb-ft-page .pb-ft-no{position:absolute;left:-5px;top:-6px;z-index:1;width:17px;height:17px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:10px;font-weight:800;line-height:17px;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.5);}',
-    '#pb-ft-page .pb-ft-tk{position:absolute;right:-4px;bottom:-4px;z-index:1;display:grid;place-items:center;width:17px;height:17px;border-radius:50%;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.2));color:var(--accent-2,#F0D9A0);pointer-events:none;}',
-    '#pb-ft-page .pb-ft-tk svg{width:10px;height:10px;}'
+    '#pb-ft-page .pb-ft-no{position:absolute;left:-4px;top:-4px;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:8px;font-weight:800;line-height:12px;pointer-events:none;}',
+    '#pb-ft-page .pb-ft-tk{position:absolute;right:-3px;bottom:-3px;z-index:1;display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.2));color:var(--accent-2,#F0D9A0);pointer-events:none;}',
+    '#pb-ft-page .pb-ft-tk svg{width:7px;height:7px;}'
   ];
   /* Galeri di tab Foto (#pb-ft-inline) memakai gaya yang sama dengan halaman #pb-ft-page, kecuali aturan layar penuhnya. */
   var ext=[];
@@ -1037,7 +1036,8 @@ window.pbBukaFotoFitur=function(k){
   ext.push('#pb-ft-inline h2{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.4px;}'); /* samakan dengan judul "Prompt Video" */
   /* layar lebar (tablet/laptop) tetap 4 per baris; ditaruh paling akhir supaya tidak tertimpa aturan HP */
   ext.push('@media (min-width:700px){#pb-ft-page .pb-ft-tiles,#pb-ft-inline .pb-ft-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}');
-  /* HP kecil: tanda "+" disembunyikan supaya 4 ikon muat di dalam kartu kelompok */
+  /* kartu sempit (HP): "+", panah, ikon lencana & ikon jenis foto disembunyikan supaya 4 foto tetap sebaris dengan "Template" */
+  ext.push('@container (max-width:320px){:is(#pb-ft-page,#pb-ft-inline) .pb-ft-plus,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-ch,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-tk,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-bj svg{display:none;}:is(#pb-ft-page,#pb-ft-inline) .pb-ft-hd{gap:6px;}}');
   st.textContent=RULES.concat(ext).join('\n');
   document.head.appendChild(st);
 })();
