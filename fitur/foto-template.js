@@ -15,6 +15,7 @@
    FOTO REFERENSI KECIL (9 Des 2026): tiap template boleh punya foto:[{foto,nama,kecil,besar}, ...] — tampil sebagai foto kecil + tanda plus di atas gambar template; ketuk = diperbesar (ketuk lagi / Esc = tutup).
    NOMOR FOTO KECIL (9 Des 2026): tiap foto kecil diberi nomor urut kecil (1, 2, ...) di atasnya (kelas pb-ft-no), sesuai urutan foto referensi.
    TAMPILAN KARTU TEMPLATE (13 Des 2026, permintaan user): foto kecil (nomor + nama) sekarang DI DALAM gambar pratinjau (strip di bawah gambar: .pb-ft-ov > .pb-ft-refs), bukan di luar/atas lagi. Pojok kiri atas ada lencana "Template" (LENCANA) supaya kartu langsung terbaca sebagai template tanpa deskripsi; teks deskripsi kelompok (.pb-ft-ri, isi REF.info) tidak ditampilkan lagi (disembunyikan secara visual, tetap terbaca pembaca layar).
+   KARTU OPSI B, 2 PER BARIS (17 Des 2026, permintaan user, opsi B dari preview-kotak-template.html): kartu dikecilkan jadi 2 per baris di HP. Susunan: gambar template kecil di kiri, di kanannya nama + lencana "Template" + panah, di bawahnya baris foto referensi bernomor dengan panah urutan (›), tanpa nama/ikon jenis foto. Kalimat "wajib sesuai urutan" ditaruh sekali di .pb-ft-res (bukan di tiap kartu karena kartunya sempit). Gaya: blok "KARTU OPSI B" di akhir RULES.
    EMOJI BAGIAN: peta IKON (kunci isian → emoji) di atas fungsi esc().
    TAMBAH TEMPLATE BARU: tambah satu objek di TEMPLATES (key, nama, gambar, isian, susun). Foto taruh di media/.
    BAGIAN TERKUNCI (9 Des 2026): bagian yang tak boleh diubah user (Pose di p_2) TIDAK dimasukkan ke isian dan nilainya ditanam tetap di susun().
@@ -788,14 +789,14 @@ function isiGaleriDi(R){
     var lk=b.k==='karakter',has=!!s[b.k];
     return '<button type="button" class="pb-ft-bh'+(has?' on':'')+(lk?' lock':'')+'" data-b="'+b.k+'" aria-pressed="'+has+'"'+(lk?' aria-disabled="true"':'')+'><span class="pb-ft-bb"><span class="pb-ft-bt">'+(IKON_F[b.k]||'')+'</span><span class="pb-ft-sw" aria-hidden="true"></span></span><span class="pb-ft-bx"><b>'+b.n+'</b><small>'+(lk?'Selalu ada':has?'Dipakai':'Tambah')+'</small></span></button>';
   }).join('');
-  R.querySelector('.pb-ft-res').innerHTML='<span>Kamu akan menggunakan <b>'+r.jumlah+' foto referensi</b> untuk template prompt di bawah.</span>';
+  R.querySelector('.pb-ft-res').innerHTML='<span>Kamu akan menggunakan <b>'+r.jumlah+' foto referensi</b> untuk template prompt di bawah. Foto wajib diurutkan sesuai nomor di tiap kartu.</span>';
   R.querySelector('.pb-ft-hint').textContent='';
   if(kf){var e=R.querySelector('[data-b="'+kf+'"]');if(e)e.focus();}
   R.querySelector('.pb-ft-ri').textContent=r.info;
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
-    var fr=(t.foto||[]).map(function(f,i){return '<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><span class="pb-ft-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></span><span class="pb-ft-tk" aria-hidden="true">'+(IKON_F[String(f.nama).toLowerCase()]||'')+'</span></span>';}).join('<span class="pb-ft-plus" aria-hidden="true">+</span>');
-    return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span></button><div class="pb-ft-info"><div class="pb-ft-hd"><span class="pb-ft-nama">'+esc(t.nama)+'</span>'+LENCANA+(fr?'<div class="pb-ft-refs" role="group" aria-label="Foto referensi, berurutan">'+fr+'</div>':'')+'<span class="pb-ft-ch" aria-hidden="true">\u203a</span></div></div></div></div>';
+    var fr=(t.foto||[]).map(function(f,i){return '<span class="pb-ft-tw"><span class="pb-ft-no" aria-hidden="true">'+f.foto+'</span><span class="pb-ft-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""></span></span>';}).join('<span class="pb-ft-pn" aria-hidden="true">\u203a</span>');
+    return '<div class="pb-ft-cell"><div class="pb-ft-card"><button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+'"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""></span></button><div class="pb-ft-hd"><span class="pb-ft-nama">'+esc(t.nama)+'</span><span class="pb-ft-ch" aria-hidden="true">\u203a</span>'+LENCANA+'</div>'+(fr?'<div class="pb-ft-refs" role="group" aria-label="Foto referensi, berurutan">'+fr+'</div>':'')+'</div></div>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 window.pbFotoTemplateBuka=function(){
@@ -909,7 +910,6 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-bj{position:absolute;left:6px;top:6px;display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px 0 6px;border-radius:999px;background:rgba(8,10,16,.68);border:1px solid rgba(255,255,255,.22);color:#fff;font-size:10px;font-weight:700;letter-spacing:.3px;line-height:1;}',
     '#pb-ft-page .pb-ft-bj svg{display:block;width:11px;height:11px;flex:none;}',
     '#pb-ft-page .pb-ft-cap{position:absolute;left:-5px;right:-5px;top:100%;margin-top:3px;text-align:center;font-size:9px;font-weight:500;line-height:1.2;color:rgba(255,255,255,.92);text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;}',
-    '#pb-ft-page .pb-ft-plus{flex:none;font-size:11px;font-weight:700;line-height:1;color:rgba(255,255,255,.85);text-shadow:0 1px 2px rgba(0,0,0,.6);}',
     '#pb-ft-page .pb-ft-tile{display:flex;flex-direction:column;gap:6px;min-width:0;padding:0;border:0;background:none;box-shadow:none;color:var(--muted,#8b96b3);text-align:center;}',
     '#pb-ft-page .pb-ft-img{display:block;width:100%;aspect-ratio:3/4;border-radius:12px;overflow:hidden;border:1px solid var(--border-hi,#252d45);background:var(--surface2,#1c2335);}',
     '#pb-ft-page .pb-ft-img img{display:block;width:100%;height:100%;object-fit:cover;}',
@@ -974,14 +974,13 @@ window.pbBukaFotoFitur=function(k){
     '@keyframes pbFtGlow{0%,100%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 0 rgba(124,140,255,.45);}50%{box-shadow:0 0 0 1.5px var(--accent,#7c8cff),0 0 0 7px rgba(124,140,255,0);}}',
     /* TAMPILAN OPSI C "Daftar Bahan" (16 Des 2026, permintaan user): kelompok foto = kartu 2 kolom berisi penjelasan; template = baris dengan gambar di kiri, nama + lencana, dan foto referensi kecil (nomor + ikon). */
     '#pb-ft-page .pb-ft-rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;margin-top:14px;}',
-    '#pb-ft-page .pb-ft-tiles{display:flex;flex-direction:column;gap:10px;margin-top:18px;}',
-    '#pb-ft-page .pb-ft-card{display:grid;grid-template-columns:88px minmax(0,1fr);gap:12px;align-items:center;padding:4px 12px 4px 4px;background:linear-gradient(180deg,var(--surface2,#18181C),var(--surface,#121215));border:1px solid var(--border-hi,rgba(255,255,255,.14));border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:pointer;}',
+    '#pb-ft-page .pb-ft-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px;}',
+    '#pb-ft-page .pb-ft-card{display:grid;grid-template-columns:60px minmax(0,1fr);grid-template-areas:"img hd" "refs refs";gap:8px;align-items:center;min-width:0;padding:6px;background:linear-gradient(180deg,var(--surface2,#18181C),var(--surface,#121215));border:1px solid var(--border-hi,rgba(255,255,255,.14));border-radius:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.04);cursor:pointer;}',
     '#pb-ft-page .pb-ft-card:has(.pb-ft-tile.on){border-color:var(--accent,#D9B876);background:var(--accent-dim-bg,rgba(217,184,118,.12));}',
-    '#pb-ft-page .pb-ft-info{min-width:0;container-type:inline-size;}',
-    '#pb-ft-page .pb-ft-hd{display:flex;align-items:center;gap:8px;}',
+    '#pb-ft-page .pb-ft-hd{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;align-content:center;gap:6px 4px;min-width:0;}',
     '#pb-ft-page .pb-ft-hd .pb-ft-nama{flex:none;font-size:15px;font-weight:600;color:var(--text,#F2F0EC);}',
-    '#pb-ft-page .pb-ft-hd .pb-ft-bj{flex:none;position:static;height:auto;padding:3px 8px 3px 6px;border-radius:8px;border:1px solid rgba(217,184,118,.32);background:linear-gradient(135deg,rgba(217,184,118,.16),rgba(217,184,118,.05)),rgba(0,0,0,.58);color:var(--accent-2,#F0D9A0);font-weight:600;letter-spacing:0;}',
-    '#pb-ft-page .pb-ft-ch{flex:none;margin-left:auto;color:var(--accent,#D9B876);font-size:22px;line-height:1;}',
+    '#pb-ft-page .pb-ft-hd .pb-ft-bj{grid-column:1/-1;justify-self:start;position:static;height:auto;padding:3px 7px;border-radius:8px;border:1px solid rgba(217,184,118,.32);background:linear-gradient(135deg,rgba(217,184,118,.16),rgba(217,184,118,.05)),rgba(0,0,0,.58);color:var(--accent-2,#F0D9A0);font-weight:600;letter-spacing:0;}',
+    '#pb-ft-page .pb-ft-ch{color:var(--accent,#D9B876);font-size:20px;line-height:1;}',
     '#pb-ft-page .pb-ft-cap{position:static;margin:0;min-width:0;text-align:left;font-size:11px;font-weight:500;color:var(--text,#F2F0EC);text-shadow:none;}',
     '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-ls,#pb-ft-lembar .pb-ft-scrim,#pb-ft-lembar .pb-ft-cv,#pb-ft-lembar .pb-ft-f.sorot{animation:none;transition:none;}}',
     '#pb-ft-page .pb-ft-rl{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 2px 0;}',
@@ -1012,14 +1011,19 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-hint{min-height:18px;margin:8px 2px 0;font-size:12px;color:var(--accent-2,#F0D9A0);}',
     '@media (prefers-reduced-motion:reduce){#pb-ft-page .pb-ft-bh,#pb-ft-page .pb-ft-bt,#pb-ft-page .pb-ft-sw,#pb-ft-page .pb-ft-sw::after{transition:none;}}',
     /* Foto kecil "Foto referensi" di kartu template. Semua gayanya cukup diatur di sini (satu tempat). */
-    '#pb-ft-page .pb-ft-refs{display:flex;flex:1 1 0;min-width:0;flex-wrap:nowrap;align-items:center;justify-content:flex-end;gap:6px;padding:4px 0;}',
-    '#pb-ft-page .pb-ft-plus{flex:none;display:block;font-size:14px;font-weight:300;line-height:1;color:rgba(255,255,255,.34);pointer-events:none;user-select:none;}',
-    '#pb-ft-page .pb-ft-tw{display:block;position:relative;flex:0 1 30px;min-width:0;}',
+    '#pb-ft-page .pb-ft-refs{display:flex;min-width:0;flex-wrap:nowrap;align-items:center;justify-content:flex-start;gap:3px;padding:2px 2px 0;}',
+    '#pb-ft-page .pb-ft-tw{display:block;position:relative;flex:1 1 0;max-width:32px;min-width:0;}',
     '#pb-ft-page .pb-ft-th{display:block;width:100%;height:auto;min-width:0;min-height:0;aspect-ratio:1/1;padding:0;border:1px solid rgba(255,255,255,.22);border-radius:8px;overflow:hidden;background:var(--surface2,#1c2335);box-shadow:0 1px 3px rgba(0,0,0,.45);pointer-events:auto;}',
     '#pb-ft-page .pb-ft-th img{display:block;width:100%;height:100%;object-fit:cover;}',
     '#pb-ft-page .pb-ft-no{position:absolute;left:-4px;top:-4px;z-index:1;width:12px;height:12px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:8px;font-weight:800;line-height:12px;pointer-events:none;}',
-    '#pb-ft-page .pb-ft-tk{position:absolute;right:-3px;bottom:-3px;z-index:1;display:grid;place-items:center;width:12px;height:12px;border-radius:50%;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.2));color:var(--accent-2,#F0D9A0);pointer-events:none;}',
-    '#pb-ft-page .pb-ft-tk svg{width:7px;height:7px;}'
+    /* KARTU OPSI B, 2 PER BARIS (17 Des 2026): gambar kecil di kiri, nama + lencana + panah di kanannya, lalu baris foto referensi bernomor dengan panah urutan di bawahnya. */
+    '#pb-ft-page .pb-ft-card .pb-ft-tile{grid-area:img;}',
+    '#pb-ft-page .pb-ft-card .pb-ft-img{border-radius:10px;}',
+    '#pb-ft-page .pb-ft-card .pb-ft-pakai{font-size:10px;}',
+    '#pb-ft-page .pb-ft-hd{grid-area:hd;}',
+    '#pb-ft-page .pb-ft-refs{grid-area:refs;}',
+    '#pb-ft-page .pb-ft-pn{flex:none;font-size:14px;line-height:1;color:var(--accent,#D9B876);pointer-events:none;user-select:none;}',
+    '#pb-ft-page .pb-ft-hd .pb-ft-bj svg{display:none;}'
   ];
   /* Galeri di tab Foto (#pb-ft-inline) memakai gaya yang sama dengan halaman #pb-ft-page, kecuali aturan layar penuhnya. */
   var ext=[];
@@ -1036,8 +1040,6 @@ window.pbBukaFotoFitur=function(k){
   ext.push('#pb-ft-inline h2{font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.4px;}'); /* samakan dengan judul "Prompt Video" */
   /* layar lebar (tablet/laptop) tetap 4 per baris; ditaruh paling akhir supaya tidak tertimpa aturan HP */
   ext.push('@media (min-width:700px){#pb-ft-page .pb-ft-tiles,#pb-ft-inline .pb-ft-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}}');
-  /* kartu sempit (HP): "+", panah, ikon lencana & ikon jenis foto disembunyikan supaya 4 foto tetap sebaris dengan "Template" */
-  ext.push('@container (max-width:320px){:is(#pb-ft-page,#pb-ft-inline) .pb-ft-plus,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-ch,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-tk,:is(#pb-ft-page,#pb-ft-inline) .pb-ft-bj svg{display:none;}:is(#pb-ft-page,#pb-ft-inline) .pb-ft-hd{gap:6px;}}');
   st.textContent=RULES.concat(ext).join('\n');
   document.head.appendChild(st);
 })();
