@@ -742,7 +742,7 @@ function buatDenganLoading(tombol){
   },LAMA_BUAT);
 }
 function tampilHasil(){
-  kepala('Prompt siap','Template '+T.nama);
+  kepala('Prompt siap',(T.foto&&T.foto.length)?'Urutan foto:\n'+urutFoto(T):'Template '+T.nama); // 17 Des 2026 (permintaan user): ganti "Template p_1" dengan urutan foto
   LS.querySelector('.pb-ft-isi').innerHTML='<pre class="pb-ft-pre" id="pb-ft-pre">'+esc(window.fotoTeks(T.susun(V)))+'</pre>';
   LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-salin>Salin prompt</button><button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>';
   LS.querySelector('.pb-ft-isi').scrollTop=0;
@@ -792,20 +792,23 @@ function bukaZoom(f){
   document.body.appendChild(ZM);
 }
 /* POPUP TEMPLATE (17 Des 2026, permintaan user): ketuk template mana pun di galeri = popup besar dulu (ukuran sama dengan popup Prompt Video),
-   belum masuk ke pengisian. Kiri: foto utama template. Kanan: foto referensi kecil (bernomor, berurutan) dan tombol "Pakai prompt ini",
-   tanpa deskripsi. Memakai lapisan ZM yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). Saat tombol dipakai, entri riwayat popup
+   belum masuk ke pengisian. Kiri: foto utama template. Kanan: deskripsi, "Siapkan N foto", foto referensi kecil, kotak "Urutan foto wajib" dan tombol "Pakai prompt ini"
+   (deskripsi disusun deskripsiPop). Memakai lapisan ZM yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). Saat tombol dipakai, entri riwayat popup
    diwariskan ke lembar isian supaya tombol Kembali HP tidak menumpuk. */
 /* Deskripsi popup (17 Des 2026, permintaan user): disusun dari bahan yang dipakai template. Karakter selalu ada; "memakai outfit" hanya kalau ada foto outfit;
-   "menampilkan produk" hanya kalau ada foto produk; "berada di lokasi" kalau ada foto lokasi ATAU template punya pilihan lokasi (kurungnya "pilih sendiri"). */
+   "menampilkan produk" hanya kalau ada foto produk; "berada di lokasi" kalau ada foto lokasi ATAU template punya pilihan lokasi. Tanpa tulisan dalam kurung (permintaan user, 17 Des 2026). */
+function urutFoto(t){ // "Foto karakter + foto outfit + foto produk + foto lokasi" (sesuai foto referensi template)
+  var u=(t.foto||[]).map(function(f){return 'foto '+String(f.nama).toLowerCase();}).join(' + ');
+  return u.charAt(0).toUpperCase()+u.slice(1);
+}
 function deskripsiPop(t){
   var ada={};(t.foto||[]).forEach(function(f){ada[String(f.nama).toLowerCase()]=true;});
   var punyaLokasi=t.isian.some(function(f){return f.k==='lokasi';});
   var bagian=[];
-  if(ada.outfit)bagian.push('memakai outfit (foto referensi)');
-  if(ada.produk)bagian.push('menampilkan produk (foto referensi)');
-  if(ada.lokasi)bagian.push('berada di lokasi (foto referensi)');
-  else if(punyaLokasi)bagian.push('berada di lokasi (pilih sendiri)');
-  var h='Prompt ini akan membuat karakter (foto referensi)';
+  if(ada.outfit)bagian.push('memakai outfit');
+  if(ada.produk)bagian.push('menampilkan produk');
+  if(ada.lokasi||punyaLokasi)bagian.push('berada di lokasi');
+  var h='Prompt ini akan membuat karakter';
   if(bagian.length===1)h+=' '+bagian[0];
   else if(bagian.length>1)h+=' '+bagian.slice(0,-1).join(', ')+' dan '+bagian[bagian.length-1];
   return h+'.';
@@ -815,8 +818,7 @@ function bukaPop(t,tile){
   ZM=document.createElement('div');ZM.id='pb-ft-pop';
   var fs=t.foto||[];
   var mini=fs.map(function(f){return '<figure role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""><figcaption>'+esc(f.nama)+'</figcaption></figure>';}).join('');
-  var urut=fs.map(function(f){return 'foto '+String(f.nama).toLowerCase();}).join(' + ');
-  urut=urut.charAt(0).toUpperCase()+urut.slice(1);
+  var urut=urutFoto(t);
   ZM.innerHTML='<div class="pb-ftp-gelap" data-x-pop></div>'
     +'<div class="pb-ftp-kotak" tabindex="-1" role="dialog" aria-modal="true" aria-label="Template '+esc(t.nama)+'">'
     +'<button type="button" class="pb-ftp-x" data-x-pop aria-label="Tutup">\u2715</button>'
@@ -827,9 +829,12 @@ function bukaPop(t,tile){
       +'<div class="pb-ftp-urut"><p class="pb-ftp-urut-j">Urutan foto wajib</p><p class="pb-ftp-urut-i">'+esc(urut)+'</p></div>':'')
     +'</div>'
     +'<button type="button" class="btn pb-ftp-pakai" data-pakai-pop>Pakai prompt ini</button></div></div></div>';
-  var el=ZM;
+  var el=ZM,waktuBuka=Date.now();
   el.addEventListener('click',function(e){
-    if(e.target.closest('[data-x-pop]')){tutupZoom();return;}
+    var xp=e.target.closest('[data-x-pop]');
+    // ketukan ganda cepat pada template: ketukan kedua jatuh di area gelap popup, jangan langsung menutupnya
+    if(xp&&xp.classList.contains('pb-ftp-gelap')&&Date.now()-waktuBuka<400)return;
+    if(xp){tutupZoom();return;}
     if(e.target.closest('[data-pakai-pop]')){
       if(ZM!==el)return;
       var w=HZM;HZM=false; // entri riwayat popup dipindah ke lembar
@@ -1036,7 +1041,7 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-lembar .pb-ft-thumb i{position:absolute;left:0;right:0;bottom:0;padding:8px 0 3px;text-align:center;font-style:normal;font-size:11px;font-weight:700;line-height:1;color:var(--accent-2,#F0D9A0);background:linear-gradient(transparent,rgba(0,0,0,.78));}',
     '#pb-ft-lembar .pb-ft-t{flex:1;min-width:0;}',
     '#pb-ft-lembar .pb-ft-t h2{font:500 26px/1.1 \'Newsreader\',Georgia,serif;letter-spacing:-.3px;}',
-    '#pb-ft-lembar .pb-ft-st{margin:3px 0 0;font-size:13px;color:var(--muted,#8B8892);}',
+    '#pb-ft-lembar .pb-ft-st{margin:3px 0 0;font-size:13px;color:var(--muted,#8B8892);white-space:pre-line;}',
     '#pb-ft-lembar .pb-ft-x{flex:none;display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.05);box-shadow:none;color:var(--muted,#8B8892);}',
     '#pb-ft-lembar .pb-ft-x svg,#pb-ft-lembar .pb-ft-bk svg{width:18px;height:18px;}',
     '#pb-ft-lembar .pb-ft-isi,#pb-ft-lembar .pb-ft-body{flex:1;min-height:0;overflow:auto;padding:4px 20px 14px;overscroll-behavior:contain;}',
