@@ -777,12 +777,12 @@ function ketik(e){
   var nb=LS.querySelector('.pb-ft-namebox');if(nb)nb.classList.toggle('need',!i.value.trim());
   var go=LS.querySelector('[data-buat]');if(go)go.disabled=!namaOk();
 }
-function bukaLembar(t,tile){
+function bukaLembar(t,tile,warisRiwayat){
   hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};CUR=null;t.isian.forEach(function(f){V[f.k]=f.opsi?f.awal:'';});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-track"><div class="pb-ft-pane pb-ft-main" aria-hidden="false"><div class="pb-ft-atas"><span class="pb-ft-thumb"><img src="'+esc(t.gambar)+'" alt=""><i>'+esc(t.nama)+'</i></span><div class="pb-ft-t"><h2></h2><p class="pb-ft-st"></p></div><button type="button" class="pb-ft-x" data-x aria-label="Tutup">'+ICO_X+'</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></div><div class="pb-ft-pane pb-ft-pick" aria-hidden="true"></div></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);LS.addEventListener('keydown',enterNama);
-  document.body.appendChild(LS);tampilForm();munculDariFoto();HLS=dorong();
+  document.body.appendChild(LS);tampilForm();munculDariFoto();HLS=warisRiwayat?true:dorong();
 }
 function bukaZoom(f){
   tutupZoom();HZM=dorong();
@@ -791,14 +791,32 @@ function bukaZoom(f){
   ZM.addEventListener('click',tutupZoom);
   document.body.appendChild(ZM);
 }
-/* PRATINJAU FOTO BESAR (16 Des 2026, permintaan user): ketuk foto besar di kartu template = foto membesar ukuran SEDANG (kelas .sedang),
-   bukan layar penuh. Template dibuka lewat bagian kartu lain (nama, panah, area info). Pakai lapisan zoom yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). */
-function bukaPratinjau(t){
+/* POPUP TEMPLATE (17 Des 2026, permintaan user): ketuk template mana pun di galeri = popup besar dulu (ukuran sama dengan popup Prompt Video),
+   belum masuk ke pengisian. Kiri: foto utama template. Kanan: foto referensi kecil (bernomor, berurutan) dan tombol "Pakai prompt ini",
+   tanpa deskripsi. Memakai lapisan ZM yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). Saat tombol dipakai, entri riwayat popup
+   diwariskan ke lembar isian supaya tombol Kembali HP tidak menumpuk. */
+function bukaPop(t,tile){
   tutupZoom();HZM=dorong();
-  ZM=document.createElement('div');ZM.id='pb-ft-zoom';ZM.className='sedang';ZM.setAttribute('role','dialog');ZM.setAttribute('aria-modal','true');ZM.setAttribute('aria-label','Template '+t.nama);
-  ZM.innerHTML='<img src="'+esc(t.gambar)+'" alt=""><p class="pb-ft-zc">Template '+esc(t.nama)+'</p><button type="button" class="pb-ft-zx" aria-label="Tutup">✕</button>';
-  ZM.addEventListener('click',tutupZoom);
-  document.body.appendChild(ZM);
+  ZM=document.createElement('div');ZM.id='pb-ft-pop';
+  var th=(t.foto||[]).map(function(f){return '<span class="pb-ftp-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><span class="pb-ftp-no" aria-hidden="true">'+f.foto+'</span><img src="'+esc(f.kecil)+'" alt=""></span>';}).join('');
+  ZM.innerHTML='<div class="pb-ftp-gelap" data-x-pop></div>'
+    +'<div class="pb-ftp-kotak" tabindex="-1" role="dialog" aria-modal="true" aria-label="Template '+esc(t.nama)+'">'
+    +'<button type="button" class="pb-ftp-x" data-x-pop aria-label="Tutup">\u2715</button>'
+    +'<div class="pb-ftp-kartu"><div class="pb-ftp-utama"><img src="'+esc(t.gambar)+'" alt=""></div>'
+    +'<div class="pb-ftp-isi"><div class="pb-ftp-refs">'+th+'</div>'
+    +'<button type="button" class="btn pb-ftp-pakai" data-pakai-pop>Pakai prompt ini</button></div></div></div>';
+  var el=ZM;
+  el.addEventListener('click',function(e){
+    if(e.target.closest('[data-x-pop]')){tutupZoom();return;}
+    if(e.target.closest('[data-pakai-pop]')){
+      if(ZM!==el)return;
+      var w=HZM;HZM=false; // entri riwayat popup dipindah ke lembar
+      if(el.parentNode)el.parentNode.removeChild(el);ZM=null;
+      bukaLembar(t,tile,w);
+    }
+  });
+  document.body.appendChild(el);
+  try{el.querySelector('.pb-ftp-kotak').focus({preventScroll:true});}catch(x){}
 }
 function refAktif(){return REF.filter(function(r){return r.key===AKTIF;})[0]||REF[0];}
 /* PILIH BAHAN (16 Des 2026, permintaan user, opsi D preview-model-foto.html): bagian "Foto referensi" bukan lagi 6 kartu kelompok,
@@ -849,11 +867,9 @@ function klikGaleri(e){
       isiGaleri();
       return;
     }
-    var im=e.target.closest('.pb-ft-tile');
-    if(im){var ti=TEMPLATES.filter(function(t){return t.key===im.getAttribute('data-t');})[0];if(ti){bukaPratinjau(ti);return;}}
     var b=e.target.closest('.pb-ft-tile');if(!b){var kartu=e.target.closest('.pb-ft-card');b=kartu&&kartu.querySelector('.pb-ft-tile');}if(!b)return;
     if(SEDANG_TUTUP)return;
-    var k=b.getAttribute('data-t');bukaLembar(TEMPLATES.filter(function(t){return t.key===k;})[0],b);
+    var k=b.getAttribute('data-t'),ti=TEMPLATES.filter(function(t){return t.key===k;})[0];if(ti)bukaPop(ti,b);
 }
 /* GALERI LANGSUNG DI TAB FOTO (11 Des 2026): isi sama dengan halaman lama, tanpa tombol kembali. Esc di galeri ini hanya
    menutup lembar / foto besar (lewat kunciInline), bukan menutup tab. */
@@ -947,6 +963,22 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-page .pb-ft-tile.on .pb-ft-img{border-color:var(--accent,#7c8cff);}',
     '#pb-ft-page .pb-ft-pakai{position:absolute;inset:0;z-index:1;display:grid;place-items:center;padding:4px;background:rgba(0,0,0,.58);color:var(--accent-2,#aab4ff);font-size:13px;font-weight:700;line-height:1.3;text-align:center;}',
     '#pb-ft-page .pb-ft-nama{font-size:13px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
+    '#pb-ft-pop{position:fixed;inset:0;z-index:9500;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text,#e9edf7);}',
+    '#pb-ft-pop .pb-ftp-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbFtFade .2s ease both;}',
+    '#pb-ft-pop .pb-ftp-kotak{position:relative;width:100%;max-width:380px;outline:none;animation:pbFtPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-ft-pop .pb-ftp-kartu{display:grid;grid-template-columns:42% minmax(0,1fr);grid-template-rows:minmax(0,1fr);height:344px;height:min(344px,calc(100dvh - 128px));overflow:hidden;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.14));border-radius:18px;}',
+    '#pb-ft-pop .pb-ftp-utama{position:relative;min-width:0;background:#000;}',
+    '#pb-ft-pop .pb-ftp-utama img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;}',
+    '#pb-ft-pop .pb-ftp-isi{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px;}',
+    '#pb-ft-pop .pb-ftp-refs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;padding:4px 4px 0;}',
+    '#pb-ft-pop .pb-ftp-th{position:relative;display:block;}',
+    '#pb-ft-pop .pb-ftp-th img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi,rgba(255,255,255,.14));}',
+    '#pb-ft-pop .pb-ftp-no{position:absolute;left:-4px;top:-4px;z-index:1;width:16px;height:16px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:10px;font-weight:800;line-height:16px;pointer-events:none;}',
+    '#pb-ft-pop .btn.pb-ftp-pakai{flex:none;width:100%;min-height:42px;margin:8px 0 0;padding:10px 6px;font-size:13px;font-weight:600;}',
+    '#pb-ft-pop .pb-ftp-x{position:absolute;top:-48px;right:0;z-index:3;width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:16px;cursor:pointer;}',
+    '@keyframes pbFtPopMuncul{from{opacity:0;transform:scale(.94);}}',
+    '@media (max-width:380px){#pb-ft-pop .pb-ftp-kartu{grid-template-columns:39% minmax(0,1fr);}}',
+    '@media (prefers-reduced-motion:reduce){#pb-ft-pop .pb-ftp-gelap,#pb-ft-pop .pb-ftp-kotak{animation:none;}}',
     '#pb-ft-zoom{position:fixed;inset:0;z-index:9500;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(56px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.9);animation:pbFtFade .2s ease both;}',
     '#pb-ft-zoom img{display:block;max-width:100%;max-height:78vh;max-height:78dvh;object-fit:contain;border-radius:14px;}',
     '#pb-ft-zoom.sedang img{max-width:min(100%,320px);max-height:55vh;max-height:55dvh;}',

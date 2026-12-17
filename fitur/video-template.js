@@ -690,10 +690,13 @@ function bidangSkrip(k,i){
 /* ── efek video (template rumah): tombol nyala/mati ── */
 var EFEK=[['aesthetic','Tulisan estetik'],['sfx','Sound effect'],['vis','Emotikon']];
 var KET_PRATINJAU='Video pratinjau ini dibuat dengan tulisan estetik, sound effect, dan emotikon aktif semua.';
+var EFEK_BUKA=false; // Efek video tertutup dulu tiap lembar dibuka; baru kelihatan setelah user mengetuk judulnya
 function isianEfek(){
-  return '<div class="pb-tp-efek" role="group" aria-label="Efek video"><div class="pb-tp-efek-judul">Efek video</div>'
+  return '<div class="pb-tp-efek'+(EFEK_BUKA?' open':'')+'" role="group" aria-label="Efek video">'
+    +'<button type="button" class="pb-tp-efek-kepala" data-efek-buka aria-expanded="'+EFEK_BUKA+'"><span class="pb-tp-efek-judul">Efek video</span><span class="pb-tp-efek-chev" aria-hidden="true">&#8250;</span></button>'
+    +'<div class="pb-tp-efek-isi">'
     +EFEK.map(function(o){return '<button type="button" class="pb-tp-sakelar" role="switch" data-efek="'+o[0]+'" aria-checked="'+!!S.efek[o[0]]+'"><span>'+o[1]+'</span><i aria-hidden="true"></i></button>';}).join('')
-    +(T().video?'<p class="pb-tp-efek-ket">'+KET_PRATINJAU+'</p>':'')+'</div>';
+    +(T().video?'<p class="pb-tp-efek-ket">'+KET_PRATINJAU+'</p>':'')+'</div></div>';
 }
 function segarEfek(pg){
   [].forEach.call(pg.querySelectorAll('[data-efek]'),function(b){b.setAttribute('aria-checked',String(!!S.efek[b.getAttribute('data-efek')]));});
@@ -749,7 +752,7 @@ function kartuSatu(t,rumah){
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
       +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
         .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
-    +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai template ini</button></div>'
+    +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai prompt ini</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
 function kartuTemplate(rumah){
@@ -810,7 +813,7 @@ function bidangProduk(){
   var t=T(),n=S.items.length,h='<div class="pb-tp-bid"><div class="pb-tp-lbl">Nama produk</div>';
   if(t.banyak)h+='<p class="pb-tp-ket pb-tp-ket-foto">Boleh lebih dari satu produk. Tiap produk dapat skrip dan prompt sendiri.</p>';
   S.items.forEach(function(it,i){
-    h+='<div class="pb-tp-bid pb-tp-prow-w" data-bid="produk.'+i+'"><div class="pb-tp-prow">'
+    h+='<div class="pb-tp-bid pb-tp-prow-w" data-bid="produk.'+i+'">'+(t.pilihSkrip?'<p class="pb-tp-fp-ket">Isi foto produk</p>':'')+'<div class="pb-tp-prow">'
       +(t.pilihSkrip?fotoProduk(i):'')
       +'<input class="inp pb-tp-in" data-f="produk" data-i="'+i+'" maxlength="80" aria-label="Nama produk'+(n>1?' '+(i+1):'')+'" placeholder="'+(t.editorial?'Contoh: Celana anak katun':'Contoh: Cover kulkas anti debu')+'" value="'+esc(it.produk)+'">'
       +(n>1?'<button type="button" class="pb-tp-hapusp" data-aksi="hapus-produk" data-i="'+i+'" aria-label="Hapus produk '+(i+1)+'">\u2715</button>':'')
@@ -1768,6 +1771,12 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-sapa')){var sv=b.getAttribute('data-v');S.sapaan=S.sapaan===sv?'':sv;var si=$page('[data-sapaan]');if(si)si.value=S.sapaan;segarIsian();}
     else if(b.hasAttribute('data-hook')){var ih=S.items[+b.getAttribute('data-i')],hv=b.getAttribute('data-v');if(ih){ih.hookType=ih.hookType===hv?'':hv;segarIsian();}}
     else if(b.hasAttribute('data-outfitpil')){var ov=b.getAttribute('data-outfitpil'),oi=$page('[data-outfit]');if(oi)oi.value=ov;ubahOutfit(ov);}
+    else if(b.hasAttribute('data-efek-buka')){
+      var ef=b.closest('.pb-tp-efek');EFEK_BUKA=!EFEK_BUKA;
+      if(ef)ef.classList.toggle('open',EFEK_BUKA);
+      b.setAttribute('aria-expanded',String(EFEK_BUKA));
+      if(EFEK_BUKA&&ef)setTimeout(function(){try{ef.scrollIntoView({block:'nearest',behavior:'smooth'});}catch(x){}},60);
+    }
     else if(b.hasAttribute('data-efek'))ubahEfek(b.getAttribute('data-efek'));
     else if(b.hasAttribute('data-set'))pilih(b.getAttribute('data-set'),b.getAttribute('data-v'));
     else if(aksi==='buat')buat(b);
@@ -1938,15 +1947,16 @@ function kunciLembar(e){
 function bukaLembar(){
   var pg=halaman();if(!pg||!pg.parentNode)return;
   if(LEMBAR)tutupLembar();
+  EFEK_BUKA=false;
   var t=T();
   var el=document.createElement('div');el.id='pb-tp-isi-lembar';el.setAttribute('data-mode','form');
   el.innerHTML='<div class="pbi-scrim" data-tutup></div>'
     +'<section class="pbi-sec" role="dialog" aria-modal="true" aria-label="'+esc(t.nama)+'">'
     +'<div class="pbi-grab"></div>'
     +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
-    +'<p class="pbi-info">'+esc(t.selfie?S.dur+' detik':S.dur+' detik \u00b7 '+labelDari(GAYA,S.pitch)+' \u00b7 '+labelDari(AKSEN,S.accent))+'</p>'
+    +(t.selfie?'<p class="pbi-info">'+esc(S.dur+' detik')+'</p>':'<p class="pbi-info pbi-info-isi">Cukup isi bagian yang diperlukan untuk pakai prompt</p>')
     +'<div class="pbi-badan"></div>'
-    +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Template</button>'
+    +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Prompt</button>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
@@ -2403,7 +2413,14 @@ function css(){
     '.pb-tp-revisi-aksi .btn{min-height:44px;margin:0;}',
     /* efek video: tombol nyala/mati */
     '#pb-tp-isi-lembar .pb-tp-efek{margin:0 0 10px;padding:14px 18px;background:var(--surface,#121215);border:1px solid rgba(255,255,255,.07);border-radius:20px;}',
-    '#pb-tp-isi-lembar .pb-tp-efek-judul{margin:0 0 4px;font-size:16px;font-weight:550;}',
+    '#pb-tp-isi-lembar .pb-tp-efek-kepala{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:32px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text,#F2F0EC);font:inherit;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer;touch-action:manipulation;}',
+    '#pb-tp-isi-lembar .pb-tp-efek-judul{margin:0;font-size:16px;font-weight:550;}',
+    '#pb-tp-isi-lembar .pb-tp-efek-chev{flex:none;font-size:22px;line-height:1;color:var(--muted,#8B8892);transition:transform .2s;}',
+    '#pb-tp-isi-lembar .pb-tp-efek.open .pb-tp-efek-chev{transform:rotate(90deg);}',
+    '#pb-tp-isi-lembar .pb-tp-efek:not(.open) .pb-tp-efek-isi{display:none;}',
+    '#pb-tp-isi-lembar .pb-tp-efek.open .pb-tp-efek-isi{margin-top:4px;}',
+    '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-info-isi{display:none;}',
+    '#pb-tp-page .pb-tp-fp-ket{margin:0 0 4px;font-size:11.5px;line-height:1.3;font-weight:550;color:var(--accent-2,#D9B876);letter-spacing:.01em;}',
     '#pb-tp-isi-lembar .pb-tp-sakelar{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:46px;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none;color:var(--text,#F2F0EC);font:inherit;font-size:14px;text-align:left;text-transform:none;letter-spacing:normal;cursor:pointer;}',
     '#pb-tp-isi-lembar .pb-tp-sakelar i{flex:none;position:relative;width:44px;height:26px;border-radius:99px;background:var(--surface3,#202024);border:1px solid rgba(255,255,255,.14);box-sizing:border-box;transition:background .2s;}',
     '#pb-tp-isi-lembar .pb-tp-sakelar i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted,#8B8892);transition:transform .2s,background .2s;}',

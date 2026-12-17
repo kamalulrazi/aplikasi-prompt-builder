@@ -50,7 +50,7 @@ function buka(tombol,k){
   h+='</div><p class="pb-tp-ls-cnt">'+k.ada.length+' dari '+n+' sudah terisi</p><ol class="pb-tp-ls-ol">';
   k.ada.forEach(function(r){h+='<li class="d"><span class="pb-tp-ls-nd" aria-hidden="true">\u2713</span><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></li>';});
   k.perlu.forEach(function(r){h+='<li class="n"><span class="pb-tp-ls-nd" aria-hidden="true"></span><span>'+esc(r)+'</span><b>Perlu diisi</b></li>';});
-  h+='</ol><button type="button" class="btn pb-tp-ls-go" data-lanjut>Pakai Template</button></section>';
+  h+='</ol><button type="button" class="btn pb-tp-ls-go" data-lanjut>Pakai Prompt</button></section>';
   var el=document.createElement('div');el.id='pb-tp-lembar';el.innerHTML=h;
   el.addEventListener('click',function(ev){
     if(!LS)return;
