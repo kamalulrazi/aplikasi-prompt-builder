@@ -89,7 +89,9 @@
     }
 
     // 4. tombol Kembali yang sedang tampil di halaman aktif
-    if(klik('.page.active .pb-tp-kembali,.page.active .pbw-bk,.page.active .pb-bk-ic,'+
+    // .pb-ms-kembali = halaman "Bikin Skrip Mu Sendiri" di dalam tab Akun & Panduan: Kembali menutupnya dulu
+    // (balik ke isi tab Akun), bukan langsung loncat ke tab Foto dan meninggalkan halaman skrip terbuka.
+    if(klik('.page.active .pb-tp-kembali,.page.active .pbw-bk,.page.active .pb-bk-ic,.page.active .pb-ms-kembali,'+
       '.page.active .wback,.page.active [onclick$="Kembali()"],.page.active [onclick="vbUiKembaliSkrip()"]'))return true;
 
     // 5. tab lain -> balik ke tab Foto (beranda)
