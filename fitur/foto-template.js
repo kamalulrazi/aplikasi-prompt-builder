@@ -24,7 +24,7 @@
 (function(){
 'use strict';
 var POSE_OUTFIT=[["Berdiri menjelaskan outfit", "Berdiri sambil menjelaskan outfit ke kamera"], ["Duduk menjelaskan outfit", "Duduk sambil menjelaskan outfit ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]];
-var OPSI={"tampil": [["Dipegang — ke kamera", "memperlihatkan produk ke kamera"], ["Dipakai langsung", "dipakai langsung oleh karakter"]], "lokasi": [["Kamar Mewah", "kamar mewah"], ["Kamar Aesthetic", "kamar tidur aesthetic"], ["Kamar Spanyol", "kamar tidur bergaya Spanyol"], ["Ruang Tamu Mewah", "ruang tamu mewah"], ["Teras Rumah Mewah", "teras rumah mewah"], ["Di Dalam Mobil Mewah", "di dalam mobil mewah"]], "pose": [["Berdiri menjelaskan", "Berdiri sambil menjelaskan produk ke kamera"], ["Duduk menjelaskan", "Duduk sambil menjelaskan produk ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]], "cahaya": [["Siang Cerah", "cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter"], ["Window Light Samping", "soft natural window light from the side — gentle indoor daylight, airy and bright, no filter"]], "sudut": [["Low Angle — Dramatis", "low angle shot — camera positioned below eye level looking upward, subject appears powerful, tall, and dominant, dramatic perspective"], ["High Angle — Soft Editorial", "high angle shot — camera positioned above eye level looking downward, subject appears smaller and more approachable, soft editorial feel"], ["Eye Level", "eye level shot — camera positioned exactly at subject eye level, natural and neutral perspective, direct connection with viewer"]], "mood": [["Natural Candid", "natural candid lifestyle — unposed and authentic, real-life moment, organic and relaxed, no studio feel"], ["Dark Moody", "dark moody cinematic — deep shadows, rich dark tones, dramatic and mysterious, cinematic quality, low-key lighting"], ["Luxury Premium", "luxury premium editorial — polished and refined, sophisticated elegance, premium quality feel, clean and elevated"]]};
+var OPSI={"tampil": [["Dipegang", "memperlihatkan produk ke kamera"], ["Dipakai langsung", "dipakai langsung oleh karakter"]], "lokasi": [["Kamar Mewah", "kamar mewah"], ["Kamar Aesthetic", "kamar tidur aesthetic"], ["Kamar Spanyol", "kamar tidur bergaya Spanyol"], ["Ruang Tamu Mewah", "ruang tamu mewah"], ["Teras Rumah Mewah", "teras rumah mewah"], ["Di Dalam Mobil Mewah", "di dalam mobil mewah"]], "pose": [["Berdiri menjelaskan", "Berdiri sambil menjelaskan produk ke kamera"], ["Duduk menjelaskan", "Duduk sambil menjelaskan produk ke kamera"], ["Selfie — pegang kamera", "sudut selfie close-up, ponsel tidak terlihat di dalam frame"], ["Mirror Selfie Berdiri", "selfie cermin sambil berdiri"]], "cahaya": [["Siang Cerah", "cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter"], ["Window Light Samping", "soft natural window light from the side — gentle indoor daylight, airy and bright, no filter"]], "sudut": [["Low Angle — Dramatis", "low angle shot — camera positioned below eye level looking upward, subject appears powerful, tall, and dominant, dramatic perspective"], ["High Angle — Soft Editorial", "high angle shot — camera positioned above eye level looking downward, subject appears smaller and more approachable, soft editorial feel"], ["Eye Level", "eye level shot — camera positioned exactly at subject eye level, natural and neutral perspective, direct connection with viewer"]], "mood": [["Natural Candid", "natural candid lifestyle — unposed and authentic, real-life moment, organic and relaxed, no studio feel"], ["Dark Moody", "dark moody cinematic — deep shadows, rich dark tones, dramatic and mysterious, cinematic quality, low-key lighting"], ["Luxury Premium", "luxury premium editorial — polished and refined, sophisticated elegance, premium quality feel, clean and elevated"]]};
 /* pose TETAP untuk template p_2 (Karakter+Outfit): mirror selfie, wajah tertutup hp. Tidak bisa diubah user. */
 var POSE_P2="miror selfie dengan wajahnya tertutup dengan hp, artinya wajahnya gak akan keliatan dan tertutup dengan hp";
 /* emoji tiap bagian (kunci = k di isian). Bagian baru: tambah satu baris di sini. */
@@ -49,7 +49,7 @@ var TEMPLATES=[{
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('lokasi','Lokasi',OPSI.lokasi,'Kamar Aesthetic'),
     P('pose','Pose',OPSI.pose,'Berdiri menjelaskan'),
     P('cahaya','Pencahayaan',OPSI.cahaya,'Siang Cerah'),
@@ -159,7 +159,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('lokasi','Lokasi',OPSI.lokasi,'Teras Rumah Mewah'),
     P('pose','Pose',OPSI.pose,'Berdiri menjelaskan'),
     P('cahaya','Pencahayaan',OPSI.cahaya,'Siang Cerah'),
@@ -199,7 +199,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('lokasi','Lokasi',OPSI.lokasi,'Teras Rumah Mewah'),
     P('cahaya','Pencahayaan',OPSI.cahaya,'Siang Cerah'),
     P('sudut','Sudut kamera',OPSI.sudut,'Eye Level'),
@@ -241,7 +241,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('pose','Pose',OPSI.pose,'Berdiri menjelaskan'),
     P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')
   ],
@@ -281,7 +281,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas travel'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')
   ],
   susun:function(v){
@@ -319,7 +319,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('pose','Pose',OPSI.pose,'Duduk menjelaskan'),
     P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')
   ],
@@ -430,7 +430,7 @@ TEMPLATES.push({
   ],
   isian:[
     {k:'produk',label:'Nama produk',opsi:null,awal:'tas'},
-    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang — ke kamera'),
+    P('tampil','Cara tampil produk',OPSI.tampil,'Dipegang'),
     P('sudut','Sudut kamera',OPSI.sudut,'Eye Level')
   ],
   susun:function(v){
@@ -691,7 +691,7 @@ function tog(k){
   setBuka(k,b);
 }
 function tampilForm(){
-  LS.querySelector('h2').textContent='Apa yang mau diubah?';
+  LS.querySelector('h2').textContent='Edit dan gunakan';
   LS.querySelector('.pb-ft-isi').innerHTML=formHtml();
   LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn pb-ft-go" data-buat'+((adaNama()&&!NAMA_OK)?' disabled':'')+'>Buat prompt</button>';
 }
@@ -747,7 +747,7 @@ function ketik(e){
 function bukaLembar(t,tile){
   hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};OPEN={};t.isian.forEach(function(f){V[f.k]=f.awal;});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
-  LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Apa yang mau diubah?"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
+  LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-atas"><h2></h2><button type="button" class="pb-ft-x" data-x aria-label="Tutup">✕</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);LS.addEventListener('focusout',pulih);
   /* SOROTAN NAMA PRODUK (9 Des 2026): isian tanpa pilihan (Nama produk) diberi sorotan berdenyut + lencana "Isi di sini"
      supaya user tahu itu bagian utama yang perlu diisi. Tetap tertutup; sorotan hilang begitu barisnya diketuk. */
