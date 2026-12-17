@@ -8,7 +8,7 @@
    → hasil JSON + tombol Salin. Teks pilihan Lokasi / Cahaya / Sudut / Mood / Pose disalin dari chip wizard Foto.
    LEMBAR "Edit dan gunakan" = PANEL GESER (17 Des 2026, permintaan user, opsi A dari preview-A-panel-geser.html): lembar tinggi tetap dengan dua pane (daftar | pilihan).
    Daftar: kepala (foto template kecil + judul), kotak Nama produk di atas (bersinar + tombol "Buat prompt" mati selama kosong; tidak ada lagi kunci/akordeon), lalu satu baris per bagian (ikon, nama bagian, isi saat ini, tanda "Diubah", panah).
-   Ketuk baris = pilihannya geser masuk satu layar penuh (bukaPilih); pilih salah satu = kembali otomatis (pilihNilai -> tutupPick); "Tulis sendiri" = kolom tulis + tombol Simpan (CM/CT menyimpan tulisan sendiri).
+   Ketuk baris = pilihannya geser masuk satu layar penuh (bukaPilih); isinya kolom tulis yang sudah terisi teks template + tombol Simpan (17 Des 2026: daftar opsi dan "Tulis sendiri" dihapus).
    Tombol Reset muncul kalau ada yang diubah. Tombol Kembali HP / Esc menutup pane pilihan dulu, baru lembar (HPK = entri riwayat pane pilihan).
    KELOMPOK FOTO REFERENSI (9 Des 2026): bagian paling atas galeri ada pilihan kelompok (REF). Kelompok: Karakter+Outfit+Produk (3 foto, paling atas), Karakter + Produk, Karakter+Outfit (2 foto). Tiap template punya field ref:'<key REF>' dan hanya tampil di kelompoknya.
    KELOMPOK Karakter+Outfit+Lokasi (13 Des 2026): 3 foto (karakter, outfit tanpa tas, lokasi), template p_1; Lokasi/Cahaya/Mood otomatis dari foto 3.
@@ -558,11 +558,11 @@ TEMPLATES.push((function(){
 var IKON_F={karakter:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>',outfit:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3L3 6.5 5.5 10 8 9v11h8V9l2.5 1L21 6.5 16 3c-.6 1.6-2.2 2.5-4 2.5S8.6 4.6 8 3z"/></svg>',produk:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8z"/><path d="M9 8V6.5a3 3 0 016 0V8"/></svg>',lokasi:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s7-6.2 7-11.5A7 7 0 005 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>'};
 /* 13 Des 2026 (permintaan user): lencana "Template" di pojok kiri atas gambar pratinjau (ikon tata letak + kata Template). */
 var LENCANA='<span class="pb-ft-bj" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="9" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>Template</span>';
-var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,CM={},CT={},CUR=null,HPK=false,AKTIF=REF[0].key;
+var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,CUR=null,HPK=false,AKTIF=REF[0].key;
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* PANEL GESER (17 Des 2026, permintaan user, opsi A dari preview-A-panel-geser.html): lembar "Edit dan gunakan" = satu daftar baris
    (ikon, nama bagian, isi saat ini, tanda "Diubah", panah). Ketuk baris = pilihannya muncul satu layar penuh menggeser dari kanan,
-   pilih salah satu = kembali otomatis; "Tulis sendiri" membuka kolom tulis + tombol Simpan. Nama produk = kotak di atas daftar;
+   isinya kolom tulis (terisi teks template) + tombol Simpan. Nama produk = kotak di atas daftar;
    selama kosong kotaknya bersinar dan tombol "Buat prompt" mati. Bagian yang tidak punya pilihan (nama produk) = f.opsi null. */
 function namaOk(){return T.isian.every(function(f){return f.opsi||String(V[f.k]||'').trim()!=='';});}
 function adaUbah(){return T.isian.some(function(f){return f.opsi&&V[f.k]!==f.awal;});}
@@ -684,20 +684,25 @@ function segarUtama(){
   LS.querySelector('.pb-ft-aksi').innerHTML=aksiUtama();
 }
 function resetSemua(){
-  T.isian.forEach(function(f){if(f.opsi){V[f.k]=f.awal;CM[f.k]=false;CT[f.k]='';}});
+  T.isian.forEach(function(f){if(f.opsi){V[f.k]=f.awal;}});
   segarUtama();
 }
-/* PANE PILIHAN: opsi satu per baris (bulatan + nama + tanda \"Template\" di isi bawaan) + \"Tulis sendiri\" */
+/* PANE KOLOM ISI: satu kolom tulis yang sudah terisi teks bawaan template + tombol Simpan. Tulisan langsung tersimpan saat diketik;
+   kalau dikosongkan, yang dipakai teks template. */
 function isiPilih(k){
   var f=cari(k),panel=LS.querySelector('.pb-ft-pick');CUR=k;
-  var opts=f.opsi.map(function(o){
-    var on=!CM[k]&&V[k]===o[1];
-    return '<button type="button" class="pb-ft-opt'+(on?' on':'')+'" data-v="'+esc(o[1])+'" aria-pressed="'+on+'"><span class="pb-ft-radio"></span><span class="pb-ft-l">'+esc(o[0])+'</span>'+(o[1]===f.awal?'<span class="pb-ft-tag">Template</span>':'')+'</button>';
-  }).join('');
   panel.innerHTML='<div class="pb-ft-phead"><button type="button" class="pb-ft-bk" data-bk aria-label="Kembali">'+ICO_BACK+'</button><div><small>Ubah</small><h3>'+esc(f.label)+'</h3></div></div>'
-    +'<div class="pb-ft-body"><div class="pb-ft-opts">'+opts+'<button type="button" class="pb-ft-opt'+(CM[k]?' on':'')+'" data-custom aria-pressed="'+(!!CM[k])+'"><span class="pb-ft-radio"></span><span class="pb-ft-l">Tulis sendiri</span></button></div>'
-    +'<div class="pb-ft-custom"'+(CM[k]?'':' hidden')+'><textarea id="pb-ft-ct" class="pb-ft-ta" rows="3" maxlength="800" placeholder="Tulis dengan kata-katamu sendiri">'+esc(CT[k]||'')+'</textarea></div></div>'
-    +(CM[k]?'<div class="pb-ft-foot"><button type="button" class="btn pb-ft-go" data-simpan>Simpan</button></div>':'');
+    +'<div class="pb-ft-body"><textarea id="pb-ft-ct" class="pb-ft-ta" rows="5" maxlength="800" aria-label="'+esc(f.label)+'" placeholder="'+esc(f.awal)+'">'+esc(V[k])+'</textarea>'
+    +'<button type="button" class="pb-ft-awal" data-awal'+(V[k]===f.awal?' hidden':'')+'>Kembalikan teks template</button></div>'
+    +'<div class="pb-ft-foot"><button type="button" class="btn pb-ft-go" data-simpan>Simpan</button></div>';
+}
+function tulis(txt){
+  var f=cari(CUR);
+  V[CUR]=String(txt).replace(/\s+/g,' ').trim()||f.awal;
+  LS.querySelector('[data-awal]').hidden=V[CUR]===f.awal;
+}
+function keAwal(){
+  var a=LS.querySelector('#pb-ft-ct');a.value=cari(CUR).awal;tulis(a.value);
 }
 function bukaPilih(k){
   if(!LS||HPK)return;
@@ -712,7 +717,6 @@ function bukaPilih(k){
 function tutupPick(){
   if(!LS||!HPK)return;
   var k=CUR;
-  if(k&&CM[k]&&!String(CT[k]||'').trim())CM[k]=false; // \"Tulis sendiri\" kosong = tidak dipakai
   var lepasRiwayat=(HPK===true);HPK=false;
   if(lepasRiwayat&&!DARI_POP)lepas();
   LS.querySelector('.pb-ft-track').classList.remove('pick');
@@ -720,18 +724,6 @@ function tutupPick(){
   LS.querySelector('.pb-ft-main').setAttribute('aria-hidden','false');
   segarUtama();
   var br=k&&LS.querySelector('[data-buka="'+k+'"]');if(br){try{br.focus({preventScroll:true});}catch(e){br.focus();}}
-}
-function pilihNilai(v){
-  V[CUR]=v;CM[CUR]=false;isiPilih(CUR);
-  var l=LS;setTimeout(function(){if(LS===l&&HPK)tutupPick();},230);
-}
-function tulisSendiri(){
-  CM[CUR]=true;isiTulis(CT[CUR]||''); // tulisan lama yang tampil di kolom langsung dipakai lagi
-  isiPilih(CUR);
-  var a=LS.querySelector('#pb-ft-ct');if(a){a.focus();}
-}
-function isiTulis(txt){
-  CT[CUR]=txt;if(String(txt).trim())V[CUR]=String(txt).trim();
 }
 /* 13 Des 2026 (permintaan user): ketuk "Buat prompt" = loading 2 detik dulu, baru hasilnya tampil. Selama loading isian terkunci (inert);
    kalau lembarnya ditutup sebelum 2 detik, hasil tidak ditampilkan (dicek lewat lembar === LS). */
@@ -767,9 +759,7 @@ function klik(e){
   var bk=t.closest('[data-buka]');
   if(bk){bukaPilih(bk.getAttribute('data-buka'));return;}
   if(t.closest('[data-bk]')||t.closest('[data-simpan]')){tutupPick();return;}
-  var ov=t.closest('[data-v]');
-  if(ov){pilihNilai(ov.getAttribute('data-v'));return;}
-  if(t.closest('[data-custom]')){tulisSendiri();return;}
+  if(t.closest('[data-awal]')){keAwal();return;}
   if(t.closest('[data-resetsemua]')){resetSemua();return;}
   if(t.closest('[data-buat]'))buatDenganLoading(t.closest('[data-buat]'));
   else if(t.closest('[data-ubah]'))tampilForm();
@@ -781,14 +771,14 @@ function enterNama(e){
 }
 function ketik(e){
   var i=e.target;
-  if(i.id==='pb-ft-ct'){isiTulis(i.value);return;}
+  if(i.id==='pb-ft-ct'){tulis(i.value);return;}
   if(!i.classList||!i.classList.contains('pb-ft-in'))return;
   var k=i.getAttribute('data-f');V[k]=i.value.trim(); // dirapikan seperti dulu: spasi ujung tidak ikut ke prompt
   var nb=LS.querySelector('.pb-ft-namebox');if(nb)nb.classList.toggle('need',!i.value.trim());
   var go=LS.querySelector('[data-buat]');if(go)go.disabled=!namaOk();
 }
 function bukaLembar(t,tile){
-  hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};CM={};CT={};CUR=null;t.isian.forEach(function(f){V[f.k]=f.opsi?f.awal:'';CM[f.k]=false;CT[f.k]='';});
+  hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};CUR=null;t.isian.forEach(function(f){V[f.k]=f.opsi?f.awal:'';});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-track"><div class="pb-ft-pane pb-ft-main" aria-hidden="false"><div class="pb-ft-atas"><span class="pb-ft-thumb"><img src="'+esc(t.gambar)+'" alt=""><i>'+esc(t.nama)+'</i></span><div class="pb-ft-t"><h2></h2><p class="pb-ft-st"></p></div><button type="button" class="pb-ft-x" data-x aria-label="Tutup">'+ICO_X+'</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></div><div class="pb-ft-pane pb-ft-pick" aria-hidden="true"></div></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);LS.addEventListener('keydown',enterNama);
@@ -998,11 +988,11 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-lembar .pb-ft-namebox label{display:block;margin:0 0 4px;font-size:12.5px;color:var(--muted,#8B8892);}',
     '#pb-ft-lembar .pb-ft-namebox input{display:block;width:100%;min-height:0;margin:0;padding:2px 0;border:0;border-radius:0;outline:0;box-shadow:none;background:none;color:var(--text,#F2F0EC);font-size:19px;font-weight:600;}',
     '#pb-ft-lembar .pb-ft-namebox input::placeholder{color:#5d5a63;font-weight:500;}',
-    '#pb-ft-lembar .pb-ft-rows,#pb-ft-lembar .pb-ft-opts{display:grid;gap:8px;}',
+    '#pb-ft-lembar .pb-ft-rows{display:grid;gap:8px;}',
     '#pb-ft-lembar .pb-ft-ico{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:rgba(255,255,255,.05);color:var(--muted,#8B8892);transition:background .2s,color .2s;}',
     '#pb-ft-lembar .pb-ft-ico svg{width:20px;height:20px;}',
     '#pb-ft-lembar .pb-ft-chev{flex:none;width:18px;height:18px;color:var(--muted,#8B8892);}',
-    '#pb-ft-lembar .pb-ft-row,#pb-ft-lembar .pb-ft-opt{display:flex;align-items:center;gap:14px;width:100%;min-height:0;margin:0;border-radius:18px;background:var(--surface2,#18181C);border:1px solid var(--border,rgba(255,255,255,.08));box-shadow:none;color:var(--text,#F2F0EC);text-align:left;}',
+    '#pb-ft-lembar .pb-ft-row{display:flex;align-items:center;gap:14px;width:100%;min-height:0;margin:0;border-radius:18px;background:var(--surface2,#18181C);border:1px solid var(--border,rgba(255,255,255,.08));box-shadow:none;color:var(--text,#F2F0EC);text-align:left;}',
     '#pb-ft-lembar .pb-ft-row{padding:12px 14px;}',
     '#pb-ft-lembar .pb-ft-tx{flex:1;min-width:0;}',
     '#pb-ft-lembar .pb-ft-tx small{display:block;font-size:12px;color:var(--muted,#8B8892);}',
@@ -1015,19 +1005,13 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-lembar .pb-ft-bk{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;box-shadow:none;color:var(--text,#F2F0EC);}',
     '#pb-ft-lembar .pb-ft-phead small{display:block;font-size:12.5px;color:var(--muted,#8B8892);}',
     '#pb-ft-lembar .pb-ft-phead h3{margin:0;font:500 24px/1.15 \'Newsreader\',Georgia,serif;letter-spacing:-.2px;color:var(--text,#F2F0EC);}',
-    '#pb-ft-lembar .pb-ft-opt{padding:15px 16px;font-size:16px;font-weight:500;transition:border-color .15s,background .15s;}',
-    '#pb-ft-lembar .pb-ft-opt .pb-ft-l{flex:1;min-width:0;}',
-    '#pb-ft-lembar .pb-ft-opt.on{border-color:var(--accent,#D9B876);background:linear-gradient(135deg,var(--accent-dim-bg,rgba(217,184,118,.12)),transparent),var(--surface2,#18181C);font-weight:600;}',
-    '#pb-ft-lembar .pb-ft-radio{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;border:1.5px solid var(--border-hi,rgba(255,255,255,.14));transition:all .15s;}',
-    '#pb-ft-lembar .pb-ft-opt.on .pb-ft-radio{border-color:var(--accent,#D9B876);background:var(--accent,#D9B876);}',
-    '#pb-ft-lembar .pb-ft-opt.on .pb-ft-radio::after{content:"";width:8px;height:8px;border-radius:50%;background:#1A1407;}',
-    '#pb-ft-lembar .pb-ft-custom{margin-top:8px;}',
-    '#pb-ft-lembar .pb-ft-custom[hidden]{display:none;}',
     '#pb-ft-lembar .pb-ft-ta{display:block;width:100%;min-height:84px;margin:0;padding:14px 16px;box-sizing:border-box;resize:none;border-radius:16px;background:var(--bg,#08080A);border:1px solid var(--accent,#D9B876);box-shadow:none;outline:0;color:var(--text,#F2F0EC);font-size:16px;line-height:1.5;}',
+    '#pb-ft-lembar .pb-ft-awal{display:block;min-height:44px;padding:0 4px;border:0;background:none;box-shadow:none;color:var(--accent-2,#F0D9A0);font-size:13px;font-weight:600;}',
+    '#pb-ft-lembar .pb-ft-awal[hidden]{display:none;}',
     '#pb-ft-lembar .pb-ft-ta::placeholder{color:#5d5a63;}',
     '#pb-ft-lembar button:focus-visible,#pb-ft-lembar input:focus-visible,#pb-ft-lembar textarea:focus-visible{outline:2px solid var(--accent,#D9B876);outline-offset:2px;}',
     '#pb-ft-lembar .pb-ft-namebox input:focus-visible{outline:0;}',
-    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-track,#pb-ft-lembar .pb-ft-pane,#pb-ft-lembar .pb-ft-opt,#pb-ft-lembar .pb-ft-namebox{transition:none;}}',
+    '@media (prefers-reduced-motion:reduce){#pb-ft-lembar .pb-ft-track,#pb-ft-lembar .pb-ft-pane,#pb-ft-lembar .pb-ft-namebox{transition:none;}}',
     '@keyframes pbFtFade{from{opacity:0;}}',
     /* TAMPILAN OPSI C "Daftar Bahan" (16 Des 2026, permintaan user): kelompok foto = kartu 2 kolom berisi penjelasan; template = baris dengan gambar di kiri, nama + lencana, dan foto referensi kecil (nomor + ikon). */
     '#pb-ft-page .pb-ft-rf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;overflow:visible;margin-top:14px;}',
