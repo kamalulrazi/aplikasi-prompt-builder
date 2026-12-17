@@ -562,14 +562,14 @@ function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
    "Buat prompt" terkunci sampai user mengetik nama produk. Kosongkan lagi = terkunci lagi. Template tanpa nama produk tidak terkunci. */
 function adaNama(){return T.isian.some(function(f){return !f.opsi;});}
 function kunciBaris(f){return !!f.opsi&&adaNama()&&!NAMA_OK;}
-function teksSub(){return (adaNama()&&!NAMA_OK)?'Isi nama produk dulu. Bagian lainnya terbuka setelah kamu mengetik.':'Ketuk bagian yang mau diganti. Sisanya tetap seperti template.';}
+function teksSub(){return (adaNama()&&!NAMA_OK)?'':'Ketuk bagian yang mau diganti. Sisanya tetap seperti template.';}
 function perbaruiKunci(){
   [].forEach.call(LS.querySelectorAll('.pb-ft-f'),function(w){
     var kn=kunciBaris(cari(w.getAttribute('data-k')));
     w.classList.toggle('kunci',kn);
     w.querySelector('.pb-ft-fh').setAttribute('aria-disabled',kn?'true':'false');
   });
-  var s=LS.querySelector('.pb-ft-sub');if(s)s.textContent=teksSub();
+  var s=LS.querySelector('.pb-ft-sub');if(s){s.textContent=teksSub();s.hidden=!s.textContent;}
   var b=LS.querySelector('[data-buat]');if(b)b.disabled=adaNama()&&!NAMA_OK;
 }
 /* 11 Des 2026 (permintaan user, disamakan dengan Prompt Video): foto yang diketuk diberi tanda "Sedang dipakai"; lembar muncul tumbuh dari foto itu,
@@ -648,7 +648,7 @@ function ringkas(f){
 }
 function tekTag(f,tpl){return tpl?esc(f.label)+' dari template':'Sudah kamu ubah';}
 function formHtml(){
-  var h='<p class="pb-ft-sub">'+teksSub()+'</p>';
+  var h='<p class="pb-ft-sub"'+(teksSub()?'':' hidden')+'>'+teksSub()+'</p>';
   T.isian.forEach(function(f){
     var ada=f.opsi&&f.opsi.some(function(o){return o[1]===V[f.k];});
     var buka=!!OPEN[f.k],kn=kunciBaris(f);
