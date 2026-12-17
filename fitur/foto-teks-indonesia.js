@@ -121,6 +121,15 @@ function blok(judul,baris){baris=baris.filter(Boolean);return baris.length?judul
 var PRODUK_TETAP='Produk harus jelas, tajam, dan menonjol. Pertahankan bentuk, warna, ukuran, logo, dan semua detailnya persis. Jangan diubah, diganti ukurannya, atau ditutupi.';
 var FACELESS='Gambar dimulai dari tulang selangka, jadi yang ada hanya badan dari tulang selangka ke bawah. Jangan sisakan ruang kosong atau latar di atas bahu, dan jangan membuat subjek kecil atau jauh. Kalau outfit punya selendang atau penutup kepala yang menjuntai di bawah dagu, pertahankan persis (warna, gaya lilit, bahan), tampilkan hanya bagian di bawah dagu.';
 
+/* "Produknya adalah: celana." + cara tampil / pemakai kalau dipilih user */
+function barisProduk(p){
+  var ins=String(p.instruction||'');
+  var t='Produknya adalah: '+titik(tr(p.name)+(p.placement?', '+tr(p.placement):''));
+  if(p.assigned_to)t+=' Produk hanya pada '+titik(p.assigned_to.replace('Character','Karakter'))+' Karakter lain tidak memegang atau memakainya.';
+  if(ins&&!/^This product MUST be clearly visible/.test(ins))t+=' '+titik(tr(ins));
+  return t;
+}
+
 function fotoRef(r,charNos){
   var t='Foto '+r.photo_number+' ('+(r.type==='Product'?'Produk':r.type==='Wajah Karakter'?'Karakter':r.type)+')';
   if(r.role)t+=', '+r.role.replace('Character','Karakter');
@@ -132,6 +141,8 @@ function fotoRef(r,charNos){
     if(i>=0)ig=titik(ig.slice(0,i))+' Abaikan juga framing, jarak, tinggi kamera, dan komposisi foto ini.';
     /* sebut nomor foto karakternya langsung */
     if(charNos.length)ig=ig.replace('karakter HANYA dari foto Karakter Sheet','karakter HANYA dari foto '+charNos.join(' dan '));
+    /* kalimat foto outfit versi user (17 Des 2026); teks yang diubah sendiri di aplikasi tidak kena */
+    ig=ig.replace(/karakter HANYA dari foto ([\d dan]+)\. Ambil HANYA outfitnya/,'karakter HANYA karakter dari foto $1. Di foto '+r.photo_number+' cukup ambil HANYA outfitnya');
     b.push('Abaikan: '+titik(tr(ig).replace(/^abaikan /i,'')));
   }
   if(r.worn_by)b.push('Dipakai oleh '+titik(tr(r.worn_by.replace('Character','Karakter'))));
@@ -188,20 +199,29 @@ function susun(fj){
   var adaOrang=faceless||(!/^product only/i.test(String(fj.subject||''))&&(!!fj.subject||charNos.length>0||!!sc.pose||!!fj.identity_rule));
   var bag=[];
 
+  /* 17 Des 2026: susunan ringkas mengikuti editan user. Mode tanpa wajah tetap susunan lama. */
   var buka=faceless?'Buat foto outfit check TikTok yang fotorealistis, vertikal 9:16, seperti dijepret pakai HP, dipotong rapat dari tulang selangka ke bawah.'
-    :'Buat satu gambar '+(fj.product||/product/i.test(String(fj.prompt||''))?'produk':'fashion lifestyle')+' yang fotorealistis, seperti foto asli.';
+    :'Buat satu fotorealistis.';
   if(fj.subject&&/^(a woman|a man)$/.test(fj.subject))buka+=' Subjek: '+(fj.subject==='a man'?'seorang pria.':'seorang wanita.');
   else if(fj.subject&&!/^a person$/.test(fj.subject))buka+=' Subjek: '+titik(tr(fj.subject));
   bag.push(buka);
 
+  /* nama produk menempel di baris foto produk; blok PRODUK terpisah hanya untuk mode tanpa wajah */
+  var prod=!faceless&&fj.product?barisProduk(fj.product):'',prodNempel=false;
   if(refs.length)bag.push(blok('FOTO REFERENSI',
     [refs.length>1?'Ambil dari tiap foto HANYA bagian yang disebutkan, abaikan sisanya. Jangan mencampur elemen antar foto.':'']
-    .concat(refs.map(function(r){return fotoRef(r,charNos);}))));
+    .concat(refs.map(function(r){
+      var t=fotoRef(r,charNos);
+      if(prod&&!prodNempel&&/^Produ(k|ct)/.test(r.type)){prodNempel=true;t+=' '+prod;}
+      return t;
+    }))));
+  if(prod&&!prodNempel)bag.push(prod);
 
   if(Array.isArray(fj.generated_outfit))bag.push(blok('OUTFIT (TANPA FOTO REFERENSI)',fj.generated_outfit.map(function(g){
     return 'Buat outfit lengkap dari deskripsi ini (pakaian, warna, tekstur, aksesori, detail), terlihat alami dipakai: '+titik(tr(g.description));})));
 
-  if(fj.identity_rule){
+  /* aturan wajah terpisah hanya untuk 2 karakter atau mode tanpa wajah; 1 karakter sudah diatur di baris tiap foto */
+  if(fj.identity_rule&&(faceless||charNos.length>1)){
     var w=[];
     if(charNos.length>1){
       w.push('Ada tepat '+charNos.length+' orang di gambar akhir. '+charNos.map(function(n,i){return (i?'wajah':'Wajah')+', warna kulit, dan rambut Karakter '+(i+1)+' HANYA dari foto '+n;}).join('; ')+'. Jangan menukar atau mencampur karakter.');
@@ -219,10 +239,10 @@ function susun(fj){
   }
 
   /* tanpa foto Karakter Sheet, larangan meniru wajah/orang tetap harus ikut */
-  if(!fj.identity_rule&&refs.some(function(r){return !!r.face_rule;}))
+  if(!fj.identity_rule&&!charNos.length&&refs.some(function(r){return !!r.face_rule;}))
     bag.push(blok('WAJAH DAN ORANG',['Foto referensi mungkin memuat orang sungguhan. Abaikan total wajah, rambut, warna kulit, bentuk tubuh, dan identitasnya; jangan disalin, dicampur, atau dimunculkan di hasil, termasuk orang di latar.']));
 
-  if(fj.product){
+  if(faceless&&fj.product){
     var p=fj.product,ins=String(p.instruction||'');
     bag.push(blok('PRODUK',[
       titik(besar(tr(p.name))+' adalah produk utama')+(p.placement?' '+titik(besar(tr(p.placement))):''),
@@ -232,19 +252,31 @@ function susun(fj){
   }
   if(fj.conflict_priority)bag.push(titik(tr(fj.conflict_priority)));
 
-  bag.push(blok('ADEGAN',[
-    kal('Lokasi',sc.location),
+  /* ada foto Lokasi: tempatnya sudah dijelaskan di baris foto itu */
+  var adaLokasi=refs.some(function(r){return r.type==='Lokasi';});
+  var cahaya=tr(sc.lighting);
+  if(!faceless&&/^taken entirely from reference photo/.test(String(sc.lighting||'')))cahaya=cahaya.replace(/(foto referensi \d+),[\s\S]*$/,'$1');
+  var adegan=[
+    adaLokasi&&!faceless?'':kal('Lokasi',sc.location),
     adaOrang||sc.pose?kal('Pose',sc.pose):'',
     kal('Framing',sc.camera_framing),
     kal('Sudut kamera',sc.camera_angle||sc.camera),
-    kal('Pencahayaan',sc.lighting),
+    cahaya?'Pencahayaan: '+titik(cahaya):'',
     kal('Mood & tone',sc.mood_and_tone||fj.mood_and_tone),
     fj.style_reference?kal('Referensi gaya',typeof fj.style_reference==='string'?fj.style_reference:JSON.stringify(fj.style_reference)):''
-  ]));
+  ];
+  if(faceless)bag.push(blok('ADEGAN',adegan));
+  else bag=bag.concat(adegan.filter(Boolean));
 
   if(faceless)bag.push(blok('KOMPOSISI TANPA WAJAH',[
     'Format vertikal 9:16, potongan sangat rapat. Orang berdiri sekitar 1 meter dari kamera dan mengisi hampir seluruh frame, bahu menyentuh sisi kiri dan kanan. Tepi atas tepat di tulang selangka, tepi bawah di ujung bawah outfit sekitar mata kaki (sepatu tidak harus utuh). Jangan meniru framing, jarak, atau komposisi foto referensi.',
     FACELESS]));
+
+  if(!faceless){
+    /* pose selfie/mirror dipotret pakai HP, jadi tidak boleh ditulis DSLR */
+    bag.push('Output: kamera '+(/selfie|mirror|cermin|ponsel|phone|\bHP\b/i.test(tr(sc.pose)+' '+tr(sc.camera_framing))?'smartphone':'DSLR')+'.');
+    return bag.filter(Boolean).join('\n\n');
+  }
 
   var c=String(q.camera||''),l=String(q.lighting||''),g=[],subjek=adaOrang?'wajah subjek':'produk';
   if(/^High-quality, sharp/.test(c))g.push('Foto berkualitas tinggi, tajam, exposure pas, warna akurat dan detail bersih sesuai pencahayaan dan mood; tetap realistis, tidak diproses berlebihan.');
