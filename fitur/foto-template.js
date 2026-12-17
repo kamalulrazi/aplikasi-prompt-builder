@@ -795,15 +795,37 @@ function bukaZoom(f){
    belum masuk ke pengisian. Kiri: foto utama template. Kanan: foto referensi kecil (bernomor, berurutan) dan tombol "Pakai prompt ini",
    tanpa deskripsi. Memakai lapisan ZM yang sama (Esc, tombol Kembali HP, ketuk gelap = tutup). Saat tombol dipakai, entri riwayat popup
    diwariskan ke lembar isian supaya tombol Kembali HP tidak menumpuk. */
+/* Deskripsi popup (17 Des 2026, permintaan user): disusun dari bahan yang dipakai template. Karakter selalu ada; "memakai outfit" hanya kalau ada foto outfit;
+   "menampilkan produk" hanya kalau ada foto produk; "berada di lokasi" kalau ada foto lokasi ATAU template punya pilihan lokasi (kurungnya "pilih sendiri"). */
+function deskripsiPop(t){
+  var ada={};(t.foto||[]).forEach(function(f){ada[String(f.nama).toLowerCase()]=true;});
+  var punyaLokasi=t.isian.some(function(f){return f.k==='lokasi';});
+  var bagian=[];
+  if(ada.outfit)bagian.push('memakai outfit (foto referensi)');
+  if(ada.produk)bagian.push('menampilkan produk (foto referensi)');
+  if(ada.lokasi)bagian.push('berada di lokasi (foto referensi)');
+  else if(punyaLokasi)bagian.push('berada di lokasi (pilih sendiri)');
+  var h='Prompt ini akan membuat karakter (foto referensi)';
+  if(bagian.length===1)h+=' '+bagian[0];
+  else if(bagian.length>1)h+=' '+bagian.slice(0,-1).join(', ')+' dan '+bagian[bagian.length-1];
+  return h+'.';
+}
 function bukaPop(t,tile){
   tutupZoom();HZM=dorong();
   ZM=document.createElement('div');ZM.id='pb-ft-pop';
-  var th=(t.foto||[]).map(function(f){return '<span class="pb-ftp-th" role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><span class="pb-ftp-no" aria-hidden="true">'+f.foto+'</span><img src="'+esc(f.kecil)+'" alt=""></span>';}).join('');
+  var fs=t.foto||[];
+  var mini=fs.map(function(f){return '<figure role="img" aria-label="Foto '+f.foto+' ('+esc(f.nama)+')"><img src="'+esc(f.kecil)+'" alt=""><figcaption>'+esc(f.nama)+'</figcaption></figure>';}).join('');
+  var urut=fs.map(function(f){return 'foto '+String(f.nama).toLowerCase();}).join(' + ');
+  urut=urut.charAt(0).toUpperCase()+urut.slice(1);
   ZM.innerHTML='<div class="pb-ftp-gelap" data-x-pop></div>'
     +'<div class="pb-ftp-kotak" tabindex="-1" role="dialog" aria-modal="true" aria-label="Template '+esc(t.nama)+'">'
     +'<button type="button" class="pb-ftp-x" data-x-pop aria-label="Tutup">\u2715</button>'
     +'<div class="pb-ftp-kartu"><div class="pb-ftp-utama"><img src="'+esc(t.gambar)+'" alt=""></div>'
-    +'<div class="pb-ftp-isi"><div class="pb-ftp-refs">'+th+'</div>'
+    +'<div class="pb-ftp-isi"><div class="pb-ftp-teks">'
+    +'<p class="pb-ftp-desk">'+esc(deskripsiPop(t))+'</p>'
+    +(fs.length?'<div class="pb-ftp-bahan">Siapkan '+fs.length+' foto</div><div class="pb-ftp-minis">'+mini+'</div>'
+      +'<div class="pb-ftp-urut"><p class="pb-ftp-urut-j">Urutan foto wajib</p><p class="pb-ftp-urut-i">'+esc(urut)+'</p></div>':'')
+    +'</div>'
     +'<button type="button" class="btn pb-ftp-pakai" data-pakai-pop>Pakai prompt ini</button></div></div></div>';
   var el=ZM;
   el.addEventListener('click',function(e){
@@ -970,10 +992,16 @@ window.pbBukaFotoFitur=function(k){
     '#pb-ft-pop .pb-ftp-utama{position:relative;min-width:0;background:#000;}',
     '#pb-ft-pop .pb-ftp-utama img{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;}',
     '#pb-ft-pop .pb-ftp-isi{display:flex;flex-direction:column;min-width:0;min-height:0;padding:10px;}',
-    '#pb-ft-pop .pb-ftp-refs{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:8px;padding:4px 4px 0;}',
-    '#pb-ft-pop .pb-ftp-th{position:relative;display:block;}',
-    '#pb-ft-pop .pb-ftp-th img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi,rgba(255,255,255,.14));}',
-    '#pb-ft-pop .pb-ftp-no{position:absolute;left:-4px;top:-4px;z-index:1;width:16px;height:16px;border-radius:50%;background:var(--accent,#D9B876);color:#1A1407;text-align:center;font-size:10px;font-weight:800;line-height:16px;pointer-events:none;}',
+    '#pb-ft-pop .pb-ftp-teks{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}',
+    '#pb-ft-pop .pb-ftp-desk{margin:0;font-size:11.5px;line-height:1.45;color:var(--muted,#8b96b3);}',
+    '#pb-ft-pop .pb-ftp-bahan{margin:8px 0 5px;font-size:11.5px;font-weight:700;color:var(--text,#e9edf7);}',
+    '#pb-ft-pop .pb-ftp-minis{display:flex;gap:6px;}',
+    '#pb-ft-pop .pb-ftp-minis figure{flex:1;min-width:0;max-width:46px;margin:0;text-align:center;}',
+    '#pb-ft-pop .pb-ftp-minis img{display:block;width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px;border:1px solid var(--border-hi,rgba(255,255,255,.14));}',
+    '#pb-ft-pop .pb-ftp-minis figcaption{margin-top:2px;font-size:9.5px;line-height:1.2;color:var(--muted,#8b96b3);}',
+    '#pb-ft-pop .pb-ftp-urut{margin-top:8px;padding:7px 8px;border-radius:10px;border:1px solid var(--border-hi,rgba(255,255,255,.14));background:rgba(255,255,255,.03);}',
+    '#pb-ft-pop .pb-ftp-urut-j{margin:0;font-size:10.5px;color:var(--muted,#8b96b3);}',
+    '#pb-ft-pop .pb-ftp-urut-i{margin:4px 0 0;font-size:11px;font-weight:700;line-height:1.4;color:var(--text,#e9edf7);}',
     '#pb-ft-pop .btn.pb-ftp-pakai{flex:none;width:100%;min-height:42px;margin:8px 0 0;padding:10px 6px;font-size:13px;font-weight:600;}',
     '#pb-ft-pop .pb-ftp-x{position:absolute;top:-48px;right:0;z-index:3;width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:16px;cursor:pointer;}',
     '@keyframes pbFtPopMuncul{from{opacity:0;transform:scale(.94);}}',
