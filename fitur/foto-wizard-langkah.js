@@ -548,13 +548,13 @@ let FS={
 const FTYPE={
   wajah:{
     icon:'',label:'Wajah Karakter',
-    extract:'ambil wajah aja',
+    extract:'ambil KARAKTERNYA, termasuk bentuk badan, tinggi dan lain-lainnya',
     ignore:'abaikan seluruh outfit yang dipakai'
   },
   outfit:{
     icon:'',label:'Outfit Lengkap',
     extract:'ambil seluruh outfit yang dipakai',
-    ignore:'abaikan WAJAH orang di foto ini (wajah, rambut, warna kulit, bentuk tubuh) — wajah karakter HANYA dari foto Karakter Sheet. Ambil HANYA outfitnya'
+    ignore:'abaikan KARAKTER MANUSIA di foto ini (wajah, rambut, warna kulit, bentuk tubuh, pokoknya semuanya) — karakter HANYA dari foto Karakter Sheet. Ambil HANYA outfitnya'
   },
   atasan:{
     icon:'',label:'Baju Atasan',

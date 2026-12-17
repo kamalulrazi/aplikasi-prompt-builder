@@ -122,7 +122,7 @@ var PRODUK_TETAP='Produk harus jelas, tajam, dan menonjol. Pertahankan bentuk, w
 var FACELESS='Gambar dimulai dari tulang selangka, jadi yang ada hanya badan dari tulang selangka ke bawah. Jangan sisakan ruang kosong atau latar di atas bahu, dan jangan membuat subjek kecil atau jauh. Kalau outfit punya selendang atau penutup kepala yang menjuntai di bawah dagu, pertahankan persis (warna, gaya lilit, bahan), tampilkan hanya bagian di bawah dagu.';
 
 function fotoRef(r,charNos){
-  var t='Foto '+r.photo_number+' ('+(r.type==='Product'?'Produk':r.type)+')';
+  var t='Foto '+r.photo_number+' ('+(r.type==='Product'?'Produk':r.type==='Wajah Karakter'?'Karakter':r.type)+')';
   if(r.role)t+=', '+r.role.replace('Character','Karakter');
   var b=[];
   if(r.extract_only)b.push('Ambil: '+titik(tr(r.extract_only).replace(/^ambil /i,'')));
@@ -130,6 +130,8 @@ function fotoRef(r,charNos){
     /* kalimat framing faceless (ditambahkan penyusun dalam bahasa Inggris) */
     var ig=r.ignore_completely,i=ig.indexOf(' Also IGNORE this photo');
     if(i>=0)ig=titik(ig.slice(0,i))+' Abaikan juga framing, jarak, tinggi kamera, dan komposisi foto ini.';
+    /* sebut nomor foto karakternya langsung */
+    if(charNos.length)ig=ig.replace('karakter HANYA dari foto Karakter Sheet','karakter HANYA dari foto '+charNos.join(' dan '));
     b.push('Abaikan: '+titik(tr(ig).replace(/^abaikan /i,'')));
   }
   if(r.worn_by)b.push('Dipakai oleh '+titik(tr(r.worn_by.replace('Character','Karakter'))));

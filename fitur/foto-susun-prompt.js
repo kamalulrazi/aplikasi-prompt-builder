@@ -1016,8 +1016,8 @@ function _fBuildPoseTemplateJSON(ov, realRefs, randomRefs){
       ex = def.extract;
       ig = String(def.ignore || '').replace(/[.\s]+$/, '') + '; also ignore the background, lighting, camera angle, and framing of this photo';
     }
-    if(r.extractCustom !== undefined) ex = fKecText(r,'extractCustom',true).trim();
-    if(r.ignoreCustom !== undefined) ig = fKecText(r,'ignoreCustom',true).trim();
+    if(r.extractCustom !== undefined && (r.kecuali || r.extractCustom !== (FTYPE[r.type]||{}).extract)) ex = fKecText(r,'extractCustom',true).trim();
+    if(r.ignoreCustom !== undefined && (r.kecuali || r.ignoreCustom !== (FTYPE[r.type]||{}).ignore)) ig = fKecText(r,'ignoreCustom',true).trim();
     if(ex) obj2.extract_only = ex;
     if(ig) obj2.ignore_completely = ig;
     if(r.type !== 'lokasi') _fApplyFaceRule(obj2, r, realRefs);  // identity_rule di level atas sudah menyebut orang di foto lokasi
@@ -1104,7 +1104,7 @@ function _fBuildPromptJSON(ov){
     if(extractText) obj.extract_only = extractText + (r.ukuran && r.type==='produk' ? '. Product physical size: '+r.ukuran+' — render the product accurately to this size ratio relative to the scene.' : '');
     // MODE OUTFIT SAJA: tidak ada foto Karakter Sheet, jadi kalimat yang merujuk ke sana dibuang agar AI tidak bingung.
     if(ignoreText && typeof fIsOutfitOnly==='function' && fIsOutfitOnly()){
-      ignoreText = ignoreText.replace('wajah karakter HANYA dari foto Karakter Sheet','tidak ada wajah yang boleh muncul di hasil');
+      ignoreText = ignoreText.replace(/(wajah )?karakter HANYA dari foto Karakter Sheet/,'tidak ada wajah yang boleh muncul di hasil');
     }
     if(ignoreText && typeof fIsOutfitOnly==='function' && fIsOutfitOnly() && (r.type==='outfit' || r.type==='lokasi')) ignoreText = ignoreText.replace(/[.\s]+$/,'') + '.' + _F_FACELESS_REF_FRAMING;
     if(ignoreText) obj.ignore_completely = ignoreText;
