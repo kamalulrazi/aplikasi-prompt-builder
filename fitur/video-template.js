@@ -104,6 +104,8 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
 var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
 /* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
 var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
+/* 18 Des 2026 (permintaan user): p_10 (Frame). Satu foto AI + video pratinjau dari user. */
+var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -200,6 +202,16 @@ var TEMPLATES=[
   {key:'selfie_p9',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_9',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p9',video:VIDEO_P9,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 8 detik: karakter berdiri, bingkai dari atas hidung sampai kaki sehingga wajah tidak terlihat, merapikan outfit lalu memperlihatkan outfit dari depan. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P9,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 18 Des 2026 (permintaan user): p_10 = percakapan 2 suara (1 karakter terlihat + 1 suara off-screen), 8 detik, SATU foto (karakter + tas).
+     Prompt berupa JSON TETAP dari user (promptP10), tanpa isian apa pun: memakai layar tunggal Mirror Selfie (selfie:true) tetapi
+     tetap:true menyembunyikan langkah Durasi dan Teks hook. */
+  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan suara laki-laki remaja dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,tetap:true,gerak:'p10',video:VIDEO_P10,lencana:['Khusus tas'],
+   desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara laki-laki remaja dari balik kamera, bergantian bicara.',
+   bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
@@ -329,10 +341,70 @@ function promptP9(){
     +'No music. The character does not speak and makes no sound at all.'
   ];
 }
+/* p_10 (permintaan user, 18 Des 2026): JSON dari user apa adanya (bahasa Indonesia), dikirim sebagai satu blok teks. Tidak ada isian yang masuk ke prompt. */
+function promptP10(){
+  var P={
+    "task": "Ubah foto referensi menjadi video percakapan 2 suara (1 karakter terlihat, 1 suara off-screen)",
+    "duration": "8 seconds",
+    "aspect_ratio": "9:16",
+    "reference_enforcement": "Gunakan foto referensi sebagai acuan mutlak: wajah, rambut, pakaian, produk, dan latar HARUS identik dengan foto. Produk yang dipromosikan (tas yang terlihat didalam foto referensi) harus terlihat jelas dan tidak berubah bentuk, warna, atau detail.",
+    "visible_characters": "HANYA 1 orang di dalam frame: Karakter 1. Dilarang menambah orang lain, wajah lain, atau tangan orang lain di dalam frame.",
+    "character_1": {
+      "role": "Karakter 1 - ON-SCREEN (terlihat di kamera)",
+      "appearance": "Sesuai foto referensi, perempuan, usia sekitar 20-30 tahun",
+      "voice": "Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",
+      "behavior": "Bibir bergerak (lip-sync) HANYA saat dialog miliknya. Saat Karakter 2 bicara, mulut Karakter 1 TERTUTUP/diam, ia menyimak sambil menoleh sedikit ke arah kamera, tersenyum, menunjukkan produk."
+    },
+    "character_2": {
+      "role": "Karakter 2 - OFF-SCREEN VOICE ONLY (suara di balik kamera, seperti orang yang merekam)",
+      "appearance": "TIDAK TAMPIL di frame sama sekali. Tidak ada wajah, tubuh, bayangan, atau pantulan.",
+      "voice": "Suara laki-laki remaja usia 15 tahun, nada lebih berat dan lebih rendah dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
+      "behavior": "Hanya audio. Tidak ada gerakan bibir di frame yang cocok dengan suaranya."
+    },
+    "audio_rules": [
+      "Ada DUA suara berbeda yang bergantian: suara perempuan (Karakter 1) dan suara laki-laki remaja (Karakter 2).",
+      "Jangan gunakan satu suara untuk semua dialog.",
+      "Suara laki-laki HARUS terdengar jelas berbeda dari suara perempuan (pitch, warna suara, energi).",
+      "Dialog bergantian, tidak tumpang tindih, hampir tanpa jeda: pergantian penutur tepat di batas waktu.",
+      "Kecepatan bicara tetap 3 kata per detik (1 detik = 3 kata). Setiap dialog selesai tepat di batas waktunya pada dialogue_timeline, tidak lebih cepat atau lebih lambat.",
+      "Tanpa musik latar. Hanya suara dialog dan ambience ringan."
+    ],
+    "dialogue_timeline": [
+      {
+        "time": "00:00-00:01.3",
+        "speaker": "Karakter 2 (OFF-SCREEN, suara laki-laki remaja)",
+        "on_screen_action": "Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.",
+        "line": "hah?!.. serius lu kak?"
+      },
+      {
+        "time": "00:01.3-00:03.5",
+        "speaker": "Karakter 1 (ON-SCREEN, suara perempuan)",
+        "on_screen_action": "Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.",
+        "line": "yaiyalah,, gapercaya coba cek aja keranjang bawah"
+      },
+      {
+        "time": "00:03.5-00:06.4",
+        "speaker": "Karakter 2 (OFF-SCREEN, suara laki-laki remaja)",
+        "on_screen_action": "Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.",
+        "line": "guys,, cepetan cek, kita buktiin apa bener semurah itu"
+      },
+      {
+        "time": "00:06.4-00:08",
+        "speaker": "Karakter 1 (ON-SCREEN, suara perempuan)",
+        "on_screen_action": "Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.",
+        "line": "buruan ya, stocknya gabanyak nih"
+      }
+    ],
+    "camera": "Handheld ringan gaya vlog TikTok, medium close-up setengah badan, kamera terasa seperti dipegang oleh Karakter 2, stabil, fokus pada Karakter 1 dan produk.",
+    "lighting_and_location": "Sesuai foto referensi, pencahayaan natural terang.",
+    "negative_prompt": "orang kedua di frame, dua wajah, karakter laki-laki terlihat, satu suara untuk semua dialog, semua dialog diucapkan perempuan, suara tidak sinkron, bibir bergerak saat tidak bicara, teks/subtitle, watermark, logo, distorsi wajah, produk berubah bentuk, ikon atau elemen tampilan belanja apa pun, keranjang, troli, atau tas belanja fisik (kata keranjang bawah hanya tombol checkout di platform belanja)"
+  };
+  return [JSON.stringify(P,null,2)];
+}
 function promptSelfie(hook){
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
-  var p=(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
+  var p=(T()&&T().gerak==='p10')?promptP10():(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character holds a phone in front of their face and takes a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all.',
     (T().gerak==='p7')?
@@ -1123,10 +1195,10 @@ function tampilSelfie(){
       +OUTFIT_CEPAT.map(function(o){return '<button type="button" class="pb-tp-pil" data-outfitpil="'+esc(o)+'" aria-pressed="'+(cp===o.toLowerCase()?'true':'false')+'"><span>'+esc(o)+'</span></button>';}).join('')
       +'</div><p class="pb-tp-sf-ket">Jenis outfit ini masuk ke prompt, jadi isi sesuai baju di foto.</p>');
   }
-  return outfit+langkahSelfie(1,'Durasi',mak+' detik',durasi)
-    +langkahSelfie(2,'Teks hook',ringkasHook(),hook)
+  var langkah=T().tetap?'':langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: prompt tetap, tanpa langkah
+  return outfit+langkah
     +'<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="0">'
-    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · tanpa bicara dan musik</small></div>'
+    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · '+(T().tetap?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
     +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="0" aria-label="Salin">'+IKON_SALIN+'</button></div>'
     +'<pre class="pb-tp-pre pb-tp-wz-json"></pre></article>';
 }
