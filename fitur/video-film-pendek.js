@@ -8,6 +8,11 @@
 //  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
 //    instruksi apa pun. Yang boleh berubah hanya nomor foto, nama, deskripsi, dan dialog.
 //    Format "deskripsi:", "dialog:", dan "musik:" (musik hanya di prompt video) dari contoh user.
+//  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor. User boleh
+//    mengubah semua kalimat SELAIN dialog. Hasil simpan berlaku untuk semua prompt sejenis (foto / video /
+//    foto lanjutan) di pembuatan prompt berikutnya, disimpan di localStorage `pb_film_templat_v1` (hanya
+//    perangkat ini). Kalimat BAWAAN tetap persis seperti di atas: lihat TEMPLAT_BAWAAN. Kata dalam [kurung siku]
+//    diisi otomatis; [dialog] TIDAK bisa diedit isinya dan wajib ada tepat satu kali.
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
@@ -24,7 +29,7 @@
   var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1';
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='';
   // keadaan tampilan saja (tidak disimpan di draf)
-  var menuBuka=false, aiBuka=false, promptBuka={}, geserSetelah=null;
+  var menuBuka=false, aiBuka=false, promptBuka={}, geserSetelah=null, edit=null; // edit = {idx,jenis,teks,galat} selama editor prompt terbuka
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
@@ -40,6 +45,8 @@
     panah:ik('<path d="M5 12h14M13 6l6 6-6 6"/>'),
     centang:ik('<polyline points="5 12.5 10 17.5 19 7.5"/>'),
     lingkaran:ik('<circle cx="12" cy="12" r="8.5"/>'),
+    pensil:ik('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
+    ulang:ik('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
     gembok:ik('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
     salin:ik('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V7.5A2.5 2.5 0 0 1 7.5 5H15"/>'),
     luar:ik('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'),
@@ -107,19 +114,61 @@
     var n=S.pemain.map(function(_,i){return i+1;});
     return n.length>1?n.slice(0,-1).join(',')+' dan '+n[n.length-1]:'1';
   }
+  // ── TEMPLAT PROMPT: kalimat tetapnya bisa diedit user lewat ikon pensil ──
+  // BAWAAN = kalimat milik user, persis seperti sebelum fitur edit ada. Kata dalam [kurung siku] diisi otomatis:
+  //   [karakter] nomor foto pemain · [lokasi] / [storyboard] nomor foto lokasi atau storyboard
+  //   [pemain] daftar "foto N namanya ..., deskripsi: ..." · [dialog] dialog (isinya TIDAK bisa diedit, wajib ada tepat satu)
+  var KUNCI_TPL='pb_film_templat_v1', MAKS_TPL=3000;
+  var TEMPLAT_BAWAAN={
+    foto:'bikin foto storyboard yang dimana karakter [karakter] berada dalam lokasi foto [lokasi].\n\n\n[pemain]\n\n[dialog]',
+    video:'kita akan buat film pendek, adegan nya sudah aku berikan yaitu foto 1, itu adalah storyboard, jadi kerjakan dengan super serius supaya bisa menghasilkan adegan yang sesuai dengan storyboard.\n\n[pemain]\n\n[dialog]\n\nmusik: jangan berikan musik apapun.',
+    lanjut:'lanjutkan adegan story board dari foto [storyboard] yang kukirim\n\n[pemain]\n\n[dialog]'
+  };
+  var TOKEN_TPL={foto:['karakter','lokasi','pemain','dialog'],video:['pemain','dialog'],lanjut:['storyboard','pemain','dialog']};
+  var RE_TOKEN=/\[(karakter|lokasi|storyboard|pemain|dialog)\]/g;
+  // urutan kartu di halaman hasil: 0 foto, 1 video, lalu berpasangan: foto lanjutan (genap), video lanjutan (ganjil)
+  function jenisPrompt(idx){return idx===0?'foto':(idx===1||idx%2===1)?'video':'lanjut';}
+  function templatTersimpan(){
+    try{var d=JSON.parse(localStorage.getItem(KUNCI_TPL));return(d&&typeof d==='object'&&!Array.isArray(d))?d:{};}catch(e){return {};}
+  }
+  // '' = sah, selain itu pesan singkat untuk user
+  function templatSahih(jenis,t){
+    if(typeof t!=='string')return 'Isi tidak sah';
+    if(t.length>MAKS_TPL)return 'Terlalu panjang';
+    var n=0,salah='';
+    t.replace(RE_TOKEN,function(m,k){if(k==='dialog')n++;if(TOKEN_TPL[jenis].indexOf(k)<0&&!salah)salah=m;return m;});
+    if(salah)return salah+' tidak dipakai di prompt ini';
+    if(n<1)return '[dialog] harus ada';
+    if(n>1)return '[dialog] hanya boleh satu';
+    return '';
+  }
+  // templat yang dipakai: milik user kalau ada dan sah, kalau tidak bawaan (data rusak tidak boleh merusak prompt)
+  function templat(jenis){
+    var t=templatTersimpan()[jenis];
+    return(typeof t==='string'&&!templatSahih(jenis,t))?t:TEMPLAT_BAWAAN[jenis];
+  }
+  function simpanTemplat(jenis,t){
+    var d=templatTersimpan();
+    if(t===TEMPLAT_BAWAAN[jenis])delete d[jenis];else d[jenis]=t;
+    try{
+      if(Object.keys(d).length)localStorage.setItem(KUNCI_TPL,JSON.stringify(d));else localStorage.removeItem(KUNCI_TPL);
+      return true;
+    }catch(e){return false;}
+  }
+  // satu kali ganti (isi dialog/nama user tidak dipindai ulang, jadi tulisan "[pemain]" di dalam dialog tetap apa adanya)
+  function rakit(jenis,isi){
+    return templat(jenis).replace(RE_TOKEN,function(m,k){return isi[k]!=null?isi[k]:m;});
+  }
   function promptFoto(){
-    return 'bikin foto storyboard yang dimana karakter '+nomorKarakter()+' berada dalam lokasi foto '+(S.pemain.length+1)+'.\n'
-      +'\n\n'+daftarFoto(1)+'\n\n'+dialogFoto();
+    return rakit('foto',{karakter:nomorKarakter(),lokasi:String(S.pemain.length+1),pemain:daftarFoto(1),dialog:dialogFoto()});
   }
   function promptVideo(daftar){
-    return 'kita akan buat film pendek, adegan nya sudah aku berikan yaitu foto 1, itu adalah storyboard, jadi kerjakan dengan super serius supaya bisa menghasilkan adegan yang sesuai dengan storyboard.\n'
-      +'\n'+daftarFoto(2)+'\n\n'+dialog(daftar)+'\n\nmusik: jangan berikan musik apapun.';
+    return rakit('video',{pemain:daftarFoto(2),dialog:dialog(daftar)});
   }
 
   // prompt foto lanjutan adegan: storyboard adegan sebelumnya = foto setelah semua pemain
   function promptLanjut(daftar){
-    return 'lanjutkan adegan story board dari foto '+(S.pemain.length+1)+' yang kukirim\n\n'
-      +daftarFoto(1)+'\n\n'+dialogFoto(daftar);
+    return rakit('lanjut',{storyboard:String(S.pemain.length+1),pemain:daftarFoto(1),dialog:dialogFoto(daftar)});
   }
 
   // dialog konfirmasi milik aplikasi (bukan confirm() bawaan HP)
@@ -328,9 +377,10 @@
       +'<span class="pb-fp-no">'+(sudah?IKON.centang:o.no)+'</span><span class="pb-fp-lk-judul">'+o.judul+'</span>'+lencana
       +(o.ket?'<span class="pb-fp-lk-ket">'+o.ket+'</span>':'')+'</div>'
       +'<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'+o.slots+'</div>'
-      +'<div class="pb-fp-pre-bungkus'+(buka?' buka panjang':'')+'" data-pre="'+o.idx+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[o.idx])+'</pre></div>'
-      +'<button type="button" class="pb-fp-lihat" data-lihat="'+o.idx+'" aria-expanded="'+(buka?'true':'false')+'">'+(buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah)+'</button></div>'
-      +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+o.idx+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+'</div>'
+      +((edit&&edit.idx===o.idx)?htmlEditor(o.idx)
+        :'<div class="pb-fp-pre-bungkus'+(buka?' buka panjang':'')+'" data-pre="'+o.idx+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[o.idx])+'</pre></div>'
+        +'<button type="button" class="pb-fp-lihat" data-lihat="'+o.idx+'" aria-expanded="'+(buka?'true':'false')+'">'+(buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah)+'</button></div>'
+        +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+o.idx+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+tombolPensil(o.idx)+'</div>')
       +(o.tombolJadi?'<button type="button" class="pb-fp-jadi'+(sudah?' sudah':'')+'" data-aksi="jadi" aria-pressed="'+(sudah?'true':'false')+'"'+(sudah?' disabled':'')+'>'+(sudah?IKON.centang:IKON.lingkaran)+'<span>Storyboard sudah jadi</span></button>':'')
       +'</section>';
   }
@@ -400,6 +450,7 @@
   function kurang(){var m=masalah();return m?m.pesan:'';}
   function gambar(){
     if(S.tahap==='hasil'&&kurang()){S.tahap='isi';S.jadi=false;}
+    if(S.tahap!=='hasil')edit=null; // editor prompt hanya ada di halaman hasil
     if(S.tahap==='hasil'){
       prompts=[promptFoto(),promptVideo()];
       adeganIsi().forEach(function(a){var b=terisi(a.baris);prompts.push(promptLanjut(b),promptVideo(b));});
@@ -442,7 +493,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();menuBuka=false;aiBuka=false;promptBuka={};galatAI='';gambar();
+    S=muat();menuBuka=false;aiBuka=false;promptBuka={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -481,6 +532,9 @@
     }else if(t.hasAttribute('data-l-teks')){
       // dialog lanjutan tidak membatalkan "storyboard sudah jadi": storyboard adegan pertama tidak berubah
       cari(semuaLanjut(),+t.getAttribute('data-l-teks')).teks=t.value;simpan();hitung();
+    }else if(t.hasAttribute('data-edit-ta')&&edit){
+      edit.teks=t.value;autoTinggi(t);
+      if(edit.galat)galatEdit('');
     }
   }
   function warnai(sel){var br=sel.closest('.pb-fp-baris');if(br)br.style.setProperty('--pcr',warna(+sel.value));}
@@ -614,11 +668,79 @@
     tombol.setAttribute('aria-expanded',buka?'true':'false');
     if(!buka){ukurPrompt();if(b.getBoundingClientRect().top<70)geserKe(b);}
   }
+  // ── edit prompt (ikon pensil) ───────────────────────────────────
+  // Editor menampilkan TEMPLAT (bukan prompt jadi), jadi nama, deskripsi, dan dialog tidak ikut bisa diubah di sini.
+  function tombolPensil(idx){
+    var jenis=jenisPrompt(idx), ada=templat(jenis)!==TEMPLAT_BAWAAN[jenis];
+    return '<button type="button" class="pb-fp-btn pb-fp-ikon'+(ada?' ada':'')+'" data-edit-buka="'+idx+'" aria-label="Edit prompt" title="Edit prompt">'+IKON.pensil+'</button>';
+  }
+  function htmlEditor(idx){
+    var chips=TOKEN_TPL[edit.jenis].map(function(k){
+      return '<button type="button" class="pb-fp-tok'+(k==='dialog'?' kunci':'')+'" data-tok="'+k+'">'+(k==='dialog'?IKON.gembok:IKON.plus)+'<span>['+k+']</span></button>';
+    }).join('');
+    return '<div class="pb-fp-edit"><div class="pb-fp-toks">'+chips+'</div>'
+      +'<textarea class="pb-fp-in pb-fp-edit-ta" data-edit-ta="'+idx+'" rows="8" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Edit prompt">'+esc(edit.teks)+'</textarea>'
+      +'<div class="pb-fp-err" data-err-edit role="alert">'+esc(edit.galat||'')+'</div>'
+      +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-edit-simpan>'+IKON.centang+'<span>Simpan</span></button>'
+      +'<button type="button" class="pb-fp-btn" data-edit-batal>'+IKON.silang+'<span>Batal</span></button>'
+      +'<button type="button" class="pb-fp-btn pb-fp-ikon" data-edit-asli aria-label="Kembalikan bawaan" title="Kembalikan bawaan">'+IKON.ulang+'</button></div></div>';
+  }
+  function bukaEdit(idx){
+    var jenis=jenisPrompt(idx);
+    edit={idx:idx,jenis:jenis,teks:templat(jenis),galat:''};
+    gambar();
+    var ta=cariEl('[data-edit-ta]');
+    if(ta){autoTinggi(ta);geserKe(ta.closest('.pb-fp-langkah'));}
+  }
+  function tutupEdit(){edit=null;gambar();}
+  function galatEdit(pesan){
+    if(!edit)return;
+    edit.galat=pesan;
+    var er=cariEl('[data-err-edit]');if(er)er.textContent=pesan;
+  }
+  function simpanEdit(){
+    if(!edit)return;
+    var ta=cariEl('[data-edit-ta]');
+    if(ta)edit.teks=ta.value;
+    var t=edit.teks.replace(/\r\n?/g,'\n').trim(), m=templatSahih(edit.jenis,t);
+    if(m){galatEdit(m);return;}
+    if(!simpanTemplat(edit.jenis,t)){galatEdit('Gagal menyimpan');return;}
+    edit=null;gambar();
+    if(typeof showToast==='function')showToast('Prompt tersimpan');
+  }
+  // isi editor dikembalikan ke kalimat bawaan; baru berlaku setelah Simpan
+  function asliEdit(){
+    if(!edit)return;
+    edit.teks=TEMPLAT_BAWAAN[edit.jenis];edit.galat='';
+    var ta=cariEl('[data-edit-ta]');
+    if(ta){ta.value=edit.teks;autoTinggi(ta);}
+    galatEdit('');
+  }
+  function sisipToken(k){
+    var ta=cariEl('[data-edit-ta]');if(!ta||!edit)return;
+    var tag='['+k+']', i=ta.value.indexOf(tag);
+    if(k==='dialog'&&i>=0){ // sudah ada: tunjukkan tempatnya
+      try{ta.focus();ta.setSelectionRange(i,i+tag.length);}catch(e){}
+      return;
+    }
+    var aktif=document.activeElement===ta;
+    var a=aktif?ta.selectionStart:ta.value.length, b=aktif?ta.selectionEnd:a;
+    ta.value=ta.value.slice(0,a)+tag+ta.value.slice(b);
+    var p=a+tag.length;
+    try{ta.focus();ta.setSelectionRange(p,p);}catch(e){}
+    edit.teks=ta.value;autoTinggi(ta);galatEdit('');
+  }
+
   function klik(e){
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
     var a=t.getAttribute('data-aksi'),id;
     if(t.hasAttribute('data-salin')){salin(+t.getAttribute('data-salin'),t);return;}
     if(t.hasAttribute('data-lihat')){bukaTutupPrompt(+t.getAttribute('data-lihat'),t);return;}
+    if(t.hasAttribute('data-edit-buka')){bukaEdit(+t.getAttribute('data-edit-buka'));return;}
+    if(t.hasAttribute('data-edit-simpan')){simpanEdit();return;}
+    if(t.hasAttribute('data-edit-batal')){tutupEdit();return;}
+    if(t.hasAttribute('data-edit-asli')){asliEdit();return;}
+    if(t.hasAttribute('data-tok')){sisipToken(t.getAttribute('data-tok'));return;}
     if(t.hasAttribute('data-hapus-pemain')){
       id=+t.getAttribute('data-hapus-pemain');
       var punya=S.dialog.concat(semuaLanjut()).some(function(d){return d.siapa===id&&d.teks.trim();});
@@ -844,6 +966,18 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-aksi{display:flex;gap:8px;margin-top:12px;}
 @@ .pb-fp-aksi .pb-fp-emas{flex:1 1 0;width:auto;min-width:0;padding:0 10px;white-space:nowrap;}
 @@ .pb-fp-aksi .pb-fp-btn{flex:1 1 0;min-width:0;min-height:50px;padding:0 10px;white-space:nowrap;}
+/* edit prompt (ikon pensil) */
+@@ .pb-fp-aksi .pb-fp-btn.pb-fp-ikon{flex:0 0 50px;width:50px;padding:0;}
+@@ .pb-fp-btn.pb-fp-ikon.ada{border-color:var(--accent);background:var(--accent-dim-bg);color:var(--accent-2);}
+@@ .pb-fp-edit{margin-top:14px;}
+@@ .pb-fp-toks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
+@@ .pb-fp-tok{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px 0 10px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--text);font-size:var(--fs-base);font-weight:500;cursor:pointer;}
+@@ .pb-fp-tok .pb-fp-i{width:15px;height:15px;color:var(--muted);}
+@@ .pb-fp-tok.kunci{border-color:rgba(var(--pulse-rgb),.55);background:var(--accent-dim-bg);color:var(--accent-2);}
+@@ .pb-fp-tok.kunci .pb-fp-i{color:var(--accent-2);}
+@@ .pb-fp-tok:active{transform:scale(.97);}
+@@ textarea.pb-fp-edit-ta{min-height:200px;line-height:1.5;}
+@@ .pb-fp-edit .pb-fp-err{margin-top:10px;}
 @@ .pb-fp-jadi{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:14px;border:1px solid var(--border-hi);background:transparent;color:var(--text);font-size:var(--fs-md);font-weight:500;cursor:pointer;}
 @@ .pb-fp-jadi .pb-fp-i{width:20px;height:20px;}
 @@ .pb-fp-jadi:disabled{cursor:default;}
