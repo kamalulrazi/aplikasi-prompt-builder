@@ -336,7 +336,7 @@
   }
   function dialogHtml(v){
     return barisDua(v).map(function(l,i){
-      var luar=i%2===0; // urutan tetap: luar layar, karakter utama, luar layar, karakter utama
+      var luar=(typeof _vbDuaRole==='function'?_vbDuaRole(i,_vbDuaStart(v))==='off':i%2===0); // penutur bergantian; siapa duluan mengikuti tag #utama (tanpa tag = luar layar duluan)
       return '<div class="pb-ms-dialog '+(luar?'off':'on')+'"><span>'+(luar?'Luar layar':'Karakter utama')+'</span>'+esc(l)+'</div>';
     }).join('');
   }

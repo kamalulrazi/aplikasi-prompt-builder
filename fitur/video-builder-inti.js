@@ -2823,7 +2823,7 @@ function _vbDuaModeSwitch(mode,prev){
 // 19 Des 2026: siapa yang bicara duluan disimpan di dalam teks dialog sebagai baris penutup "#utama" (karakter utama duluan).
 //    Tanpa tag = suara luar layar duluan (skrip lama tetap valid). Tag dibuang oleh semua pembaca baris (_vbDuaLines/_vbDuaLinesPos).
 var VB_DUA_TAG_ON='#utama';
-var VB_DUA_TAG_RE=/(?:^|\r?\n)[ \t]*#utama[ \t]*$/i;
+var VB_DUA_TAG_RE=/(?:^|\r?\n|\|\|)[ \t]*#utama[ \t]*$/i; // juga dikenali kalau skrip disimpan sebagai satu baris dipisah ' || ' (Album Skripku)
 function _vbDuaStart(t){return VB_DUA_TAG_RE.test(String(t==null?'':t))?'on':'off';}
 function _vbDuaStrip(t){return String(t==null?'':t).replace(VB_DUA_TAG_RE,'');}
 function _vbDuaWithStart(t,start){var b=_vbDuaStrip(t).replace(/\s+$/,'');return (start==='on'&&b)?b+'\n'+VB_DUA_TAG_ON:b;}

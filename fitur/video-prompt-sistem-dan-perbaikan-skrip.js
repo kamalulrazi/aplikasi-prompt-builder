@@ -2,7 +2,7 @@
 // Bagian dari js/10-main-app.js lama (baris 19795–20473). Isi tidak diubah.
 // 21 Nov 2026 (permintaan user): kata di dalam tanda kurung (isian arahan kamera) TIDAK dihitung dalam rentang kata.
 // 11 Des 2026 (permintaan user): skrip dibuat dari STRUKTUR KONTEN (VB_STRUKTUR_KONTEN), bukan contoh referensi; AI "tim kreatif" (_vbTimKreatifStep) memeriksa struktur, kekakuan, dan jumlah kata.
-function _vbWcNoParen(t){return String(t||'').replace(/(?:^|\r?\n)[ \t]*#utama[ \t]*$/i,'').replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;}
+function _vbWcNoParen(t){return String(t||'').replace(/(?:^|\r?\n|\|\|)[ \t]*#utama[ \t]*$/i,'').replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;}
 // ── STRUKTUR KONTEN (11 Des 2026, permintaan user) ───────────────────────────────────────────────────────────────────
 // Skrip TIDAK lagi dibuat dari contoh skrip referensi (lihat VB_REFERENCE_IN_PROMPT di video-contoh-skrip-referensi.js). AI menulis berdasarkan
 // STRUKTUR di bawah ini, dan AI "tim kreatif" (_vbTimKreatifStep) memeriksa hasilnya dengan struktur yang SAMA.
