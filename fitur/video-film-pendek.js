@@ -568,6 +568,9 @@
   }
   // Enter: nama -> deskripsi -> nama pemain berikutnya; dialog -> baris berikutnya (baris baru kalau sudah di ujung)
   function tekan(e){
+    // Pintasan global "C = salin hasil Prompt Foto" (umum-alat-bantu.js) tidak mengecek apakah user sedang mengetik:
+    // tanpa ini huruf c dan Ctrl+C di kolom halaman ini bisa terblokir saat hasil Prompt Foto sedang tampil.
+    if(e.key==='c'||e.key==='C'){e.stopPropagation();return;}
     if(e.key!=='Enter')return;
     // Aplikasi punya pintasan Enter di tingkat dokumen (umum-alat-bantu.js): Enter di kolom isian "mengklik tombol .btn
     // terdekat". Di halaman ini pintasan itu salah sasaran (membuka jendela Upgrade), jadi Enter dihentikan di sini.
@@ -674,7 +677,9 @@
   }
   // ── edit prompt (ikon pensil) ───────────────────────────────────
   // Editor berisi prompt yang SUDAH JADI. Editan hanya untuk satu kartu dan berlaku selama prompt dasarnya tidak berubah.
-  var KUNCI_UBAHAN='pb_film_ubahan_v1', MAKS_UBAHAN=12000;
+  var KUNCI_UBAHAN='pb_film_ubahan_v1', MAKS_UBAHAN=12000, TAMBAH_UBAHAN=4000;
+  // batas panjang = prompt bawaan + ruang tambahan, supaya prompt bawaan yang panjang tidak pernah ditolak sendiri
+  function batasUbahan(idx){return Math.max(MAKS_UBAHAN,(dasar[idx]||'').length+TAMBAH_UBAHAN);}
   function muatUbahan(){
     try{var d=JSON.parse(localStorage.getItem(KUNCI_UBAHAN));return(d&&typeof d==='object'&&!Array.isArray(d))?d:{};}catch(e){return {};}
   }
@@ -701,7 +706,7 @@
   }
   function htmlEditor(idx){
     return '<div class="pb-fp-edit">'
-      +'<textarea class="pb-fp-in pb-fp-edit-ta" data-edit-ta="'+idx+'" rows="10" maxlength="'+MAKS_UBAHAN+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Edit prompt">'+esc(edit.teks)+'</textarea>'
+      +'<textarea class="pb-fp-in pb-fp-edit-ta" data-edit-ta="'+idx+'" rows="10" maxlength="'+batasUbahan(idx)+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Edit prompt">'+esc(edit.teks)+'</textarea>'
       +'<div class="pb-fp-err" data-err-edit role="alert">'+esc(edit.galat||'')+'</div>'
       +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-edit-simpan>'+IKON.centang+'<span>Simpan</span></button>'
       +'<button type="button" class="pb-fp-btn" data-edit-batal>'+IKON.silang+'<span>Batal</span></button>'
@@ -725,7 +730,7 @@
     if(ta)edit.teks=ta.value;
     var t=edit.teks.replace(/\r\n?/g,'\n').trim(), idx=edit.idx;
     if(!t){galatEdit('Prompt tidak boleh kosong');return;}
-    if(t.length>MAKS_UBAHAN){galatEdit('Terlalu panjang');return;}
+    if(t.length>batasUbahan(idx)){galatEdit('Terlalu panjang');return;}
     if(t===dasar[idx])delete ubahan[idx];else ubahan[idx]={dasar:dasar[idx],teks:t};
     if(!simpanUbahan()){galatEdit('Gagal menyimpan');return;}
     edit=null;gambar();
