@@ -2828,7 +2828,7 @@ function _vbDuaStart(t){return VB_DUA_TAG_RE.test(String(t==null?'':t))?'on':'of
 function _vbDuaStrip(t){return String(t==null?'':t).replace(VB_DUA_TAG_RE,'');}
 function _vbDuaWithStart(t,start){var b=_vbDuaStrip(t).replace(/\s+$/,'');return (start==='on'&&b)?b+'\n'+VB_DUA_TAG_ON:b;}
 function _vbDuaRole(i,start){return (i%2===0)?start:(start==='on'?'off':'on');}
-function _vbDuaFirstOf(v){return /char|karakter|utama|on[- ]?screen|\bon\b/i.test(String(v==null?'':v))?'on':'off';}
+function _vbDuaFirstOf(v){var x=String(v==null?'':v);if(/voice|suara|luar|off/i.test(x))return 'off';return /char|karakter|utama|\bon\b/i.test(x)?'on':'off';}
 function _vbDuaLines(t){
   return _vbDuaStrip(t).split(/\s*\|\|\s*|\r?\n+/).map(function(s){return s.replace(/^\s*(?:\d+[.)]|[-•*])\s+/,'').replace(/^["'“”]+|["'“”]+$/g,'').trim();}).filter(Boolean);
 }

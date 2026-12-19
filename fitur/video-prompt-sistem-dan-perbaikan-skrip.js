@@ -881,7 +881,7 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
       oi:oi,bi:bi,bp:bp,keys:present,
       prod:_vbNamaAI(bp.nama,_vbRefCheckClean(bp.nama,160))+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):'')+(bp.pola?' — ANGLE: '+bp.pola:'')+(_vbHookDirectiveInline(bp.hookType,bp.hookCustom)?' — HOOK style: '+_vbHookDirectiveInline(bp.hookType,bp.hookCustom):''),
       own:bp.accent?'Accent: '+_vbRefCheckClean(bp.accent,80)+'.':'',
-      script:lines.join('\n')+(dua?'\n(each part is a conversation of 4 lines between the CHARACTER and an OFF-SCREEN VOICE, speaking in turns: '+duaFirst.join('; ')+')':''),counts:counts.join('; ')
+      script:lines.join('\n'),speakers:(dua?duaFirst.join('; ')+' (each part is 4 lines, the two voices speak in turns)':''),counts:counts.join('; ')
     });
   }
   return items;
@@ -891,7 +891,7 @@ function _vbTimKreatifMessage(items,note){
   if(note)out.push('USER NOTE (anything it asks for is allowed): '+note+'\nThis is a REVISION: stay faithful to what the note asks, never change an opening or invitation just for variety, fix stiff phrases and fix length.');
   out.push('\nITEMS:');
   items.forEach(function(it,k){
-    out.push('[no: '+(k+1)+']\nPRODUCT: '+it.prod+(it.own?'\nOWN VOICE: '+it.own:'')+'\nSCRIPT:\n'+it.script+'\nWORD COUNT: '+it.counts+'\n');
+    out.push('[no: '+(k+1)+']\nPRODUCT: '+it.prod+(it.own?'\nOWN VOICE: '+it.own:'')+'\nSCRIPT:\n'+it.script+(it.speakers?'\nSPEAKERS: '+it.speakers:'')+'\nWORD COUNT: '+it.counts+'\n');
   });
   out.push('Edit '+items.length+' item'+(items.length>1?'s':'')+'. Output the JSON array only.');
   return out.join('\n');
