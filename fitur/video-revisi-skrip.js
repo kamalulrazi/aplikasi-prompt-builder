@@ -237,7 +237,7 @@ function vbBulkUpdateJson(i){
   let wcLabel=document.getElementById('vb-bulk-wc-'+i);
   if(!ta||!jsonBox)return;
   try{_vbDuaSync(i);}catch(_eDs){} // Percakapan 2 Suara: samakan 4 baris berlabel dengan isi textarea
-  let words=new Array(_vbWcNoParen(ta.value)); // kata dalam kurung tidak dihitung
+  let words=new Array(_vbWcNoParen(_vbDuaStrip(ta.value))); // kata dalam kurung tidak dihitung
   if(VB_BULK_ITEMS[i])VB_BULK_ITEMS[i].script=ta.value;
   let produkForItem=VB_BULK_ITEMS[i]?VB_BULK_ITEMS[i].produk:'';
   jsonBox.textContent=_vbBuildFlowText(ta.value,produkForItem,_vbTampilText(i),_vbLokasiText(i),_vbFotoCountVal(i),i);
@@ -1022,7 +1022,7 @@ function _vbBuildEditableCard(idx,label,initialScript,produkNamaForHistory,skipI
   // Sekarang kedua arah (kelebihan MAUPUN kekurangan kata) sama-sama ditandai
   // oranye dengan pesan yang sesuai arahnya.
   let _cardRange=vbGetWordRange();
-  let _origWc=_vbWcNoParen(initialScript||'');
+  let _origWc=_vbWcNoParen(_vbDuaStrip(initialScript||''));
   let _wasAutoTruncated=_origWc>_cardRange.max;
   let _wasStillShort=_origWc>0&&_origWc<_cardRange.min;
   initialScript=_vbTruncate25Words(initialScript);
@@ -1266,7 +1266,7 @@ function _vbBuildEditableCard(idx,label,initialScript,produkNamaForHistory,skipI
 
   let wcLabel=document.createElement('div');
   wcLabel.id='vb-bulk-wc-'+idx;
-  let wc0=_vbWcNoParen(displayScript);
+  let wc0=_vbWcNoParen(_vbDuaStrip(displayScript));
   // 21 Okt 2026 (permintaan user): pemberitahuan teks di kartu skrip dihapus (hasil awal di luar rentang, cek klaim).
   // Sekarang hanya warna angka: oranye = hasil awal AI di luar rentang, hijau = dalam rentang, abu-abu = di luar rentang (setelah diedit).
   let _wcFlag=(!skipInitialFill&&(_wasAutoTruncated||_wasStillShort));

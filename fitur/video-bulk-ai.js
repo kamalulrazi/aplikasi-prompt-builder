@@ -256,7 +256,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
   }
   if(!Array.isArray(arr)||arr.length===0)throw new Error('Hasil belum berhasil dibuat, coba lagi.');
   if(_vb16())arr.forEach(function(o){if(o&&typeof o==='object')o.story='';}); // 16 detik: slot Story selalu kosong (Hook+Story ada di 'hook')
-  if(_vbIsDua())arr.forEach(function(o){if(o&&typeof o==='object'){o.hook=_vbDuaNorm(o.hook);o.cta=_vbDuaNorm(o.cta);}}); // Percakapan 2 Suara: 4 baris dialog per prompt
+  if(_vbIsDua())arr.forEach(function(o){if(o&&typeof o==='object'){o.hookFirst=_vbDuaFirstOf(o.hook_first);o.ctaFirst=_vbDuaFirstOf(o.cta_first);o.hook=_vbDuaNorm(o.hook);o.cta=_vbDuaNorm(o.cta);}}); // Percakapan 2 Suara: 4 baris dialog per prompt; hookFirst/ctaFirst = siapa bicara duluan ('on' karakter utama, 'off' suara luar layar), ditempel sebagai tag #utama di akhir (lihat loop terakhir)
 
   // FIX BUG (ditemukan saat audit mendalam khusus builder video — akar
   // masalah BUG#16/BUG#8 yang lama): backfill nama produk yang hilang dari
@@ -336,6 +336,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
             let k=(o._bi!=null?o._bi:j),t=arr[_offIdx[k]];
             if(!t||!_offProd[k])return;
             if(_vbOffTopicWords(o,_offProd[k],extraNote).length)return; // masih nyasar: pakai hasil lama apa adanya
+            if(_vbIsDua()){t.hookFirst=o.hookFirst||_vbDuaStart(o.hook);t.ctaFirst=o.ctaFirst||_vbDuaStart(o.cta);t.hook=_vbDuaStrip(o.hook);t.story=o.story;t.cta=_vbDuaStrip(o.cta);return;}
             t.hook=o.hook;t.story=o.story;t.cta=o.cta;
           });
         }catch(eOff){console.warn('[_vbCallBulkBatch] regenerasi skrip nyasar dilewati:',eOff);}
@@ -369,6 +370,8 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
     if(prod.hook)prod.hook=_vbSanitizeAI(prod.hook);
     if(prod.story)prod.story=_vbSanitizeAI(prod.story);
     if(prod.cta)prod.cta=_vbSanitizeAI(prod.cta);
+    // 19 Des 2026: Percakapan 2 Suara: tempel tag "#utama" di akhir kalau karakter utama yang bicara duluan (tanpa tag = suara luar layar duluan).
+    if(_vbIsDua()){if(prod.hook)prod.hook=_vbDuaWithStart(prod.hook,prod.hookFirst);if(prod.cta)prod.cta=_vbDuaWithStart(prod.cta,prod.ctaFirst);}
     // FIX HEMAT BIAYA (permintaan user, Sept 2026 — "generate banyak produk
     // sekaligus juga jangan ada perbaikan kata lagi"): panggilan API
     // terpisah "Perbaikan Kata" (_vbFixWordCountBatchIfNeeded) SEKARANG
@@ -407,7 +410,7 @@ function _vbNoteWithOldScript(note,scripts){
   if(!String(note||'').trim())return '';
   if(!Array.isArray(scripts))return note;
   const L=['HOOK','STORY','CTA'];
-  const old=L.map(function(l,i){const t=_vbCleanField(_vbIsDua()?String(scripts[i]||'').replace(/\s*\r?\n+\s*/g,' || '):(scripts[i]||''),600);return t?l+': '+t:'';}).filter(Boolean).join('\n');
+  const old=L.map(function(l,i){const t=_vbCleanField(_vbIsDua()?_vbDuaStrip(scripts[i]||'').replace(/\s*\r?\n+\s*/g,' || '):(scripts[i]||''),600);return t?l+(_vbIsDua()?' (line 1 spoken by the '+(_vbDuaStart(scripts[i])==='on'?'CHARACTER':'OFF-SCREEN VOICE')+')':'')+': '+t:'';}).filter(Boolean).join('\n');
   if(!old)return note;
   return note+'\n\nCURRENT SCRIPT (reference only, write the script again following the note):\n'+old;
 }
@@ -416,7 +419,7 @@ function _vbOtherHooks(idx){
   for(let k=0;k<60;k++){
     const el=document.getElementById('vb-bulk-script-'+(k*3));
     if(!el)break;
-    if(k!==idx){const t=(el.value||'').trim();if(t)out.push(t);}
+    if(k!==idx){const t=(_vbIsDua()?_vbDuaStrip(el.value||''):(el.value||'')).trim();if(t)out.push(t);}
   }
   return out.slice(-8);
 }

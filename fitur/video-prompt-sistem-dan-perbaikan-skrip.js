@@ -26,7 +26,13 @@ var VB_STRUKTUR_S24={
   story:'PART 2 (the "story" part): (2) DEEPEN THE PAIN: continue straight from part 1 and make the viewer feel how annoying, tiring or embarrassing that problem really is, like a friend who gets it, never lecturing. Still no product yet.',
   cta:'PART 3 (the "cta" part): (3) THE PRODUCT AS THE ANSWER: bring in the product as the answer to that exact pain, selling the BENEFIT the viewer gets once the problem is gone, as casually as recommending it to a friend. Never open with the invitation. Then '+VB_STRUKTUR_AJAKAN
 };
-function _vbStrukturText(key){var S=(key==='s24')?VB_STRUKTUR_S24:VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
+// 19 Des 2026 (permintaan user): Percakapan 2 Suara punya instruksi sendiri (tidak lagi memakai struktur 16 detik). Tidak menyebut siapa yang bicara,
+//   karena yang membuka percakapan bebas (karakter utama atau suara luar layar) dan dipilih AI per percakapan.
+var VB_STRUKTUR_DUA={
+  hook:'HOOK (the "hook" conversation): it opens with an everyday problem or a curious question that makes the audience stop scrolling, then the product comes in as the answer with one concrete benefit felt in daily life, and it ends with a warm reaction. Follow the HOOK style in DATA if any.',
+  cta:'CTA (the "cta" conversation): it continues the SAME place and moment, no new greeting. It says what the viewer feels once the problem is gone, then where to get it, and the last line is '+'ONE short sentence inviting the viewer to check the price in the "keranjang bawah" (the cart button on screen, not a physical object). Never mention limited stock, price claims or keranjang kuning.'
+};
+function _vbStrukturText(key){if(key==='dua')return [VB_STRUKTUR_DUA.hook,VB_STRUKTUR_DUA.cta].join('\n');var S=(key==='s24')?VB_STRUKTUR_S24:VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
 function _vbBuildSingleModeSystemPrompt(range,count,accent,pitch,gender,age,refPlan){
   // v11.47 (6 Okt 2026, permintaan user: prompt dirapikan) — 6 kalimat kini bernomor 1-6, produk disebut sekali di kalimat 2 (REALIZE),
   //   STYLE -> SPEAKING STYLE (nada tetap TONE; label DATA 'Style:' -> 'Tone:'), RULES dipecah (FORMAT/LENGTH/PRODUCT NAME/IMAGES/PRODUCT FACTS), "and so on" dihapus.
@@ -794,6 +800,7 @@ async function _vbRefCheckStep(arr,batch,byNo,ctx){
       var it=bad[o._bi!=null?o._bi:j];
       if(!it||!arr[it.oi])return;
       if(_vbOffTopicWords(o,it.bp,ctx.extraNote).length)return; // hasil baru masih nyasar: skrip lama dipakai apa adanya
+      if(_vbIsDua()){arr[it.oi].hookFirst=o.hookFirst||_vbDuaStart(o.hook);arr[it.oi].ctaFirst=o.ctaFirst||_vbDuaStart(o.cta);arr[it.oi].hook=_vbDuaStrip(o.hook);arr[it.oi].cta=_vbDuaStrip(o.cta);arr[it.oi].story=o.story;changed++;return;}
       arr[it.oi].hook=o.hook;arr[it.oi].story=o.story;arr[it.oi].cta=o.cta;changed++;
     });
   }catch(eRe){
@@ -833,7 +840,7 @@ function _vbTimKreatifSystem(range){
   var dua=_vbIsDua(),s16=_vb16(),keys=_vbTimKreatifKeys();
   var tgt=range.target||Math.round((range.min+range.max)/2);
   return [
-    'You are the CREATIVE TEAM of a short-video ad studio. Each ITEM is a draft spoken script (the CHARACTER talking to camera) for ONE product. Make every script lively and sound like a real friend talking, never formal or stiff. Keep what already works; rewrite a whole part when it is flat, stiff or generic.',
+    'You are the CREATIVE TEAM of a short-video ad studio. Each ITEM is a draft spoken script ('+(dua?'a short conversation between the CHARACTER on screen and an OFF-SCREEN VOICE':'the CHARACTER talking to camera')+') for ONE product. Make every script lively and sound like a real friend talking, never formal or stiff. Keep what already works; rewrite a whole part when it is flat, stiff or generic.'+(dua?' Keep the 4 lines of each part, keep who says each line (the speakers alternate and the first speaker stays the same) and never merge two speakers into one line.':''),
     'CONTENT STRUCTURE every script must follow:\n'+_vbStrukturText(dua?'dua':(s16?'s16':'s24')),
     'For every part of every item run these 4 checks, in order:',
     '1 STRUCTURE: does the part do exactly what the CONTENT STRUCTURE says (the audience problem named, the pain deepened, the product as the answer selling a real benefit, one closing invitation)? Fix only what is missing or wrong and keep the draft\'s own ideas and words where they already work. An item with an ANGLE or HOOK style opens that way; never turn it back into a problem-first opening.',
@@ -862,18 +869,19 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
     if(!bp)continue;
     var present=keys.filter(function(k){return p[k]&&String(p[k]).trim();});
     if(!present.length)continue;
-    var lines=[],counts=[];
+    var lines=[],counts=[],duaFirst=[];
     present.forEach(function(k){
       var raw=String(p[k]),txt=raw.replace(/\s*\r?\n+\s*/g,dua?' || ':' ').trim(),n=_vbWcNoParen(raw);
       var st=n<range.min?('too short, add '+(range.min-n)+' to '+(range.max-n)+' words'):(n>range.max?('too long, cut '+(n-range.max)+' to '+(n-range.min)+' words'):'ok');
       lines.push(k+': '+txt);
+      if(dua)duaFirst.push(k+' line 1 = '+((p[k+'First']==='on')?'CHARACTER':'OFF-SCREEN VOICE'));
       counts.push(k+' = '+n+' words ('+st+')');
     });
     items.push({
       oi:oi,bi:bi,bp:bp,keys:present,
       prod:_vbNamaAI(bp.nama,_vbRefCheckClean(bp.nama,160))+(bp.keunggulan?' — advantages: '+_vbRefCheckClean(bp.keunggulan,300):'')+(bp.topik?' — story focus: '+_vbRefCheckClean(bp.topik,300):'')+(bp.pola?' — ANGLE: '+bp.pola:'')+(_vbHookDirectiveInline(bp.hookType,bp.hookCustom)?' — HOOK style: '+_vbHookDirectiveInline(bp.hookType,bp.hookCustom):''),
       own:bp.accent?'Accent: '+_vbRefCheckClean(bp.accent,80)+'.':'',
-      script:lines.join('\n'),counts:counts.join('; ')
+      script:lines.join('\n')+(dua?'\n(each part is a conversation of 4 lines between the CHARACTER and an OFF-SCREEN VOICE, speaking in turns: '+duaFirst.join('; ')+')':''),counts:counts.join('; ')
     });
   }
   return items;

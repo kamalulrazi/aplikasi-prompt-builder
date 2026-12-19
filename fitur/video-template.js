@@ -350,8 +350,11 @@ function promptP9(){
 var P10_KATA_DETIK=3,P10_MIN=23,P10_MAK=25;
 var P10_BAWAAN=['hah?!.. serius lu kak?','yaiyalah,, gapercaya coba cek aja keranjang bawah','guys,, cepetan cek, kita buktiin apa bener semurah itu','buruan ya, stocknya gabanyak nih'];
 /* gender = suara karakter di foto; off = suara luar layar. offAuto=true: off ikut kebalikan gender sampai user memilih sendiri (bawaan: perempuan di foto, laki-laki di luar layar). */
-var P10={baris:P10_BAWAAN.slice(),gender:'female',off:'male',offAuto:true};
-var P10_LABEL=[['Luar layar','Suara kedua, pertanyaan singkat'],['Karakter utama','Jawaban, paling panjang'],['Luar layar','Reaksi singkat'],['Karakter utama','Balasan penutup']];
+/* mulai = siapa bicara duluan: 'off' (suara luar layar, bawaan) atau 'on' (karakter di foto); baris berikutnya bergantian. */
+var P10={baris:P10_BAWAAN.slice(),gender:'female',off:'male',offAuto:true,mulai:'off'};
+var P10_HINT=['Pembuka percakapan','Balasan','Tanggapan singkat','Penutup'];
+function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
+function p10Nama(i){return p10Role(i)==='off'?'Luar layar':'Karakter utama';}
 function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;} // isi kurung tidak diucapkan
 function p10Total(){return P10.baris.reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Kosong(){return P10.baris.some(function(t){return !String(t||'').trim();});}
@@ -396,12 +399,12 @@ function promptP10(){
       "Kecepatan bicara tetap "+P10_KATA_DETIK+" kata per detik (1 detik = "+P10_KATA_DETIK+" kata). Setiap dialog selesai tepat di batas waktunya pada dialogue_timeline, tidak lebih cepat atau lebih lambat.",
       "Tanpa musik latar. Hanya suara dialog dan ambience ringan."
     ],
-    "dialogue_timeline": [
-      {"time": T4[0],"speaker": offSp,"on_screen_action": "Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.","line": L[0]},
-      {"time": T4[1],"speaker": onSp,"on_screen_action": "Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.","line": L[1]},
-      {"time": T4[2],"speaker": offSp,"on_screen_action": "Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.","line": L[2]},
-      {"time": T4[3],"speaker": onSp,"on_screen_action": "Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.","line": L[3]}
-    ],
+    "dialogue_timeline": [0,1,2,3].map(function(i){
+      var off=(p10Role(i)==='off'),awal=(i===0),akhir=(i===3),aksi;
+      if(off)aksi=awal?"Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.":(akhir?"Karakter 1 diam, mulut tertutup, tersenyum lebar dan mengangguk ke kamera.":"Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.");
+      else aksi=awal?"Karakter 1 membuka percakapan dengan lip-sync, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi) ke arah kamera dengan ekspresi senang.":(akhir?"Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.":"Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.");
+      return {"time": T4[i],"speaker": off?offSp:onSp,"on_screen_action": aksi,"line": L[i]};
+    }),
     "camera": "Handheld ringan gaya vlog TikTok, medium close-up setengah badan, kamera terasa seperti dipegang oleh Karakter 2, stabil, fokus pada Karakter 1 dan produk.",
     "lighting_and_location": "Sesuai foto referensi, pencahayaan natural terang.",
     "negative_prompt": "orang kedua di frame, dua wajah, "+(sama?"Karakter 2 terlihat":"karakter "+ow+" terlihat")+", satu suara untuk semua dialog, "+(sama?"semua dialog diucapkan oleh Karakter 1":"semua dialog diucapkan "+mw)+", suara tidak sinkron, bibir bergerak saat tidak bicara, teks/subtitle, watermark, logo, distorsi wajah, produk berubah bentuk, ikon atau elemen tampilan belanja apa pun, keranjang, troli, atau tas belanja fisik (kata keranjang bawah hanya tombol checkout di platform belanja)"
@@ -1193,11 +1196,14 @@ function ketDialogP10(){
   return 'Bicara '+P10_KATA_DETIK+' kata per detik, jadi total yang pas '+P10_MIN+'–'+P10_MAK+' kata untuk 8 detik. Sekarang '+n+' kata.';
 }
 function langkahP10(){
-  var baris=P10_LABEL.map(function(lb,i){
-    return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">'+(i+1)+'. '+esc(lb[0])+' <small>· '+esc(lb[1])+'</small></span>'
-      +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Dialog '+(i+1)+', '+esc(lb[0])+'" placeholder="'+esc(lb[1])+'">'+esc(P10.baris[i])+'</textarea></label>';
+  var baris=P10_HINT.map(function(hint,i){
+    return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl"><span data-p10nama="'+i+'">'+(i+1)+'. '+esc(p10Nama(i))+'</span> <small>· '+esc(hint)+'</small></span>'
+      +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Dialog '+(i+1)+', '+esc(p10Nama(i))+'" placeholder="'+esc(hint)+'">'+esc(P10.baris[i])+'</textarea></label>';
   }).join('');
-  var dialog=baris+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
+  var mulai='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Bicara duluan</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Siapa bicara duluan">'
+    +[['off','Luar layar'],['on','Karakter utama']].map(function(o){return '<button type="button" class="pb-tp-pil" data-p10m="'+o[0]+'" aria-pressed="'+(P10.mulai===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')
+    +'</div></div>';
+  var dialog=mulai+baris+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
   var suara='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter di foto</span>'+pilSuaraP10('data-p10g',P10.gender,'Suara karakter di foto')+'</div>'
     +'<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Suara luar layar <small>· remaja usia 15 tahun</small></span>'+pilSuaraP10('data-p10o',P10.off,'Suara luar layar')+'</div>'
     +'<p class="pb-tp-sf-ket" data-p10-ketsuara>'+esc(ketSuaraP10())+'</p>';
@@ -1216,6 +1222,8 @@ function ubahBarisP10(i,v){
   tulisUlangP10();
 }
 function segarTombolP10(){
+  [].forEach.call(document.querySelectorAll('[data-p10m]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10m')===P10.mulai?'true':'false');});
+  [].forEach.call(document.querySelectorAll('[data-p10nama]'),function(e){var i=+e.getAttribute('data-p10nama');e.textContent=(i+1)+'. '+p10Nama(i);var ta=document.querySelector('[data-p10="'+i+'"]');if(ta)ta.setAttribute('aria-label','Dialog '+(i+1)+', '+p10Nama(i));});
   [].forEach.call(document.querySelectorAll('[data-p10g]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10g')===P10.gender?'true':'false');});
   [].forEach.call(document.querySelectorAll('[data-p10o]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10o')===P10.off?'true':'false');});
 }
@@ -1224,6 +1232,13 @@ function ubahSuaraP10(g){
   if(g!=='male'&&g!=='female')return;
   P10.gender=g;
   if(P10.offAuto)P10.off=(g==='male'?'female':'male');
+  segarTombolP10();
+  tulisUlangP10();
+}
+// siapa bicara duluan diganti: label dialog dan urutan penutur di prompt ikut berubah
+function ubahMulaiP10(v){
+  if(v!=='on'&&v!=='off')return;
+  P10.mulai=v;
   segarTombolP10();
   tulisUlangP10();
 }
@@ -1921,6 +1936,7 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-hook')){var ih=S.items[+b.getAttribute('data-i')],hv=b.getAttribute('data-v');if(ih){ih.hookType=ih.hookType===hv?'':hv;segarIsian();}}
     else if(b.hasAttribute('data-p10g'))ubahSuaraP10(b.getAttribute('data-p10g'));
     else if(b.hasAttribute('data-p10o'))ubahOffP10(b.getAttribute('data-p10o'));
+    else if(b.hasAttribute('data-p10m'))ubahMulaiP10(b.getAttribute('data-p10m'));
     else if(b.hasAttribute('data-outfitpil')){var ov=b.getAttribute('data-outfitpil'),oi=$page('[data-outfit]');if(oi)oi.value=ov;ubahOutfit(ov);}
     else if(b.hasAttribute('data-efek-buka')){
       var ef=b.closest('.pb-tp-efek');EFEK_BUKA=!EFEK_BUKA;

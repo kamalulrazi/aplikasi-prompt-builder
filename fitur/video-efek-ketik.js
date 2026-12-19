@@ -277,6 +277,7 @@ function _vbUpdateProductCardsLive(prodIdx,p){
     let idx=base+offset;
     let scriptText=_vbTruncate25Words(p[roleKey]||'');
     if(_vbIsDua())scriptText=_vbDuaNorm(String(scriptText).replace(/\s*\|+\s*$/,'')); // Percakapan 2 Suara: pemisah ' || ' dari AI (saat streaming) ditampilkan sebagai baris baru
+    if(_vbIsDua()&&roleKey!=='story'){var _fs=p[roleKey+'First']||(p[roleKey+'_first']?_vbDuaFirstOf(p[roleKey+'_first']):'off');scriptText=_vbDuaWithStart(scriptText,_fs);} // tag #utama (karakter utama bicara duluan) ikut ditulis
     _vbTypewriterSetTarget('vb-bulk-script-'+idx,scriptText,function(){vbBulkUpdateJson(idx);});
   });
   if(p.produk){
