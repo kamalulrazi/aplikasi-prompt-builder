@@ -8,11 +8,12 @@
 //  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
 //    instruksi apa pun. Yang boleh berubah hanya nomor foto, nama, deskripsi, dan dialog.
 //    Format "deskripsi:", "dialog:", dan "musik:" (musik hanya di prompt video) dari contoh user.
-//  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor. User boleh
-//    mengubah semua kalimat SELAIN dialog. Hasil simpan berlaku untuk semua prompt sejenis (foto / video /
-//    foto lanjutan) di pembuatan prompt berikutnya, disimpan di localStorage `pb_film_templat_v1` (hanya
-//    perangkat ini). Kalimat BAWAAN tetap persis seperti di atas: lihat TEMPLAT_BAWAAN. Kata dalam [kurung siku]
-//    diisi otomatis; [dialog] TIDAK bisa diedit isinya dan wajib ada tepat satu kali.
+//  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor berisi PROMPT YANG SUDAH JADI
+//    (nama, deskripsi, dan dialog sudah terisi). User boleh menambah atau mengubah apa pun, termasuk dialog. Hasil simpan
+//    hanya berlaku untuk kartu itu dan dipakai oleh tombol Salin. Kalau isian di halaman isian berubah (prompt dasarnya
+//    ikut berubah), editan lama otomatis dibuang. Disimpan di localStorage `pb_film_ubahan_v1` (hanya perangkat ini).
+//    Tombol "kembalikan bawaan" mengembalikan prompt buatan aplikasi. Kalimat BAWAAN tetap persis seperti di atas
+//    (lihat TEMPLAT_BAWAAN); templat lama di `pb_film_templat_v1` dibuang otomatis (tidak ada lagi tombol edit templat).
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
@@ -29,7 +30,7 @@
   var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1';
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='';
   // keadaan tampilan saja (tidak disimpan di draf)
-  var menuBuka=false, aiBuka=false, promptBuka={}, geserSetelah=null, edit=null; // edit = {idx,jenis,teks,galat} selama editor prompt terbuka
+  var menuBuka=false, aiBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
@@ -144,8 +145,9 @@
   }
   // templat yang dipakai: milik user kalau ada dan sah, kalau tidak bawaan (data rusak tidak boleh merusak prompt)
   function templat(jenis){
-    var t=templatTersimpan()[jenis];
-    return(typeof t==='string'&&!templatSahih(jenis,t))?t:TEMPLAT_BAWAAN[jenis];
+    // Tombol edit templat sudah tidak ada. Templat lama di perangkat dibuang supaya tidak diam-diam mengubah prompt buatan aplikasi.
+    try{if(localStorage.getItem(KUNCI_TPL)!==null)localStorage.removeItem(KUNCI_TPL);}catch(e){}
+    return TEMPLAT_BAWAAN[jenis];
   }
   function simpanTemplat(jenis,t){
     var d=templatTersimpan();
@@ -197,8 +199,9 @@
     if(!el||!el.scrollHeight)return;
     el.style.height='auto';
     var h=el.scrollHeight+2;
-    el.style.height=Math.min(h,240)+'px';
-    el.style.overflowY=h>240?'auto':'hidden';
+    var maks=el.classList.contains('pb-fp-edit-ta')?420:240;
+    el.style.height=Math.min(h,maks)+'px';
+    el.style.overflowY=h>maks?'auto':'hidden';
   }
   function autoTinggiSemua(){if(halaman)[].forEach.call(halaman.querySelectorAll('textarea'),autoTinggi);}
   // kotak prompt dipendekkan; tombol "Lihat semua" hanya muncul kalau isinya memang lebih panjang
@@ -454,6 +457,7 @@
     if(S.tahap==='hasil'){
       prompts=[promptFoto(),promptVideo()];
       adeganIsi().forEach(function(a){var b=terisi(a.baris);prompts.push(promptLanjut(b),promptVideo(b));});
+      terapkanUbahan();
       halaman.innerHTML=htmlHasil();
       ukurPrompt();
     }else{
@@ -493,7 +497,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();menuBuka=false;aiBuka=false;promptBuka={};galatAI='';edit=null;gambar();
+    S=muat();ubahan=muatUbahan();menuBuka=false;aiBuka=false;promptBuka={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -617,7 +621,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';menuBuka=false;aiBuka=false;promptBuka={};
+    galatAI='';menuBuka=false;aiBuka=false;promptBuka={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else S=kosong();
     simpan();gambar();
   }
@@ -669,25 +673,42 @@
     if(!buka){ukurPrompt();if(b.getBoundingClientRect().top<70)geserKe(b);}
   }
   // ── edit prompt (ikon pensil) ───────────────────────────────────
-  // Editor menampilkan TEMPLAT (bukan prompt jadi), jadi nama, deskripsi, dan dialog tidak ikut bisa diubah di sini.
+  // Editor berisi prompt yang SUDAH JADI. Editan hanya untuk satu kartu dan berlaku selama prompt dasarnya tidak berubah.
+  var KUNCI_UBAHAN='pb_film_ubahan_v1', MAKS_UBAHAN=12000;
+  function muatUbahan(){
+    try{var d=JSON.parse(localStorage.getItem(KUNCI_UBAHAN));return(d&&typeof d==='object'&&!Array.isArray(d))?d:{};}catch(e){return {};}
+  }
+  function simpanUbahan(){
+    try{
+      if(Object.keys(ubahan).length)localStorage.setItem(KUNCI_UBAHAN,JSON.stringify(ubahan));else localStorage.removeItem(KUNCI_UBAHAN);
+      return true;
+    }catch(e){return false;}
+  }
+  // prompts[] = hasil rakitan aplikasi; editan user menggantikannya hanya kalau prompt dasarnya masih sama persis
+  function terapkanUbahan(){
+    dasar=prompts.slice();
+    var berubah=false;
+    Object.keys(ubahan).forEach(function(k){
+      var u=ubahan[k], i=+k;
+      if(u&&typeof u.teks==='string'&&u.dasar===dasar[i]&&u.teks!==dasar[i])prompts[i]=u.teks;
+      else{delete ubahan[k];berubah=true;}
+    });
+    if(berubah)simpanUbahan();
+  }
   function tombolPensil(idx){
-    var jenis=jenisPrompt(idx), ada=templat(jenis)!==TEMPLAT_BAWAAN[jenis];
+    var ada=!!ubahan[idx];
     return '<button type="button" class="pb-fp-btn pb-fp-ikon'+(ada?' ada':'')+'" data-edit-buka="'+idx+'" aria-label="Edit prompt" title="Edit prompt">'+IKON.pensil+'</button>';
   }
   function htmlEditor(idx){
-    var chips=TOKEN_TPL[edit.jenis].map(function(k){
-      return '<button type="button" class="pb-fp-tok'+(k==='dialog'?' kunci':'')+'" data-tok="'+k+'">'+(k==='dialog'?IKON.gembok:IKON.plus)+'<span>['+k+']</span></button>';
-    }).join('');
-    return '<div class="pb-fp-edit"><div class="pb-fp-toks">'+chips+'</div>'
-      +'<textarea class="pb-fp-in pb-fp-edit-ta" data-edit-ta="'+idx+'" rows="8" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Edit prompt">'+esc(edit.teks)+'</textarea>'
+    return '<div class="pb-fp-edit">'
+      +'<textarea class="pb-fp-in pb-fp-edit-ta" data-edit-ta="'+idx+'" rows="10" maxlength="'+MAKS_UBAHAN+'" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" aria-label="Edit prompt">'+esc(edit.teks)+'</textarea>'
       +'<div class="pb-fp-err" data-err-edit role="alert">'+esc(edit.galat||'')+'</div>'
       +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-edit-simpan>'+IKON.centang+'<span>Simpan</span></button>'
       +'<button type="button" class="pb-fp-btn" data-edit-batal>'+IKON.silang+'<span>Batal</span></button>'
       +'<button type="button" class="pb-fp-btn pb-fp-ikon" data-edit-asli aria-label="Kembalikan bawaan" title="Kembalikan bawaan">'+IKON.ulang+'</button></div></div>';
   }
   function bukaEdit(idx){
-    var jenis=jenisPrompt(idx);
-    edit={idx:idx,jenis:jenis,teks:templat(jenis),galat:''};
+    edit={idx:idx,teks:prompts[idx],galat:''};
     gambar();
     var ta=cariEl('[data-edit-ta]');
     if(ta){autoTinggi(ta);geserKe(ta.closest('.pb-fp-langkah'));}
@@ -702,33 +723,21 @@
     if(!edit)return;
     var ta=cariEl('[data-edit-ta]');
     if(ta)edit.teks=ta.value;
-    var t=edit.teks.replace(/\r\n?/g,'\n').trim(), m=templatSahih(edit.jenis,t);
-    if(m){galatEdit(m);return;}
-    if(!simpanTemplat(edit.jenis,t)){galatEdit('Gagal menyimpan');return;}
+    var t=edit.teks.replace(/\r\n?/g,'\n').trim(), idx=edit.idx;
+    if(!t){galatEdit('Prompt tidak boleh kosong');return;}
+    if(t.length>MAKS_UBAHAN){galatEdit('Terlalu panjang');return;}
+    if(t===dasar[idx])delete ubahan[idx];else ubahan[idx]={dasar:dasar[idx],teks:t};
+    if(!simpanUbahan()){galatEdit('Gagal menyimpan');return;}
     edit=null;gambar();
     if(typeof showToast==='function')showToast('Prompt tersimpan');
   }
-  // isi editor dikembalikan ke kalimat bawaan; baru berlaku setelah Simpan
+  // isi editor dikembalikan ke prompt buatan aplikasi; baru berlaku setelah Simpan
   function asliEdit(){
     if(!edit)return;
-    edit.teks=TEMPLAT_BAWAAN[edit.jenis];edit.galat='';
+    edit.teks=dasar[edit.idx];edit.galat='';
     var ta=cariEl('[data-edit-ta]');
     if(ta){ta.value=edit.teks;autoTinggi(ta);}
     galatEdit('');
-  }
-  function sisipToken(k){
-    var ta=cariEl('[data-edit-ta]');if(!ta||!edit)return;
-    var tag='['+k+']', i=ta.value.indexOf(tag);
-    if(k==='dialog'&&i>=0){ // sudah ada: tunjukkan tempatnya
-      try{ta.focus();ta.setSelectionRange(i,i+tag.length);}catch(e){}
-      return;
-    }
-    var aktif=document.activeElement===ta;
-    var a=aktif?ta.selectionStart:ta.value.length, b=aktif?ta.selectionEnd:a;
-    ta.value=ta.value.slice(0,a)+tag+ta.value.slice(b);
-    var p=a+tag.length;
-    try{ta.focus();ta.setSelectionRange(p,p);}catch(e){}
-    edit.teks=ta.value;autoTinggi(ta);galatEdit('');
   }
 
   function klik(e){
@@ -740,7 +749,6 @@
     if(t.hasAttribute('data-edit-simpan')){simpanEdit();return;}
     if(t.hasAttribute('data-edit-batal')){tutupEdit();return;}
     if(t.hasAttribute('data-edit-asli')){asliEdit();return;}
-    if(t.hasAttribute('data-tok')){sisipToken(t.getAttribute('data-tok'));return;}
     if(t.hasAttribute('data-hapus-pemain')){
       id=+t.getAttribute('data-hapus-pemain');
       var punya=S.dialog.concat(semuaLanjut()).some(function(d){return d.siapa===id&&d.teks.trim();});
@@ -970,12 +978,6 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-aksi .pb-fp-btn.pb-fp-ikon{flex:0 0 50px;width:50px;padding:0;}
 @@ .pb-fp-btn.pb-fp-ikon.ada{border-color:var(--accent);background:var(--accent-dim-bg);color:var(--accent-2);}
 @@ .pb-fp-edit{margin-top:14px;}
-@@ .pb-fp-toks{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 10px;}
-@@ .pb-fp-tok{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px 0 10px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--text);font-size:var(--fs-base);font-weight:500;cursor:pointer;}
-@@ .pb-fp-tok .pb-fp-i{width:15px;height:15px;color:var(--muted);}
-@@ .pb-fp-tok.kunci{border-color:rgba(var(--pulse-rgb),.55);background:var(--accent-dim-bg);color:var(--accent-2);}
-@@ .pb-fp-tok.kunci .pb-fp-i{color:var(--accent-2);}
-@@ .pb-fp-tok:active{transform:scale(.97);}
 @@ textarea.pb-fp-edit-ta{min-height:200px;line-height:1.5;}
 @@ .pb-fp-edit .pb-fp-err{margin-top:10px;}
 @@ .pb-fp-jadi{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;margin-top:8px;padding:0 14px;border-radius:14px;border:1px solid var(--border-hi);background:transparent;color:var(--text);font-size:var(--fs-md);font-weight:500;cursor:pointer;}
