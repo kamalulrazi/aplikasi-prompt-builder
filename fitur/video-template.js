@@ -207,9 +207,10 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 18 Des 2026 (permintaan user): p_10 = percakapan 2 suara (1 karakter terlihat + 1 suara off-screen), 8 detik, SATU foto (karakter + tas).
-     Prompt berupa JSON TETAP dari user (promptP10), tanpa isian apa pun: memakai layar tunggal Mirror Selfie (selfie:true) tetapi
-     tetap:true menyembunyikan langkah Durasi dan Teks hook. */
-  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan suara laki-laki remaja dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,tetap:true,gerak:'p10',video:VIDEO_P10,lencana:['Khusus tas'],
+     Prompt JSON diambil dari fitur Percakapan 2 Suara (_vbBuildDuaJson), jadi p_10 punya 2 step: Dialog (4 baris) dan Suara (karakter utama,
+     suara luar layar otomatis kebalikannya). Layar tunggal Mirror Selfie (selfie:true); dua:true mengganti langkah Durasi dan Teks hook dengan
+     langkah Dialog dan Suara (lihat langkahP10). */
+  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan suara laki-laki remaja dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Khusus tas'],
    desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara laki-laki remaja dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -341,8 +342,31 @@ function promptP9(){
     +'No music. The character does not speak and makes no sound at all.'
   ];
 }
-/* p_10 (permintaan user, 18 Des 2026): JSON dari user apa adanya (bahasa Indonesia), dikirim sebagai satu blok teks. Tidak ada isian yang masuk ke prompt. */
+/* p_10 (permintaan user, 18 Des 2026): prompt JSON mengikuti fitur Percakapan 2 Suara (_vbBuildDuaJson di video-builder-inti.js).
+   User mengisi 4 baris dialog (urutan tetap: luar layar, karakter utama, luar layar, karakter utama) dan memilih suara karakter utama;
+   suara luar layar otomatis kebalikannya (remaja). Bicara 3 kata per detik, jadi detik tiap dialog dihitung dari jumlah katanya
+   (total lebih dari 8 detik dipadatkan, di bawahnya tidak diregangkan). Isi bawaan = dialog dari user (18 Des 2026). */
+var P10_KATA_DETIK=3,P10_MIN=23,P10_MAK=25;
+var P10_BAWAAN=['hah?!.. serius lu kak?','yaiyalah,, gapercaya coba cek aja keranjang bawah','guys,, cepetan cek, kita buktiin apa bener semurah itu','buruan ya, stocknya gabanyak nih'];
+var P10={baris:P10_BAWAAN.slice(),gender:'female'};
+var P10_LABEL=[['Luar layar','Suara kedua, pertanyaan singkat'],['Karakter utama','Jawaban, paling panjang'],['Luar layar','Reaksi singkat'],['Karakter utama','Balasan penutup']];
+function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;} // isi kurung tidak diucapkan
+function p10Total(){return P10.baris.reduce(function(a,t){return a+p10Kata(t);},0);}
+function p10Kosong(){return P10.baris.some(function(t){return !String(t||'').trim();});}
+function p10Fmt(sec){var t=Math.round(Math.max(0,sec)*10)/10,m=Math.floor(t/60),d=Math.round((t-m*60)*10)/10;return '0'+m+':'+(d<10?'0':'')+d;}
+function p10Slot(){
+  var w=P10.baris.map(function(t){return Math.max(1,p10Kata(t));}),sum=w.reduce(function(a,b){return a+b;},0);
+  var k=(sum/P10_KATA_DETIK>8)?(8*P10_KATA_DETIK/sum):1,cum=0;
+  return w.map(function(n){var a=cum;cum+=n;return p10Fmt(a/P10_KATA_DETIK*k)+'-'+p10Fmt(cum/P10_KATA_DETIK*k);});
+}
+function p10Ringkas(){
+  var n=p10Total(),ket=n>P10_MAK?'kepanjangan':(n<P10_MIN?'kependekan':'pas 8 detik');
+  return n+' kata · '+ket;
+}
 function promptP10(){
+  var cowok=P10.gender==='male',mw=cowok?'laki-laki':'perempuan',ow=cowok?'perempuan':'laki-laki';
+  var L=P10.baris.map(function(t){return String(t||'').replace(/\s+/g,' ').trim();}),T4=p10Slot();
+  var offSp='Karakter 2 (OFF-SCREEN, suara '+ow+' remaja)',onSp='Karakter 1 (ON-SCREEN, suara '+mw+')';
   var P={
     "task": "Ubah foto referensi menjadi video percakapan 2 suara (1 karakter terlihat, 1 suara off-screen)",
     "duration": "8 seconds",
@@ -351,53 +375,33 @@ function promptP10(){
     "visible_characters": "HANYA 1 orang di dalam frame: Karakter 1. Dilarang menambah orang lain, wajah lain, atau tangan orang lain di dalam frame.",
     "character_1": {
       "role": "Karakter 1 - ON-SCREEN (terlihat di kamera)",
-      "appearance": "Sesuai foto referensi, perempuan, usia sekitar 20-30 tahun",
-      "voice": "Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",
+      "appearance": "Sesuai foto referensi, "+mw+", usia sekitar 20-30 tahun",
+      "voice": cowok?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen santai":"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",
       "behavior": "Bibir bergerak (lip-sync) HANYA saat dialog miliknya. Saat Karakter 2 bicara, mulut Karakter 1 TERTUTUP/diam, ia menyimak sambil menoleh sedikit ke arah kamera, tersenyum, menunjukkan produk."
     },
     "character_2": {
       "role": "Karakter 2 - OFF-SCREEN VOICE ONLY (suara di balik kamera, seperti orang yang merekam)",
       "appearance": "TIDAK TAMPIL di frame sama sekali. Tidak ada wajah, tubuh, bayangan, atau pantulan.",
-      "voice": "Suara laki-laki remaja usia 15 tahun, nada lebih berat dan lebih rendah dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
+      "voice": "Suara "+ow+" remaja usia 15 tahun, "+(cowok?"nada lebih tinggi dan lebih ringan":"nada lebih berat dan lebih rendah")+" dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
       "behavior": "Hanya audio. Tidak ada gerakan bibir di frame yang cocok dengan suaranya."
     },
     "audio_rules": [
-      "Ada DUA suara berbeda yang bergantian: suara perempuan (Karakter 1) dan suara laki-laki remaja (Karakter 2).",
+      "Ada DUA suara berbeda yang bergantian: suara "+mw+" (Karakter 1) dan suara "+ow+" remaja (Karakter 2).",
       "Jangan gunakan satu suara untuk semua dialog.",
-      "Suara laki-laki HARUS terdengar jelas berbeda dari suara perempuan (pitch, warna suara, energi).",
+      "Suara "+ow+" HARUS terdengar jelas berbeda dari suara "+mw+" (pitch, warna suara, energi).",
       "Dialog bergantian, tidak tumpang tindih, hampir tanpa jeda: pergantian penutur tepat di batas waktu.",
-      "Kecepatan bicara tetap 3 kata per detik (1 detik = 3 kata). Setiap dialog selesai tepat di batas waktunya pada dialogue_timeline, tidak lebih cepat atau lebih lambat.",
+      "Kecepatan bicara tetap "+P10_KATA_DETIK+" kata per detik (1 detik = "+P10_KATA_DETIK+" kata). Setiap dialog selesai tepat di batas waktunya pada dialogue_timeline, tidak lebih cepat atau lebih lambat.",
       "Tanpa musik latar. Hanya suara dialog dan ambience ringan."
     ],
     "dialogue_timeline": [
-      {
-        "time": "00:00-00:01.3",
-        "speaker": "Karakter 2 (OFF-SCREEN, suara laki-laki remaja)",
-        "on_screen_action": "Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.",
-        "line": "hah?!.. serius lu kak?"
-      },
-      {
-        "time": "00:01.3-00:03.5",
-        "speaker": "Karakter 1 (ON-SCREEN, suara perempuan)",
-        "on_screen_action": "Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.",
-        "line": "yaiyalah,, gapercaya coba cek aja keranjang bawah"
-      },
-      {
-        "time": "00:03.5-00:06.4",
-        "speaker": "Karakter 2 (OFF-SCREEN, suara laki-laki remaja)",
-        "on_screen_action": "Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.",
-        "line": "guys,, cepetan cek, kita buktiin apa bener semurah itu"
-      },
-      {
-        "time": "00:06.4-00:08",
-        "speaker": "Karakter 1 (ON-SCREEN, suara perempuan)",
-        "on_screen_action": "Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.",
-        "line": "buruan ya, stocknya gabanyak nih"
-      }
+      {"time": T4[0],"speaker": offSp,"on_screen_action": "Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.","line": L[0]},
+      {"time": T4[1],"speaker": onSp,"on_screen_action": "Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.","line": L[1]},
+      {"time": T4[2],"speaker": offSp,"on_screen_action": "Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.","line": L[2]},
+      {"time": T4[3],"speaker": onSp,"on_screen_action": "Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.","line": L[3]}
     ],
     "camera": "Handheld ringan gaya vlog TikTok, medium close-up setengah badan, kamera terasa seperti dipegang oleh Karakter 2, stabil, fokus pada Karakter 1 dan produk.",
     "lighting_and_location": "Sesuai foto referensi, pencahayaan natural terang.",
-    "negative_prompt": "orang kedua di frame, dua wajah, karakter laki-laki terlihat, satu suara untuk semua dialog, semua dialog diucapkan perempuan, suara tidak sinkron, bibir bergerak saat tidak bicara, teks/subtitle, watermark, logo, distorsi wajah, produk berubah bentuk, ikon atau elemen tampilan belanja apa pun, keranjang, troli, atau tas belanja fisik (kata keranjang bawah hanya tombol checkout di platform belanja)"
+    "negative_prompt": "orang kedua di frame, dua wajah, karakter "+ow+" terlihat, satu suara untuk semua dialog, semua dialog diucapkan "+mw+", suara tidak sinkron, bibir bergerak saat tidak bicara, teks/subtitle, watermark, logo, distorsi wajah, produk berubah bentuk, ikon atau elemen tampilan belanja apa pun, keranjang, troli, atau tas belanja fisik (kata keranjang bawah hanya tombol checkout di platform belanja)"
   };
   return [JSON.stringify(P,null,2)];
 }
@@ -1169,6 +1173,42 @@ function langkahSelfie(no,judul,ringkas,isi){
     +'<span class="pbi-nm">'+esc(judul)+'<small class="pbi-sub'+(no===3&&outfitKosong()?' pb-tp-wajib':'')+'">'+esc(ringkas)+'</small></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'
     +'<div class="pb-tp-sf-isi">'+isi+'</div></section>';
 }
+/* p_10: dua langkah lipat (tertutup sampai dibuka user), isinya mengikuti fitur Percakapan 2 Suara. Langkah 1 = Dialog (4 baris berlabel),
+   langkah 2 = Suara (karakter utama; suara luar layar otomatis kebalikannya). */
+function ringkasSuaraP10(){return (P10.gender==='male'?'Laki-laki':'Perempuan')+' · luar layar '+(P10.gender==='male'?'perempuan':'laki-laki')+' remaja';}
+function ketDialogP10(){
+  var n=p10Total();
+  return 'Bicara '+P10_KATA_DETIK+' kata per detik, jadi total yang pas '+P10_MIN+'–'+P10_MAK+' kata untuk 8 detik. Sekarang '+n+' kata.';
+}
+function langkahP10(){
+  var baris=P10_LABEL.map(function(lb,i){
+    return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">'+(i+1)+'. '+esc(lb[0])+' <small>· '+esc(lb[1])+'</small></span>'
+      +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Dialog '+(i+1)+', '+esc(lb[0])+'" placeholder="'+esc(lb[1])+'">'+esc(P10.baris[i])+'</textarea></label>';
+  }).join('');
+  var dialog=baris+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
+  var suara='<div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Suara karakter utama">'
+    +[['female','Perempuan'],['male','Laki-laki']].map(function(o){return '<button type="button" class="pb-tp-pil" data-p10g="'+o[0]+'" aria-pressed="'+(P10.gender===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')
+    +'</div><p class="pb-tp-sf-ket">Ini suara karakter di foto. Suara luar layar otomatis kebalikannya (remaja usia 15 tahun).</p>';
+  return langkahSelfie(1,'Dialog',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
+}
+// dialog p_10 diubah: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
+function tulisUlangP10(){
+  var k=S.hasil[0];
+  if(k){k.text=promptSelfie('');S.sudah[0]=false;}
+  var pre=$page('.pb-tp-sf-pr .pb-tp-pre');if(pre&&k)pre.textContent=k.text;
+  segarRingkasSelfie();segarHasil();
+}
+function ubahBarisP10(i,v){
+  if(!(i>=0&&i<4))return;
+  P10.baris[i]=String(v||'').replace(/\s+/g,' ').slice(0,200);
+  tulisUlangP10();
+}
+function ubahSuaraP10(g){
+  if(g!=='male'&&g!=='female')return;
+  P10.gender=g;
+  [].forEach.call(document.querySelectorAll('[data-p10g]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10g')===g?'true':'false');});
+  tulisUlangP10();
+}
 function tampilSelfie(){
   var mak=+S.dur||10,it=S.items[0],ph=infoSkrip('hook').ph;
   /* p_4 (permintaan user, 12 Des 2026): bisa punya beberapa pilihan Panjang video (lihat durasiSelfie di template);
@@ -1194,16 +1234,22 @@ function tampilSelfie(){
       +OUTFIT_CEPAT.map(function(o){return '<button type="button" class="pb-tp-pil" data-outfitpil="'+esc(o)+'" aria-pressed="'+(cp===o.toLowerCase()?'true':'false')+'"><span>'+esc(o)+'</span></button>';}).join('')
       +'</div><p class="pb-tp-sf-ket">Jenis outfit ini masuk ke prompt, jadi isi sesuai baju di foto.</p>');
   }
-  var langkah=T().tetap?'':langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: prompt tetap, tanpa langkah
+  var langkah=T().dua?langkahP10():langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: langkah Dialog + Suara (percakapan 2 suara)
   return outfit+langkah
     +'<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="0">'
-    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · '+(T().tetap?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
+    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · '+(T().dua?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
     +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="0" aria-label="Salin">'+IKON_SALIN+'</button></div>'
     +'<pre class="pb-tp-pre pb-tp-wz-json"></pre></article>';
 }
 // ringkasan di judul langkah dan keterangan angka ikut isian terbaru (tanpa menggambar ulang layar, supaya kolom yang sedang diketik tidak hilang fokus)
 function segarRingkasSelfie(){
   var pg=$page();if(!pg||!T().selfie)return;
+  if(T().dua){ // p_10: ringkasan langkah Dialog dan Suara
+    var d1=pg.querySelector('[data-sek="1"] .pbi-sub');if(d1){d1.textContent=p10Ringkas();d1.classList.toggle('pb-tp-wajib',p10Kosong());}
+    var d2=pg.querySelector('[data-sek="2"] .pbi-sub');if(d2)d2.textContent=ringkasSuaraP10();
+    var kt=pg.querySelector('[data-p10-ket]');if(kt)kt.textContent=ketDialogP10();
+    return;
+  }
   var sh=pg.querySelector('[data-sek="2"] .pbi-sub');if(sh)sh.textContent=ringkasHook();
   var kt=pg.querySelector('[data-hd-ket]');if(kt)kt.textContent=ketHookDur();
   var so=pg.querySelector('[data-sek="3"] .pbi-sub');if(so){so.textContent=ringkasOutfit();so.classList.toggle('pb-tp-wajib',outfitKosong());}
@@ -1232,6 +1278,12 @@ function ubahOutfit(v){
 }
 // prompt p_8 belum boleh disalin sebelum Jenis outfit terisi: buka langkahnya dan arahkan ke kolomnya
 function tolakOutfitKosong(){
+  if(T()&&T().dua&&p10Kosong()){ // p_10: keempat dialog wajib terisi
+    toast('Isi keempat dialog dulu ya','error');
+    if(LEMBAR){LEMBAR.buka=1;segarCek();}
+    var di=$page('[data-p10]');if(di)try{di.focus();}catch(e){}
+    return true;
+  }
   if(!outfitKosong())return false;
   toast('Isi jenis outfit dulu ya, misalnya gamis','error');
   if(LEMBAR){LEMBAR.buka=3;segarCek();}
@@ -1841,6 +1893,7 @@ function pasangEvent(pg){
     else if(aksi==='revisi-undo')revisiUndo(+b.getAttribute('data-i'));
     else if(b.hasAttribute('data-sapa')){var sv=b.getAttribute('data-v');S.sapaan=S.sapaan===sv?'':sv;var si=$page('[data-sapaan]');if(si)si.value=S.sapaan;segarIsian();}
     else if(b.hasAttribute('data-hook')){var ih=S.items[+b.getAttribute('data-i')],hv=b.getAttribute('data-v');if(ih){ih.hookType=ih.hookType===hv?'':hv;segarIsian();}}
+    else if(b.hasAttribute('data-p10g'))ubahSuaraP10(b.getAttribute('data-p10g'));
     else if(b.hasAttribute('data-outfitpil')){var ov=b.getAttribute('data-outfitpil'),oi=$page('[data-outfit]');if(oi)oi.value=ov;ubahOutfit(ov);}
     else if(b.hasAttribute('data-efek-buka')){
       var ef=b.closest('.pb-tp-efek');EFEK_BUKA=!EFEK_BUKA;
@@ -1883,6 +1936,7 @@ function pasangEvent(pg){
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,false);return;}
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
+    if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value);return;}
     if(wz!==null&&wz!==undefined){ubahUcapan(+wz,el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-sapaan')){S.sapaan=el.value;segarIsian();return;}
     var f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
