@@ -141,6 +141,10 @@ function Ring(cv){
  this.time=function(){return st==='ok'?sT/1.6*4.2:(st==='err'?sT/1.6*3.3:sT)};
  this.busy=function(){if(st==='chk')return ck&&!ck.done?1:0;if(st==='rev'&&rv&&!hold)return sT<rv.tot?1:0;return 0};
  this.revLeft=function(){return(st==='rev'&&rv&&!hold)?Math.max(0,(rv.tot-sT)/ts):0};
+ // revGo: balasan AI sudah datang → mulai menulis revisi (dulu: tangan berhenti menunggu, lalu lanjut menulis)
+ this.revGo=function(){if(hold&&st==='rev'&&rv){hold=0;sT=rv.H}};
+ this.go=function(){hold=0};
+ this.hold=function(v){hold=v?1:0};
  this.stop=function(){cancelAnimationFrame(raf)};
  raf=requestAnimationFrame(frame)
 }
