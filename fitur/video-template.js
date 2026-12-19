@@ -643,7 +643,7 @@ function susunKartu(skrip,nama,i){
 
 /* ───────── aturan isian ───────── */
 function kolomSkrip(){return S.dur===16?['hook','cta']:['hook','story','cta'];}
-function pakaiAI(){if(T().pilihSkrip&&!S.cara)S.cara='ai';} // pilihan "Isi sendiri" dihapus (15 Des 2026): draf lama tanpa pilihan otomatis jadi Dibantu AI
+function pakaiAI(){if(T().pilihSkrip&&!S.cara)S.cara='ai';} // 19 Des 2026 (permintaan user): pilihan "Isi sendiri / Dibantu AI" dikembalikan di Frame (p_1, p_2, p_3) dan Asset (p_1, p_2); bawaannya tetap Dibantu AI
 function skripManual(){pakaiAI();return !T().pilihSkrip||S.cara==='manual';}
 function skripAI(){pakaiAI();return T().pilihSkrip&&S.cara==='ai';}
 function daftarWajib(){
@@ -905,7 +905,7 @@ function bidangProduk(){
 }
 function isianSkripSendiri(){
   var r=rentang(),t=T(),h;
-  h='<p class="pb-tp-ket">Tulis narasi yang diucapkan dari luar layar. Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>';
+  h='<p class="pb-tp-ket">'+(t.editorial?'Tulis narasi yang diucapkan dari luar layar.':'Tulis ucapan karakter di video.')+' Tiap kolom jadi satu klip 8 detik, paling pas '+r.min+'–'+r.max+' kata.</p>';
   S.items.forEach(function(it,i){
     h+='<div class="pb-tp-item" data-item="'+i+'"><h4 class="pb-tp-itemh" data-judul-item hidden></h4>'
       +bidangSkrip('hook',i)+bidangSkrip('story',i)+bidangSkrip('cta',i)+'</div>';
@@ -1000,7 +1000,7 @@ function tampilForm(){
   }
   if(t.asset&&!t.tanpaLokasi)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);
   h+=bagian(3,'Skrip',t.pilihSkrip
-    ?'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
+    ?bidang('cara','Cara isi skrip',pilihan('cara',CARA,2))+'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
     :isianSkripSendiri(),t.rumah);
   if(t.rumah)h+=isianEfek();
   h+=KOTAK_GALAT;
