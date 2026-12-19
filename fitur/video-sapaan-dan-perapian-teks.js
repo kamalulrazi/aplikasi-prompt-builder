@@ -261,7 +261,7 @@ function _vbFixSystemFor(base){
 //      mundur beberapa kata sampai ketemu kata yang bukan kata sambung.
 // 22 Nov 2026 (permintaan user): isian dalam tanda kurung, mis. (kamera mendekat memperlihatkan bantal), TIDAK dihitung dalam rentang kata,
 // tapi tetap ikut tertulis apa adanya di prompt. Pembantu di bawah dipakai semua penghitung kata skrip.
-function _vbWcNoParen(t){return String(t||'').replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;}
+function _vbWcNoParen(t){return String(t||'').replace(/(?:^|\r?\n)[ \t]*#utama[ \t]*$/i,'').replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;}
 function _vbMaskCues(t){
   var cues=[],txt=String(t||'').replace(/\([^()]*\)/g,function(m){cues.push(m);return '\u0001'+(cues.length-1)+'\u0001';});
   var only=txt.split(/\s+/).filter(function(w){return w&&w.replace(/\u0001\d+\u0001/g,'')==='';}).length;

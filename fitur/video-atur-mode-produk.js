@@ -443,8 +443,8 @@ function render(){
     var k=b.dataset.pmc;if(k==="f"){try{vbPickRefMode("fashion");}catch(e){}return;}
     var m=/^([ajs])(\d+)(?:_(\d+))?$/.exec(k);if(!m)return;
     var r=PM.res[+m[2]];if(!r)return;
-    if(m[1]==="a")copy(r.cards.filter(function(c){return c.script;}).map(function(c){return c.label+": "+c.script;}).join("\n\n"));
-    else if(r.cards[+m[3]]){var cd=r.cards[+m[3]];copy(m[1]==="s"?cd.script:cd.json);}};});
+    if(m[1]==="a")copy(r.cards.filter(function(c){return c.script;}).map(function(c){return c.label+": "+_vbDuaStrip(c.script);}).join("\n\n"));
+    else if(r.cards[+m[3]]){var cd=r.cards[+m[3]];copy(m[1]==="s"?_vbDuaStrip(cd.script):cd.json);}};});
 }
 function incomplete(){var c=(typeof VB_BULK_LAST_CONTEXT!=="undefined")?VB_BULK_LAST_CONTEXT:null;return !!(c&&c.allResults&&c.produkList&&c.allResults.length<c.produkList.length);}
 async function finish(g){
