@@ -33,6 +33,12 @@
 //    sebelum AI jalan ikut dicatat sebagai versi awal supaya bisa dikembalikan. Kalau versinya 2 atau lebih, muncul pemilih "< 2/3 >" (tombol
 //    chevron + hitungan, tanpa kalimat keterangan): < dan > memindah isi kolom ke versi sebelum/sesudahnya (lihat geserRw()). Deskripsi
 //    yang dipindah mengikuti aturan mengetik deskripsi (storyboard dianggap belum jadi); suara tidak.
+//    PEMILIH VERSI UNTUK SEMUA ISIAN AI (permintaan user, 20 Des 2026): selain Deskripsi dan Suara, pemilih "< 2/3 >" yang sama ada di
+//    (a) tombol "Revisi" tiap adegan: versi isi baris adegan itu (S.rwAdegan[kunciAdegan] = {l:[[baris]], i}), dan
+//    (c) di bawah tombol "Tulis dengan AI": versi SELURUH cerita (S.rwCerita = {l:[{d,t1,s1,l:[{t,s,b}]}], i}; ikut mengganti cerita baru maupun
+//    "Lanjutkan cerita"). Versi disimpan tanpa id baris (id dibuat baru saat dipakai); memindah versi cerita menyusun ulang semua adegan dan mengosongkan
+//    riwayat revisi per adegan. Tulisan/ketikan user yang belum tercatat dicatat dulu di ujung daftar sebelum pindah versi supaya tidak hilang
+//    (pindahRw()). Memindah versi adegan 1 atau cerita membuat "Storyboard sudah jadi" dianggap belum jadi; adegan lanjutan tidak.
 //  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor berisi PROMPT YANG SUDAH JADI
 //    (nama, deskripsi, dan dialog sudah terisi). User boleh menambah atau mengubah apa pun, termasuk dialog. Hasil simpan
 //    hanya berlaku untuk kartu itu dan dipakai oleh tombol Salin. Kalau isian di halaman isian berubah (prompt dasarnya
@@ -457,7 +463,8 @@
   // dan pemain tidak berubah. Lihat revisiAdegan(). Kunci adegan: 0 = adegan 1 (S.dialog), selain itu id adegan lanjutan.
   function htmlRevisi(k,no){
     var buka=revisiBuka===k, sb=sibukRevisi===k;
-    return '<button type="button" class="pb-fp-ai-pemain pb-fp-rev-btn'+(buka?' on':'')+'" data-aksi="revisi-buka" data-rev-k="'+k+'" aria-expanded="'+(buka?'true':'false')+'">'+IKON.ai+'<span>Revisi</span></button>'
+    return '<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-rev-btn'+(buka?' on':'')+'" data-aksi="revisi-buka" data-rev-k="'+k+'" aria-expanded="'+(buka?'true':'false')+'">'+IKON.ai+'<span>Revisi</span></button>'
+      +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span></div>'
       +(buka?'<div class="pb-fp-rev"><textarea class="pb-fp-in" data-rev="'+k+'" rows="2" maxlength="400" placeholder="Perubahan" aria-label="Revisi adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
         +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert"></div>'
         +'<button type="button" class="pb-fp-emas" data-aksi="revisi-jalan" data-rev-k="'+k+'"'+(sibukRevisi!==null?' disabled':'')+'>'
@@ -503,6 +510,7 @@
     return '<div class="pb-fp-dua">'
       +'<button type="button" class="pb-fp-tambah" data-aksi="adegan-manual">'+IKON.plus+'<span>Tambah adegan</span></button>'
       +'<button type="button" class="pb-fp-btn pb-fp-ai-btn'+(aktif?' on':'')+'" data-aksi="ai-buka" aria-expanded="'+(aktif?'true':'false')+'">'+IKON.ai+'<span>Tulis dengan AI</span></button></div>'
+      +'<div class="pb-fp-rw-w pb-fp-rw-cerita" data-rw-w="c:0">'+htmlNav('c:0',rwCerita())+'</div>'
       +htmlAI();
   }
   function teksAdegan(){
@@ -564,8 +572,10 @@
       if(S!==sesi||S.tahap!=='isi'||(k&&!adBaru))return; // isian sudah berganti selama AI menulis
       var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
       var baru=hasil.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});
+      var sebelumB=salinBaris(k?adBaru.baris:S.dialog);
       if(k){adBaru.baris=baru;simpan();}
       else{S.dialog=baru;ubah();} // adegan 1 berubah: storyboard lama tidak cocok lagi
+      catatRwUmum(rwAdegan(k,true),sebelumB,barisIsi(sebelumB),salinBaris(baru));simpan();
       revisiBuka=null;delete revisiTeks[k];sibukRevisi=null;
       gambar();
       var el=cariEl('[data-adegan="'+k+'"]');if(el)geserKe(el);
@@ -625,6 +635,7 @@
       var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
       var daftar=hasil.map(function(a){return a.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});});
       var akhirBaru=function(i,n){return i===n-1;}; // adegan paling akhir diberi tanda sesuai pilihan akhir
+      var sebelumC=fotoCerita();
       if(lanjutCerita){
         // sambung dari cerita yang menggantung: adegan lama tetap, adegan baru ditambah di belakangnya
         S.tutup1=false;S.sambung1=false;S.lanjut=adeganIsi();
@@ -635,8 +646,9 @@
       }else{
         S.dialog=daftar[0];S.tutup1=!sambung&&daftar.length===1;S.sambung1=sambung&&daftar.length===1;
         S.lanjut=daftar.slice(1).map(function(b,i,sisa){return {id:idBaru(),tutup:!sambung&&akhirBaru(i,sisa.length),sambung:sambung&&akhirBaru(i,sisa.length),baris:b};});
-        S.jadi=false;tabAdegan={};geserSetelah='[data-adegan="0"]';
+        S.jadi=false;tabAdegan={};S.rwAdegan={};geserSetelah='[data-adegan="0"]'; // adegan baru: riwayat revisi adegan lama tidak berlaku lagi
       }
+      catatRwUmum(rwCerita(true),sebelumC,ceritaIsi(sebelumC),fotoCerita());
       var meleset=daftar.length!==jml||!hasil.every(pas);
       galatAI='';S.arah='';aiBuka=false;simpan();
       if(typeof showToast==='function')showToast(meleset?'Cerita dibuat. Sebagian baris belum pas, silakan rapikan.':(lanjutCerita?'Cerita dilanjutkan.':'Cerita dibuat.'));
@@ -981,31 +993,110 @@
     if(r.i>r.l.length-1)r.i=Math.max(0,r.l.length-1);
     return r;
   }
-  function htmlRw(p,k){
-    var r=rwData(p,k);if(r.l.length<2)return '';
+  // pre = kunci pemilih ('d:id' deskripsi, 's:id' suara, 'a:kunciAdegan' revisi adegan, 'c:0' cerita); r = {l:[versi], i:posisi aktif}
+  function htmlNav(pre,r){
+    if(!r||r.l.length<2)return '';
     return '<span class="pb-fp-rw" role="group" aria-label="Versi AI">'
-      +'<button type="button" data-rw="'+k+':'+p.id+':-1" aria-label="Sebelumnya"'+(r.i<=0?' disabled':'')+'>'+IKON.kembali+'</button>'
+      +'<button type="button" data-rw="'+pre+':-1" aria-label="Sebelumnya"'+(r.i<=0?' disabled':'')+'>'+IKON.kembali+'</button>'
       +'<b>'+(r.i+1)+'/'+r.l.length+'</b>'
-      +'<button type="button" data-rw="'+k+':'+p.id+':1" aria-label="Berikutnya"'+(r.i>=r.l.length-1?' disabled':'')+'>'+IKON.maju+'</button></span>';
+      +'<button type="button" data-rw="'+pre+':1" aria-label="Berikutnya"'+(r.i>=r.l.length-1?' disabled':'')+'>'+IKON.maju+'</button></span>';
   }
-  function segarkanRw(p,k){
-    var w=halaman&&cariEl('[data-rw-w="'+k+':'+p.id+'"]');
-    if(w)w.innerHTML=htmlRw(p,k);
+  function segarkanNav(pre,r){
+    var w=halaman&&cariEl('[data-rw-w="'+pre+'"]');
+    if(w)w.innerHTML=htmlNav(pre,r);
   }
-  // dipanggil tepat sebelum hasil AI dipasang: tulisan user saat ini (kalau belum ada di daftar) dan hasil AI jadi versi, hasil AI jadi yang aktif
-  function catatRw(p,k,sekarang,hasil){
-    var r=rwData(p,k), l=r.l, cur=String(sekarang||'').trim(), j;
-    if(cur&&l.indexOf(cur)<0)l.push(cur);
-    j=l.indexOf(hasil);if(j>=0)l.splice(j,1);
-    l.push(hasil);
+  function htmlRw(p,k){return htmlNav(k+':'+p.id,rwData(p,k));}
+  function segarkanRw(p,k){segarkanNav(k+':'+p.id,rwData(p,k));}
+  // pindah versi: kalau isian sekarang belum ada di daftar (user mengetik sendiri), dicatat dulu di ujung supaya tidak hilang.
+  // sekarang = null kalau isian kosong (tidak perlu dicatat). Mengembalikan indeks baru, atau -1 kalau sudah di ujung.
+  function pindahRw(r,sekarang,sama,arah){
+    var j=-1,i;
+    if(sekarang!==null){
+      for(i=0;i<r.l.length;i++)if(sama(r.l[i],sekarang)){j=i;break;}
+      if(j>=0)r.i=j;
+      else{r.l.push(sekarang);if(r.l.length>MAKS_RIWAYAT){r.l.shift();r.i=Math.max(0,r.i-1);}}
+    }
+    var n=r.i+arah;
+    if(n<0||n>=r.l.length)return -1;
+    r.i=n;return n;
+  }
+  // catat hasil AI untuk versi berbentuk objek (adegan, cerita): isian sebelum AI ikut jadi versi awal kalau berisi dan belum ada
+  function catatRwUmum(r,sebelum,ada,sesudah){
+    var l=r.l, j=-1, i, js=JSON.stringify(sesudah);
+    if(ada&&!l.some(function(x){return JSON.stringify(x)===JSON.stringify(sebelum);}))l.push(sebelum);
+    for(i=0;i<l.length;i++)if(JSON.stringify(l[i])===js){j=i;break;}
+    if(j>=0)l.splice(j,1);
+    l.push(sesudah);
     while(l.length>MAKS_RIWAYAT)l.shift();
     r.i=l.length-1;
   }
+  function samaObj(a,b){return JSON.stringify(a)===JSON.stringify(b);}
+  // salinan baris dialog tanpa id (versi bisa dibandingkan); terapBaris = jadi baris hidup baru (id baru, pemain yang sudah dihapus dibuang)
+  function salinBaris(b){return b.map(function(x){return {siapa:x.siapa,kepada:x.kepada||0,teks:x.teks};});}
+  function barisIsi(sb){return sb.some(function(x){return String(x.teks||'').trim();});}
+  function terapBaris(sb){
+    var r=sb.filter(function(x){return cari(S.pemain,x.siapa);}).map(function(x){
+      return {id:idBaru(),siapa:x.siapa,kepada:(x.kepada&&cari(S.pemain,x.kepada))?x.kepada:0,teks:String(x.teks||'')};
+    });
+    return r.length?r:[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
+  }
+  function rwAdegan(k,buat){
+    var r=S.rwAdegan&&S.rwAdegan[k];
+    if(!r||!Array.isArray(r.l)){
+      if(!buat)return {l:[],i:0};
+      if(!S.rwAdegan||typeof S.rwAdegan!=='object')S.rwAdegan={};
+      r=S.rwAdegan[k]={l:[],i:0};
+    }
+    r.l=r.l.filter(Array.isArray);
+    if(!(r.i>=0))r.i=0;
+    if(r.i>r.l.length-1)r.i=Math.max(0,r.l.length-1);
+    return r;
+  }
+  function rwCerita(buat){
+    var r=S.rwCerita;
+    if(!r||!Array.isArray(r.l)){
+      if(!buat)return {l:[],i:0};
+      r=S.rwCerita={l:[],i:0};
+    }
+    r.l=r.l.filter(function(x){return x&&Array.isArray(x.d)&&Array.isArray(x.l);});
+    if(!(r.i>=0))r.i=0;
+    if(r.i>r.l.length-1)r.i=Math.max(0,r.l.length-1);
+    return r;
+  }
+  function fotoCerita(){
+    return {d:salinBaris(S.dialog),t1:!!S.tutup1,s1:!!S.sambung1,
+      l:S.lanjut.map(function(a){return {t:!!a.tutup,s:!!a.sambung,b:salinBaris(a.baris)};})};
+  }
+  function ceritaIsi(c){return barisIsi(c.d)||c.l.some(function(a){return barisIsi(a.b);});}
+  function terapCerita(c){
+    S.dialog=terapBaris(c.d);S.tutup1=!!c.t1;S.sambung1=!!c.s1;
+    S.lanjut=c.l.map(function(a){return {id:idBaru(),tutup:!!a.t,sambung:!!a.s,baris:terapBaris(a.b)};});
+    S.rwAdegan={};S.jadi=false;tabAdegan={};revisiBuka=null;revisiTeks={};simpan();
+  }
+  function geserAdegan(k,arah){
+    var ad=k?cari(S.lanjut,k):null, daftar=k?(ad&&ad.baris):S.dialog;
+    if(!daftar)return;
+    var r=rwAdegan(k,true), cur=salinBaris(daftar);
+    var n=pindahRw(r,barisIsi(cur)?cur:null,samaObj,arah);
+    if(n<0){simpan();segarkanNav('a:'+k,r);return;}
+    var baru=terapBaris(r.l[n]);
+    if(k){ad.baris=baru;simpan();}else{S.dialog=baru;ubah();}
+    gambar();
+  }
+  function geserCerita(arah){
+    var r=rwCerita(true), cur=fotoCerita();
+    var n=pindahRw(r,ceritaIsi(cur)?cur:null,samaObj,arah);
+    if(n<0){simpan();segarkanNav('c:0',r);return;}
+    terapCerita(r.l[n]);
+    gambar();
+  }
   function geserRw(k,id,arah){
+    if(k==='c'){geserCerita(arah);return;}
+    if(k==='a'){geserAdegan(id,arah);return;}
     var p=cari(S.pemain,id);if(!p)return;
-    var r=rwData(p,k), n=r.i+arah;
-    if(n<0||n>=r.l.length)return;
-    r.i=n;
+    var r=rwData(p,k), cur=k==='d'?deskripsi(p):suaraPemain(p);
+    var n=pindahRw(r,cur?cur:null,function(a,b){return a===b;},arah);
+    if(n<0){simpan();segarkanRw(p,k);return;}
     var v=r.l[n], el;
     if(k==='d'){
       p.deskripsi=v;ubah();
@@ -1015,6 +1106,15 @@
       el=cariEl('[data-suara="'+id+'"]');if(el)el.value=v;
     }
     segarkanRw(p,k);
+  }
+  // dipanggil tepat sebelum hasil AI dipasang: tulisan user saat ini (kalau belum ada di daftar) dan hasil AI jadi versi, hasil AI jadi yang aktif
+  function catatRw(p,k,sekarang,hasil){
+    var r=rwData(p,k), l=r.l, cur=String(sekarang||'').trim(), j;
+    if(cur&&l.indexOf(cur)<0)l.push(cur);
+    j=l.indexOf(hasil);if(j>=0)l.splice(j,1);
+    l.push(hasil);
+    while(l.length>MAKS_RIWAYAT)l.shift();
+    r.i=l.length-1;
   }
   // ── "Dibantu AI" di kartu pemain: AI menulis deskripsi pemain dari data isian user (dan foto) ──
   function htmlTombolAI(id){
@@ -1505,6 +1605,9 @@
 @@ .pb-fp-ai-baris{display:flex;align-items:center;justify-content:space-between;gap:8px;}
 @@ .pb-fp-rw-w:empty{display:none;}
 @@ .pb-fp-rw-suara{align-self:flex-end;}
+@@ .pb-fp-rw-cerita:not(:empty){display:flex;justify-content:flex-end;margin-top:10px;}
+@@ .pb-fp-rev-baris{margin-top:10px;}
+@@ .pb-fp-rev-baris .pb-fp-rev-btn{margin-top:0;}
 @@ .pb-fp-rw{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
 @@ .pb-fp-rw button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;}
 @@ .pb-fp-rw button .pb-fp-i{width:16px;height:16px;}
