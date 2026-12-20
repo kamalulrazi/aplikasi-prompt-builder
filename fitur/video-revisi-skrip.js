@@ -1459,8 +1459,7 @@ function vbPickLokasiCard(idx,key,label){
 // sessionLabel yang sudah dikirim oleh semua pemanggil.
 function _vbBuildCombinedHistoryEntry(sessionLabel){
   if(!VB_BULK_ITEMS||VB_BULK_ITEMS.length===0)return;
-  // Riwayat OTOMATIS Video (terpisah dari pb_history_v1 milik admin) — lihat pbAutoVideoRecord.
-  try{ if(typeof pbAutoVideoRecord==='function')pbAutoVideoRecord(sessionLabel); }catch(_e){}
+  // Riwayat otomatis Video di aplikasi sudah dihapus (Des 2026). Blok di bawah TETAP jalan: ia mengisi pb_history_v1 yang dibaca admin.html.
   // Riwayat skrip (dibaca halaman admin): 1 entri = 1 produk berisi HOOK + STORY + CTA.
   // Hanya HISTORY_MAX (45) produk terakhir yang disimpan. Entri ditandai skrip:1 supaya
   // tidak muncul di daftar Riwayat lama di aplikasi (lihat _historyRenderInto).

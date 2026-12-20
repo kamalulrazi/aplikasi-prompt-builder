@@ -1367,7 +1367,6 @@ function tampilHasil(){
   if(S.dariAI)aksi+='<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
     +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
-  if(S.dariAI)h+='<p class="pb-tp-segera pb-tp-info">Skrip ini tersimpan di Riwayat.</p>';
   return h;
 }
 
@@ -1854,22 +1853,8 @@ function pakaiSkrip(balasan,tanda,it){
   if(sk.hook)it.hook=sk.hook;if(!d16&&sk.story)it.story=sk.story;if(sk.cta)it.cta=sk.cta;
   return false;
 }
-// skrip dari AI dicatat ke Riwayat video (sama seperti wizard), jadi tidak hilang kalau aplikasi ditutup
-function catatRiwayat(){
-  try{
-    if(typeof _pbAutoUpsertMany!=='function')return;
-    var nama=S.items.map(function(it){return it.produk.trim();}).join(', ').slice(0,80);
-    if(!S.idRiwayat||S.namaRiwayat!==nama.toLowerCase()){S.idRiwayat=_pbAutoNewId();S.namaRiwayat=nama.toLowerCase();}
-    var ed=false;
-    var items=S.items.map(function(it){
-      var sk=it.ai.skrip;
-      return {nama:it.produk.trim(),cards:(ed?[['HOOK','narasi']]:kolomSkrip().map(function(k){return [k.toUpperCase(),k];})).map(function(c){return {k:c[0],t:sk[c[1]]};})};
-    });
-    _pbAutoUpsertMany(PB_AUTO_VIDEO_KEY,PB_AUTO_VIDEO_MAX,[{id:_pbAutoNewId(),sid:S.idRiwayat,sig:'',h:_pbAutoHash('sid\u0001'+S.idRiwayat),
-      name:nama,ts:Date.now(),meta:T().nama+' · '+S.items.length+' produk · '+S.dur+' dtk',n:S.items.length,items:items,text:_pbAutoVideoText(items),vs:''}]);
-    pbAutoRender();
-  }catch(e){console.warn('[template] catat riwayat dilewati:',e);}
-}
+// Riwayat video sudah dihapus (Des 2026): fungsi dibiarkan kosong supaya pemanggilnya tidak perlu diubah.
+function catatRiwayat(){}
 
 function pilih(g,v){
   var aksenLama=S.accent;

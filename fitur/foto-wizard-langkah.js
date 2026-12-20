@@ -3513,8 +3513,7 @@ function _fDoGenerate(){
   // historyAdd(...) auto-save prompt DIMATIKAN — Riwayat sekarang isinya
   // "halaman tersimpan" manual lewat ikon simpan (lihat pbSaveCurrentPage),
   // bukan lagi teks prompt otomatis tiap generate.
-  // Riwayat OTOMATIS Foto (terpisah dari halaman tersimpan manual) — lihat pbAutoFotoRecord.
-  try{ if(typeof pbAutoFotoRecord==='function')pbAutoFotoRecord(fullText); }catch(_e){}
+  // Riwayat otomatis Foto sudah dihapus (Des 2026, permintaan user).
 } // end _fDoGenerate
 
 // ── Membangun 1 objek JSON prompt. `ov` (opsional) berisi override
