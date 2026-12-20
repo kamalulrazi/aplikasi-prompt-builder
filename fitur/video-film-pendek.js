@@ -281,8 +281,11 @@
       return '00:'+dd(mulai)+'\u201300:'+dd(akhir)+'\t'+hurufBesar(nama(d.siapa).replace(/\s+/g,''))+ke+': '+d.teks.trim();
     }).join('\n');
   }
-  function nomorKarakter(){
-    var n=S.pemain.map(function(_,i){return i+1;});
+  // jumlah (permintaan user, 20 Des 2026): dulu selalu dihitung dari SEMUA pemain; sekarang dihitung dari jumlah pemain
+  // yang dikirim (hasil pemainDipakai()), supaya kalimat "karakter 1,2 dan 3" cocok dengan berapa pemain yang benar-benar
+  // dikirim di prompt itu (lihat promptFoto()/promptLanjut()).
+  function nomorKarakter(jumlah){
+    var n=[];for(var i=1;i<=jumlah;i++)n.push(i);
     return n.length>1?n.slice(0,-1).join(',')+' dan '+n[n.length-1]:'1';
   }
   // ── TEMPLAT PROMPT: kalimat tetapnya bisa diedit user lewat ikon pensil ──
@@ -331,16 +334,21 @@
   function rakit(jenis,isi){
     return templat(jenis).replace(RE_TOKEN,function(m,k){return isi[k]!=null?isi[k]:m;});
   }
+  // PROMPT FOTO STORYBOARD JUGA DIFILTER (permintaan user, 20 Des 2026): tadinya foto storyboard sengaja dibiarkan
+  // menampilkan SEMUA pemain (alasannya: storyboard menetapkan siapa saja yang hadir di lokasi itu). User minta disamakan
+  // dengan video: kalau dialog adegan itu cuma melibatkan 2 dari 5 pemain, foto storyboard-nya pun cuma memuat 2 itu.
   function promptFoto(){
-    return rakit('foto',{karakter:nomorKarakter(),lokasi:String(S.pemain.length+1),pemain:daftarFoto(1),dialog:dialogFoto()});
+    var l=pemainDipakai(barisTerisi());
+    return rakit('foto',{karakter:nomorKarakter(l.length),lokasi:String(l.length+1),pemain:daftarFoto(1,false,l),dialog:dialogFoto()});
   }
   function promptVideo(daftar){
     return rakit('video',{pemain:daftarFoto(2,true,pemainDipakai(daftar)),dialog:dialog(daftar)});
   }
 
-  // prompt foto lanjutan adegan: storyboard adegan sebelumnya = foto setelah semua pemain
+  // prompt foto lanjutan adegan: storyboard adegan sebelumnya = foto setelah pemain yang dipakai adegan ini
   function promptLanjut(daftar){
-    return rakit('lanjut',{storyboard:String(S.pemain.length+1),pemain:daftarFoto(1),dialog:dialogFoto(daftar)});
+    var l=pemainDipakai(daftar);
+    return rakit('lanjut',{storyboard:String(l.length+1),pemain:daftarFoto(1,false,l),dialog:dialogFoto(daftar)});
   }
 
   // dialog konfirmasi milik aplikasi (bukan confirm() bawaan HP)
@@ -431,7 +439,9 @@
         +'<button type="button" class="pb-fp-emas pb-fp-simpan-pemain" data-aksi="pemain-simpan">'+IKON.centang+'<span>Simpan</span></button>':'');
   }
   function htmlLokasi(){
-    return '<label class="pb-fp-kartu pb-fp-lokasi" aria-label="Foto lokasi">'+tileFoto(fotoLokasi,IKON.pin,S.pemain.length+1,'lok')
+    // badge nomor lokasi disamakan dengan yang nanti dipakai di prompt (pemainDipakai), bukan jumlah semua pemain —
+    // supaya nomornya tidak kelihatan beda antara halaman isian dan halaman hasil (permintaan user, 20 Des 2026).
+    return '<label class="pb-fp-kartu pb-fp-lokasi" aria-label="Foto lokasi">'+tileFoto(fotoLokasi,IKON.pin,pemainDipakai(barisTerisi()).length+1,'lok')
       +'<span class="pb-fp-lok-teks">'+(fotoLokasi?'Ganti foto':'Tambah foto')+'</span>'
       +'<input type="file" accept="image/*" data-foto="lokasi"></label>';
   }
@@ -722,21 +732,22 @@
       +'</section>';
   }
   function htmlHasil(){
-    var n=S.pemain.length;
-    // mulai, daftarPemain (opsional): kalau tidak diisi, dipakai SEMUA pemain (storyboard foto). Kotak upload di tab Video
-    // (permintaan user, 20 Des 2026) harus memakai pemain yang SAMA dan nomor yang SAMA dengan yang disebut di teks
-    // prompt video (lihat pemainDipakai()) — supaya tidak lagi menyuruh upload foto pemain yang tidak disebut promptnya.
-    var pemainSlot=function(mulai,daftarPemain){return (daftarPemain||S.pemain).map(function(p,i){return slot(i+mulai,foto[p.id],IKON.orang,nama(p.id));}).join('');};
+    // pemainSlot(mulai,daftarPemain): daftarPemain WAJIB diisi sekarang dengan hasil pemainDipakai() yang sama persis
+    // dengan yang dipakai teks promptnya (lihat promptFoto()/promptLanjut()/promptVideo()) — supaya kotak "Upload foto"
+    // (jumlah dan nomornya) selalu cocok dengan pemain yang benar-benar disebut di prompt itu, baik tab storyboard
+    // maupun tab video (permintaan user, 20 Des 2026).
+    var pemainSlot=function(mulai,daftarPemain){return daftarPemain.map(function(p,i){return slot(i+mulai,foto[p.id],IKON.orang,nama(p.id));}).join('');};
     var h=htmlAtas('Prompt siap','Ubah isian',false);
+    var l1=pemainDipakai(barisTerisi());
     h+=langkah({no:1,sc:0,judul:'Adegan 1',
-      foto:{slots:pemainSlot(1)+slot(n+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true},
-      video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,pemainDipakai(barisTerisi())),idx:1,ket:'8 detik'},
+      foto:{slots:pemainSlot(1,l1)+slot(l1.length+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true},
+      video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,l1),idx:1,ket:'8 detik'},
       kunciVideo:!S.jadi});
     adeganIsi().forEach(function(a,i){
-      var f=2+i*2, len=lencanaAkhir(a), b=terisi(a.baris);
+      var f=2+i*2, len=lencanaAkhir(a), b=terisi(a.baris), lb=pemainDipakai(b);
       h+=langkah({no:i+2,sc:i+1,judul:'Adegan '+(i+2),lencana:len,
-        foto:{slots:pemainSlot(1)+slot(n+1,'',IKON.gambar,'Storyboard'),idx:f},
-        video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,pemainDipakai(b)),idx:f+1},
+        foto:{slots:pemainSlot(1,lb)+slot(lb.length+1,'',IKON.gambar,'Storyboard'),idx:f},
+        video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,lb),idx:f+1},
         kunciSemua:!S.jadi});
     });
     return h+htmlAksiBawah(false);
