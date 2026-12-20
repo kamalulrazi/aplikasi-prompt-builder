@@ -238,7 +238,7 @@
   }
   function _syncErrMsg(e, size){
     var m = String((e && (e.code || e.message)) || e || '');
-    if(/exceed|size|too large|invalid-argument|resource-exhausted/i.test(m)) return 'data terlalu besar' + (size ? ' (±' + Math.round(size/1024) + ' KB)' : '') + ' — hapus beberapa halaman tersimpan';
+    if(/exceed|size|too large|invalid-argument|resource-exhausted/i.test(m)) return 'data terlalu besar' + (size ? ' (±' + Math.round(size/1024) + ' KB)' : '') + '';
     if(/unavailable|network|offline|deadline/i.test(m)) return 'tidak ada koneksi';
     if(/permission|unauthenticated/i.test(m)) return 'akses ditolak — coba login ulang';
     return 'coba lagi nanti';

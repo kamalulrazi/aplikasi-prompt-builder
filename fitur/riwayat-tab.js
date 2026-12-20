@@ -504,7 +504,7 @@ function pbSyncRenderStatus(){
     ok:['var(--green)','Tersinkron'],
     offline:['var(--warning)','Offline — dikirim saat online lagi'],
     error:['var(--red)','Gagal sinkron: '+(st.msg||'coba lagi nanti')],
-    off:['var(--warning)','Sinkron belum aktif — riwayat hanya tersimpan di HP ini']
+    off:['var(--warning)','Sinkron belum aktif — data hanya tersimpan di HP ini']
   };
   let m=map[st.state]||map.off;
   let text=m[1];
