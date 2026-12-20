@@ -705,12 +705,12 @@
   // satu adegan = SATU kartu bernomor dengan dua ikon (storyboard, video); isi di bawah ikon mengikuti ikon yang aktif.
   // o: no, sc (= no - 1), judul, lencana, foto {slots, idx, tombolJadi}, video {slots, idx, ket}, kunciVideo, kunciSemua
   // DIALOG DI ATAS PROMPT (permintaan user, 20 Des 2026): di tiap kartu hasil (storyboard maupun video), tepat di atas kotak prompt,
-  // tampil dialog adegan itu: hanya nama pemain + ucapannya, TANPA detik dan tanpa kata "ke". Diambil dari dialog adegan (bukan dari
+  // tampil dialog adegan itu dalam SATU kolom (tidak dipisah kotak per pemain): hanya nama pemain + ucapannya, TANPA detik dan tanpa kata "ke". Diambil dari dialog adegan (bukan dari
   // prompt yang diedit lewat pensil). Kotak prompt sendiri tertutup secara bawaan; dibuka dengan panah ke kanan (promptBuka).
   function htmlDialogHasil(daftar){
     if(!daftar||!daftar.length)return '';
     return '<div class="pb-fp-dlg">'+daftar.map(function(d){
-      return '<div class="pb-fp-dlg-b" style="--pcr:'+warna(d.siapa)+'"><b>'+esc(hurufBesar(nama(d.siapa)))+':</b><span>'+esc(d.teks.trim())+'</span></div>';
+      return '<p class="pb-fp-dlg-b" style="--pcr:'+warna(d.siapa)+'"><b>'+esc(hurufBesar(nama(d.siapa)))+':</b><span>'+esc(d.teks.trim())+'</span></p>';
     }).join('')+'</div>';
   }
   function langkah(o){
@@ -1746,8 +1746,9 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-slot-gb i{position:absolute;left:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#17130a;font-style:normal;font-size:12px;font-weight:700;line-height:20px;text-align:center;}
 @@ .pb-fp-slot span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
 /* dialog di atas prompt (nama pemain + ucapan, tanpa detik) */
-@@ .pb-fp-dlg{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
-@@ .pb-fp-dlg-b{padding:8px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid rgb(var(--pcr));font-size:var(--fs-md);line-height:1.45;overflow-wrap:anywhere;}
+@@ .pb-fp-dlg{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);}
+@@ .pb-fp-dlg-b{margin:0;padding:0;font-size:var(--fs-md);line-height:1.5;overflow-wrap:anywhere;}
+@@ .pb-fp-dlg-b+.pb-fp-dlg-b{margin-top:6px;}
 @@ .pb-fp-dlg-b b{margin-right:6px;font-weight:700;color:rgb(var(--pcr));}
 /* kotak prompt tertutup; panah kanan membuka */
 @@ .pb-fp-pre-bungkus{margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface3);overflow:hidden;}
