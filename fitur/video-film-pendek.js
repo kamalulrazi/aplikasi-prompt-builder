@@ -25,8 +25,14 @@
 //  - SUARA DIBANTU AI (permintaan user, 20 Des 2026): di samping kolom Suara ada tombol ikon AI (tanpa tulisan). AI (Gemini) menulis suara pemain
 //    itu dari data yang sudah diisi (deskripsi, dialog pemain itu dan yang menyebut/ditujukan ke dia, arah cerita, pemain lain, foto kalau ada);
 //    suara yang sudah ditulis user dipertahankan lalu dilengkapi. Hasilnya masuk ke kolom Suara (user boleh mengubah) dan ikut draf; permanen
-//    setelah Simpan pemain. Tidak ada data sama sekali = berhenti dengan pesan singkat (lihat bantuSuara()). Tombol AI deskripsi dan AI suara
-//    bergantian (satu pemain tidak dua-duanya sekaligus) dan tombol Simpan/Buat prompt menunggu keduanya.
+//    setelah Simpan pemain. Tidak ada data sama sekali = berhenti dengan pesan singkat (lihat bantuSuara()). AI deskripsi dan AI suara TERPISAH:
+//    masing-masing punya tombol dan status sibuk sendiri (sibukPemain[id] = deskripsi, sibukPemain['s'+id] = suara), boleh jalan bersamaan;
+//    tombol Simpan/Buat prompt menunggu semuanya.
+//  - RIWAYAT AI (permintaan user, 20 Des 2026): tiap kali user minta bantu AI lagi di kolom Deskripsi atau Suara, hasilnya DITAMBAH ke daftar
+//    versi kolom itu (p.rw.d / p.rw.s = {l:[teks], i:posisi}, ikut draf, maks MAKS_RIWAYAT, tidak ikut Simpan pemain). Tulisan user yang ada
+//    sebelum AI jalan ikut dicatat sebagai versi awal supaya bisa dikembalikan. Kalau versinya 2 atau lebih, muncul pemilih "< 2/3 >" (tombol
+//    chevron + hitungan, tanpa kalimat keterangan): < dan > memindah isi kolom ke versi sebelum/sesudahnya (lihat geserRw()). Deskripsi
+//    yang dipindah mengikuti aturan mengetik deskripsi (storyboard dianggap belum jadi); suara tidak.
 //  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor berisi PROMPT YANG SUDAH JADI
 //    (nama, deskripsi, dan dialog sudah terisi). User boleh menambah atau mengubah apa pun, termasuk dialog. Hasil simpan
 //    hanya berlaku untuk kartu itu dan dipakai oleh tombol Salin. Kalau isian di halaman isian berubah (prompt dasarnya
@@ -73,7 +79,7 @@
 // masuk draf). Foto pemain baru disimpan/disinkronkan lewat tombol Simpan di panel pemain (lihat atas);
 // foto lokasi hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun.
 (function(){
-  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=8, MAKS_PEMAIN=6, MAKS_SUARA=120, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
+  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=8, MAKS_PEMAIN=6, MAKS_SUARA=120, MAKS_RIWAYAT=10, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
   var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
@@ -96,6 +102,7 @@
   function ik(isi,kelas){return '<svg class="pb-fp-i'+(kelas?' '+kelas:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+isi+'</svg>';}
   var IKON={
     kembali:ik('<polyline points="15 6 9 12 15 18"/>'),
+    maju:ik('<polyline points="9 6 15 12 9 18"/>'),
     plus:ik('<path d="M12 5v14M5 12h14"/>'),
     kurang:ik('<path d="M5 12h14"/>'),
     silang:ik('<path d="M6 6l12 12M18 6L6 18"/>'),
@@ -387,9 +394,9 @@
         +'<input type="text" class="pb-fp-in" data-nama="'+p.id+'" value="'+esc(p.nama)+'" maxlength="30" placeholder="Nama" aria-label="Nama pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'
         +(S.pemain.length>1?'<button type="button" class="pb-fp-x" data-hapus-pemain="'+p.id+'" aria-label="Hapus pemain '+(i+1)+'">'+IKON.silang+'</button>':'')
         +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea>'
-        +htmlTombolAI(p.id)
+        +'<div class="pb-fp-ai-baris">'+htmlTombolAI(p.id)+'<span class="pb-fp-rw-w" data-rw-w="d:'+p.id+'">'+htmlRw(p,'d')+'</span></div>'
         +'<div class="pb-fp-suara-baris"><label class="pb-fp-suara">'+IKON.mic+'<input type="text" class="pb-fp-in" data-suara="'+p.id+'" value="'+esc(p.suara||'')+'" maxlength="'+MAKS_SUARA+'" placeholder="Suara" aria-label="Suara pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>'
-        +htmlTombolSuaraAI(p.id)+'</div></div></div>';
+        +htmlTombolSuaraAI(p.id)+'</div><div class="pb-fp-rw-w pb-fp-rw-suara" data-rw-w="s:'+p.id+'">'+htmlRw(p,'s')+'</div></div></div>';
     }).join('');
   }
   // Pengisian pemain (permintaan user, 20 Des 2026): tertutup, hanya logo pemain kecil di samping label.
@@ -964,6 +971,51 @@
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
+  // ── Riwayat AI per kolom (k = 'd' deskripsi, 's' suara): versi-versi isian yang bisa dipilih dengan < dan > ──
+  function rwData(p,k){
+    if(!p.rw||typeof p.rw!=='object')p.rw={};
+    var r=p.rw[k];
+    if(!r||!Array.isArray(r.l))r=p.rw[k]={l:[],i:0};
+    r.l=r.l.filter(function(x){return typeof x==='string'&&x;});
+    if(!(r.i>=0))r.i=0;
+    if(r.i>r.l.length-1)r.i=Math.max(0,r.l.length-1);
+    return r;
+  }
+  function htmlRw(p,k){
+    var r=rwData(p,k);if(r.l.length<2)return '';
+    return '<span class="pb-fp-rw" role="group" aria-label="Versi AI">'
+      +'<button type="button" data-rw="'+k+':'+p.id+':-1" aria-label="Sebelumnya"'+(r.i<=0?' disabled':'')+'>'+IKON.kembali+'</button>'
+      +'<b>'+(r.i+1)+'/'+r.l.length+'</b>'
+      +'<button type="button" data-rw="'+k+':'+p.id+':1" aria-label="Berikutnya"'+(r.i>=r.l.length-1?' disabled':'')+'>'+IKON.maju+'</button></span>';
+  }
+  function segarkanRw(p,k){
+    var w=halaman&&cariEl('[data-rw-w="'+k+':'+p.id+'"]');
+    if(w)w.innerHTML=htmlRw(p,k);
+  }
+  // dipanggil tepat sebelum hasil AI dipasang: tulisan user saat ini (kalau belum ada di daftar) dan hasil AI jadi versi, hasil AI jadi yang aktif
+  function catatRw(p,k,sekarang,hasil){
+    var r=rwData(p,k), l=r.l, cur=String(sekarang||'').trim(), j;
+    if(cur&&l.indexOf(cur)<0)l.push(cur);
+    j=l.indexOf(hasil);if(j>=0)l.splice(j,1);
+    l.push(hasil);
+    while(l.length>MAKS_RIWAYAT)l.shift();
+    r.i=l.length-1;
+  }
+  function geserRw(k,id,arah){
+    var p=cari(S.pemain,id);if(!p)return;
+    var r=rwData(p,k), n=r.i+arah;
+    if(n<0||n>=r.l.length)return;
+    r.i=n;
+    var v=r.l[n], el;
+    if(k==='d'){
+      p.deskripsi=v;ubah();
+      el=cariEl('[data-desk="'+id+'"]');if(el){el.value=v;autoTinggi(el);}
+    }else{
+      p.suara=v;simpan();
+      el=cariEl('[data-suara="'+id+'"]');if(el)el.value=v;
+    }
+    segarkanRw(p,k);
+  }
   // ── "Dibantu AI" di kartu pemain: AI menulis deskripsi pemain dari data isian user (dan foto) ──
   function htmlTombolAI(id){
     var s=!!sibukPemain[id];
@@ -991,7 +1043,6 @@
     if(sibukPemain[id])return;
     var p=cari(S.pemain,id);if(!p)return;
     var er0=cariEl('[data-err-pemain]');if(er0)er0.textContent='';
-    if(sibukPemain['s'+id]){galatPemain('Tunggu AI selesai dulu.');return;} // AI suara pemain ini masih menulis
     var nm=p.nama.trim();
     if(!nm){galatPemain('Isi nama pemain '+(S.pemain.indexOf(p)+1)+' dulu.','[data-nama="'+id+'"]');return;}
     var sesi=S;
@@ -1045,7 +1096,9 @@
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       // 4) pasang ke kolom Deskripsi (user masih bisa mengubahnya)
       if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      catatRw(p,'d',deskripsi(p),hasil);
       p.deskripsi=hasil;ubah();
+      segarkanRw(p,'d');
       var ta=terbuka()&&halaman&&cariEl('[data-desk="'+id+'"]');
       if(ta){ta.value=hasil;autoTinggi(ta);}
       if(typeof showToast==='function')showToast('Deskripsi dibuat');
@@ -1069,7 +1122,6 @@
     var p=cari(S.pemain,id);if(!p)return;
     if(sibukPemain['s'+id])return;
     var er0=cariEl('[data-err-pemain]');if(er0)er0.textContent='';
-    if(sibukPemain[id]){galatPemain('Tunggu AI selesai dulu.');return;} // AI deskripsi pemain ini masih menulis
     var nm=p.nama.trim();
     if(!nm){galatPemain('Isi nama pemain '+(S.pemain.indexOf(p)+1)+' dulu.','[data-nama="'+id+'"]');return;}
     var sesi=S;
@@ -1120,7 +1172,9 @@
       }
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      catatRw(p,'s',suaraPemain(p),hasil);
       p.suara=hasil;simpan(); // suara tidak mengubah storyboard
+      segarkanRw(p,'s');
       var kol=terbuka()&&halaman&&cariEl('[data-suara="'+id+'"]');
       if(kol)kol.value=hasil;
       if(typeof showToast==='function')showToast('Suara dibuat');
@@ -1269,6 +1323,7 @@
     var a=t.getAttribute('data-aksi'),id;
     if(t.hasAttribute('data-ai-pemain')){bantuDeskripsi(+t.getAttribute('data-ai-pemain'));return;}
     if(t.hasAttribute('data-ai-suara')){bantuSuara(+t.getAttribute('data-ai-suara'));return;}
+    if(t.hasAttribute('data-rw')){var rw=t.getAttribute('data-rw').split(':');geserRw(rw[0],+rw[1],+rw[2]);return;}
     if(t.hasAttribute('data-salin')){salin(+t.getAttribute('data-salin'),t);return;}
     if(t.hasAttribute('data-lihat')){bukaTutupPrompt(+t.getAttribute('data-lihat'),t);return;}
     if(t.hasAttribute('data-tab')){ // ikon storyboard / video di kepala kartu adegan
@@ -1447,6 +1502,15 @@
 @@ .pb-fp-kolom{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
 @@ .pb-fp-nama-baris{display:flex;align-items:center;gap:4px;}
 @@ .pb-fp-desk{max-height:240px;}
+@@ .pb-fp-ai-baris{display:flex;align-items:center;justify-content:space-between;gap:8px;}
+@@ .pb-fp-rw-w:empty{display:none;}
+@@ .pb-fp-rw-suara{align-self:flex-end;}
+@@ .pb-fp-rw{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
+@@ .pb-fp-rw button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;}
+@@ .pb-fp-rw button .pb-fp-i{width:16px;height:16px;}
+@@ .pb-fp-rw button:active:not(:disabled){transform:scale(.92);}
+@@ .pb-fp-rw button:disabled{opacity:.35;cursor:default;}
+@@ .pb-fp-rw b{min-width:38px;text-align:center;font-size:var(--fs-sm);font-weight:600;font-variant-numeric:tabular-nums;}
 @@ .pb-fp-suara-baris{display:flex;align-items:center;gap:8px;}
 @@ .pb-fp-suara{position:relative;display:block;flex:1 1 auto;min-width:0;}
 @@ .pb-fp-ai-suara{flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:12px;border:1px solid var(--border-hi);background:var(--surface3);color:var(--accent);cursor:pointer;}
