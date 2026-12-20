@@ -51,7 +51,8 @@
 //    kartu adegan lanjutan terkunci penuh sampai itu. Ikon yang aktif hanya keadaan tampilan (tabAdegan), tidak disimpan di draf.
 //    Urutan prompts[] tidak berubah: 0 foto, 1 video, lalu per adegan lanjutan: foto lanjutan (genap), video lanjutan (ganjil).
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
-//    Tulisan dalam (kurung) tidak dihitung.
+//    Tulisan dalam (kurung) tidak dihitung. Kurung dipakai untuk gerakan pemain, mis. "(aleena menatap jendela mendengarkan)"; baris boleh hanya
+//    berisi gerakan (pemain yang mendengarkan) atau gerakan + ucapan; AI cerita dan AI revisi diberi tahu lewat ATURAN_UCAPAN (permintaan user, 20 Des 2026).
 //  - TAMPILAN (permintaan user, 18 Des 2026): TIDAK ADA kalimat deskripsi, petunjuk, atau contoh di layar
 //    (termasuk placeholder yang berisi contoh). User harus langsung paham dari bentuk tampilannya saja:
 //    label pendek, ikon, nomor, warna, dan urutan. Jangan menambah keterangan baru; kalau ada yang kurang jelas,
@@ -71,6 +72,14 @@
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
+  // GERAKAN DALAM KURUNG (permintaan user, 20 Des 2026): isi dialog boleh memuat gerakan/ekspresi pemain dalam tanda kurung, mis.
+  // "(aleena menatap jendela mendengarkan)". Pemain yang sedang mendengarkan boleh hanya berisi gerakan; kalau ia berbicara, ucapannya ikut ditulis
+  // ("(menatap jendela) ucapan"). Tulisan dalam kurung tidak dihitung sebagai kata (kata()), jadi batas 24 kata tetap hanya untuk ucapan.
+  // Dipakai AI cerita dan AI revisi: ucapan di luar kurung PALING BANYAK KATA_PER_DETIK kata per baris (0 = baris gerakan saja).
+  var ATURAN_UCAPAN='Isi "teks" adalah ucapan, paling banyak '+KATA_PER_DETIK+' kata di luar kurung, dan kebanyakan baris sebaiknya tepat '+KATA_PER_DETIK+' kata. '
+    +'Boleh menyelipkan gerakan atau ekspresi pemain dalam tanda kurung kalau pas dengan suasana, singkat saja, contoh: (aleena menatap jendela mendengarkan). '
+    +'Pemain yang sedang mendengarkan atau diam boleh hanya berisi gerakan dalam kurung tanpa ucapan; kalau pemain itu sedang berbicara, tulis ucapannya juga, contoh: (menatap jendela) lalu ucapannya. '
+    +'Tulisan dalam kurung tidak dihitung sebagai kata. ';
   function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
 
   // ── ikon (garis tipis, warna ikut teks) ─────────────────────────
@@ -504,11 +513,11 @@
       +(tanda==='tutup'?'Adegan ini penutup cerita, jadi akhirnya tetap menyelesaikan cerita. ':(tanda==='sambung'?'Adegan ini sengaja menggantung (bersambung), jadi akhirnya tetap menggantung. ':''))
       +'Ikuti permintaan user sejauh tidak merusak kesinambungan itu. Pakai hanya nama pemain yang diberikan. '
       +'Balas HANYA JSON array berisi satu adegan: [{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]. '
-      +'Tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. Setiap "teks" tepat '+KATA_PER_DETIK+' kata.';
+      +'Tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. '+ATURAN_UCAPAN;
     var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
       +'\n\nCerita saat ini:\n'+cerita+'\n\nPermintaan revisi untuk adegan '+(pos+1)+': '+minta;
     var jumlah=function(sc){return sc.reduce(function(n,o){return n+kata(o.teks).length;},0);};
-    var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length===KATA_PER_DETIK;});};
+    var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length<=KATA_PER_DETIK;});};
     sibukRevisi=k;gambar();
     try{
       var hasil=null, tambahan='', lebih=false;
@@ -526,7 +535,7 @@
           else if(!hasil||(pas(sc)&&!pas(hasil)))hasil=sc;
         }
         if(hasil&&pas(hasil))break;
-        tambahan='\n\nPENTING: balas satu adegan saja, tepat '+BARIS_ADEGAN+' objek, setiap teks tepat '+KATA_PER_DETIK+' kata (total maksimal '+MAKS_KATA+' kata).';
+        tambahan='\n\nPENTING: balas satu adegan saja, tepat '+BARIS_ADEGAN+' objek, ucapan di luar kurung setiap teks paling banyak '+KATA_PER_DETIK+' kata (total maksimal '+MAKS_KATA+' kata).';
       }
       if(!hasil)throw new Error(lebih?'Hasil AI kelebihan kata, coba lagi.':'Jawaban AI tidak terbaca, coba lagi.');
       var adBaru=k?cari(S.lanjut,k):null;
@@ -570,10 +579,10 @@
       +'adegan berikutnya melanjutkan tepat dari ujung adegan sebelumnya (tempat, suasana, dan percakapan nyambung, tanpa lompatan dan tanpa mengulang dialog), '
       +(sambung?'adegan terakhir BERHENTI MENGGANTUNG di momen tegang atau pertanyaan yang belum terjawab, jangan menyelesaikan cerita, supaya bisa dilanjutkan nanti. ':'adegan terakhir menyelesaikan cerita. ')
       +'Balas HANYA JSON array berisi '+jml+' array adegan, tanpa teks lain: [[{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]]. '
-      +'Tiap adegan tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. Setiap "teks" tepat '+KATA_PER_DETIK+' kata. Pakai hanya nama pemain yang diberikan.';
+      +'Tiap adegan tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. '+ATURAN_UCAPAN+'Pakai hanya nama pemain yang diberikan.';
     var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
       +(sebelum?'\n\nCerita sebelumnya:\n'+sebelum:'')+(arah?'\n\nArah cerita: '+arah:'')+'\n\nJumlah adegan: '+jml;
-    var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length===KATA_PER_DETIK;});};
+    var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length<=KATA_PER_DETIK;});};
     SIBUK=true;gambar();
     try{
       var hasil=null, tambahan='';
@@ -587,7 +596,7 @@
         }).filter(function(a){return a.length;}).slice(0,jml);
         if(sc.length&&(!hasil||sc.length>=hasil.length))hasil=sc; // simpan percobaan terbaik
         if(sc.length===jml&&sc.every(pas))break;
-        tambahan='\n\nPENTING: harus tepat '+jml+' adegan, tiap adegan tepat '+BARIS_ADEGAN+' objek, dan setiap teks tepat '+KATA_PER_DETIK+' kata.';
+        tambahan='\n\nPENTING: harus tepat '+jml+' adegan, tiap adegan tepat '+BARIS_ADEGAN+' objek, dan ucapan di luar kurung setiap teks paling banyak '+KATA_PER_DETIK+' kata.';
       }
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       if(S!==sesi)return;
