@@ -723,17 +723,20 @@
   }
   function htmlHasil(){
     var n=S.pemain.length;
-    var pemainSlot=function(mulai){return S.pemain.map(function(p,i){return slot(i+mulai,foto[p.id],IKON.orang,nama(p.id));}).join('');};
+    // mulai, daftarPemain (opsional): kalau tidak diisi, dipakai SEMUA pemain (storyboard foto). Kotak upload di tab Video
+    // (permintaan user, 20 Des 2026) harus memakai pemain yang SAMA dan nomor yang SAMA dengan yang disebut di teks
+    // prompt video (lihat pemainDipakai()) — supaya tidak lagi menyuruh upload foto pemain yang tidak disebut promptnya.
+    var pemainSlot=function(mulai,daftarPemain){return (daftarPemain||S.pemain).map(function(p,i){return slot(i+mulai,foto[p.id],IKON.orang,nama(p.id));}).join('');};
     var h=htmlAtas('Prompt siap','Ubah isian',false);
     h+=langkah({no:1,sc:0,judul:'Adegan 1',
       foto:{slots:pemainSlot(1)+slot(n+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true},
-      video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:1,ket:'8 detik'},
+      video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,pemainDipakai(barisTerisi())),idx:1,ket:'8 detik'},
       kunciVideo:!S.jadi});
     adeganIsi().forEach(function(a,i){
-      var f=2+i*2, len=lencanaAkhir(a);
+      var f=2+i*2, len=lencanaAkhir(a), b=terisi(a.baris);
       h+=langkah({no:i+2,sc:i+1,judul:'Adegan '+(i+2),lencana:len,
         foto:{slots:pemainSlot(1)+slot(n+1,'',IKON.gambar,'Storyboard'),idx:f},
-        video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:f+1},
+        video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,pemainDipakai(b)),idx:f+1},
         kunciSemua:!S.jadi});
     });
     return h+htmlAksiBawah(false);
