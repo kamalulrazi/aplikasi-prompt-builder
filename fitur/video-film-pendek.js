@@ -33,6 +33,12 @@
 //    terhenti karena nama pemain kosong (kolomnya tersembunyi). Tetap tanpa kalimat keterangan di layar.
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
+//  - HALAMAN HASIL (permintaan user, 20 Des 2026): SATU ADEGAN = SATU KARTU. Di kartu itu ada 2 ikon: ikon pertama storyboard (prompt foto),
+//    ikon kedua video. Ketuk ikon video = isi kartu berganti ke prompt video, ketuk ikon storyboard = kembali ke prompt foto. Yang tampil
+//    di bawah ikon (foto yang diupload, kotak prompt, Salin, Google Flow, pensil edit) ikut berganti sesuai ikon yang aktif.
+//    Kunci tetap seperti dulu: ikon video adegan 1 terkunci sampai "Storyboard sudah jadi" ditekan (lalu kartu otomatis pindah ke video);
+//    kartu adegan lanjutan terkunci penuh sampai itu. Ikon yang aktif hanya keadaan tampilan (tabAdegan), tidak disimpan di draf.
+//    Urutan prompts[] tidak berubah: 0 foto, 1 video, lalu per adegan lanjutan: foto lanjutan (genap), video lanjutan (ganjil).
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
 //    Tulisan dalam (kurung) tidak dihitung.
 //  - TAMPILAN (permintaan user, 18 Des 2026): TIDAK ADA kalimat deskripsi, petunjuk, atau contoh di layar
@@ -48,7 +54,7 @@
   var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
-  var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}
+  var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
@@ -67,6 +73,9 @@
     pensil:ik('<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/>'),
     ulang:ik('<path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/>'),
     gembok:ik('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>'),
+    gembokKecil:ik('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>','pb-fp-tab-kunci'),
+    storyboard:ik('<rect x="3.5" y="4" width="17" height="16" rx="2.5"/><path d="M3.5 12h17M12 4v8"/>'),
+    video:ik('<rect x="3" y="6.5" width="13" height="11" rx="2.5"/><path d="M16 10.5l5-3v9l-5-3z"/>'),
     salin:ik('<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V7.5A2.5 2.5 0 0 1 7.5 5H15"/>'),
     luar:ik('<path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4"/>'),
     ai:ik('<path d="M12 3.5l1.7 4.6 4.6 1.7-4.6 1.7L12 16.1l-1.7-4.6L5.7 9.8l4.6-1.7z"/><path d="M18.5 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/>'),
@@ -452,7 +461,7 @@
       if(!barisTerisi().length){S.dialog=baris;S.tutup1=tutup;S.jadi=false;geserSetelah='[data-adegan="0"]';}
       else{
         S.lanjut=adeganIsi();var adBaru={id:idBaru(),tutup:tutup,baris:baris};S.lanjut.push(adBaru);
-        geserSetelah=S.tahap==='hasil'?'[data-langkah="'+(1+2*S.lanjut.length)+'"]':'[data-adegan="'+adBaru.id+'"]';
+        geserSetelah=S.tahap==='hasil'?'[data-langkah="'+(1+S.lanjut.length)+'"]':'[data-adegan="'+adBaru.id+'"]';
       }
       var meleset=baris.length!==detik||baris.some(function(d){return kata(d.teks).length!==KATA_PER_DETIK;});
       galatAI='';S.arah='';aiBuka=false;simpan();
@@ -485,33 +494,46 @@
     return '<div class="pb-fp-slot"><div class="pb-fp-slot-gb">'+(url?'<img src="'+esc(url)+'" alt="">':ikon)+'<i>'+n+'</i></div><span>'+esc(label)+'</span></div>';
   }
   var TOMBOL_FLOW='<a class="pb-fp-btn pb-fp-flow" href="https://flow.google.com" target="_blank" rel="noopener"><span>Google Flow</span>'+IKON.luar+'</a>';
-  // satu langkah = satu kartu bernomor. o: no, judul, ket, lencana, slots, idx (urutan di prompts), kunci, tombolJadi
+  // ikon pemilih di kepala kartu adegan: ikon 1 = storyboard (prompt foto), ikon 2 = video. sc = nomor adegan - 1
+  function tombolTab(sc,jenis,on,kunci){
+    var judul=jenis==='foto'?'Storyboard':'Video';
+    return '<button type="button" class="pb-fp-tab-b'+(on?' on':'')+(kunci?' kunci':'')+'" data-tab="'+sc+':'+jenis+'" aria-pressed="'+(on?'true':'false')+'" aria-label="'+judul+'" title="'+judul+'"'+(kunci?' aria-disabled="true"':'')+'>'
+      +(jenis==='foto'?IKON.storyboard:IKON.video)+(kunci?IKON.gembokKecil:'')+'</button>';
+  }
+  // satu adegan = SATU kartu bernomor dengan dua ikon (storyboard, video); isi di bawah ikon mengikuti ikon yang aktif.
+  // o: no, sc (= no - 1), judul, lencana, foto {slots, idx, tombolJadi}, video {slots, idx, ket}, kunciVideo, kunciSemua
   function langkah(o){
     var lencana=o.lencana?'<span class="pb-fp-lencana">'+o.lencana+'</span>':'';
-    if(o.kunci)return '<div class="pb-fp-langkah kunci" aria-disabled="true"><div class="pb-fp-lk-atas"><span class="pb-fp-no">'+o.no+'</span>'
+    if(o.kunciSemua)return '<div class="pb-fp-langkah kunci" aria-disabled="true"><div class="pb-fp-lk-atas"><span class="pb-fp-no">'+o.no+'</span>'
       +'<span class="pb-fp-lk-judul">'+o.judul+'</span>'+lencana+IKON.gembok+'</div></div>';
-    var sudah=!!(o.tombolJadi&&S.jadi), buka=!!promptBuka[o.idx];
+    var aktif=(tabAdegan[o.sc]==='video'&&!o.kunciVideo)?'video':'foto';
+    var b=o[aktif], sudah=!!(o.foto.tombolJadi&&S.jadi), buka=!!promptBuka[b.idx];
     return '<section class="pb-fp-langkah'+(sudah?' sudah':'')+'" data-langkah="'+o.no+'"><div class="pb-fp-lk-atas">'
       +'<span class="pb-fp-no">'+(sudah?IKON.centang:o.no)+'</span><span class="pb-fp-lk-judul">'+o.judul+'</span>'+lencana
-      +(o.ket?'<span class="pb-fp-lk-ket">'+o.ket+'</span>':'')+'</div>'
-      +'<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'+o.slots+'</div>'
-      +((edit&&edit.idx===o.idx)?htmlEditor(o.idx)
-        :'<div class="pb-fp-pre-bungkus'+(buka?' buka panjang':'')+'" data-pre="'+o.idx+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[o.idx])+'</pre></div>'
-        +'<button type="button" class="pb-fp-lihat" data-lihat="'+o.idx+'" aria-expanded="'+(buka?'true':'false')+'">'+(buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah)+'</button></div>'
-        +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+o.idx+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+tombolPensil(o.idx)+'</div>')
-      +(o.tombolJadi?'<button type="button" class="pb-fp-jadi'+(sudah?' sudah':'')+'" data-aksi="jadi" aria-pressed="'+(sudah?'true':'false')+'"'+(sudah?' disabled':'')+'>'+(sudah?IKON.centang:IKON.lingkaran)+'<span>Storyboard sudah jadi</span></button>':'')
+      +(b.ket?'<span class="pb-fp-lk-ket">'+b.ket+'</span>':'')
+      +'<div class="pb-fp-tab">'+tombolTab(o.sc,'foto',aktif==='foto',false)+tombolTab(o.sc,'video',aktif==='video',!!o.kunciVideo)+'</div></div>'
+      +'<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'+b.slots+'</div>'
+      +((edit&&edit.idx===b.idx)?htmlEditor(b.idx)
+        :'<div class="pb-fp-pre-bungkus'+(buka?' buka panjang':'')+'" data-pre="'+b.idx+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[b.idx])+'</pre></div>'
+        +'<button type="button" class="pb-fp-lihat" data-lihat="'+b.idx+'" aria-expanded="'+(buka?'true':'false')+'">'+(buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah)+'</button></div>'
+        +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+b.idx+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+tombolPensil(b.idx)+'</div>')
+      +(b.tombolJadi?'<button type="button" class="pb-fp-jadi'+(sudah?' sudah':'')+'" data-aksi="jadi" aria-pressed="'+(sudah?'true':'false')+'"'+(sudah?' disabled':'')+'>'+(sudah?IKON.centang:IKON.lingkaran)+'<span>Storyboard sudah jadi</span></button>':'')
       +'</section>';
   }
   function htmlHasil(){
-    var n=S.pemain.length, no=0;
+    var n=S.pemain.length;
     var pemainSlot=function(mulai){return S.pemain.map(function(p,i){return slot(i+mulai,foto[p.id],IKON.orang,nama(p.id));}).join('');};
     var h=htmlAtas('Prompt siap','Ubah isian',false);
-    h+=langkah({no:++no,judul:'Foto storyboard',slots:pemainSlot(1)+slot(n+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true});
-    h+=langkah({no:++no,judul:'Video',ket:'8 detik',slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:1,kunci:!S.jadi});
+    h+=langkah({no:1,sc:0,judul:'Adegan 1',
+      foto:{slots:pemainSlot(1)+slot(n+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true},
+      video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:1,ket:'8 detik'},
+      kunciVideo:!S.jadi});
     adeganIsi().forEach(function(a,i){
       var f=2+i*2, len=a.tutup?'Penutup':'';
-      h+=langkah({no:++no,judul:'Adegan '+(i+2)+' · Foto',lencana:len,slots:pemainSlot(1)+slot(n+1,'',IKON.gambar,'Storyboard'),idx:f,kunci:!S.jadi});
-      h+=langkah({no:++no,judul:'Adegan '+(i+2)+' · Video',lencana:len,slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:f+1,kunci:!S.jadi});
+      h+=langkah({no:i+2,sc:i+1,judul:'Adegan '+(i+2),lencana:len,
+        foto:{slots:pemainSlot(1)+slot(n+1,'',IKON.gambar,'Storyboard'),idx:f},
+        video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:f+1},
+        kunciSemua:!S.jadi});
     });
     return h+htmlAksiBawah(false);
   }
@@ -622,7 +644,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -763,7 +785,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
@@ -905,6 +927,11 @@
     var a=t.getAttribute('data-aksi'),id;
     if(t.hasAttribute('data-salin')){salin(+t.getAttribute('data-salin'),t);return;}
     if(t.hasAttribute('data-lihat')){bukaTutupPrompt(+t.getAttribute('data-lihat'),t);return;}
+    if(t.hasAttribute('data-tab')){ // ikon storyboard / video di kepala kartu adegan
+      var kt=t.getAttribute('data-tab').split(':');
+      if(t.classList.contains('kunci')||(tabAdegan[kt[0]]||'foto')===kt[1])return;
+      tabAdegan[kt[0]]=kt[1];gambar();return;
+    }
     if(t.hasAttribute('data-edit-buka')){bukaEdit(+t.getAttribute('data-edit-buka'));return;}
     if(t.hasAttribute('data-edit-simpan')){simpanEdit();return;}
     if(t.hasAttribute('data-edit-batal')){tutupEdit();return;}
@@ -982,8 +1009,8 @@
       S.tahap='hasil';simpan();gambar();dorong();keAtas();
     }else if(a==='jadi'){
       if(S.jadi)return;
-      S.jadi=true;simpan();gambar();
-      var v=cariEl('[data-langkah="2"]');if(v)geserKe(v);
+      S.jadi=true;tabAdegan[0]='video';simpan();gambar(); // storyboard jadi: kartu adegan 1 langsung pindah ke ikon video
+      var v=cariEl('[data-langkah="1"]');if(v)geserKe(v);
     }
   }
 
@@ -1129,6 +1156,13 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-langkah.sudah .pb-fp-no{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:var(--green);}
 @@ .pb-fp-lk-judul{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:600;letter-spacing:-.2px;}
 @@ .pb-fp-lk-ket{font-size:var(--fs-sm);color:var(--muted);}
+/* dua ikon di kepala kartu adegan: storyboard dan video */
+@@ .pb-fp-tab{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
+@@ .pb-fp-tab-b{position:relative;display:grid;place-items:center;width:42px;height:36px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;}
+@@ .pb-fp-tab-b.on{background:var(--accent-dim-bg);color:var(--accent-2);box-shadow:inset 0 0 0 1px rgba(var(--pulse-rgb),.45);}
+@@ .pb-fp-tab-b.kunci{opacity:.55;cursor:default;}
+@@ .pb-fp-tab-b:active:not(.kunci){transform:scale(.94);}
+@@ .pb-fp-tab-b .pb-fp-tab-kunci{position:absolute;right:4px;bottom:3px;width:12px;height:12px;stroke-width:2.4;color:var(--text);}
 @@ .pb-fp-up-label{margin:16px 0 8px;font-size:11.5px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);}
 @@ .pb-fp-up{display:flex;flex-wrap:wrap;gap:10px;}
 @@ .pb-fp-slot{width:64px;text-align:center;font-size:11.5px;line-height:1.25;color:var(--muted);}
