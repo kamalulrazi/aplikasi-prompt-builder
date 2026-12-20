@@ -382,15 +382,6 @@
     el.style.overflowY=h>maks?'auto':'hidden';
   }
   function autoTinggiSemua(){if(halaman)[].forEach.call(halaman.querySelectorAll('textarea'),autoTinggi);}
-  // kotak prompt dipendekkan; tombol "Lihat semua" hanya muncul kalau isinya memang lebih panjang
-  function ukurPrompt(){
-    if(!halaman)return;
-    [].forEach.call(halaman.querySelectorAll('.pb-fp-pre-bungkus'),function(b){
-      var pre=b.querySelector('pre');
-      if(!pre||!pre.clientHeight||b.classList.contains('buka'))return;
-      b.classList.toggle('panjang',pre.scrollHeight>pre.clientHeight+2);
-    });
-  }
 
   // ── tampilan: isian ─────────────────────────────────────────────
   function tileFoto(url,ikon,no,kelas){
@@ -713,6 +704,15 @@
   }
   // satu adegan = SATU kartu bernomor dengan dua ikon (storyboard, video); isi di bawah ikon mengikuti ikon yang aktif.
   // o: no, sc (= no - 1), judul, lencana, foto {slots, idx, tombolJadi}, video {slots, idx, ket}, kunciVideo, kunciSemua
+  // DIALOG DI ATAS PROMPT (permintaan user, 20 Des 2026): di tiap kartu hasil (storyboard maupun video), tepat di atas kotak prompt,
+  // tampil dialog adegan itu: hanya nama pemain + ucapannya, TANPA detik dan tanpa kata "ke". Diambil dari dialog adegan (bukan dari
+  // prompt yang diedit lewat pensil). Kotak prompt sendiri tertutup secara bawaan; dibuka dengan panah ke kanan (promptBuka).
+  function htmlDialogHasil(daftar){
+    if(!daftar||!daftar.length)return '';
+    return '<div class="pb-fp-dlg">'+daftar.map(function(d){
+      return '<div class="pb-fp-dlg-b" style="--pcr:'+warna(d.siapa)+'"><b>'+esc(hurufBesar(nama(d.siapa)))+':</b><span>'+esc(d.teks.trim())+'</span></div>';
+    }).join('')+'</div>';
+  }
   function langkah(o){
     var lencana=o.lencana?'<span class="pb-fp-lencana">'+o.lencana+'</span>':'';
     if(o.kunciSemua)return '<div class="pb-fp-langkah kunci" aria-disabled="true"><div class="pb-fp-lk-atas"><span class="pb-fp-no">'+o.no+'</span>'
@@ -724,9 +724,11 @@
       +(b.ket?'<span class="pb-fp-lk-ket">'+b.ket+'</span>':'')
       +'<div class="pb-fp-tab">'+tombolTab(o.sc,'foto',aktif==='foto',false)+tombolTab(o.sc,'video',aktif==='video',!!o.kunciVideo)+'</div></div>'
       +'<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'+b.slots+'</div>'
+      +htmlDialogHasil(o.dlg)
       +((edit&&edit.idx===b.idx)?htmlEditor(b.idx)
-        :'<div class="pb-fp-pre-bungkus'+(buka?' buka panjang':'')+'" data-pre="'+b.idx+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[b.idx])+'</pre></div>'
-        +'<button type="button" class="pb-fp-lihat" data-lihat="'+b.idx+'" aria-expanded="'+(buka?'true':'false')+'">'+(buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah)+'</button></div>'
+        :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+b.idx+'">'
+        +'<button type="button" class="pb-fp-lihat" data-lihat="'+b.idx+'" aria-expanded="'+(buka?'true':'false')+'"><span>Prompt</span>'+IKON.maju+'</button>'
+        +'<div class="pb-fp-pre-isi"><pre>'+esc(prompts[b.idx])+'</pre></div></div>'
         +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+b.idx+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+tombolPensil(b.idx)+'</div>')
       +(b.tombolJadi?'<button type="button" class="pb-fp-jadi'+(sudah?' sudah':'')+'" data-aksi="jadi" aria-pressed="'+(sudah?'true':'false')+'"'+(sudah?' disabled':'')+'>'+(sudah?IKON.centang:IKON.lingkaran)+'<span>Storyboard sudah jadi</span></button>':'')
       +'</section>';
@@ -742,13 +744,13 @@
     h+=langkah({no:1,sc:0,judul:'Adegan 1',
       foto:{slots:pemainSlot(1,l1)+slot(l1.length+1,fotoLokasi,IKON.pin,'Lokasi'),idx:0,tombolJadi:true},
       video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,l1),idx:1,ket:'8 detik'},
-      kunciVideo:!S.jadi});
+      dlg:barisTerisi(),kunciVideo:!S.jadi});
     adeganIsi().forEach(function(a,i){
       var f=2+i*2, len=lencanaAkhir(a), b=terisi(a.baris), lb=pemainDipakai(b);
       h+=langkah({no:i+2,sc:i+1,judul:'Adegan '+(i+2),lencana:len,
         foto:{slots:pemainSlot(1,lb)+slot(lb.length+1,'',IKON.gambar,'Storyboard'),idx:f},
         video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2,lb),idx:f+1},
-        kunciSemua:!S.jadi});
+        dlg:b,kunciSemua:!S.jadi});
     });
     return h+htmlAksiBawah(false);
   }
@@ -821,7 +823,6 @@
       adeganIsi().forEach(function(a){var b=terisi(a.baris);prompts.push(promptLanjut(b),promptVideo(b));});
       terapkanUbahan();
       halaman.innerHTML=htmlHasil();
-      ukurPrompt();
     }else{
       halaman.innerHTML=htmlIsi();
       hitung();
@@ -861,7 +862,7 @@
     }
     S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
-    autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
+    autoTinggiSemua(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
     if(S.tahap==='hasil')dorong();
     keAtas();
@@ -1353,7 +1354,7 @@
     function gagal(){
       promptBuka[idx]=true; // dibuka penuh supaya bisa ditahan dan disalin manual
       var b=halaman.querySelector('[data-pre="'+idx+'"]');
-      if(b){b.classList.add('buka','panjang');var lb=b.querySelector('.pb-fp-lihat');if(lb){lb.innerHTML='<span>Ringkas</span>'+IKON.atas;lb.setAttribute('aria-expanded','true');}}
+      if(b){b.classList.add('buka');var lb=b.querySelector('.pb-fp-lihat');if(lb)lb.setAttribute('aria-expanded','true');}
       if(typeof showToast==='function')showToast('Tidak bisa menyalin. Tahan tulisan prompt lalu salin.','error');
     }
     function cadangan(){
@@ -1373,9 +1374,8 @@
     var b=tombol.closest('.pb-fp-pre-bungkus');if(!b)return;
     var buka=!b.classList.contains('buka');
     b.classList.toggle('buka',buka);promptBuka[idx]=buka;
-    tombol.innerHTML=buka?'<span>Ringkas</span>'+IKON.atas:'<span>Lihat semua</span>'+IKON.bawah;
     tombol.setAttribute('aria-expanded',buka?'true':'false');
-    if(!buka){ukurPrompt();if(b.getBoundingClientRect().top<70)geserKe(b);}
+    if(!buka&&b.getBoundingClientRect().top<70)geserKe(b);
   }
   // ── edit prompt (ikon pensil) ───────────────────────────────────
   // Editor berisi prompt yang SUDAH JADI. Editan hanya untuk satu kartu dan berlaku selama prompt dasarnya tidak berubah.
@@ -1745,14 +1745,18 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-slot-gb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 @@ .pb-fp-slot-gb i{position:absolute;left:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#17130a;font-style:normal;font-size:12px;font-weight:700;line-height:20px;text-align:center;}
 @@ .pb-fp-slot span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-@@ .pb-fp-pre-bungkus{margin-top:14px;border-radius:14px;border:1px solid var(--border);background:var(--surface3);overflow:hidden;}
-@@ .pb-fp-pre-isi{position:relative;}
-@@ .pb-fp-pre-bungkus pre{margin:0;padding:12px;max-height:calc(9.6em + 24px);overflow:hidden;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:var(--text);user-select:text;-webkit-user-select:text;}
-@@ .pb-fp-pre-bungkus.buka pre{max-height:none;}
-@@ .pb-fp-pre-bungkus.panjang:not(.buka) .pb-fp-pre-isi::after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(to bottom,transparent,var(--surface3));pointer-events:none;}
-@@ .pb-fp-lihat{display:none;align-items:center;justify-content:center;gap:4px;width:100%;min-height:42px;padding:0;border:0;border-top:1px solid var(--border);background:transparent;color:var(--accent-2);font-size:var(--fs-base);font-weight:600;cursor:pointer;}
-@@ .pb-fp-lihat .pb-fp-i{width:16px;height:16px;}
-@@ .pb-fp-pre-bungkus.panjang .pb-fp-lihat{display:flex;}
+/* dialog di atas prompt (nama pemain + ucapan, tanpa detik) */
+@@ .pb-fp-dlg{display:flex;flex-direction:column;gap:6px;margin-top:14px;}
+@@ .pb-fp-dlg-b{padding:8px 12px;border-radius:12px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid rgb(var(--pcr));font-size:var(--fs-md);line-height:1.45;overflow-wrap:anywhere;}
+@@ .pb-fp-dlg-b b{margin-right:6px;font-weight:700;color:rgb(var(--pcr));}
+/* kotak prompt tertutup; panah kanan membuka */
+@@ .pb-fp-pre-bungkus{margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface3);overflow:hidden;}
+@@ .pb-fp-lihat{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:0 14px;border:0;background:transparent;color:var(--text);font-size:var(--fs-md);font-weight:600;cursor:pointer;}
+@@ .pb-fp-lihat .pb-fp-i{width:18px;height:18px;color:var(--muted);transition:transform .18s;}
+@@ .pb-fp-pre-bungkus.buka .pb-fp-lihat .pb-fp-i{transform:rotate(90deg);}
+@@ .pb-fp-pre-isi{display:none;border-top:1px solid var(--border);}
+@@ .pb-fp-pre-bungkus.buka .pb-fp-pre-isi{display:block;}
+@@ .pb-fp-pre-bungkus pre{margin:0;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;line-height:1.6;color:var(--text);user-select:text;-webkit-user-select:text;}
 @@ .pb-fp-aksi{display:flex;gap:8px;margin-top:12px;}
 @@ .pb-fp-aksi .pb-fp-emas{flex:1 1 0;width:auto;min-width:0;padding:0 10px;white-space:nowrap;}
 @@ .pb-fp-aksi .pb-fp-btn{flex:1 1 0;min-width:0;min-height:50px;padding:0 10px;white-space:nowrap;}
@@ -1784,7 +1788,7 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
     var tunda=0;
     window.addEventListener('resize',function(){
       clearTimeout(tunda);
-      tunda=setTimeout(function(){if(halaman&&terbuka()){ukurPrompt();autoTinggiSemua();}},150);
+      tunda=setTimeout(function(){if(halaman&&terbuka()){autoTinggiSemua();}},150);
     });
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
