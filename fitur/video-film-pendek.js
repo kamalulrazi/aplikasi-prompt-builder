@@ -481,7 +481,7 @@
     var buka=revisiBuka===k, sb=sibukRevisi===k;
     return '<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-rev-btn'+(buka?' on':'')+'" data-aksi="revisi-buka" data-rev-k="'+k+'" aria-expanded="'+(buka?'true':'false')+'">'+IKON.ai+'<span>Revisi</span></button>'
       +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span></div>'
-      +(buka?'<div class="pb-fp-rev"><textarea class="pb-fp-in" data-rev="'+k+'" rows="2" maxlength="400" placeholder="Perubahan" aria-label="Revisi adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
+      +(buka?'<div class="pb-fp-rev"><textarea class="pb-fp-in" data-rev="'+k+'" rows="2" placeholder="Perubahan" aria-label="Revisi adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
         +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert"></div>'
         +'<button type="button" class="pb-fp-emas" data-aksi="revisi-jalan" data-rev-k="'+k+'"'+(sibukRevisi!==null?' disabled':'')+'>'
         +(sb?IKON.putar+'<span>AI menulis...</span>':'<span>Revisi adegan '+no+'</span>')+'</button></div>':'');
@@ -507,7 +507,7 @@
     if(!aiBuka&&!SIBUK)return '';
     var mati=SIBUK?' disabled':'', jml=S.jmlAdegan||3, akhir=S.akhir==='sambung'?'sambung':'tutup', lanjutCerita=bisaLanjutCerita();
     return '<div class="pb-fp-kartu pb-fp-ai">'
-      +'<textarea class="pb-fp-in" data-arah rows="2" maxlength="500" placeholder="Arah cerita" aria-label="Arah cerita" spellcheck="false">'+esc(S.arah||'')+'</textarea>'
+      +'<textarea class="pb-fp-in" data-arah rows="2" placeholder="Arah cerita" aria-label="Arah cerita" spellcheck="false">'+esc(S.arah||'')+'</textarea>'
       +'<div class="pb-fp-durasi"><span class="pb-fp-lbl">Adegan</span><div class="pb-fp-step">'
       +'<button type="button" data-aksi="jml-kurang" aria-label="Kurangi adegan"'+(jml<=1||SIBUK?' disabled':'')+'>'+IKON.kurang+'</button>'
       +'<b data-jml-nilai>'+jml+' adegan</b>'
