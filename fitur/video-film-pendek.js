@@ -25,7 +25,9 @@
 //    (lihat TEMPLAT_BAWAAN); templat lama di `pb_film_templat_v1` dibuang otomatis (tidak ada lagi tombol edit templat).
 //  - PEMAIN (permintaan user, 20 Des 2026): pengisian pemain TIDAK tampil sendiri. Di samping label "Pemain" hanya ada logo pemain kecil
 //    (htmlBagianPemain); isiannya (kartu pemain, Tambah pemain, Simpan) baru muncul setelah logo diketuk. Tombol Simpan menyimpan nama dan
-//    deskripsi semua pemain di `pb_film_pemain_v1` (hanya perangkat ini; foto TIDAK ikut, tetap pratinjau di layar) dan menutup panel.
+//    deskripsi DAN FOTO semua pemain di `pb_film_pemain_v1` dan menutup panel. Key itu masuk PB_SYNC_KEYS (akun-login-firebase.js), jadi ikut
+//    tersinkron ke akun Gmail yang login dan muncul lagi di perangkat lain dengan Gmail yang sama. Foto pemain dikecilkan dulu (maks
+//    SISI_FOTO px, JPEG) lalu disimpan sebagai data URL di dalam JSON itu. Foto yang belum di-Simpan hanya pratinjau di layar.
 //    Pemain tersimpan dipakai terus: isian baru (kosong() / "Mulai baru") langsung berisi mereka. Mengetik di panel tetap langsung masuk
 //    ke draf seperti biasa; yang membedakan hanya Simpan = jadi pemain tetap. Panel dibuka otomatis kalau "Buat prompt" atau AI
 //    terhenti karena nama pemain kosong (kolomnya tersembunyi). Tetap tanpa kalimat keterangan di layar.
@@ -39,11 +41,12 @@
 //    ubah bentuknya, jangan tambah tulisan. Tombol "Isi pakai contoh" dan "Mulai baru" ada di menu titik tiga.
 //
 // Kolom isian SENGAJA tidak diberi atribut `id`: umum-draft-otomatis.js memotret semua
-// field ber-id di dalam #app-shell. Draf disimpan sendiri di pb_film_draft_v1 (teks saja;
-// foto hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun).
+// field ber-id di dalam #app-shell. Draf disimpan sendiri di pb_film_draft_v1 (teks saja; foto tidak
+// masuk draf). Foto pemain baru disimpan/disinkronkan lewat tombol Simpan di panel pemain (lihat atas);
+// foto lokasi hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun.
 (function(){
-  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1';
-  var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='';
+  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
+  var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
   var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
@@ -87,7 +90,8 @@
       var d=JSON.parse(localStorage.getItem(KUNCI_PEMAIN));
       if(Array.isArray(d)){
         var r=d.filter(function(p){return p&&typeof p.nama==='string'&&p.nama.trim();}).slice(0,MAKS_PEMAIN)
-          .map(function(p){return {nama:p.nama.trim().slice(0,30),deskripsi:String(p.deskripsi||'').trim()};});
+          .map(function(p){return {nama:p.nama.trim().slice(0,30),deskripsi:String(p.deskripsi||'').trim(),
+            foto:(typeof p.foto==='string'&&p.foto.indexOf('data:image/')===0&&p.foto.length<400000)?p.foto:''};});
         if(r.length)return r;
       }
     }catch(e){}
@@ -95,7 +99,11 @@
   }
   function simpanPemainTetap(){
     try{
-      localStorage.setItem(KUNCI_PEMAIN,JSON.stringify(S.pemain.map(function(p){return {nama:p.nama.trim(),deskripsi:deskripsi(p)};})));
+      localStorage.setItem(KUNCI_PEMAIN,JSON.stringify(S.pemain.map(function(p){
+        var f=foto[p.id];
+        return {nama:p.nama.trim(),deskripsi:deskripsi(p),foto:(typeof f==='string'&&f.indexOf('data:image/')===0)?f:''};
+      })));
+      if(typeof pbCloudQueue==='function')pbCloudQueue(KUNCI_PEMAIN); // sinkron ke akun Gmail (belum login: menunggu sampai login)
       return true;
     }catch(e){return false;}
   }
@@ -104,6 +112,35 @@
     var t=muatPemainTersimpan();
     if(!t.length||t.length!==S.pemain.length)return false;
     return S.pemain.every(function(p,i){return p.nama.trim()===t[i].nama&&deskripsi(p)===t[i].deskripsi;});
+  }
+  // foto pemain tersimpan dipasang ke pemain yang namanya sama di urutan yang sama (foto yang baru dipilih user tidak ditimpa)
+  function pasangFotoTersimpan(){
+    var t=muatPemainTersimpan();
+    S.pemain.forEach(function(p,i){
+      var x=t[i];
+      if(x&&x.foto&&!foto[p.id]&&x.nama===p.nama.trim())foto[p.id]=x.foto;
+    });
+  }
+  // foto dari kamera/galeri -> data URL JPEG kecil (hemat tempat di HP dan di Firestore)
+  function kecilkanFoto(file){
+    return new Promise(function(ok,gagal){
+      var r=new FileReader();
+      r.onerror=function(){gagal(r.error);};
+      r.onload=function(){
+        var im=new Image();
+        im.onerror=function(){gagal(new Error('foto'));};
+        im.onload=function(){
+          try{
+            var s=Math.min(1,SISI_FOTO/Math.max(im.width,im.height,1)), c=document.createElement('canvas');
+            c.width=Math.max(1,Math.round(im.width*s));c.height=Math.max(1,Math.round(im.height*s));
+            var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);
+            ok(c.toDataURL('image/jpeg',0.82));
+          }catch(e){gagal(e);}
+        };
+        im.src=r.result;
+      };
+      r.readAsDataURL(file);
+    });
   }
   function kosong(){
     var t=muatPemainTersimpan(), p=[], i;
@@ -121,6 +158,11 @@
         if(L[0]&&!L[0].baris)L=[{id:(d.urut=(d.urut||0)+1),baris:L}]; // draf lama: 1 adegan lanjutan
         d.lanjut=L.filter(function(a){return a&&Array.isArray(a.baris);});
         d.lanjut.forEach(function(a){a.baris=a.baris.filter(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});});});
+        // draf yang isinya masih kosong semua (mis. perangkat baru / baru login) memakai pemain tersimpan dari akun
+        var kosongSemua=d.pemain.every(function(p){return !String(p.nama||'').trim()&&!String(p.deskripsi||'').trim();})
+          &&d.dialog.every(function(x){return !x.teks.trim();})
+          &&d.lanjut.every(function(a){return a.baris.every(function(x){return !x.teks.trim();});});
+        if(kosongSemua&&muatPemainTersimpan().length)return kosong();
         return d;
       }
     }catch(e){}
@@ -580,7 +622,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -643,10 +685,23 @@
     if(t.hasAttribute('data-l-kepada')){cari(semuaLanjut(),+t.getAttribute('data-l-kepada')).kepada=+t.value;simpan();return;}
     if(t.hasAttribute('data-l-siapa')){cari(semuaLanjut(),+t.getAttribute('data-l-siapa')).siapa=+t.value;simpan();warnai(t);return;}
     if(t.hasAttribute('data-foto')&&t.files&&t.files[0]){
-      var k=t.getAttribute('data-foto'),url=URL.createObjectURL(t.files[0]);
-      if(k==='lokasi'){if(fotoLokasi)URL.revokeObjectURL(fotoLokasi);fotoLokasi=url;}
-      else{if(foto[k])URL.revokeObjectURL(foto[k]);foto[k]=url;}
-      pasangFoto(t,url);
+      var k=t.getAttribute('data-foto'),berkas=t.files[0];
+      if(k==='lokasi'){
+        var url=URL.createObjectURL(berkas);
+        if(fotoLokasi)URL.revokeObjectURL(fotoLokasi);fotoLokasi=url;
+        pasangFoto(t,url);
+      }else{
+        // foto pemain dikecilkan jadi data URL supaya bisa ikut Simpan dan tersinkron ke akun
+        var pr=kecilkanFoto(berkas).then(function(du){
+          if(!cari(S.pemain,+k))return;
+          if(typeof foto[k]==='string'&&foto[k].indexOf('blob:')===0)URL.revokeObjectURL(foto[k]);
+          foto[k]=du;
+          var kolom=halaman&&cariEl('[data-foto="'+k+'"]');if(kolom)pasangFoto(kolom,du);
+        }).catch(function(){
+          if(typeof showToast==='function')showToast('Foto tidak bisa dibaca','error');
+        }).then(function(){fotoProses=fotoProses.filter(function(x){return x!==pr;});});
+        fotoProses.push(pr);
+      }
       t.value=''; // memilih foto yang sama lagi tetap terbaca
     }
   }
@@ -709,11 +764,12 @@
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
     galatAI='';menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};edit=null;ubahan={};simpanUbahan();
-    if(jenis==='contoh')isiContoh();else S=kosong();
+    if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
   // tombol Simpan di panel pemain: semua pemain harus bernama; hasilnya jadi pemain bawaan di isian baru
   function simpanPemain(){
+    if(fotoProses.length){Promise.all(fotoProses).then(simpanPemain);return;} // tunggu foto selesai dikecilkan dulu
     var er=cariEl('[data-err-pemain]'), i, el;
     for(i=0;i<S.pemain.length;i++){
       if(!S.pemain[i].nama.trim()){

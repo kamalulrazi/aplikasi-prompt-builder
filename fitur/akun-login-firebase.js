@@ -162,7 +162,7 @@
   // TARIK-nya (_pullAll) sekarang di-merge, bukan ditimpa mentah — lihat
   // PB_LOG_MERGE_KEYS & _mergeLogArrays di bawah, dan catatan panjang di
   // dekat PB_COUNTER_SYNC_KEYS kenapa ini perlu.
-  var PB_SYNC_KEYS = ['pb_custom_saves','pb_history_v1','pb_saved_pages_v1','pb_tour_done','pb_usage_log_v1','pb_fixchat_log_v1','pb_auto_foto_v1','pb_auto_video_v1','pb_user_scripts_v1','pb_ref_source_v1'];
+  var PB_SYNC_KEYS = ['pb_custom_saves','pb_history_v1','pb_saved_pages_v1','pb_tour_done','pb_usage_log_v1','pb_fixchat_log_v1','pb_auto_foto_v1','pb_auto_video_v1','pb_user_scripts_v1','pb_ref_source_v1','pb_film_pemain_v1'];
   // FIX BUG SINKRON (audit lanjutan, Sept 2026): pb_usage_stats_v1 dan
   // pb_wordfix_stats_v1 DICABUT dari PB_SYNC_KEYS di atas (yang sinkronnya
   // "timpa seluruh nilai") karena keduanya cuma kumpulan ANGKA AKUMULASI
