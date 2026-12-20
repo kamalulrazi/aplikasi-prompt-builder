@@ -253,7 +253,22 @@
   function deskripsi(p){return String(p.deskripsi||'').trim().replace(/^deskripsi\s*:\s*/i,'');}
   function suaraPemain(p){return String(p.suara||'').trim().replace(/^suara\s*:\s*/i,'');}
   // denganSuara = true hanya untuk prompt video: baris "suara: ..." di bawah "deskripsi:" (kosong = tidak ditulis)
-  function daftarFoto(mulai,denganSuara){return S.pemain.map(function(p,i){var d=deskripsi(p),sv=denganSuara?suaraPemain(p):'';return 'foto '+(i+mulai)+' namanya '+nama(p.id)+(i?'.':',')+(d?'\ndeskripsi: '+d:'')+(sv?'\nsuara: '+sv:'');}).join('\n\n');}
+  function daftarFoto(mulai,denganSuara,daftarPemain){
+    var list=daftarPemain||S.pemain;
+    return list.map(function(p,i){var d=deskripsi(p),sv=denganSuara?suaraPemain(p):'';return 'foto '+(i+mulai)+' namanya '+nama(p.id)+(i?'.':',')+(d?'\ndeskripsi: '+d:'')+(sv?'\nsuara: '+sv:'');}).join('\n\n');
+  }
+  // PEMAIN DI PROMPT VIDEO (permintaan user, 20 Des 2026): prompt video tiap adegan hanya memuat pemain yang benar-benar
+  // bicara ATAU disebut "... ke ..." di dialog ADEGAN ITU, bukan semua pemain yang pernah diisi/disimpan. Supaya kalau
+  // dialog sebuah adegan cuma melibatkan 2 dari 5 pemain, hanya 2 pemain itu yang ikut masuk prompt (nomor foto-nya tetap
+  // urut rapi dari [mulai], tidak bolong). Urutan fallback ke semua pemain hanya kalau daftarnya kosong (tidak seharusnya
+  // terjadi, sebab "Buat prompt" mewajibkan tiap adegan terisi dulu). Prompt FOTO (storyboard) tidak dipengaruhi — storyboard
+  // tetap menampilkan semua pemain, sebab itu memang menetapkan siapa saja yang ada di lokasi itu.
+  function pemainDipakai(daftar){
+    var d=daftar||barisTerisi(), ids={};
+    d.forEach(function(x){ids[x.siapa]=1;if(x.kepada)ids[x.kepada]=1;});
+    var r=S.pemain.filter(function(p){return ids[p.id];});
+    return r.length?r:S.pemain;
+  }
   function dialog(daftar){return 'dialog:\n'+(daftar||barisTerisi()).map(function(d){return hurufBesar(nama(d.siapa).replace(/\s+/g,''))+': '+d.teks.trim();}).join('\n\n');}
   function dd(n){return (n<10?'0':'')+n;}
   // prompt foto: tabel Detik/Dialog, detik dihitung dari jumlah kata (KATA_PER_DETIK kata = 1 detik), "Nama ke nama:" kalau ada tujuannya
@@ -320,7 +335,7 @@
     return rakit('foto',{karakter:nomorKarakter(),lokasi:String(S.pemain.length+1),pemain:daftarFoto(1),dialog:dialogFoto()});
   }
   function promptVideo(daftar){
-    return rakit('video',{pemain:daftarFoto(2,true),dialog:dialog(daftar)});
+    return rakit('video',{pemain:daftarFoto(2,true,pemainDipakai(daftar)),dialog:dialog(daftar)});
   }
 
   // prompt foto lanjutan adegan: storyboard adegan sebelumnya = foto setelah semua pemain
