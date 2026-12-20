@@ -31,6 +31,12 @@
 //    Pemain tersimpan dipakai terus: isian baru (kosong() / "Mulai baru") langsung berisi mereka. Mengetik di panel tetap langsung masuk
 //    ke draf seperti biasa; yang membedakan hanya Simpan = jadi pemain tetap. Panel dibuka otomatis kalau "Buat prompt" atau AI
 //    terhenti karena nama pemain kosong (kolomnya tersembunyi). Tetap tanpa kalimat keterangan di layar.
+//  - DIBANTU AI (permintaan user, 20 Des 2026): tiap kartu pemain punya tombol "Dibantu AI" di bawah kolom Deskripsi. AI (Gemini) mencari data
+//    yang sudah diisi user di fitur ini (deskripsi yang sudah ditulis, dialog pemain itu dan dialog yang menyebut/ditujukan ke dia, arah cerita,
+//    nama + deskripsi pemain lain), lalu menulis deskripsi pemain itu ke kolom Deskripsi (lihat bantuDeskripsi()). Foto pemain (kalau ada)
+//    ikut dikirim sebagai data tambahan; kalau isian belum ada sama sekali, foto jadi satu-satunya sumber. Tidak ada isian dan tidak ada foto =
+//    berhenti dengan pesan singkat. Deskripsi yang sudah ditulis user dipertahankan lalu dilengkapi. Hasilnya tidak disimpan permanen sampai
+//    user menekan Simpan (sama seperti mengetik sendiri). Tanpa kalimat keterangan di layar: hanya ikon + label "Dibantu AI".
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - HALAMAN HASIL (permintaan user, 20 Des 2026): SATU ADEGAN = SATU KARTU. Di kartu itu ada 2 ikon: ikon pertama storyboard (prompt foto),
@@ -54,6 +60,7 @@
   var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
+  var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
   var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
@@ -351,7 +358,8 @@
         +'<div class="pb-fp-kolom"><div class="pb-fp-nama-baris">'
         +'<input type="text" class="pb-fp-in" data-nama="'+p.id+'" value="'+esc(p.nama)+'" maxlength="30" placeholder="Nama" aria-label="Nama pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'
         +(S.pemain.length>1?'<button type="button" class="pb-fp-x" data-hapus-pemain="'+p.id+'" aria-label="Hapus pemain '+(i+1)+'">'+IKON.silang+'</button>':'')
-        +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea></div></div>';
+        +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea>'
+        +htmlTombolAI(p.id)+'</div></div>';
     }).join('');
   }
   // Pengisian pemain (permintaan user, 20 Des 2026): tertutup, hanya logo pemain kecil di samping label.
@@ -686,7 +694,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -827,12 +835,103 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';sibukPemain={};menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
+  // ── "Dibantu AI" di kartu pemain: AI menulis deskripsi pemain dari data isian user (dan foto) ──
+  function htmlTombolAI(id){
+    var s=!!sibukPemain[id];
+    return '<button type="button" class="pb-fp-ai-pemain'+(s?' sibuk':'')+'" data-ai-pemain="'+id+'"'+(s?' disabled':'')+'>'
+      +(s?IKON.putar+'<span>AI menulis...</span>':IKON.ai+'<span>Dibantu AI</span>')+'</button>';
+  }
+  function segarkanTombolAI(id){
+    var b=halaman&&cariEl('[data-ai-pemain="'+id+'"]');
+    if(b)b.outerHTML=htmlTombolAI(id);
+  }
+  // pesan di panel pemain; kalau panelnya sudah tertutup, pakai toast
+  function galatPemain(pesan,sel){
+    var er=halaman&&cariEl('[data-err-pemain]');
+    if(er)er.textContent=pesan;
+    else if(typeof showToast==='function')showToast(pesan,'error');
+    var el=sel&&halaman&&cariEl(sel);
+    if(el){el.classList.add('salah');el.focus();}
+  }
+  // data URL foto pemain -> bagian gambar untuk Gemini ({inline_data}); bukan data URL gambar = tidak dikirim
+  function fotoUntukAI(url){
+    var m=/^data:(image\/[A-Za-z0-9.+-]+);base64,([A-Za-z0-9+\/=]+)$/.exec(typeof url==='string'?url:'');
+    return m?{inline_data:{mime_type:m[1],data:m[2]}}:null;
+  }
+  async function bantuDeskripsi(id){
+    if(sibukPemain[id])return;
+    var p=cari(S.pemain,id);if(!p)return;
+    var er0=cariEl('[data-err-pemain]');if(er0)er0.textContent='';
+    var nm=p.nama.trim();
+    if(!nm){galatPemain('Isi nama pemain '+(S.pemain.indexOf(p)+1)+' dulu.','[data-nama="'+id+'"]');return;}
+    var sesi=S;
+    sibukPemain[id]=true;segarkanTombolAI(id);
+    try{
+      if(fotoProses.length)await Promise.all(fotoProses); // foto yang baru dipilih selesai dikecilkan dulu
+      if(S!==sesi||!cari(S.pemain,id))return;
+      // 1) kumpulkan data yang sudah diisi user di fitur ini
+      var lama=deskripsi(p), arah=String(S.arah||'').trim(), fotoAI=fotoUntukAI(foto[id]), baris=[], milik=0, no=0;
+      [S.dialog].concat(S.lanjut.map(function(a){return a.baris;})).forEach(function(b){
+        var isi=terisi(b);if(!isi.length)return;
+        baris.push('Adegan '+(++no)+':');
+        isi.forEach(function(d){
+          var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
+          // dialog "milik" pemain ini: dia yang bicara, dia yang dituju, atau namanya disebut
+          if(d.siapa===id||d.kepada===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
+          baris.push(nama(d.siapa)+ke+': '+d.teks.trim());
+        });
+      });
+      var lain=S.pemain.filter(function(q){return q.id!==id&&q.nama.trim();}).map(function(q){return '- '+q.nama.trim()+(deskripsi(q)?': '+deskripsi(q):'');});
+      var ada=!!(lama||milik||arah); // ada data isian tentang pemain ini
+      // 2) tidak ada isian dan tidak ada foto: berhenti
+      if(!ada&&!fotoAI){galatPemain('Belum ada data. Isi dialog atau tambah foto dulu.');return;}
+      var sistem='Kamu penulis deskripsi karakter untuk film pendek berbahasa Indonesia sehari-hari. '
+        +'Tulis SATU deskripsi untuk pemain bernama '+nm+': perkiraan umur, sikap, dan kepribadiannya, ditambah hubungannya dengan pemain lain kalau terlihat dari data. '
+        +(ada?'Pakai data isian user lebih dulu (deskripsi yang sudah ditulis, dialog, arah cerita, pemain lain) dan jangan mengarang yang bertentangan dengan data itu. '
+          :'Isian user belum ada, jadi foto adalah satu-satunya data: tulis perkiraan umur, penampilan, dan kesan yang terlihat di foto, jangan mengarang latar belakang. ')
+        +(fotoAI&&ada?'Foto pemain dipakai hanya untuk melengkapi (perkiraan umur dan kesan penampilan); data isian tetap yang utama. ':'')
+        +'Jangan menebak siapa orang di foto dan jangan menyebut nama orang selain pemain yang ada di data. '
+        +(lama?'Pertahankan semua isi deskripsi yang sudah ditulis user, lalu lengkapi. ':'')
+        +'Satu paragraf, 2 sampai 3 kalimat pendek, maksimal 300 karakter, tanpa tanda kutip dan tanpa menulis nama pemain di awal. '
+        +'Balas HANYA JSON: {"deskripsi":"..."}';
+      var isi='Pemain yang dideskripsikan: '+nm
+        +(lama?'\n\nDeskripsi yang sudah ditulis user: '+lama:'')
+        +(lain.length?'\n\nPemain lain:\n'+lain.join('\n'):'')
+        +(arah?'\n\nArah cerita: '+arah:'')
+        +(baris.length?'\n\nDialog film:\n'+baris.join('\n'):'')
+        +(fotoAI?'\n\nFoto terlampir adalah foto pemain '+nm+'.':'');
+      var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
+      // 3) minta AI (maksimal 2 percobaan kalau jawabannya tidak terbaca)
+      var hasil='';
+      for(var coba=0;coba<2&&!hasil;coba++){
+        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,bagian,null,null,sistem,false,2048,45000);
+        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        try{
+          var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
+          hasil=String(JSON.parse(m[0]).deskripsi||'');
+        }catch(e){hasil='';}
+        hasil=hasil.replace(/\s+/g,' ').trim().replace(/^["\u201C\u201D']+|["\u201C\u201D']+$/g,'').replace(/^deskripsi\s*:\s*/i,'').slice(0,600).trim();
+      }
+      if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
+      // 4) pasang ke kolom Deskripsi (user masih bisa mengubahnya)
+      if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      p.deskripsi=hasil;ubah();
+      var ta=terbuka()&&halaman&&cariEl('[data-desk="'+id+'"]');
+      if(ta){ta.value=hasil;autoTinggi(ta);}
+      if(typeof showToast==='function')showToast('Deskripsi dibuat');
+    }catch(e){
+      if(S===sesi)galatPemain((e&&e.message)||'AI gagal, coba lagi.');
+    }finally{
+      if(S===sesi){delete sibukPemain[id];segarkanTombolAI(id);}
+    }
+  }
   // tombol Simpan di panel pemain: semua pemain harus bernama; hasilnya jadi pemain bawaan di isian baru
   function simpanPemain(){
+    if(Object.keys(sibukPemain).length){galatPemain('Tunggu AI selesai dulu.');return;} // deskripsi dari AI belum masuk
     if(fotoProses.length){Promise.all(fotoProses).then(simpanPemain);return;} // tunggu foto selesai dikecilkan dulu
     var er=cariEl('[data-err-pemain]'), i, el;
     for(i=0;i<S.pemain.length;i++){
@@ -967,6 +1066,7 @@
   function klik(e){
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
     var a=t.getAttribute('data-aksi'),id;
+    if(t.hasAttribute('data-ai-pemain')){bantuDeskripsi(+t.getAttribute('data-ai-pemain'));return;}
     if(t.hasAttribute('data-salin')){salin(+t.getAttribute('data-salin'),t);return;}
     if(t.hasAttribute('data-lihat')){bukaTutupPrompt(+t.getAttribute('data-lihat'),t);return;}
     if(t.hasAttribute('data-tab')){ // ikon storyboard / video di kepala kartu adegan
@@ -1044,6 +1144,7 @@
       else if(a==='contoh')tanya('Isian kamu akan diganti dengan contoh.','Ya, ganti',function(){gantiIsian(a);});
       else tanya('Kosongkan semua isian?','Ya, kosongkan',function(){gantiIsian(a);});
     }else if(a==='buat'){
+      if(Object.keys(sibukPemain).length){cariEl('[data-err]').textContent='Tunggu AI selesai dulu.';return;} // deskripsi pemain dari AI belum masuk
       var m=masalah();
       if(m){
         if(!pemainBuka&&m.sel.indexOf('[data-nama=')===0){pemainBuka=true;gambar();} // kolom nama tersembunyi: dibuka dulu
@@ -1137,6 +1238,10 @@
 @@ .pb-fp-kolom{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
 @@ .pb-fp-nama-baris{display:flex;align-items:center;gap:4px;}
 @@ .pb-fp-desk{max-height:240px;}
+@@ .pb-fp-ai-pemain{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);color:var(--accent-2);font-size:var(--fs-sm);font-weight:600;cursor:pointer;}
+@@ .pb-fp-ai-pemain .pb-fp-i{width:16px;height:16px;color:var(--accent);}
+@@ .pb-fp-ai-pemain:active{transform:scale(.97);}
+@@ .pb-fp-ai-pemain.sibuk{opacity:.75;cursor:default;}
 @@ .pb-fp-lokasi{--pcr:217,184,118;display:flex;align-items:center;gap:14px;cursor:pointer;}
 @@ .pb-fp-lok-teks{font-size:var(--fs-md2);font-weight:500;}
 
