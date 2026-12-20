@@ -23,6 +23,12 @@
 //    ikut berubah), editan lama otomatis dibuang. Disimpan di localStorage `pb_film_ubahan_v1` (hanya perangkat ini).
 //    Tombol "kembalikan bawaan" mengembalikan prompt buatan aplikasi. Kalimat BAWAAN tetap persis seperti di atas
 //    (lihat TEMPLAT_BAWAAN); templat lama di `pb_film_templat_v1` dibuang otomatis (tidak ada lagi tombol edit templat).
+//  - PEMAIN (permintaan user, 20 Des 2026): pengisian pemain TIDAK tampil sendiri. Di samping label "Pemain" hanya ada logo pemain kecil
+//    (htmlBagianPemain); isiannya (kartu pemain, Tambah pemain, Simpan) baru muncul setelah logo diketuk. Tombol Simpan menyimpan nama dan
+//    deskripsi semua pemain di `pb_film_pemain_v1` (hanya perangkat ini; foto TIDAK ikut, tetap pratinjau di layar) dan menutup panel.
+//    Pemain tersimpan dipakai terus: isian baru (kosong() / "Mulai baru") langsung berisi mereka. Mengetik di panel tetap langsung masuk
+//    ke draf seperti biasa; yang membedakan hanya Simpan = jadi pemain tetap. Panel dibuka otomatis kalau "Buat prompt" atau AI
+//    terhenti karena nama pemain kosong (kolomnya tersembunyi). Tetap tanpa kalimat keterangan di layar.
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
@@ -36,10 +42,10 @@
 // field ber-id di dalam #app-shell. Draf disimpan sendiri di pb_film_draft_v1 (teks saja;
 // foto hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun).
 (function(){
-  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1';
+  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, MAKS_PEMAIN=6, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1';
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='';
   // keadaan tampilan saja (tidak disimpan di draf)
-  var menuBuka=false, aiBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}
+  var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
@@ -65,6 +71,7 @@
     sampah:ik('<path d="M4 7h16"/><path d="M10 11v6M14 11v6"/><path d="M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12"/><path d="M9 7V4h6v3"/>'),
     kamera:ik('<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a1 1 0 0 0 .8-.4l.9-1.2a1 1 0 0 1 .8-.4h3.6a1 1 0 0 1 .8.4l.9 1.2a1 1 0 0 0 .8.4h1.2A2.5 2.5 0 0 1 20 8.5v8a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 16.5z"/><circle cx="12" cy="12.5" r="3.3"/>'),
     orang:ik('<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c.6-3.6 3.4-5.5 7-5.5s6.4 1.9 7 5.5"/>'),
+    pemain:ik('<circle cx="9" cy="8.5" r="3.2"/><path d="M3 19.5c.5-3.3 3-5 6-5s5.5 1.7 6 5"/><circle cx="17" cy="9.5" r="2.5"/><path d="M16.6 14.6c2.6-.1 4.5 1.3 5 4.4"/>'),
     pin:ik('<path d="M12 21s-6.5-5.7-6.5-11a6.5 6.5 0 0 1 13 0c0 5.3-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.4"/>'),
     gambar:ik('<rect x="4" y="5" width="16" height="14" rx="2.5"/><circle cx="9" cy="10" r="1.6"/><path d="M4.5 17l4.5-4.5 3.5 3.5 3-3 4 4"/>'),
     bawah:ik('<polyline points="6 9 12 15 18 9"/>'),
@@ -73,7 +80,37 @@
   };
 
   // ── data ────────────────────────────────────────────────────────
-  function kosong(){return {urut:3,pemain:[{id:1,nama:''},{id:2,nama:''}],dialog:[{id:3,siapa:1,teks:''}],tahap:'isi',jadi:false,lanjut:[]};}
+  // Pemain tersimpan (tombol Simpan di panel pemain): dipakai terus di isian baru (draf kosong dan "Mulai baru").
+  // Hanya nama dan deskripsi; foto tetap pratinjau di layar saja. Disimpan di localStorage `pb_film_pemain_v1` (hanya perangkat ini).
+  function muatPemainTersimpan(){
+    try{
+      var d=JSON.parse(localStorage.getItem(KUNCI_PEMAIN));
+      if(Array.isArray(d)){
+        var r=d.filter(function(p){return p&&typeof p.nama==='string'&&p.nama.trim();}).slice(0,MAKS_PEMAIN)
+          .map(function(p){return {nama:p.nama.trim().slice(0,30),deskripsi:String(p.deskripsi||'').trim()};});
+        if(r.length)return r;
+      }
+    }catch(e){}
+    return [];
+  }
+  function simpanPemainTetap(){
+    try{
+      localStorage.setItem(KUNCI_PEMAIN,JSON.stringify(S.pemain.map(function(p){return {nama:p.nama.trim(),deskripsi:deskripsi(p)};})));
+      return true;
+    }catch(e){return false;}
+  }
+  // true kalau pemain di isian persis sama dengan yang tersimpan (artinya bukan isian baru dari user)
+  function pemainSamaTersimpan(){
+    var t=muatPemainTersimpan();
+    if(!t.length||t.length!==S.pemain.length)return false;
+    return S.pemain.every(function(p,i){return p.nama.trim()===t[i].nama&&deskripsi(p)===t[i].deskripsi;});
+  }
+  function kosong(){
+    var t=muatPemainTersimpan(), p=[], i;
+    if(t.length){for(i=0;i<t.length;i++)p.push({id:i+1,nama:t[i].nama,deskripsi:t[i].deskripsi});}
+    else p=[{id:1,nama:''},{id:2,nama:''}];
+    return {urut:p.length+1,pemain:p,dialog:[{id:p.length+1,siapa:1,teks:''}],tahap:'isi',jadi:false,lanjut:[]};
+  }
   function muat(){
     try{
       var d=JSON.parse(localStorage.getItem(KUNCI));
@@ -93,7 +130,7 @@
   function cari(daftar,id){for(var i=0;i<daftar.length;i++)if(daftar[i].id===id)return daftar[i];return null;}
   function idBaru(){S.urut=(S.urut||0)+1;return S.urut;}
   function nama(id){var p=cari(S.pemain,id);if(!p)return '';return p.nama.trim()||('pemain '+(S.pemain.indexOf(p)+1));}
-  function adaIsian(){return !!(S.pemain.some(function(p){return p.nama.trim()||deskripsi(p);})||S.dialog.some(function(d){return d.teks.trim();})||semuaLanjut().some(function(d){return d.teks.trim();}));}
+  function adaIsian(){return !!((!pemainSamaTersimpan()&&S.pemain.some(function(p){return p.nama.trim()||deskripsi(p);}))||S.dialog.some(function(d){return d.teks.trim();})||semuaLanjut().some(function(d){return d.teks.trim();}));}
   function semuaLanjut(){return S.lanjut.reduce(function(r,a){return r.concat(a.baris);},[]);}
   function terisi(b){return b.filter(function(d){return d.teks.trim();});}
   function adeganIsi(){return S.lanjut.filter(function(a){return terisi(a.baris).length;});}
@@ -266,6 +303,16 @@
         +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea></div></div>';
     }).join('');
   }
+  // Pengisian pemain (permintaan user, 20 Des 2026): tertutup, hanya logo pemain kecil di samping label.
+  // Isinya baru tampil setelah logo diketuk; tombol Simpan menyimpan pemain untuk dipakai seterusnya.
+  function htmlBagianPemain(){
+    return '<div class="pb-fp-label pb-fp-label-pemain"><span>Pemain</span>'
+      +'<button type="button" class="pb-fp-logo'+(pemainBuka?' on':'')+'" data-aksi="pemain-buka" aria-label="Pemain" aria-expanded="'+(pemainBuka?'true':'false')+'">'+IKON.pemain+'</button></div>'
+      +(pemainBuka?htmlPemain()
+        +(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-tambah" data-aksi="tambah-pemain">'+IKON.plus+'<span>Tambah pemain</span></button>':'')
+        +'<div class="pb-fp-err pb-fp-err-pemain" data-err-pemain role="alert"></div>'
+        +'<button type="button" class="pb-fp-emas pb-fp-simpan-pemain" data-aksi="pemain-simpan">'+IKON.centang+'<span>Simpan</span></button>':'');
+  }
   function htmlLokasi(){
     return '<label class="pb-fp-kartu pb-fp-lokasi" aria-label="Foto lokasi">'+tileFoto(fotoLokasi,IKON.pin,S.pemain.length+1,'lok')
       +'<span class="pb-fp-lok-teks">'+(fotoLokasi?'Ganti foto':'Tambah foto')+'</span>'
@@ -328,8 +375,15 @@
   async function mintaAI(tutup){
     if(SIBUK)return;
     var arah=String(S.arah||'').trim(), detik=S.detik||8, sesi=S;
-    galatAI=!arah?'Isi arah ceritanya dulu.':(S.pemain.some(function(p){return !p.nama.trim();})?'Isi semua nama pemain dulu.':'');
-    if(galatAI){gambar();return;}
+    var namaKosong=S.pemain.some(function(p){return !p.nama.trim();});
+    galatAI=!arah?'Isi arah ceritanya dulu.':(namaKosong?'Isi semua nama pemain dulu.':'');
+    if(galatAI){
+      var kn=null;
+      if(arah&&namaKosong){pemainBuka=true;kn=S.pemain.filter(function(p){return !p.nama.trim();})[0];} // kolom nama tersembunyi: dibuka dulu
+      gambar();
+      if(kn){var en=cariEl('[data-nama="'+kn.id+'"]');if(en){en.classList.add('salah');geserKe(en);}}
+      return;
+    }
     var sebelum=teksAdegan();
     var sistem='Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. Balas HANYA JSON array, tanpa teks lain: [{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]. '
       +'Isinya tepat '+detik+' objek, 1 objek = 1 detik. Setiap "teks" tepat '+KATA_PER_DETIK+' kata. Pakai hanya nama pemain yang diberikan.';
@@ -374,8 +428,7 @@
 
   function htmlIsi(){
     return htmlAtas('Bikin Film Pendek','Kembali',true)
-      +'<div class="pb-fp-label">Pemain</div>'+htmlPemain()
-      +(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-tambah" data-aksi="tambah-pemain">'+IKON.plus+'<span>Tambah pemain</span></button>':'')
+      +htmlBagianPemain()
       +'<div class="pb-fp-label">Lokasi</div>'+htmlLokasi()
       +'<div class="pb-fp-label">Dialog</div>'
       +htmlAdegan(1,S.dialog,'',null)
@@ -527,7 +580,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();ubahan=muatUbahan();menuBuka=false;aiBuka=false;promptBuka={};galatAI='';edit=null;gambar();
+    S=muat();ubahan=muatUbahan();menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -559,6 +612,7 @@
         });
       });
       er=cariEl('[data-err]');if(er)er.textContent='';
+      er=cariEl('[data-err-pemain]');if(er)er.textContent='';
     }else if(t.hasAttribute('data-desk')){
       cari(S.pemain,+t.getAttribute('data-desk')).deskripsi=t.value.replace(/\n+/g,' ');ubah();autoTinggi(t);
     }else if(t.hasAttribute('data-teks')){
@@ -654,9 +708,24 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';menuBuka=false;aiBuka=false;promptBuka={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else S=kosong();
     simpan();gambar();
+  }
+  // tombol Simpan di panel pemain: semua pemain harus bernama; hasilnya jadi pemain bawaan di isian baru
+  function simpanPemain(){
+    var er=cariEl('[data-err-pemain]'), i, el;
+    for(i=0;i<S.pemain.length;i++){
+      if(!S.pemain[i].nama.trim()){
+        if(er)er.textContent='Isi nama pemain '+(i+1)+' dulu.';
+        el=cariEl('[data-nama="'+S.pemain[i].id+'"]');
+        if(el){el.classList.add('salah');el.focus();}
+        return;
+      }
+    }
+    if(!simpanPemainTetap()){if(er)er.textContent='Gagal menyimpan';return;}
+    pemainBuka=false;simpan();gambar();
+    if(typeof showToast==='function')showToast('Pemain tersimpan');
   }
   // tambah satu baris di ujung daftar (pembicaranya pemain setelah pembicara terakhir), lalu kolomnya dibuka untuk diketik
   function tambahBaris(daftar,aw){
@@ -811,6 +880,10 @@
       menuBuka=!menuBuka;
       var mi=cariEl('.pb-fp-menu-isi');if(mi)mi.hidden=!menuBuka;
       t.classList.toggle('on',menuBuka);t.setAttribute('aria-expanded',menuBuka?'true':'false');
+    }else if(a==='pemain-buka'){
+      pemainBuka=!pemainBuka;gambar();
+    }else if(a==='pemain-simpan'){
+      simpanPemain();
     }else if(a==='tambah-pemain'){
       if(S.pemain.length>=MAKS_PEMAIN)return;
       var pm={id:idBaru(),nama:''};S.pemain.push(pm);ubah();gambar();
@@ -843,6 +916,7 @@
     }else if(a==='buat'){
       var m=masalah();
       if(m){
+        if(!pemainBuka&&m.sel.indexOf('[data-nama=')===0){pemainBuka=true;gambar();} // kolom nama tersembunyi: dibuka dulu
         cariEl('[data-err]').textContent=m.pesan;
         var el=cariEl(m.sel);
         if(el){el.classList.add('salah');el.focus();}
@@ -886,6 +960,14 @@
 @@ .pb-fp-judul{margin:0 0 18px;font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.4px;line-height:1.2;}
 @@ .pb-fp-label{margin:26px 2px 10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
 @@ .pb-fp-judul+.pb-fp-label{margin-top:2px;}
+@@ .pb-fp-label-pemain{display:flex;align-items:center;gap:10px;margin-bottom:8px;}
+@@ .pb-fp-logo{position:relative;flex:none;display:grid;place-items:center;width:32px;height:32px;padding:0;border-radius:50%;border:1px solid var(--border-hi);background:var(--surface2);color:var(--muted);cursor:pointer;}
+@@ .pb-fp-logo::after{content:'';position:absolute;inset:-6px;}
+@@ .pb-fp-logo .pb-fp-i{width:16px;height:16px;}
+@@ .pb-fp-logo.on{border-color:var(--accent);color:var(--accent-2);}
+@@ .pb-fp-logo:active{transform:scale(.94);}
+@@ .pb-fp-err-pemain{margin-top:10px;}
+@@ .pb-fp-simpan-pemain{margin-top:10px;}
 
 /* kartu, kolom isian, tombol */
 @@ .pb-fp-kartu{margin-top:10px;padding:12px;background:var(--surface);border:1px solid var(--border-hi);border-radius:18px;}
