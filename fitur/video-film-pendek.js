@@ -380,12 +380,24 @@
       +'<input type="text" class="pb-fp-in pb-fp-teks" data-'+aw+'teks="'+d.id+'" value="'+esc(d.teks)+'" placeholder="Ketik dialog" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></div>'
       +'<div class="pb-fp-kata" data-'+aw+'kata="'+d.id+'"></div></div>';
   }
+  // tanda akhir adegan buatan AI: 'Penutup' (cerita tamat) atau 'Bersambung' (menggantung). a = adegan lanjutan, kosong = adegan 1
+  function lencanaAkhir(a){
+    var ada=a?terisi(a.baris).length:terisi(S.dialog).length;
+    if(!ada)return '';
+    var tutup=a?a.tutup:S.tutup1, sambung=a?a.sambung:S.sambung1;
+    return tutup?'Penutup':(sambung?'Bersambung':'');
+  }
+  // true kalau adegan terakhir cerita ditandai Bersambung: AI berikutnya melanjutkan dari situ (bukan mengganti)
+  function bisaLanjutCerita(){
+    var a=S.lanjut.length?S.lanjut[S.lanjut.length-1]:null;
+    return !!lencanaAkhir(a)&&lencanaAkhir(a)==='Bersambung';
+  }
   // satu adegan = satu kartu: judul, hitungan kata, baris dialog. a = adegan lanjutan (kosong untuk adegan pertama)
   function htmlAdegan(no,daftar,aw,a){
-    var tutup=a?a.tutup:!!(S.tutup1&&terisi(S.dialog).length);
+    var lc=lencanaAkhir(a);
     var mulai=detikMulai(daftar);
     return '<section class="pb-fp-kartu pb-fp-adegan" data-adegan="'+(a?a.id:0)+'"><div class="pb-fp-adegan-atas">'
-      +'<span class="pb-fp-adegan-judul">Adegan '+no+'</span>'+(tutup?'<span class="pb-fp-lencana">Penutup</span>':'')
+      +'<span class="pb-fp-adegan-judul">Adegan '+no+'</span>'+(lc?'<span class="pb-fp-lencana">'+lc+'</span>':'')
       +'<span class="pb-fp-hitung" data-hitung></span>'
       +(a?'<button type="button" class="pb-fp-x" data-hapus-adegan="'+a.id+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
       +'</div><div class="pb-fp-garis"><u></u></div>'
@@ -398,10 +410,14 @@
   // User hanya memilih jumlah adegan (S.jmlAdegan, 1..MAKS_ADEGAN) dan menulis arah cerita. AI menulis SELURUH cerita sekaligus:
   // tiap adegan 8 detik (BARIS_ADEGAN baris x KATA_PER_DETIK kata), adegan berikutnya melanjutkan tepat dari ujung adegan sebelumnya
   // (tempat, suasana, dan percakapan nyambung), adegan terakhir menamatkan cerita. Hasilnya MENGGANTI semua dialog yang ada
-  // (adegan 1 = S.dialog, sisanya = S.lanjut). Tombol AI hanya ada di halaman isian (tidak ada lagi "Lanjutkan"/"Buat penutup").
+  // (adegan 1 = S.dialog, sisanya = S.lanjut). Tombol AI hanya ada di halaman isian.
+  // AKHIR CERITA (permintaan user, 20 Des 2026): S.akhir = 'tutup' (default, cerita tamat, adegan terakhir bertanda Penutup) atau 'sambung'
+  // (adegan terakhir sengaja menggantung dan bertanda Bersambung: tutup/sambung disimpan per adegan di a.tutup/a.sambung, adegan 1 di S.tutup1/S.sambung1).
+  // Kalau adegan terakhir bertanda Bersambung, tombol AI berubah jadi "Lanjutkan cerita": AI membaca cerita sebelumnya dan MENAMBAH adegan baru
+  // dari titik menggantung itu (adegan lama tidak diganti, arah cerita boleh kosong); selain itu AI membuat cerita baru yang mengganti semua dialog.
   function htmlAI(){
     if(!aiBuka&&!SIBUK)return '';
-    var mati=SIBUK?' disabled':'', jml=S.jmlAdegan||3;
+    var mati=SIBUK?' disabled':'', jml=S.jmlAdegan||3, akhir=S.akhir==='sambung'?'sambung':'tutup', lanjutCerita=bisaLanjutCerita();
     return '<div class="pb-fp-kartu pb-fp-ai">'
       +'<textarea class="pb-fp-in" data-arah rows="2" maxlength="500" placeholder="Arah cerita" aria-label="Arah cerita" spellcheck="false">'+esc(S.arah||'')+'</textarea>'
       +'<div class="pb-fp-durasi"><span class="pb-fp-lbl">Adegan</span><div class="pb-fp-step">'
@@ -409,8 +425,11 @@
       +'<b data-jml-nilai>'+jml+' adegan</b>'
       +'<button type="button" data-aksi="jml-tambah" aria-label="Tambah adegan"'+(jml>=MAKS_ADEGAN||SIBUK?' disabled':'')+'>'+IKON.plus+'</button></div>'
       +'<span class="pb-fp-kecil" data-jml-detik>'+jml*BARIS_ADEGAN+' detik</span></div>'
+      +'<div class="pb-fp-durasi"><span class="pb-fp-lbl">Akhir</span><div class="pb-fp-seg">'
+      +'<button type="button" data-aksi="akhir-tutup" aria-pressed="'+(akhir==='tutup'?'true':'false')+'" class="'+(akhir==='tutup'?'on':'')+'"'+mati+'>Penutup</button>'
+      +'<button type="button" data-aksi="akhir-sambung" aria-pressed="'+(akhir==='sambung'?'true':'false')+'" class="'+(akhir==='sambung'?'on':'')+'"'+mati+'>Bersambung</button></div></div>'
       +'<div class="pb-fp-err" data-err-ai role="alert">'+esc(galatAI)+'</div>'
-      +'<button type="button" class="pb-fp-emas" data-aksi="ai-lanjut"'+mati+'>'+(SIBUK?IKON.putar+'<span>AI sedang menulis...</span>':'<span>Buat cerita</span>')+'</button></div>';
+      +'<button type="button" class="pb-fp-emas" data-aksi="ai-lanjut"'+mati+'>'+(SIBUK?IKON.putar+'<span>AI sedang menulis...</span>':'<span>'+(lanjutCerita?'Lanjutkan cerita':'Buat cerita')+'</span>')+'</button></div>';
   }
   // baris tombol di bawah semua adegan: tambah adegan dan AI (hanya di halaman isian)
   function htmlAksiBawah(denganAdegan){
@@ -421,33 +440,38 @@
       +'<button type="button" class="pb-fp-btn pb-fp-ai-btn'+(aktif?' on':'')+'" data-aksi="ai-buka" aria-expanded="'+(aktif?'true':'false')+'">'+IKON.ai+'<span>Tulis dengan AI</span></button></div>'
       +htmlAI();
   }
+  function teksAdegan(){
+    var semua=[S.dialog].concat(S.lanjut.map(function(a){return a.baris;})).map(terisi).filter(function(b){return b.length;});
+    return semua.map(function(b,i){return 'Adegan '+(i+1)+':\n'+b.map(function(d){return nama(d.siapa)+': '+d.teks.trim();}).join('\n');}).join('\n\n');
+  }
   // validasi dulu; kalau sudah ada dialog, tanya dulu sebelum diganti cerita baru
   function mintaAI(){
     if(SIBUK)return;
-    var arah=String(S.arah||'').trim();
+    var arah=String(S.arah||'').trim(), lanjutCerita=bisaLanjutCerita();
     var namaKosong=S.pemain.some(function(p){return !p.nama.trim();});
-    galatAI=!arah?'Isi arah ceritanya dulu.':(namaKosong?'Isi semua nama pemain dulu.':'');
+    galatAI=(!arah&&!lanjutCerita)?'Isi arah ceritanya dulu.':(namaKosong?'Isi semua nama pemain dulu.':'');
     if(galatAI){
       var kn=null;
-      if(arah&&namaKosong){pemainBuka=true;kn=S.pemain.filter(function(p){return !p.nama.trim();})[0];} // kolom nama tersembunyi: dibuka dulu
+      if((arah||lanjutCerita)&&namaKosong){pemainBuka=true;kn=S.pemain.filter(function(p){return !p.nama.trim();})[0];} // kolom nama tersembunyi: dibuka dulu
       gambar();
       if(kn){var en=cariEl('[data-nama="'+kn.id+'"]');if(en){en.classList.add('salah');geserKe(en);}}
       return;
     }
     var ada=S.dialog.concat(semuaLanjut()).some(function(d){return d.teks.trim();});
-    if(ada)tanya('Dialog yang sudah ada akan diganti cerita baru.','Ya, buat cerita',jalankanAI);
+    if(ada&&!lanjutCerita)tanya('Dialog yang sudah ada akan diganti cerita baru.','Ya, buat cerita',jalankanAI);
     else jalankanAI();
   }
   async function jalankanAI(){
     if(SIBUK)return;
-    var arah=String(S.arah||'').trim(), jml=S.jmlAdegan||3, sesi=S;
-    var sistem='Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. Tulis SATU cerita utuh dalam '+jml+' adegan yang bersambung: '
+    var arah=String(S.arah||'').trim(), jml=S.jmlAdegan||3, sesi=S, sambung=S.akhir==='sambung', lanjutCerita=bisaLanjutCerita(), sebelum=lanjutCerita?teksAdegan():'';
+    var sistem='Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. '
+      +(lanjutCerita?'Lanjutkan cerita yang sudah ada dengan '+jml+' adegan baru yang bersambung: adegan pertama mulai tepat dari ujung dialog terakhir cerita sebelumnya, ':'Tulis SATU cerita utuh dalam '+jml+' adegan yang bersambung: adegan pertama membuka cerita, ')
       +'adegan berikutnya melanjutkan tepat dari ujung adegan sebelumnya (tempat, suasana, dan percakapan nyambung, tanpa lompatan dan tanpa mengulang dialog), '
-      +'adegan pertama membuka cerita, adegan terakhir menyelesaikan cerita. '
+      +(sambung?'adegan terakhir BERHENTI MENGGANTUNG di momen tegang atau pertanyaan yang belum terjawab, jangan menyelesaikan cerita, supaya bisa dilanjutkan nanti. ':'adegan terakhir menyelesaikan cerita. ')
       +'Balas HANYA JSON array berisi '+jml+' array adegan, tanpa teks lain: [[{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]]. '
       +'Tiap adegan tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. Setiap "teks" tepat '+KATA_PER_DETIK+' kata. Pakai hanya nama pemain yang diberikan.';
     var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
-      +'\n\nArah cerita: '+arah+'\n\nJumlah adegan: '+jml;
+      +(sebelum?'\n\nCerita sebelumnya:\n'+sebelum:'')+(arah?'\n\nArah cerita: '+arah:'')+'\n\nJumlah adegan: '+jml;
     var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length===KATA_PER_DETIK;});};
     SIBUK=true;gambar();
     try{
@@ -468,12 +492,22 @@
       if(S!==sesi)return;
       var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
       var daftar=hasil.map(function(a){return a.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});});
-      S.dialog=daftar[0];S.tutup1=daftar.length===1;
-      S.lanjut=daftar.slice(1).map(function(b,i,sisa){return {id:idBaru(),tutup:i===sisa.length-1,baris:b};});
-      S.jadi=false;tabAdegan={};geserSetelah='[data-adegan="0"]';
+      var akhirBaru=function(i,n){return i===n-1;}; // adegan paling akhir diberi tanda sesuai pilihan akhir
+      if(lanjutCerita){
+        // sambung dari cerita yang menggantung: adegan lama tetap, adegan baru ditambah di belakangnya
+        S.tutup1=false;S.sambung1=false;S.lanjut=adeganIsi();
+        S.lanjut.forEach(function(a){a.tutup=false;a.sambung=false;});
+        var awalBaru=S.lanjut.length;
+        daftar.forEach(function(b,i){S.lanjut.push({id:idBaru(),tutup:!sambung&&akhirBaru(i,daftar.length),sambung:sambung&&akhirBaru(i,daftar.length),baris:b});});
+        geserSetelah='[data-adegan="'+S.lanjut[awalBaru].id+'"]';
+      }else{
+        S.dialog=daftar[0];S.tutup1=!sambung&&daftar.length===1;S.sambung1=sambung&&daftar.length===1;
+        S.lanjut=daftar.slice(1).map(function(b,i,sisa){return {id:idBaru(),tutup:!sambung&&akhirBaru(i,sisa.length),sambung:sambung&&akhirBaru(i,sisa.length),baris:b};});
+        S.jadi=false;tabAdegan={};geserSetelah='[data-adegan="0"]';
+      }
       var meleset=daftar.length!==jml||!hasil.every(pas);
       galatAI='';S.arah='';aiBuka=false;simpan();
-      if(typeof showToast==='function')showToast(meleset?'Cerita dibuat. Sebagian baris belum pas, silakan rapikan.':'Cerita dibuat.');
+      if(typeof showToast==='function')showToast(meleset?'Cerita dibuat. Sebagian baris belum pas, silakan rapikan.':(lanjutCerita?'Cerita dilanjutkan.':'Cerita dibuat.'));
     }catch(e){galatAI=(e&&e.message)||'AI gagal, coba lagi.';geserSetelah=null;}
     finally{
       SIBUK=false;
@@ -537,7 +571,7 @@
       video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:1,ket:'8 detik'},
       kunciVideo:!S.jadi});
     adeganIsi().forEach(function(a,i){
-      var f=2+i*2, len=a.tutup?'Penutup':'';
+      var f=2+i*2, len=lencanaAkhir(a);
       h+=langkah({no:i+2,sc:i+1,judul:'Adegan '+(i+2),lencana:len,
         foto:{slots:pemainSlot(1)+slot(n+1,'',IKON.gambar,'Storyboard'),idx:f},
         video:{slots:slot(1,'',IKON.gambar,'Storyboard')+pemainSlot(2),idx:f+1},
@@ -998,6 +1032,11 @@
       if(nl)nl.textContent=S.jmlAdegan+' adegan';
       if(nk)nk.textContent=S.jmlAdegan*BARIS_ADEGAN+' detik';
       tb[0].disabled=S.jmlAdegan<=1;tb[tb.length-1].disabled=S.jmlAdegan>=MAKS_ADEGAN;
+    }else if(a==='akhir-tutup'||a==='akhir-sambung'){
+      S.akhir=a==='akhir-sambung'?'sambung':'tutup';simpan();
+      [].forEach.call(t.parentNode.querySelectorAll('button'),function(b){
+        var on=b===t;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');
+      });
     }else if(a==='ai-lanjut'){
       mintaAI();
     }else if(a==='contoh'||a==='baru'){
@@ -1164,6 +1203,11 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-langkah.sudah .pb-fp-no{background:rgba(52,211,153,.16);border-color:rgba(52,211,153,.5);color:var(--green);}
 @@ .pb-fp-lk-judul{flex:1;min-width:0;font-size:var(--fs-lg);font-weight:600;letter-spacing:-.2px;}
 @@ .pb-fp-lk-ket{font-size:var(--fs-sm);color:var(--muted);}
+/* pilihan akhir cerita di panel AI: Penutup / Bersambung */
+@@ .pb-fp-seg{display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
+@@ .pb-fp-seg button{min-height:38px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font-size:var(--fs-base);font-weight:600;cursor:pointer;}
+@@ .pb-fp-seg button.on{background:var(--accent-dim-bg);color:var(--accent-2);box-shadow:inset 0 0 0 1px rgba(var(--pulse-rgb),.45);}
+@@ .pb-fp-seg button:disabled{opacity:.55;cursor:default;}
 /* dua ikon di kepala kartu adegan: storyboard dan video */
 @@ .pb-fp-tab{flex:none;display:inline-flex;gap:2px;padding:3px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
 @@ .pb-fp-tab-b{position:relative;display:grid;place-items:center;width:42px;height:36px;padding:0;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer;}
