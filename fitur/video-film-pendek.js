@@ -22,6 +22,11 @@
 //    sebagai baris "suara: ..." di bawah "deskripsi:" tiap pemain; kolom kosong = barisnya tidak ditulis. Prompt FOTO (storyboard dan
 //    lanjutan) tidak memuat suara karena gambar tidak bersuara. Mengubah suara TIDAK membatalkan "Storyboard sudah jadi" (storyboard tidak
 //    berubah). AI cerita dan AI revisi ikut membaca suara pemain supaya gaya bicaranya cocok. Tanpa kalimat keterangan di layar.
+//  - SUARA DIBANTU AI (permintaan user, 20 Des 2026): di samping kolom Suara ada tombol ikon AI (tanpa tulisan). AI (Gemini) menulis suara pemain
+//    itu dari data yang sudah diisi (deskripsi, dialog pemain itu dan yang menyebut/ditujukan ke dia, arah cerita, pemain lain, foto kalau ada);
+//    suara yang sudah ditulis user dipertahankan lalu dilengkapi. Hasilnya masuk ke kolom Suara (user boleh mengubah) dan ikut draf; permanen
+//    setelah Simpan pemain. Tidak ada data sama sekali = berhenti dengan pesan singkat (lihat bantuSuara()). Tombol AI deskripsi dan AI suara
+//    bergantian (satu pemain tidak dua-duanya sekaligus) dan tombol Simpan/Buat prompt menunggu keduanya.
 //  - EDIT PROMPT (permintaan user, 19 Des 2026): ikon pensil di tiap kartu prompt membuka editor berisi PROMPT YANG SUDAH JADI
 //    (nama, deskripsi, dan dialog sudah terisi). User boleh menambah atau mengubah apa pun, termasuk dialog. Hasil simpan
 //    hanya berlaku untuk kartu itu dan dipakai oleh tombol Salin. Kalau isian di halaman isian berubah (prompt dasarnya
@@ -382,8 +387,9 @@
         +'<input type="text" class="pb-fp-in" data-nama="'+p.id+'" value="'+esc(p.nama)+'" maxlength="30" placeholder="Nama" aria-label="Nama pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'
         +(S.pemain.length>1?'<button type="button" class="pb-fp-x" data-hapus-pemain="'+p.id+'" aria-label="Hapus pemain '+(i+1)+'">'+IKON.silang+'</button>':'')
         +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea>'
-        +'<label class="pb-fp-suara">'+IKON.mic+'<input type="text" class="pb-fp-in" data-suara="'+p.id+'" value="'+esc(p.suara||'')+'" maxlength="'+MAKS_SUARA+'" placeholder="Suara" aria-label="Suara pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>'
-        +htmlTombolAI(p.id)+'</div></div>';
+        +htmlTombolAI(p.id)
+        +'<div class="pb-fp-suara-baris"><label class="pb-fp-suara">'+IKON.mic+'<input type="text" class="pb-fp-in" data-suara="'+p.id+'" value="'+esc(p.suara||'')+'" maxlength="'+MAKS_SUARA+'" placeholder="Suara" aria-label="Suara pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>'
+        +htmlTombolSuaraAI(p.id)+'</div></div></div>';
     }).join('');
   }
   // Pengisian pemain (permintaan user, 20 Des 2026): tertutup, hanya logo pemain kecil di samping label.
@@ -985,6 +991,7 @@
     if(sibukPemain[id])return;
     var p=cari(S.pemain,id);if(!p)return;
     var er0=cariEl('[data-err-pemain]');if(er0)er0.textContent='';
+    if(sibukPemain['s'+id]){galatPemain('Tunggu AI selesai dulu.');return;} // AI suara pemain ini masih menulis
     var nm=p.nama.trim();
     if(!nm){galatPemain('Isi nama pemain '+(S.pemain.indexOf(p)+1)+' dulu.','[data-nama="'+id+'"]');return;}
     var sesi=S;
@@ -1046,6 +1053,81 @@
       if(S===sesi)galatPemain((e&&e.message)||'AI gagal, coba lagi.');
     }finally{
       if(S===sesi){delete sibukPemain[id];segarkanTombolAI(id);}
+    }
+  }
+  // ── Suara dibantu AI: tombol ikon di samping kolom Suara. Kunci sibuk = 's'+id (terpisah dari AI deskripsi) ──
+  function htmlTombolSuaraAI(id){
+    var s=!!sibukPemain['s'+id];
+    return '<button type="button" class="pb-fp-ai-suara'+(s?' sibuk':'')+'" data-ai-suara="'+id+'" aria-label="Suara dibantu AI"'+(s?' disabled':'')+'>'
+      +(s?IKON.putar:IKON.ai)+'</button>';
+  }
+  function segarkanTombolSuara(id){
+    var b=halaman&&cariEl('[data-ai-suara="'+id+'"]');
+    if(b)b.outerHTML=htmlTombolSuaraAI(id);
+  }
+  async function bantuSuara(id){
+    var p=cari(S.pemain,id);if(!p)return;
+    if(sibukPemain['s'+id])return;
+    var er0=cariEl('[data-err-pemain]');if(er0)er0.textContent='';
+    if(sibukPemain[id]){galatPemain('Tunggu AI selesai dulu.');return;} // AI deskripsi pemain ini masih menulis
+    var nm=p.nama.trim();
+    if(!nm){galatPemain('Isi nama pemain '+(S.pemain.indexOf(p)+1)+' dulu.','[data-nama="'+id+'"]');return;}
+    var sesi=S;
+    sibukPemain['s'+id]=true;segarkanTombolSuara(id);
+    try{
+      if(fotoProses.length)await Promise.all(fotoProses);
+      if(S!==sesi||!cari(S.pemain,id))return;
+      var desk=deskripsi(p), lama=suaraPemain(p), arah=String(S.arah||'').trim(), fotoAI=fotoUntukAI(foto[id]), baris=[], milik=0, no=0;
+      [S.dialog].concat(S.lanjut.map(function(a){return a.baris;})).forEach(function(b){
+        var isi=terisi(b);if(!isi.length)return;
+        baris.push('Adegan '+(++no)+':');
+        isi.forEach(function(d){
+          var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
+          if(d.siapa===id||d.kepada===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
+          baris.push(nama(d.siapa)+ke+': '+d.teks.trim());
+        });
+      });
+      var lain=S.pemain.filter(function(q){return q.id!==id&&q.nama.trim();}).map(function(q){return '- '+q.nama.trim()+(deskripsi(q)?': '+deskripsi(q):'')+(suaraPemain(q)?' (suara: '+suaraPemain(q)+')':'');});
+      var ada=!!(desk||lama||milik||arah);
+      if(!ada&&!fotoAI){galatPemain('Belum ada data. Isi deskripsi, dialog, atau tambah foto dulu.');return;}
+      var sistem='Kamu penulis deskripsi suara karakter untuk film pendek berbahasa Indonesia sehari-hari. '
+        +'Tulis SATU deskripsi suara untuk pemain bernama '+nm+': jenis kelamin dan perkiraan usia suaranya, nada, dan cara bicaranya (misalnya cepat, pelan, ketus, lembut, cempreng, berat). '
+        +'Suara harus cocok dengan umur, sikap, dan kepribadian pemain itu serta suasana dialognya, dan berbeda dari suara pemain lain supaya mudah dibedakan. '
+        +(ada?'Pakai data isian user lebih dulu dan jangan mengarang yang bertentangan dengan data itu. '
+          :'Isian user belum ada, jadi foto adalah satu-satunya data: tulis suara yang cocok dengan perkiraan jenis kelamin dan umur di foto. ')
+        +(fotoAI&&ada?'Foto pemain dipakai hanya untuk melengkapi (perkiraan jenis kelamin dan umur); data isian tetap yang utama. ':'')
+        +'Jangan menebak siapa orang di foto dan jangan menyebut nama orang atau artis. '
+        +(lama?'Pertahankan isi suara yang sudah ditulis user, lalu lengkapi. ':'')
+        +'Satu baris pendek, maksimal 100 karakter, tanpa tanda kutip, tanpa kalimat penuh, tanpa menulis nama pemain. '
+        +'Balas HANYA JSON: {"suara":"..."}';
+      var isi='Pemain yang dibuatkan suara: '+nm
+        +(desk?'\n\nDeskripsi: '+desk:'')
+        +(lama?'\n\nSuara yang sudah ditulis user: '+lama:'')
+        +(lain.length?'\n\nPemain lain:\n'+lain.join('\n'):'')
+        +(arah?'\n\nArah cerita: '+arah:'')
+        +(baris.length?'\n\nDialog film:\n'+baris.join('\n'):'')
+        +(fotoAI?'\n\nFoto terlampir adalah foto pemain '+nm+'.':'');
+      var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
+      var hasil='';
+      for(var coba=0;coba<2&&!hasil;coba++){
+        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,bagian,null,null,sistem,false,1024,40000);
+        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        try{
+          var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
+          hasil=String(JSON.parse(m[0]).suara||'');
+        }catch(e){hasil='';}
+        hasil=hasil.replace(/\s+/g,' ').trim().replace(/^["\u201C\u201D']+|["\u201C\u201D']+$/g,'').replace(/^suara\s*:\s*/i,'').slice(0,MAKS_SUARA).trim();
+      }
+      if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
+      if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      p.suara=hasil;simpan(); // suara tidak mengubah storyboard
+      var kol=terbuka()&&halaman&&cariEl('[data-suara="'+id+'"]');
+      if(kol)kol.value=hasil;
+      if(typeof showToast==='function')showToast('Suara dibuat');
+    }catch(e){
+      if(S===sesi)galatPemain((e&&e.message)||'AI gagal, coba lagi.');
+    }finally{
+      if(S===sesi){delete sibukPemain['s'+id];segarkanTombolSuara(id);}
     }
   }
   // tombol Simpan di panel pemain: semua pemain harus bernama; hasilnya jadi pemain bawaan di isian baru
@@ -1186,6 +1268,7 @@
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
     var a=t.getAttribute('data-aksi'),id;
     if(t.hasAttribute('data-ai-pemain')){bantuDeskripsi(+t.getAttribute('data-ai-pemain'));return;}
+    if(t.hasAttribute('data-ai-suara')){bantuSuara(+t.getAttribute('data-ai-suara'));return;}
     if(t.hasAttribute('data-salin')){salin(+t.getAttribute('data-salin'),t);return;}
     if(t.hasAttribute('data-lihat')){bukaTutupPrompt(+t.getAttribute('data-lihat'),t);return;}
     if(t.hasAttribute('data-tab')){ // ikon storyboard / video di kepala kartu adegan
@@ -1364,7 +1447,12 @@
 @@ .pb-fp-kolom{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px;}
 @@ .pb-fp-nama-baris{display:flex;align-items:center;gap:4px;}
 @@ .pb-fp-desk{max-height:240px;}
-@@ .pb-fp-suara{position:relative;display:block;}
+@@ .pb-fp-suara-baris{display:flex;align-items:center;gap:8px;}
+@@ .pb-fp-suara{position:relative;display:block;flex:1 1 auto;min-width:0;}
+@@ .pb-fp-ai-suara{flex:none;display:grid;place-items:center;width:46px;height:46px;padding:0;border-radius:12px;border:1px solid var(--border-hi);background:var(--surface3);color:var(--accent);cursor:pointer;}
+@@ .pb-fp-ai-suara .pb-fp-i{width:19px;height:19px;}
+@@ .pb-fp-ai-suara:active{transform:scale(.95);}
+@@ .pb-fp-ai-suara.sibuk{opacity:.75;cursor:default;}
 @@ .pb-fp-suara .pb-fp-i{position:absolute;left:13px;top:50%;width:17px;height:17px;margin-top:-8.5px;color:var(--muted);pointer-events:none;}
 @@ .pb-fp-suara .pb-fp-in{padding-left:40px;}
 @@ .pb-fp-suara:focus-within .pb-fp-i{color:var(--accent-2);}
