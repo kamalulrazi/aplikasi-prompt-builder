@@ -37,6 +37,11 @@
 //    ikut dikirim sebagai data tambahan; kalau isian belum ada sama sekali, foto jadi satu-satunya sumber. Tidak ada isian dan tidak ada foto =
 //    berhenti dengan pesan singkat. Deskripsi yang sudah ditulis user dipertahankan lalu dilengkapi. Hasilnya tidak disimpan permanen sampai
 //    user menekan Simpan (sama seperti mengetik sendiri). Tanpa kalimat keterangan di layar: hanya ikon + label "Dibantu AI".
+//  - REVISI ADEGAN (permintaan user, 20 Des 2026): tiap adegan (diketik sendiri atau buatan AI) punya tombol "Revisi" di bawah barisnya
+//    (adegan kosong ditolak dengan pesan singkat). User menulis perubahan yang diinginkan, AI menulis ulang HANYA adegan itu (dialognya diganti) dan tetap nyambung dengan adegan
+//    sebelum dan sesudahnya yang sudah ada (lihat htmlRevisi() dan revisiAdegan()). Adegan lain, pemain, dan tanda Penutup/Bersambung tidak berubah.
+//    Revisi adegan 1 membatalkan "storyboard sudah jadi" (seperti mengetik dialog adegan 1); revisi adegan lanjutan tidak. Selama AI menulis,
+//    "Buat prompt" dan tombol AI lain menunggu. Tanpa kalimat keterangan di layar.
 //  - Prompt foto lanjutan adegan (promptLanjut) juga kalimat milik user: "lanjutkan adegan story board dari foto N yang kukirim",
 //    N = storyboard = foto setelah semua pemain. Dialognya sendiri (S.lanjut), terpisah dari dialog adegan pertama.
 //  - HALAMAN HASIL (permintaan user, 20 Des 2026): SATU ADEGAN = SATU KARTU. Di kartu itu ada 2 ikon: ikon pertama storyboard (prompt foto),
@@ -61,6 +66,7 @@
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
   var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
+  var revisiBuka=null, revisiTeks={}, sibukRevisi=null; // revisi adegan: kunci adegan yang panel revisinya terbuka (0 = adegan 1, selain itu id adegan lanjutan), teks permintaan per adegan, kunci adegan yang sedang direvisi AI
   var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
@@ -411,7 +417,27 @@
       +'</div><div class="pb-fp-garis"><u></u></div>'
       +daftar.map(function(d,i){return htmlBaris(d,i,aw,!!(aw||daftar.length>1),mulai[i]);}).join('')
       +(daftar.length<MAKS_KATA?'<button type="button" class="pb-fp-tambah" data-aksi="'+(a?'tambah-baris-l" data-ad="'+a.id:'tambah-baris')+'">'+IKON.plus+'<span>Tambah baris</span></button>':'')
+      +htmlRevisi(a?a.id:0,no) // selalu ada: adegan yang baru diketik tidak digambar ulang, jadi tombolnya tidak boleh bergantung pada isi saat digambar
       +'</section>';
+  }
+  // ── REVISI ADEGAN (permintaan user, 20 Des 2026) ────────────────────────────
+  // Tiap adegan yang sudah terisi (diketik sendiri atau buatan AI) punya tombol "Revisi". User menulis perubahan yang diinginkan, AI menulis ulang
+  // HANYA adegan itu (dialognya diganti), dengan tetap nyambung ke adegan sebelum dan sesudahnya yang sudah ada. Adegan lain, tanda Penutup/Bersambung,
+  // dan pemain tidak berubah. Lihat revisiAdegan(). Kunci adegan: 0 = adegan 1 (S.dialog), selain itu id adegan lanjutan.
+  function htmlRevisi(k,no){
+    var buka=revisiBuka===k, sb=sibukRevisi===k;
+    return '<button type="button" class="pb-fp-ai-pemain pb-fp-rev-btn'+(buka?' on':'')+'" data-aksi="revisi-buka" data-rev-k="'+k+'" aria-expanded="'+(buka?'true':'false')+'">'+IKON.ai+'<span>Revisi</span></button>'
+      +(buka?'<div class="pb-fp-rev"><textarea class="pb-fp-in" data-rev="'+k+'" rows="2" maxlength="400" placeholder="Perubahan" aria-label="Revisi adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
+        +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert"></div>'
+        +'<button type="button" class="pb-fp-emas" data-aksi="revisi-jalan" data-rev-k="'+k+'"'+(sibukRevisi!==null?' disabled':'')+'>'
+        +(sb?IKON.putar+'<span>AI menulis...</span>':'<span>Revisi adegan '+no+'</span>')+'</button></div>':'');
+  }
+  function galatRevisi(k,pesan,sel){
+    var er=cariEl('[data-err-rev="'+k+'"]');
+    if(er)er.textContent=pesan;
+    else if(typeof showToast==='function')showToast(pesan,'error');
+    var el=sel&&cariEl(sel);
+    if(el){el.classList.add('salah');el.focus();}
   }
 
   // ── AI Gemini: SATU CERITA UTUH (permintaan user, 20 Des 2026) ──────────────
@@ -452,9 +478,76 @@
     var semua=[S.dialog].concat(S.lanjut.map(function(a){return a.baris;})).map(terisi).filter(function(b){return b.length;});
     return semua.map(function(b,i){return 'Adegan '+(i+1)+':\n'+b.map(function(d){return nama(d.siapa)+': '+d.teks.trim();}).join('\n');}).join('\n\n');
   }
+  async function revisiAdegan(k){
+    if(sibukRevisi!==null||SIBUK||Object.keys(sibukPemain).length)return;
+    var minta=String(revisiTeks[k]||'').trim(), sel='[data-rev="'+k+'"]';
+    var ad=k?cari(S.lanjut,k):null, daftar=k?(ad&&ad.baris):S.dialog;
+    if(!daftar)return;
+    if(!terisi(daftar).length){galatRevisi(k,'Isi dialog adegan ini dulu.');return;}
+    if(!minta){galatRevisi(k,'Tulis perubahannya dulu.',sel);return;}
+    if(S.pemain.some(function(p){return !p.nama.trim();})){galatRevisi(k,'Isi semua nama pemain dulu.');return;}
+    var sesi=S, semua=[{k:0,baris:S.dialog,tanda:S.tutup1?'tutup':(S.sambung1?'sambung':'')}]
+      .concat(S.lanjut.map(function(x){return {k:x.id,baris:x.baris,tanda:x.tutup?'tutup':(x.sambung?'sambung':'')};}));
+    var pos=0;semua.forEach(function(x,i){if(x.k===k)pos=i;});
+    var cerita=semua.map(function(x,i){
+      var b=terisi(x.baris);if(!b.length)return '';
+      return 'Adegan '+(i+1)+(x.k===k?' (YANG DIREVISI)':'')+':\n'+b.map(function(d){
+        var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
+        return nama(d.siapa)+ke+': '+d.teks.trim();
+      }).join('\n');
+    }).filter(Boolean).join('\n\n');
+    var tanda=semua[pos].tanda;
+    var sistem='Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. Tugasmu merevisi SATU adegan sesuai permintaan user. '
+      +'Tulis ulang HANYA adegan nomor '+(pos+1)+', adegan lain jangan diubah dan jangan ditulis ulang. '
+      +'Adegan hasil revisi harus tetap nyambung dengan cerita yang sudah ada: awalnya melanjutkan tepat dari ujung adegan sebelumnya (kalau ada), '
+      +'akhirnya mengarah mulus ke awal adegan sesudahnya (kalau ada), tanpa lompatan tempat atau suasana dan tanpa mengulang dialog adegan lain. '
+      +(tanda==='tutup'?'Adegan ini penutup cerita, jadi akhirnya tetap menyelesaikan cerita. ':(tanda==='sambung'?'Adegan ini sengaja menggantung (bersambung), jadi akhirnya tetap menggantung. ':''))
+      +'Ikuti permintaan user sejauh tidak merusak kesinambungan itu. Pakai hanya nama pemain yang diberikan. '
+      +'Balas HANYA JSON array berisi satu adegan: [{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]. '
+      +'Tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. Setiap "teks" tepat '+KATA_PER_DETIK+' kata.';
+    var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
+      +'\n\nCerita saat ini:\n'+cerita+'\n\nPermintaan revisi untuk adegan '+(pos+1)+': '+minta;
+    var jumlah=function(sc){return sc.reduce(function(n,o){return n+kata(o.teks).length;},0);};
+    var pas=function(sc){return sc.length===BARIS_ADEGAN&&sc.every(function(o){return kata(o.teks).length===KATA_PER_DETIK;});};
+    sibukRevisi=k;gambar();
+    try{
+      var hasil=null, tambahan='', lebih=false;
+      for(var coba=0;coba<2;coba++){
+        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+tambahan}],null,null,sistem,false,2048,50000);
+        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        var sc=null;
+        try{
+          var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\[[\s\S]*\]/), arr=JSON.parse(m[0]);
+          if(Array.isArray(arr)&&Array.isArray(arr[0]))arr=arr[0]; // kalau AI membungkus dalam array adegan
+          sc=(Array.isArray(arr)?arr:[]).filter(function(o){return o&&String(o.teks||'').trim();}).slice(0,BARIS_ADEGAN);
+        }catch(e){sc=null;}
+        if(sc&&sc.length){
+          if(jumlah(sc)>MAKS_KATA){lebih=true;}
+          else if(!hasil||(pas(sc)&&!pas(hasil)))hasil=sc;
+        }
+        if(hasil&&pas(hasil))break;
+        tambahan='\n\nPENTING: balas satu adegan saja, tepat '+BARIS_ADEGAN+' objek, setiap teks tepat '+KATA_PER_DETIK+' kata (total maksimal '+MAKS_KATA+' kata).';
+      }
+      if(!hasil)throw new Error(lebih?'Hasil AI kelebihan kata, coba lagi.':'Jawaban AI tidak terbaca, coba lagi.');
+      var adBaru=k?cari(S.lanjut,k):null;
+      if(S!==sesi||S.tahap!=='isi'||(k&&!adBaru))return; // isian sudah berganti selama AI menulis
+      var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
+      var baru=hasil.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});
+      if(k){adBaru.baris=baru;simpan();}
+      else{S.dialog=baru;ubah();} // adegan 1 berubah: storyboard lama tidak cocok lagi
+      revisiBuka=null;delete revisiTeks[k];sibukRevisi=null;
+      gambar();
+      var el=cariEl('[data-adegan="'+k+'"]');if(el)geserKe(el);
+      if(typeof showToast==='function')showToast('Adegan direvisi');
+    }catch(e){
+      if(S===sesi){sibukRevisi=null;gambar();galatRevisi(k,(e&&e.message)||'AI gagal, coba lagi.');}
+    }finally{
+      if(S===sesi&&sibukRevisi===k){sibukRevisi=null;if(terbuka())gambar();}
+    }
+  }
   // validasi dulu; kalau sudah ada dialog, tanya dulu sebelum diganti cerita baru
   function mintaAI(){
-    if(SIBUK)return;
+    if(SIBUK||sibukRevisi!==null)return;
     var arah=String(S.arah||'').trim(), lanjutCerita=bisaLanjutCerita();
     var namaKosong=S.pemain.some(function(p){return !p.nama.trim();});
     galatAI=(!arah&&!lanjutCerita)?'Isi arah ceritanya dulu.':(namaKosong?'Isi semua nama pemain dulu.':'');
@@ -694,7 +787,7 @@
       halaman.addEventListener('keydown',tekan);
       wrap.appendChild(halaman);
     }
-    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua();ukurPrompt(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -734,6 +827,9 @@
     }else if(t.hasAttribute('data-l-teks')){
       // dialog lanjutan tidak membatalkan "storyboard sudah jadi": storyboard adegan pertama tidak berubah
       cari(semuaLanjut(),+t.getAttribute('data-l-teks')).teks=t.value;simpan();hitung();
+    }else if(t.hasAttribute('data-rev')){
+      revisiTeks[t.getAttribute('data-rev')]=t.value;autoTinggi(t);
+      er=cariEl('[data-err-rev="'+t.getAttribute('data-rev')+'"]');if(er)er.textContent='';
     }else if(t.hasAttribute('data-edit-ta')&&edit){
       edit.teks=t.value;autoTinggi(t);
       if(edit.galat)galatEdit('');
@@ -835,7 +931,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';sibukPemain={};menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
@@ -1143,7 +1239,14 @@
       if(!adaIsian())gantiIsian(a);
       else if(a==='contoh')tanya('Isian kamu akan diganti dengan contoh.','Ya, ganti',function(){gantiIsian(a);});
       else tanya('Kosongkan semua isian?','Ya, kosongkan',function(){gantiIsian(a);});
+    }else if(a==='revisi-buka'){
+      var kr=+t.getAttribute('data-rev-k');
+      revisiBuka=revisiBuka===kr?null:kr;gambar();
+      if(revisiBuka!==null){var tr=cariEl('[data-rev="'+kr+'"]');if(tr)tr.focus();}
+    }else if(a==='revisi-jalan'){
+      revisiAdegan(+t.getAttribute('data-rev-k'));
     }else if(a==='buat'){
+      if(sibukRevisi!==null){cariEl('[data-err]').textContent='Tunggu AI selesai dulu.';return;} // revisi adegan belum selesai
       if(Object.keys(sibukPemain).length){cariEl('[data-err]').textContent='Tunggu AI selesai dulu.';return;} // deskripsi pemain dari AI belum masuk
       var m=masalah();
       if(m){
@@ -1242,6 +1345,10 @@
 @@ .pb-fp-ai-pemain .pb-fp-i{width:16px;height:16px;color:var(--accent);}
 @@ .pb-fp-ai-pemain:active{transform:scale(.97);}
 @@ .pb-fp-ai-pemain.sibuk{opacity:.75;cursor:default;}
+@@ .pb-fp-rev-btn{margin-top:10px;}
+@@ .pb-fp-rev-btn.on{border-color:var(--accent);background:var(--accent-dim-bg);}
+@@ .pb-fp-rev{display:flex;flex-direction:column;gap:10px;margin-top:10px;}
+@@ .pb-fp-rev .pb-fp-in{min-height:64px;}
 @@ .pb-fp-lokasi{--pcr:217,184,118;display:flex;align-items:center;gap:14px;cursor:pointer;}
 @@ .pb-fp-lok-teks{font-size:var(--fs-md2);font-weight:500;}
 
