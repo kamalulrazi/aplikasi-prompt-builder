@@ -211,7 +211,7 @@ var TEMPLATES=[
      suara luar layar otomatis kebalikannya). Layar tunggal Mirror Selfie (selfie:true); dua:true mengganti langkah Durasi dan Teks hook dengan
      langkah Dialog dan Suara (lihat langkahP10).
      19 Des 2026 (permintaan user): suara luar layar bisa dipilih sendiri, laki-laki atau perempuan (P10.off). Bawaannya tetap kebalikan karakter di foto. */
-  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan satu suara remaja (laki-laki atau perempuan) dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Khusus tas'],
+  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan satu suara remaja (laki-laki atau perempuan) dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
    desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
