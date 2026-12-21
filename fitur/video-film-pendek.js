@@ -6,7 +6,7 @@
 //
 // DETIK (20 Des 2026, permintaan user): "detik" SELALU dihitung otomatis dari jumlah kata
 // (KATA_PER_DETIK kata = 1 detik), dihitung ulang realtime tiap user mengetik (lihat
-// detikMulai()/tandaiDetik()), BUKAN dari urutan baris. 1 baris TIDAK SAMA DENGAN 1 detik:
+// dialogFoto(); badge detik per baris di layar isian dihapus 21 Des 2026), BUKAN dari urutan baris. 1 baris TIDAK SAMA DENGAN 1 detik:
 // satu baris dialog boleh berisi kata berapa pun, dan tombol "Tambah baris" hanya menambah satu
 // baris dialog kosong — jumlah baris dibatasi oleh MAKS_KATA (bukan MAKS_BARIS), sebab cuma
 // jumlah kata yang membatasi durasi. BARIS_ADEGAN (8 baris x KATA_PER_DETIK kata = 24 kata = 8 detik) dipakai KHUSUS
@@ -72,7 +72,20 @@
 //    Kunci tetap seperti dulu: ikon video adegan 1 terkunci sampai "Storyboard sudah jadi" ditekan (lalu kartu otomatis pindah ke video);
 //    kartu adegan lanjutan terkunci penuh sampai itu. Ikon yang aktif hanya keadaan tampilan (tabAdegan), tidak disimpan di draf.
 //    Urutan prompts[] tidak berubah: 0 foto, 1 video, lalu per adegan lanjutan: foto lanjutan (genap), video lanjutan (ganjil).
-//  - Video 8 detik = dialog maksimal 24 kata, dan setiap kata dialog diberi nomor.
+//  - TAMPILAN ISIAN DIALOG (permintaan user, 21 Des 2026):
+//    (1) AKORDEON ADEGAN: tiap adegan = kartu yang dibuka/ditutup lewat kepalanya; hanya SATU adegan terbuka sekaligus (membuka adegan 5
+//        otomatis menutup yang lain). S.buka = kunci adegan terbuka (0 = adegan 1, id adegan lanjutan, null = semua tertutup), ikut draf supaya
+//        kembali ke adegan terakhir. Kepala kartu yang tertutup tetap menampilkan nomor, hitungan kata, bar kata (merah kalau kelebihan),
+//        foto kecil pembicara, dan baris dialog pertama (bukaAdegan()).
+//    (2) SATU KOLOM DIALOG per adegan: baris-baris dialog tidak lagi berupa kotak terpisah; semuanya satu lembar (.pb-fp-lembar), tiap baris =
+//        foto pemain + nama + ucapan. Ketuk foto = ganti pembicara, Enter = baris baru (pembicara berikutnya otomatis), Backspace di baris
+//        kosong = hapus baris, tempel dialog "Nama: ucapan" per baris langsung terurai jadi baris-baris (tempel()).
+//    (3) Kolom "ke siapa" (d.kepada) DIHAPUS: dialog Rin cukup "Rin", tidak ada lagi "Rin ke Aleena" di layar, prompt, maupun jawaban AI.
+//        Akibatnya pemain yang HANYA mendengarkan ikut masuk prompt kalau punya barisnya sendiri (gerakan dalam kurung, lihat ATURAN_UCAPAN).
+//    (4) Kata bernomor satu per satu dan badge detik per baris DIHAPUS dari layar isian (batas 24 kata tetap dihitung per adegan).
+//    (5) Foto pemain tampil di dialog (layar isian dan halaman hasil) lewat htmlAvatar(); tanpa foto = huruf pertama nama di atas warna pemain.
+//    Tetap tanpa kalimat keterangan di layar.
+//  - Video 8 detik = dialog maksimal 24 kata (dihitung per adegan, kata TIDAK lagi ditampilkan satu per satu bernomor).
 //    Tulisan dalam (kurung) tidak dihitung. Kurung dipakai untuk gerakan pemain, mis. "(aleena menatap jendela mendengarkan)"; baris boleh hanya
 //    berisi gerakan (pemain yang mendengarkan) atau gerakan + ucapan; AI cerita dan AI revisi diberi tahu lewat ATURAN_UCAPAN (permintaan user, 20 Des 2026).
 //  - TAMPILAN (permintaan user, 18 Des 2026): TIDAK ADA kalimat deskripsi, petunjuk, atau contoh di layar
@@ -90,6 +103,7 @@
   // keadaan tampilan saja (tidak disimpan di draf)
   var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
   var revisiBuka=null, revisiTeks={}, sibukRevisi=null; // revisi adegan: kunci adegan yang panel revisinya terbuka (0 = adegan 1, selain itu id adegan lanjutan), teks permintaan per adegan, kunci adegan yang sedang direvisi AI
+  var pilihBuka=null; // id baris yang daftar pembicaranya (foto pemain) sedang terbuka
   var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
@@ -197,11 +211,12 @@
       r.readAsDataURL(file);
     });
   }
+  function tanpaKepada(b){if(Array.isArray(b))b.forEach(function(x){if(x&&typeof x==='object')delete x.kepada;});}
   function kosong(){
     var t=muatPemainTersimpan(), p=[], i;
     if(t.length){for(i=0;i<t.length;i++)p.push({id:i+1,nama:t[i].nama,deskripsi:t[i].deskripsi,suara:t[i].suara});}
     else p=[{id:1,nama:''},{id:2,nama:''}];
-    return {urut:p.length+1,pemain:p,dialog:[{id:p.length+1,siapa:1,teks:''}],tahap:'isi',jadi:false,lanjut:[]};
+    return {urut:p.length+1,pemain:p,dialog:[{id:p.length+1,siapa:1,teks:''}],tahap:'isi',jadi:false,lanjut:[],buka:0};
   }
   function muat(){
     try{
@@ -213,6 +228,12 @@
         if(L[0]&&!L[0].baris)L=[{id:(d.urut=(d.urut||0)+1),baris:L}]; // draf lama: 1 adegan lanjutan
         d.lanjut=L.filter(function(a){return a&&Array.isArray(a.baris);});
         d.lanjut.forEach(function(a){a.baris=a.baris.filter(function(x){return x&&typeof x.teks==='string'&&d.pemain.some(function(p){return p.id===x.siapa;});});});
+        // 21 Des 2026: kolom "ke siapa" (kepada) dihapus; sisanya di draf lama dan di riwayat versi dibuang supaya perbandingan versi tetap cocok
+        tanpaKepada(d.dialog);d.lanjut.forEach(function(a){tanpaKepada(a.baris);});
+        if(d.rwAdegan&&typeof d.rwAdegan==='object')Object.keys(d.rwAdegan).forEach(function(k){var r=d.rwAdegan[k];if(r&&Array.isArray(r.l))r.l.forEach(function(v){tanpaKepada(v);});});
+        if(d.rwCerita&&Array.isArray(d.rwCerita.l))d.rwCerita.l.forEach(function(c){if(c){tanpaKepada(c.d);if(Array.isArray(c.l))c.l.forEach(function(a){if(a)tanpaKepada(a.b);});}});
+        // adegan yang terbuka (akordeon) harus adegan yang masih ada
+        if(d.buka===undefined||(d.buka!==null&&d.buka!==0&&!d.lanjut.some(function(a){return a.id===d.buka;})))d.buka=0;
         // draf yang isinya masih kosong semua (mis. perangkat baru / baru login) memakai pemain tersimpan dari akun
         var kosongSemua=d.pemain.every(function(p){return !String(p.nama||'').trim()&&!String(p.deskripsi||'').trim()&&!String(p.suara||'').trim();})
           &&d.dialog.every(function(x){return !x.teks.trim();})
@@ -232,13 +253,6 @@
   function terisi(b){return b.filter(function(d){return d.teks.trim();});}
   function adeganIsi(){return S.lanjut.filter(function(a){return terisi(a.baris).length;});}
   function hitungBaris(b){return b.reduce(function(n,d){return n+kata(d.teks).length;},0);}
-  // detik mulai tiap baris, dihitung dari jumlah kata baris-baris SEBELUMNYA (realtime, bukan urutan baris).
-  // mulai baris ini = akhir baris sebelumnya, supaya waktunya nyambung (tidak tumpang tindih/ada celah)
-  function detikMulai(daftar){
-    var r=[],w=0,akhir=0;
-    daftar.forEach(function(d){r.push(akhir);w+=kata(d.teks).length;akhir=Math.ceil(w/KATA_PER_DETIK);});
-    return r;
-  }
   function warna(id){for(var i=0;i<S.pemain.length;i++)if(S.pemain[i].id===id)return WARNA[i%WARNA.length];return WARNA[0];}
 
   // ── hitung kata ─────────────────────────────────────────────────
@@ -258,27 +272,27 @@
     return list.map(function(p,i){var d=deskripsi(p),sv=denganSuara?suaraPemain(p):'';return 'foto '+(i+mulai)+' namanya '+nama(p.id)+(i?'.':',')+(d?'\ndeskripsi: '+d:'')+(sv?'\nsuara: '+sv:'');}).join('\n\n');
   }
   // PEMAIN DI PROMPT VIDEO (permintaan user, 20 Des 2026): prompt video tiap adegan hanya memuat pemain yang benar-benar
-  // bicara ATAU disebut "... ke ..." di dialog ADEGAN ITU, bukan semua pemain yang pernah diisi/disimpan. Supaya kalau
-  // dialog sebuah adegan cuma melibatkan 2 dari 5 pemain, hanya 2 pemain itu yang ikut masuk prompt (nomor foto-nya tetap
-  // urut rapi dari [mulai], tidak bolong). Urutan fallback ke semua pemain hanya kalau daftarnya kosong (tidak seharusnya
-  // terjadi, sebab "Buat prompt" mewajibkan tiap adegan terisi dulu). Prompt FOTO (storyboard) tidak dipengaruhi — storyboard
-  // tetap menampilkan semua pemain, sebab itu memang menetapkan siapa saja yang ada di lokasi itu.
+  // bicara di dialog ADEGAN ITU, bukan semua pemain yang pernah diisi/disimpan. Supaya kalau dialog sebuah adegan cuma
+  // melibatkan 2 dari 5 pemain, hanya 2 pemain itu yang ikut masuk prompt (nomor foto-nya tetap urut rapi dari [mulai],
+  // tidak bolong). Fallback ke semua pemain hanya kalau daftarnya kosong (tidak seharusnya terjadi, sebab "Buat prompt"
+  // mewajibkan tiap adegan terisi dulu). Prompt FOTO (storyboard) memakai daftar yang sama.
+  // 21 Des 2026: kolom "ke siapa" dihapus, jadi pemain yang HANYA mendengarkan baru ikut kalau punya barisnya sendiri
+  // (gerakan dalam kurung, lihat ATURAN_UCAPAN).
   function pemainDipakai(daftar){
     var d=daftar||barisTerisi(), ids={};
-    d.forEach(function(x){ids[x.siapa]=1;if(x.kepada)ids[x.kepada]=1;});
+    d.forEach(function(x){ids[x.siapa]=1;});
     var r=S.pemain.filter(function(p){return ids[p.id];});
     return r.length?r:S.pemain;
   }
   function dialog(daftar){return 'dialog:\n'+(daftar||barisTerisi()).map(function(d){return hurufBesar(nama(d.siapa).replace(/\s+/g,''))+': '+d.teks.trim();}).join('\n\n');}
   function dd(n){return (n<10?'0':'')+n;}
-  // prompt foto: tabel Detik/Dialog, detik dihitung dari jumlah kata (KATA_PER_DETIK kata = 1 detik), "Nama ke nama:" kalau ada tujuannya
+  // prompt foto: tabel Detik/Dialog, detik dihitung dari jumlah kata (KATA_PER_DETIK kata = 1 detik); tiap baris "Nama: ucapan" (tanpa "ke ...")
   function dialogFoto(daftar){
     var list=daftar||barisTerisi(), w=0, akhir=0;
     return 'Detik\tDialog\n'+list.map(function(d){
-      var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
       var mulai=akhir;
       w+=kata(d.teks).length;akhir=Math.max(mulai+1,Math.ceil(w/KATA_PER_DETIK));
-      return '00:'+dd(mulai)+'\u201300:'+dd(akhir)+'\t'+hurufBesar(nama(d.siapa).replace(/\s+/g,''))+ke+': '+d.teks.trim();
+      return '00:'+dd(mulai)+'\u201300:'+dd(akhir)+'\t'+hurufBesar(nama(d.siapa).replace(/\s+/g,''))+': '+d.teks.trim();
     }).join('\n');
   }
   // jumlah (permintaan user, 20 Des 2026): dulu selalu dihitung dari SEMUA pemain; sekarang dihitung dari jumlah pemain
@@ -376,7 +390,7 @@
   function autoTinggi(el){
     if(!el||!el.scrollHeight)return;
     el.style.height='auto';
-    var h=el.scrollHeight+2;
+    var h=el.scrollHeight+(el.classList.contains('pb-fp-dl-ta')?0:2);
     var maks=el.classList.contains('pb-fp-edit-ta')?420:240;
     el.style.height=Math.min(h,maks)+'px';
     el.style.overflowY=h>maks?'auto':'hidden';
@@ -392,11 +406,39 @@
     return '<label class="pb-fp-fw" aria-label="'+esc(label)+'">'+tileFoto(url,ikon,no)
       +'<input type="file" accept="image/*" data-foto="'+kunci+'"></label>';
   }
-  function opsiPemain(pilih){
-    return S.pemain.map(function(p){return '<option value="'+p.id+'"'+(p.id===pilih?' selected':'')+'>'+esc(nama(p.id))+'</option>';}).join('');
+  // ── foto pemain di dialog (permintaan user, 21 Des 2026) ────────────────────
+  // Bulatan pemain: foto kalau pemain itu punya foto; kalau tidak, huruf pertama namanya (nomor urut kalau nama masih kosong)
+  // di atas warna pemain. data-av = id pemain, supaya foto/nama yang baru diisi langsung memperbarui semua bulatannya.
+  function hurufAvatar(id){
+    var p=cari(S.pemain,id);if(!p)return '?';
+    var h=p.nama.trim().charAt(0);
+    return h?h.toUpperCase():String(S.pemain.indexOf(p)+1);
   }
-  function opsiKe(pilih){
-    return '<option value="0">—</option>'+opsiPemain(pilih);
+  function isiAvatar(id){
+    var url=foto[id];
+    return url?'<img src="'+esc(url)+'" alt="">':'<b>'+esc(hurufAvatar(id))+'</b>';
+  }
+  function htmlAvatar(id,ukuran){
+    return '<span class="pb-fp-av'+(ukuran?' '+ukuran:'')+(foto[id]?' foto':'')+'" data-av="'+id+'" style="--pcr:'+warna(id)+'">'+isiAvatar(id)+'</span>';
+  }
+  function segarAvatar(id){
+    if(!halaman)return;
+    [].forEach.call(halaman.querySelectorAll('[data-av="'+id+'"]'),function(el){
+      el.classList.toggle('foto',!!foto[id]);el.innerHTML=isiAvatar(id);
+    });
+  }
+  // nama pemain berubah (diketik): semua label nama dan huruf bulatan ikut berubah
+  function segarNama(id){
+    if(!halaman)return;
+    [].forEach.call(halaman.querySelectorAll('[data-nm="'+id+'"]'),function(el){el.textContent=hurufBesar(nama(id));});
+    segarAvatar(id);
+  }
+  // pratinjau adegan di kepala kartu yang tertutup: foto kecil pembicara + baris dialog pertama
+  function htmlPratinjau(daftar){
+    var b=terisi(daftar);if(!b.length)return '';
+    var ids=[];b.forEach(function(d){if(ids.indexOf(d.siapa)<0)ids.push(d.siapa);});
+    return '<span class="pb-fp-tumpuk">'+ids.slice(0,4).map(function(id){return htmlAvatar(id,'mini');}).join('')+'</span>'
+      +'<span class="pb-fp-pra-t">'+esc(b[0].teks.trim())+'</span>';
   }
   function htmlAtas(judul,kembali,denganMenu){
     return '<div class="pb-fp-atas"><button type="button" class="pb-fp-kembali" data-aksi="kembali">'+IKON.kembali+'<span>'+kembali+'</span></button>'
@@ -436,16 +478,27 @@
       +'<span class="pb-fp-lok-teks">'+(fotoLokasi?'Ganti foto':'Tambah foto')+'</span>'
       +'<input type="file" accept="image/*" data-foto="lokasi"></label>';
   }
-  // satu baris dialog. aw = '' (adegan pertama) atau 'l-' (adegan lanjutan). mulai = detik mulai baris ini (realtime)
-  function htmlBaris(d,i,aw,bisaHapus,mulai){
-    return '<div class="pb-fp-baris" style="--pcr:'+warna(d.siapa)+'"><div class="pb-fp-baris-atas">'
-      +'<label class="pb-fp-pil pb-fp-siapa"><i class="pb-fp-titik"></i><select data-'+aw+'siapa="'+d.id+'" aria-label="Siapa yang bicara di baris '+(i+1)+'">'+opsiPemain(d.siapa)+'</select>'+IKON.bawah+'</label>'
-      +'<span class="pb-fp-ke" aria-hidden="true">'+IKON.panah+'</span>'
-      +'<label class="pb-fp-pil pb-fp-kepada"><select data-'+aw+'kepada="'+d.id+'" aria-label="Bicara ke siapa di baris '+(i+1)+'">'+opsiKe(d.kepada||0)+'</select>'+IKON.bawah+'</label>'
-      +(bisaHapus?'<button type="button" class="pb-fp-x" data-'+aw+'hapus-baris="'+d.id+'" aria-label="Hapus baris '+(i+1)+'">'+IKON.silang+'</button>':'')
-      +'</div><div class="pb-fp-teks-baris"><span class="pb-fp-detik" data-'+aw+'detik="'+d.id+'">00:'+dd(mulai)+'</span>'
-      +'<input type="text" class="pb-fp-in pb-fp-teks" data-'+aw+'teks="'+d.id+'" value="'+esc(d.teks)+'" placeholder="Ketik dialog" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></div>'
-      +'<div class="pb-fp-kata" data-'+aw+'kata="'+d.id+'"></div></div>';
+  // SATU KOLOM DIALOG (permintaan user, 21 Des 2026): satu baris = foto pemain + nama + ucapan, tanpa kotak sendiri dan tanpa kolom "ke siapa";
+  // semua baris satu adegan menyatu dalam satu lembar. aw = '' (adegan pertama) atau 'l-' (adegan lanjutan). Foto/nama diketuk = ganti pembicara.
+  function htmlBaris(d,i,aw,jml){
+    return '<div class="pb-fp-dl" data-baris="'+d.id+'" style="--pcr:'+warna(d.siapa)+'">'
+      +'<button type="button" class="pb-fp-dl-av" data-pilih="'+d.id+'" aria-label="Pembicara baris '+(i+1)+'" aria-expanded="false">'+htmlAvatar(d.siapa)+IKON.bawah+'</button>'
+      +'<div class="pb-fp-dl-isi"><div class="pb-fp-dl-kop"><span class="pb-fp-dl-nama" data-nm="'+d.siapa+'">'+esc(hurufBesar(nama(d.siapa)))+'</span>'
+      +(jml>1?'<button type="button" class="pb-fp-dl-x" data-'+aw+'hapus-baris="'+d.id+'" aria-label="Hapus baris '+(i+1)+'">'+IKON.silang+'</button>':'')+'</div>'
+      +'<textarea class="pb-fp-dl-ta" data-'+aw+'teks="'+d.id+'" rows="1" placeholder="Ketik dialog" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'+esc(d.teks)+'</textarea></div>'
+      +'</div>';
+  }
+  // daftar pembicara (foto pemain) yang dibuka di bawah satu baris
+  function htmlPilih(d){
+    return '<div class="pb-fp-pilih" role="radiogroup" aria-label="Pembicara">'+S.pemain.map(function(p){
+      var on=p.id===d.siapa;
+      return '<button type="button" class="pb-fp-chip-p'+(on?' on':'')+'" style="--pcr:'+warna(p.id)+'" role="radio" aria-checked="'+(on?'true':'false')+'" data-pilih-siapa="'+d.id+':'+p.id+'">'
+        +htmlAvatar(p.id,'kecil')+'<span data-nm="'+p.id+'">'+esc(hurufBesar(nama(p.id)))+'</span></button>';
+    }).join('')+'</div>';
+  }
+  function htmlLembar(daftar,aw,key){
+    return daftar.map(function(d,i){return htmlBaris(d,i,aw,daftar.length);}).join('')
+      +(daftar.length<MAKS_KATA?'<button type="button" class="pb-fp-dl-tambah" data-aksi="'+(aw?'tambah-baris-l':'tambah-baris')+'" data-ad="'+key+'"><span class="pb-fp-dl-plus">'+IKON.plus+'</span><span>Tambah baris</span></button>':'');
   }
   // tanda akhir adegan buatan AI: 'Penutup' (cerita tamat) atau 'Bersambung' (menggantung). a = adegan lanjutan, kosong = adegan 1
   function lencanaAkhir(a){
@@ -459,28 +512,32 @@
     var a=S.lanjut.length?S.lanjut[S.lanjut.length-1]:null;
     return !!lencanaAkhir(a)&&lencanaAkhir(a)==='Bersambung';
   }
-  // satu adegan = satu kartu: judul, hitungan kata, baris dialog. a = adegan lanjutan (kosong untuk adegan pertama)
+  // satu adegan = satu kartu AKORDEON (hanya satu terbuka, lihat bukaAdegan()): kepala (nomor, judul, pratinjau, hitungan kata, bar) selalu terlihat,
+  // isinya (lembar dialog, Revisi, hapus adegan) terbuka/tertutup. a = adegan lanjutan (kosong untuk adegan pertama)
   function htmlAdegan(no,daftar,aw,a){
-    var lc=lencanaAkhir(a);
-    var mulai=detikMulai(daftar);
-    return '<section class="pb-fp-kartu pb-fp-adegan" data-adegan="'+(a?a.id:0)+'"><div class="pb-fp-adegan-atas">'
-      +'<span class="pb-fp-adegan-judul">Adegan '+no+'</span>'+(lc?'<span class="pb-fp-lencana">'+lc+'</span>':'')
-      +'<span class="pb-fp-hitung" data-hitung></span>'
-      +(a?'<button type="button" class="pb-fp-x" data-hapus-adegan="'+a.id+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
-      +'</div><div class="pb-fp-garis"><u></u></div>'
-      +daftar.map(function(d,i){return htmlBaris(d,i,aw,!!(aw||daftar.length>1),mulai[i]);}).join('')
-      +(daftar.length<MAKS_KATA?'<button type="button" class="pb-fp-tambah" data-aksi="'+(a?'tambah-baris-l" data-ad="'+a.id:'tambah-baris')+'">'+IKON.plus+'<span>Tambah baris</span></button>':'')
-      +htmlRevisi(a?a.id:0,no) // selalu ada: adegan yang baru diketik tidak digambar ulang, jadi tombolnya tidak boleh bergantung pada isi saat digambar
-      +'</section>';
+    var key=a?a.id:0, buka=S.buka===key, lc=lencanaAkhir(a);
+    return '<section class="pb-fp-kartu pb-fp-adegan'+(buka?' buka':'')+'" data-adegan="'+key+'">'
+      +'<button type="button" class="pb-fp-ad-kepala" data-aksi="adegan-buka" data-ad-k="'+key+'" aria-expanded="'+(buka?'true':'false')+'" aria-controls="pb-fp-ad-'+key+'">'
+      +'<span class="pb-fp-ad-no">'+no+'</span>'
+      +'<span class="pb-fp-ad-tengah"><span class="pb-fp-ad-baris1"><span class="pb-fp-adegan-judul">Adegan '+no+'</span>'+(lc?'<span class="pb-fp-lencana">'+lc+'</span>':'')+'</span>'
+      +'<span class="pb-fp-ad-pra" data-pra></span></span>'
+      +'<span class="pb-fp-hitung" data-hitung></span>'+IKON.bawah
+      +'<span class="pb-fp-garis"><u></u></span></button>'
+      +'<div class="pb-fp-ad-isi" id="pb-fp-ad-'+key+'"><div class="pb-fp-ad-dalam"><div class="pb-fp-ad-pad">'
+      +'<div class="pb-fp-lembar" data-lembar="'+key+'">'+htmlLembar(daftar,aw,key)+'</div>'
+      +htmlRevisi(key,no,a?a.id:0) // selalu ada: adegan yang baru diketik tidak digambar ulang, jadi tombolnya tidak boleh bergantung pada isi saat digambar
+      +'</div></div></div></section>';
   }
   // ── REVISI ADEGAN (permintaan user, 20 Des 2026) ────────────────────────────
   // Tiap adegan yang sudah terisi (diketik sendiri atau buatan AI) punya tombol "Revisi". User menulis perubahan yang diinginkan, AI menulis ulang
   // HANYA adegan itu (dialognya diganti), dengan tetap nyambung ke adegan sebelum dan sesudahnya yang sudah ada. Adegan lain, tanda Penutup/Bersambung,
   // dan pemain tidak berubah. Lihat revisiAdegan(). Kunci adegan: 0 = adegan 1 (S.dialog), selain itu id adegan lanjutan.
-  function htmlRevisi(k,no){
+  function htmlRevisi(k,no,hapusId){
     var buka=revisiBuka===k, sb=sibukRevisi===k;
     return '<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-rev-btn'+(buka?' on':'')+'" data-aksi="revisi-buka" data-rev-k="'+k+'" aria-expanded="'+(buka?'true':'false')+'">'+IKON.ai+'<span>Revisi</span></button>'
-      +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span></div>'
+      +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
+      +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
+      +'</div>'
       +(buka?'<div class="pb-fp-rev"><textarea class="pb-fp-in" data-rev="'+k+'" rows="2" placeholder="Perubahan" aria-label="Revisi adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
         +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert"></div>'
         +'<button type="button" class="pb-fp-emas" data-aksi="revisi-jalan" data-rev-k="'+k+'"'+(sibukRevisi!==null?' disabled':'')+'>'
@@ -547,8 +604,7 @@
     var cerita=semua.map(function(x,i){
       var b=terisi(x.baris);if(!b.length)return '';
       return 'Adegan '+(i+1)+(x.k===k?' (YANG DIREVISI)':'')+':\n'+b.map(function(d){
-        var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
-        return nama(d.siapa)+ke+': '+d.teks.trim();
+        return nama(d.siapa)+': '+d.teks.trim();
       }).join('\n');
     }).filter(Boolean).join('\n\n');
     var tanda=semua[pos].tanda;
@@ -558,7 +614,7 @@
       +'akhirnya mengarah mulus ke awal adegan sesudahnya (kalau ada), tanpa lompatan tempat atau suasana dan tanpa mengulang dialog adegan lain. '
       +(tanda==='tutup'?'Adegan ini penutup cerita, jadi akhirnya tetap menyelesaikan cerita. ':(tanda==='sambung'?'Adegan ini sengaja menggantung (bersambung), jadi akhirnya tetap menggantung. ':''))
       +'Ikuti permintaan user sejauh tidak merusak kesinambungan itu. Pakai hanya nama pemain yang diberikan. '
-      +'Balas HANYA JSON array berisi satu adegan: [{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]. '
+      +'Balas HANYA JSON array berisi satu adegan: [{"siapa":"nama","teks":"ucapan"}]. '
       +'Tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. '+ATURAN_UCAPAN;
     var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'')+(suaraPemain(p)?' (suara: '+suaraPemain(p)+')':'');}).join('\n')
       +'\n\nCerita saat ini:\n'+cerita+'\n\nPermintaan revisi untuk adegan '+(pos+1)+': '+minta;
@@ -587,7 +643,7 @@
       var adBaru=k?cari(S.lanjut,k):null;
       if(S!==sesi||S.tahap!=='isi'||(k&&!adBaru))return; // isian sudah berganti selama AI menulis
       var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
-      var baru=hasil.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});
+      var baru=hasil.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,teks:String(o.teks).trim()};});
       var sebelumB=salinBaris(k?adBaru.baris:S.dialog);
       if(k){adBaru.baris=baru;simpan();}
       else{S.dialog=baru;ubah();} // adegan 1 berubah: storyboard lama tidak cocok lagi
@@ -626,7 +682,7 @@
       +(lanjutCerita?'Lanjutkan cerita yang sudah ada dengan '+jml+' adegan baru yang bersambung: adegan pertama mulai tepat dari ujung dialog terakhir cerita sebelumnya, ':'Tulis SATU cerita utuh dalam '+jml+' adegan yang bersambung: adegan pertama membuka cerita, ')
       +'adegan berikutnya melanjutkan tepat dari ujung adegan sebelumnya (tempat, suasana, dan percakapan nyambung, tanpa lompatan dan tanpa mengulang dialog), '
       +(sambung?'adegan terakhir BERHENTI MENGGANTUNG di momen tegang atau pertanyaan yang belum terjawab, jangan menyelesaikan cerita, supaya bisa dilanjutkan nanti. ':'adegan terakhir menyelesaikan cerita. ')
-      +'Balas HANYA JSON array berisi '+jml+' array adegan, tanpa teks lain: [[{"siapa":"nama","kepada":"nama atau kosong","teks":"ucapan"}]]. '
+      +'Balas HANYA JSON array berisi '+jml+' array adegan, tanpa teks lain: [[{"siapa":"nama","teks":"ucapan"}]]. '
       +'Tiap adegan tepat '+BARIS_ADEGAN+' objek, 1 objek = 1 detik. '+ATURAN_UCAPAN+'Pakai hanya nama pemain yang diberikan.';
     var isi='Pemain:\n'+S.pemain.map(function(p){return '- '+p.nama.trim()+(deskripsi(p)?': '+deskripsi(p):'')+(suaraPemain(p)?' (suara: '+suaraPemain(p)+')':'');}).join('\n')
       +(sebelum?'\n\nCerita sebelumnya:\n'+sebelum:'')+(arah?'\n\nArah cerita: '+arah:'')+'\n\nJumlah adegan: '+jml;
@@ -649,7 +705,7 @@
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       if(S!==sesi)return;
       var idNama=function(n){var x=String(n||'').trim().toLowerCase();var p=S.pemain.filter(function(q){return q.nama.trim().toLowerCase()===x;})[0];return p?p.id:0;};
-      var daftar=hasil.map(function(a){return a.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,kepada:idNama(o.kepada),teks:String(o.teks).trim()};});});
+      var daftar=hasil.map(function(a){return a.map(function(o,i){return {id:idBaru(),siapa:idNama(o.siapa)||S.pemain[i%S.pemain.length].id,teks:String(o.teks).trim()};});});
       var akhirBaru=function(i,n){return i===n-1;}; // adegan paling akhir diberi tanda sesuai pilihan akhir
       var sebelumC=fotoCerita();
       if(lanjutCerita){
@@ -658,11 +714,12 @@
         S.lanjut.forEach(function(a){a.tutup=false;a.sambung=false;});
         var awalBaru=S.lanjut.length;
         daftar.forEach(function(b,i){S.lanjut.push({id:idBaru(),tutup:!sambung&&akhirBaru(i,daftar.length),sambung:sambung&&akhirBaru(i,daftar.length),baris:b});});
+        S.buka=S.lanjut[awalBaru].id; // adegan pertama hasil lanjutan langsung terbuka, yang lain tertutup
         geserSetelah='[data-adegan="'+S.lanjut[awalBaru].id+'"]';
       }else{
         S.dialog=daftar[0];S.tutup1=!sambung&&daftar.length===1;S.sambung1=sambung&&daftar.length===1;
         S.lanjut=daftar.slice(1).map(function(b,i,sisa){return {id:idBaru(),tutup:!sambung&&akhirBaru(i,sisa.length),sambung:sambung&&akhirBaru(i,sisa.length),baris:b};});
-        S.jadi=false;tabAdegan={};S.rwAdegan={};geserSetelah='[data-adegan="0"]'; // adegan baru: riwayat revisi adegan lama tidak berlaku lagi
+        S.jadi=false;tabAdegan={};S.rwAdegan={};S.buka=0;geserSetelah='[data-adegan="0"]'; // adegan baru: riwayat revisi adegan lama tidak berlaku lagi
       }
       catatRwUmum(rwCerita(true),sebelumC,ceritaIsi(sebelumC),fotoCerita());
       var meleset=daftar.length!==jml||!hasil.every(pas);
@@ -710,7 +767,8 @@
   function htmlDialogHasil(daftar){
     if(!daftar||!daftar.length)return '';
     return '<div class="pb-fp-dlg">'+daftar.map(function(d){
-      return '<p class="pb-fp-dlg-b" style="--pcr:'+warna(d.siapa)+'"><b>'+esc(hurufBesar(nama(d.siapa)))+':</b><span>'+esc(d.teks.trim())+'</span></p>';
+      return '<div class="pb-fp-dlg-b" style="--pcr:'+warna(d.siapa)+'">'+htmlAvatar(d.siapa,'kecil')
+        +'<div class="pb-fp-dlg-t"><b>'+esc(hurufBesar(nama(d.siapa)))+'</b><span>'+esc(d.teks.trim())+'</span></div></div>';
     }).join('')+'</div>';
   }
   function langkah(o){
@@ -756,35 +814,26 @@
   }
 
   // ── hitungan kata dan pemeriksaan ───────────────────────────────
-  function chips(daftar,aw){
-    var n=0;
-    daftar.forEach(function(d){
-      var w=cariEl('[data-'+aw+'kata="'+d.id+'"]');
-      var h=kata(d.teks).map(function(k){n++;return '<span'+(n>MAKS_KATA?' class="lebih"':'')+'><i>'+n+'</i>'+esc(k)+'</span>';}).join('');
-      if(w)w.innerHTML=h;
-    });
-    return n;
-  }
-  // tulis ulang badge "00:xx" tiap baris sesuai jumlah kata sungguhan (dipanggil tiap user mengetik)
-  function tandaiDetik(daftar,aw){
-    var w=0,akhir=0;
-    daftar.forEach(function(d){
-      var el=cariEl('[data-'+aw+'detik="'+d.id+'"]');
-      if(el)el.textContent='00:'+dd(akhir);
-      w+=kata(d.teks).length;akhir=Math.ceil(w/KATA_PER_DETIK);
-    });
-  }
+  // Tiap adegan: hitungan kata + bar + pratinjau di kepala kartu (tetap terlihat waktu adegan tertutup) dan penanda baris yang melewati
+  // batas MAKS_KATA. Kata TIDAK lagi ditampilkan satu per satu bernomor (permintaan user, 21 Des 2026).
   function hitung(){
     var bar=cariEl('.pb-fp-bar');if(!bar)return;
-    var semua=[{id:0,baris:S.dialog,aw:'',no:1}].concat(S.lanjut.map(function(a,i){return {id:a.id,baris:a.baris,aw:'l-',no:i+2};}));
+    var semua=[{id:0,baris:S.dialog,no:1}].concat(S.lanjut.map(function(a,i){return {id:a.id,baris:a.baris,no:i+2};}));
     var lewat=null;
     semua.forEach(function(ad){
-      tandaiDetik(ad.baris,ad.aw);
-      var n=chips(ad.baris,ad.aw), over=n>MAKS_KATA, kartu=cariEl('[data-adegan="'+ad.id+'"]');
+      var n=0, kartu=cariEl('[data-adegan="'+ad.id+'"]');
+      ad.baris.forEach(function(d){
+        n+=kata(d.teks).length;
+        var r=kartu&&kartu.querySelector('[data-baris="'+d.id+'"]');
+        if(r)r.classList.toggle('lebih',n>MAKS_KATA);
+      });
+      var over=n>MAKS_KATA;
       if(kartu){
         kartu.classList.toggle('lewat',over);
+        kartu.classList.toggle('kosong',!terisi(ad.baris).length);
         var h=kartu.querySelector('[data-hitung]');if(h)h.innerHTML='<b>'+n+'</b>/'+MAKS_KATA+' kata';
         var g=kartu.querySelector('.pb-fp-garis u');if(g)g.style.width=Math.min(100,n/MAKS_KATA*100)+'%';
+        var pr=kartu.querySelector('[data-pra]');if(pr)pr.innerHTML=htmlPratinjau(ad.baris);
       }
       if(over&&!lewat)lewat={no:ad.no,lebih:n-MAKS_KATA};
     });
@@ -816,6 +865,8 @@
   }
   function kurang(){var m=masalah();return m?m.pesan:'';}
   function gambar(){
+    if(S.buka!=null&&S.buka!==0&&!cari(S.lanjut,S.buka))S.buka=0; // adegan yang terbuka harus masih ada
+    pilihBuka=null; // daftar pembicara hanya ada selama dibuka, tidak ikut digambar ulang
     if(S.tahap==='hasil'&&kurang()){S.tahap='isi';S.jadi=false;}
     if(S.tahap!=='hasil')edit=null; // editor prompt hanya ada di halaman hasil
     if(S.tahap==='hasil'){
@@ -858,9 +909,12 @@
       halaman.addEventListener('input',ketik);
       halaman.addEventListener('change',ganti);
       halaman.addEventListener('keydown',tekan);
+      halaman.addEventListener('beforeinput',sebelumKetik);
+      halaman.addEventListener('paste',tempel);
+      halaman.addEventListener('focusin',fokusMasuk);
       wrap.appendChild(halaman);
     }
-    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;pilihBuka=null;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -878,19 +932,13 @@
   function ketik(e){
     var t=e.target,d,er;
     if(t.classList.contains('salah'))t.classList.remove('salah');
+    var rsalah=t.closest&&t.closest('.pb-fp-dl.salah');if(rsalah)rsalah.classList.remove('salah');
     if(t.hasAttribute('data-arah')){
       S.arah=t.value;simpan();autoTinggi(t);
       if(galatAI){galatAI='';er=cariEl('[data-err-ai]');if(er)er.textContent='';}
     }else if(t.hasAttribute('data-nama')){
       d=cari(S.pemain,+t.getAttribute('data-nama'));d.nama=t.value;ubah();
-      [['',S.dialog],['l-',semuaLanjut()]].forEach(function(x){
-        [].forEach.call(halaman.querySelectorAll('select[data-'+x[0]+'siapa]'),function(s){
-          s.innerHTML=opsiPemain(cari(x[1],+s.getAttribute('data-'+x[0]+'siapa')).siapa);
-        });
-        [].forEach.call(halaman.querySelectorAll('select[data-'+x[0]+'kepada]'),function(s){
-          s.innerHTML=opsiKe(cari(x[1],+s.getAttribute('data-'+x[0]+'kepada')).kepada||0);
-        });
-      });
+      segarNama(d.id);hitung(); // nama di dialog dan huruf bulatan ikut berubah saat mengetik
       er=cariEl('[data-err]');if(er)er.textContent='';
       er=cariEl('[data-err-pemain]');if(er)er.textContent='';
     }else if(t.hasAttribute('data-desk')){
@@ -898,10 +946,12 @@
     }else if(t.hasAttribute('data-suara')){
       cari(S.pemain,+t.getAttribute('data-suara')).suara=t.value.replace(/\s+/g,' ').slice(0,MAKS_SUARA);simpan(); // suara tidak mengubah storyboard: "storyboard sudah jadi" tetap
     }else if(t.hasAttribute('data-teks')){
-      cari(S.dialog,+t.getAttribute('data-teks')).teks=t.value;ubah();hitung();
+      if(t.value.indexOf('\n')>=0)t.value=t.value.replace(/\s*\n+\s*/g,' '); // satu baris = satu ucapan
+      cari(S.dialog,+t.getAttribute('data-teks')).teks=t.value;ubah();autoTinggi(t);hitung();
     }else if(t.hasAttribute('data-l-teks')){
+      if(t.value.indexOf('\n')>=0)t.value=t.value.replace(/\s*\n+\s*/g,' ');
       // dialog lanjutan tidak membatalkan "storyboard sudah jadi": storyboard adegan pertama tidak berubah
-      cari(semuaLanjut(),+t.getAttribute('data-l-teks')).teks=t.value;simpan();hitung();
+      cari(semuaLanjut(),+t.getAttribute('data-l-teks')).teks=t.value;simpan();autoTinggi(t);hitung();
     }else if(t.hasAttribute('data-rev')){
       revisiTeks[t.getAttribute('data-rev')]=t.value;autoTinggi(t);
       er=cariEl('[data-err-rev="'+t.getAttribute('data-rev')+'"]');if(er)er.textContent='';
@@ -910,7 +960,6 @@
       if(edit.galat)galatEdit('');
     }
   }
-  function warnai(sel){var br=sel.closest('.pb-fp-baris');if(br)br.style.setProperty('--pcr',warna(+sel.value));}
   function pasangFoto(input,url){
     var ub=input.parentNode.querySelector('.pb-fp-foto');if(!ub)return;
     var im=ub.querySelector('img');
@@ -923,10 +972,6 @@
   }
   function ganti(e){
     var t=e.target;
-    if(t.hasAttribute('data-kepada')){cari(S.dialog,+t.getAttribute('data-kepada')).kepada=+t.value;ubah();return;}
-    if(t.hasAttribute('data-siapa')){cari(S.dialog,+t.getAttribute('data-siapa')).siapa=+t.value;ubah();warnai(t);return;}
-    if(t.hasAttribute('data-l-kepada')){cari(semuaLanjut(),+t.getAttribute('data-l-kepada')).kepada=+t.value;simpan();return;}
-    if(t.hasAttribute('data-l-siapa')){cari(semuaLanjut(),+t.getAttribute('data-l-siapa')).siapa=+t.value;simpan();warnai(t);return;}
     if(t.hasAttribute('data-foto')&&t.files&&t.files[0]){
       var k=t.getAttribute('data-foto'),berkas=t.files[0];
       if(k==='lokasi'){
@@ -940,6 +985,7 @@
           if(typeof foto[k]==='string'&&foto[k].indexOf('blob:')===0)URL.revokeObjectURL(foto[k]);
           foto[k]=du;
           var kolom=halaman&&cariEl('[data-foto="'+k+'"]');if(kolom)pasangFoto(kolom,du);
+          segarAvatar(+k); // foto pemain langsung tampil di dialog dan pratinjau adegan
         }).catch(function(){
           if(typeof showToast==='function')showToast('Foto tidak bisa dibaca','error');
         }).then(function(){fotoProses=fotoProses.filter(function(x){return x!==pr;});});
@@ -953,6 +999,14 @@
     // Pintasan global "C = salin hasil Prompt Foto" (umum-alat-bantu.js) tidak mengecek apakah user sedang mengetik:
     // tanpa ini huruf c dan Ctrl+C di kolom halaman ini bisa terblokir saat hasil Prompt Foto sedang tampil.
     if(e.key==='c'||e.key==='C'){e.stopPropagation();return;}
+    if(e.key==='Backspace'){ // Backspace di baris dialog yang sudah kosong = hapus baris itu, kursor pindah ke baris sebelumnya
+      var tb=e.target;
+      if(tb.hasAttribute&&(tb.hasAttribute('data-teks')||tb.hasAttribute('data-l-teks'))&&tb.value===''&&!e.isComposing){
+        var ib=cariBaris(+tb.getAttribute(tb.hasAttribute('data-l-teks')?'data-l-teks':'data-teks'));
+        if(ib&&hapusBaris(ib.baris.id,true))e.preventDefault();
+      }
+      return;
+    }
     if(e.key!=='Enter')return;
     // Aplikasi punya pintasan Enter di tingkat dokumen (umum-alat-bantu.js): Enter di kolom isian "mengklik tombol .btn
     // terdekat". Di halaman ini pintasan itu salah sasaran (membuka jendela Upgrade), jadi Enter dihentikan di sini.
@@ -970,14 +1024,167 @@
       kd=S.pemain[i+1]&&cariEl('[data-nama="'+S.pemain[i+1].id+'"]');
       if(kd)kd.focus();else t.blur();
     }else if(t.hasAttribute('data-teks')||t.hasAttribute('data-l-teks')){
-      e.preventDefault();
-      var aw=t.hasAttribute('data-l-teks')?'l-':'', id=+t.getAttribute('data-'+aw+'teks'), daftar=S.dialog;
-      if(aw){var ad=S.lanjut.filter(function(a){return cari(a.baris,id);})[0];daftar=ad?ad.baris:null;}
-      if(!daftar)return;
-      i=daftar.indexOf(cari(daftar,id));
-      if(daftar[i+1]){kd=cariEl('[data-'+aw+'teks="'+daftar[i+1].id+'"]');if(kd)kd.focus();}
-      else if(t.value.trim()&&daftar.length<MAKS_KATA)tambahBaris(daftar,aw);
-      else t.blur();
+      e.preventDefault();enterBaris(t);
+    }
+  }
+  // Enter di kolom dialog: ke baris berikutnya; di baris terakhir yang sudah terisi = baris baru (pembicara berikutnya otomatis)
+  function enterBaris(t){
+    var aw=t.hasAttribute('data-l-teks')?'l-':'', info=cariBaris(+t.getAttribute('data-'+aw+'teks')), kd;
+    if(!info)return;
+    var daftar=info.daftar, i=daftar.indexOf(info.baris);
+    if(daftar[i+1]){kd=cariEl('[data-'+aw+'teks="'+daftar[i+1].id+'"]');if(kd)kd.focus();}
+    else if(t.value.trim()&&daftar.length<MAKS_KATA)tambahBaris(daftar,aw,info.key);
+    else t.blur();
+  }
+  // keyboard HP kadang tidak mengirim keydown Enter yang bisa dibatalkan: tangkap juga lewat beforeinput supaya tidak ada baris berganti di dalam kolom
+  function sebelumKetik(e){
+    var t=e.target;
+    if(!t.hasAttribute||!(t.hasAttribute('data-teks')||t.hasAttribute('data-l-teks')))return;
+    if(e.inputType==='insertLineBreak'||e.inputType==='insertParagraph'){e.preventDefault();enterBaris(t);}
+  }
+
+  // ── baris dialog: cari, gambar ulang satu lembar, hapus, tempel ─────────────
+  // key adegan: 0 = adegan 1 (S.dialog), selain itu id adegan lanjutan. id baris unik di seluruh film (idBaru()).
+  function daftarKunci(key){
+    if(!key)return S.dialog;
+    var a=cari(S.lanjut,key);return a?a.baris:null;
+  }
+  function cariBaris(id){
+    var i,b;
+    for(i=0;i<S.dialog.length;i++)if(S.dialog[i].id===id)return {baris:S.dialog[i],daftar:S.dialog,key:0};
+    for(i=0;i<S.lanjut.length;i++){b=cari(S.lanjut[i].baris,id);if(b)return {baris:b,daftar:S.lanjut[i].baris,key:S.lanjut[i].id};}
+    return null;
+  }
+  // gambar ulang HANYA lembar dialog satu adegan (adegan lain, panel revisi, dan kolom lain tidak tersentuh); fokusId = baris yang diberi kursor
+  function segarLembar(key,fokusId){
+    var el=halaman&&cariEl('[data-lembar="'+key+'"]'), daftar=daftarKunci(key);
+    if(!el||!daftar)return;
+    var aw=key?'l-':'';
+    pilihBuka=null;
+    el.innerHTML=htmlLembar(daftar,aw,key);
+    [].forEach.call(el.querySelectorAll('textarea'),autoTinggi);
+    hitung();
+    if(fokusId){
+      var t=el.querySelector('[data-'+aw+'teks="'+fokusId+'"]');
+      if(t){t.focus();try{var n=t.value.length;t.setSelectionRange(n,n);}catch(e){}}
+    }
+  }
+  // hapus satu baris (minimal harus tersisa satu baris). kefokus = kursor pindah ke baris di dekatnya
+  function hapusBaris(id,kefokus){
+    var info=cariBaris(id);if(!info||info.daftar.length<2)return false;
+    var i=info.daftar.indexOf(info.baris);
+    info.daftar.splice(i,1);
+    if(info.key)simpan();else ubah();
+    var tetangga=info.daftar[Math.max(0,i-1)];
+    segarLembar(info.key,kefokus&&tetangga?tetangga.id:0);
+    return true;
+  }
+  function berikut(id){var p=cari(S.pemain,id), i=p?S.pemain.indexOf(p):-1;return S.pemain[(i+1)%S.pemain.length].id;}
+  // satu baris tempelan -> {siapa, teks}; "Nama: ucapan" dengan Nama = salah satu pemain memilih pembicaranya (siapa 0 = tidak ada nama)
+  function urai(baris){
+    var x=baris.replace(/^[\s>*\u2022\-\u2013\u2014_#]+/,'');
+    var m=/^([^:\uFF1A]{1,30}?)[\s*_]*[:\uFF1A]\s*([\s\S]*)$/.exec(x);
+    if(m){
+      var kunci=m[1].replace(/[\s*_]+/g,'').toLowerCase();
+      var p=S.pemain.filter(function(q){return q.nama.trim().replace(/\s+/g,'').toLowerCase()===kunci;})[0];
+      if(p)return {siapa:p.id,teks:m[2].replace(/^[\s*_]+|[\s*_]+$/g,'')};
+    }
+    return {siapa:0,teks:baris};
+  }
+  // Tempel dialog (mis. dari AI lain): tiap baris "Nama: ucapan" jadi satu baris dialog dengan pembicara sesuai nama pemain;
+  // baris tanpa nama memakai pembicara berikutnya. Tempel satu baris biasa (tanpa nama) tetap tempel biasa.
+  function tempel(e){
+    var t=e.target;
+    if(!t.hasAttribute||!(t.hasAttribute('data-teks')||t.hasAttribute('data-l-teks')))return;
+    var cd=e.clipboardData, isi=cd&&cd.getData('text/plain');
+    if(!isi)return;
+    var bagian=isi.replace(/\r\n?/g,'\n').split('\n').map(function(x){return x.trim();}).filter(Boolean).map(urai);
+    if(!bagian.length||(bagian.length<2&&!bagian[0].siapa))return;
+    var aw=t.hasAttribute('data-l-teks')?'l-':'', info=cariBaris(+t.getAttribute('data-'+aw+'teks'));
+    if(!info||!S.pemain.length)return;
+    e.preventDefault();
+    var daftar=info.daftar, i=daftar.indexOf(info.baris), prev=info.baris.siapa, baru=[];
+    bagian.forEach(function(h,j){
+      var sp=h.siapa||(j===0?prev:berikut(prev));
+      baru.push({siapa:sp,teks:h.teks});prev=sp;
+    });
+    var kosongIni=!info.baris.teks.trim(), ruang=MAKS_KATA-daftar.length+(kosongIni?1:0);
+    if(baru.length>ruang){
+      baru=baru.slice(0,Math.max(0,ruang));
+      if(typeof showToast==='function')showToast('Maksimal '+MAKS_KATA+' baris','error');
+    }
+    if(!baru.length)return;
+    var sisip=[], terakhir=0;
+    baru.forEach(function(b,j){
+      if(j===0&&kosongIni){info.baris.siapa=b.siapa;info.baris.teks=b.teks;terakhir=info.baris.id;}
+      else{var nb={id:idBaru(),siapa:b.siapa,teks:b.teks};sisip.push(nb);terakhir=nb.id;}
+    });
+    daftar.splice.apply(daftar,[i+1,0].concat(sisip));
+    if(info.key)simpan();else ubah();
+    segarLembar(info.key,terakhir);
+  }
+
+  // ── ganti pembicara lewat foto pemain (daftar dibuka di bawah baris, tanpa menggambar ulang halaman sehingga keyboard tetap terbuka) ──
+  function tutupPilihCepat(){
+    pilihBuka=null;
+    if(!halaman)return;
+    [].forEach.call(halaman.querySelectorAll('.pb-fp-pilih'),function(x){x.remove();});
+    [].forEach.call(halaman.querySelectorAll('[data-pilih][aria-expanded="true"]'),function(b){b.setAttribute('aria-expanded','false');});
+  }
+  function togglePilih(id){
+    var row=cariEl('[data-baris="'+id+'"]'), tadi=pilihBuka;
+    if(!row)return;
+    tutupPilihCepat();
+    if(tadi===id)return; // diketuk lagi = tutup
+    var info=cariBaris(id);if(!info)return;
+    pilihBuka=id;
+    row.insertAdjacentHTML('afterend',htmlPilih(info.baris));
+    var b=row.querySelector('[data-pilih]');if(b)b.setAttribute('aria-expanded','true');
+  }
+  function setSiapa(idBaris,idPemain){
+    var info=cariBaris(idBaris), row=cariEl('[data-baris="'+idBaris+'"]');
+    if(!info||!row||!cari(S.pemain,idPemain))return;
+    if(info.baris.siapa!==idPemain){info.baris.siapa=idPemain;if(info.key)simpan();else ubah();}
+    row.style.setProperty('--pcr',warna(idPemain));
+    var b=row.querySelector('[data-pilih]');if(b)b.innerHTML=htmlAvatar(idPemain)+IKON.bawah;
+    var n=row.querySelector('.pb-fp-dl-nama');if(n){n.setAttribute('data-nm',idPemain);n.textContent=hurufBesar(nama(idPemain));}
+    tutupPilihCepat();
+    hitung(); // pratinjau di kepala adegan ikut berubah
+  }
+  // daftar pembicara menutup sendiri begitu kolom dialog lain diketuk
+  function fokusMasuk(e){
+    if(pilihBuka===null)return;
+    var t=e.target;
+    if(t.classList&&t.classList.contains('pb-fp-dl-ta'))tutupPilihCepat();
+  }
+
+  // ── AKORDEON ADEGAN (permintaan user, 21 Des 2026) ──────────────────────────
+  // S.buka = kunci adegan yang terbuka (0 = adegan 1, id adegan lanjutan, null = semua tertutup). Membuka satu adegan otomatis menutup yang
+  // lain. Dipasang lewat kelas CSS tanpa menggambar ulang halaman, jadi isi kolom, kursor, dan keyboard tidak terganggu.
+  // o.paksa = hanya pastikan terbuka (tidak menutup kalau sudah terbuka); o.tanpaFokus = jangan beri kursor ke baris pertama adegan kosong.
+  function bukaAdegan(key,o){
+    o=o||{};
+    if(S.buka===key&&o.paksa)return;
+    S.buka=(S.buka===key)?null:key;
+    simpan();
+    if(pilihBuka!==null)tutupPilihCepat();
+    var kartuBuka=null;
+    [].forEach.call(halaman.querySelectorAll('.pb-fp-adegan'),function(k){
+      var kk=+k.getAttribute('data-adegan'), mau=(S.buka===kk), ada=k.classList.contains('buka'), kb=k.querySelector('.pb-fp-ad-kepala');
+      if(kb)kb.setAttribute('aria-expanded',mau?'true':'false');
+      if(mau){kartuBuka=k;if(!ada)k.classList.add('buka');}
+      else if(ada){
+        // ditutup karena adegan lain dibuka: langsung tanpa animasi, supaya posisi adegan yang dibuka tidak bergeser lama
+        if(S.buka!==null){k.classList.add('snap');k.classList.remove('buka');void k.offsetHeight;k.classList.remove('snap');}
+        else k.classList.remove('buka'); // ditutup user sendiri: dianimasikan
+      }
+    });
+    if(!kartuBuka)return;
+    geserKe(kartuBuka);
+    var daftar=daftarKunci(key);
+    if(!o.tanpaFokus&&daftar&&!terisi(daftar).length){ // adegan kosong: langsung siap diisi
+      var ta=kartuBuka.querySelector('.pb-fp-dl-ta');
+      if(ta){try{ta.focus({preventScroll:true});}catch(e){ta.focus();}}
     }
   }
   function isiContoh(){
@@ -988,20 +1195,19 @@
       ['revan','pemuda berumur 22 tahun dan adik kandung aleena serta abang kandung rin, memiliki sikap penyabar dan selalu orang yang suka mengalah, suka memberi nasehat, kepribadian: kadang suka ceroboh.','laki-laki muda, nada tenang dan lembut']
     ].map(function(x){return {id:++urut,nama:x[0],deskripsi:x[1],suara:x[2]};});
     var a=p[0].id,k=p[1].id,r=p[2].id;
-    var baris=[[r,k,'rin, aduk kuahnya.'],[k,r,'Sudah, hampir matang.'],[a,0,'Aduh, lemas banget.'],[r,a,'Kak, bantu sebentar.'],
-      [a,r,'Nggak kuat, Van.'],[k,a,'Kak, ambil piring.'],[a,k,'Jalannya jauh banget.'],[r,a,'Cuma dua langkah!']
-    ].map(function(x){return {id:++urut,siapa:x[0],kepada:x[1],teks:x[2]};});
+    var baris=[[r,'rin, aduk kuahnya.'],[k,'Sudah, hampir matang.'],[a,'Aduh, lemas banget.'],[r,'Kak, bantu sebentar.'],
+      [a,'Nggak kuat, Van.'],[k,'Kak, ambil piring.'],[a,'Jalannya jauh banget.'],[r,'Cuma dua langkah!']
+    ].map(function(x){return {id:++urut,siapa:x[0],teks:x[1]};});
     // dialog adegan lanjutan (contoh dari user): Revan, Rin, Aleena rebutan makanan
-    var lanjut=[[r,a,'Kak, tunggu dulu!'],[k,a,'Belum dibagi rata!'],[a,k,'Aku cuma lihat.'],[r,a,'Katanya lemas tadi?'],
-      [a,r,'Sudah sembuh mendadak.'],[k,a,'Kok bisa begitu?'],[a,k,'Begitu lihat makanan!'],[r,a,'Pura-pura lemas, ya?!']
-    ].map(function(x){return {id:++urut,siapa:x[0],kepada:x[1],teks:x[2]};});
-    S={urut:urut,pemain:p,dialog:baris,tahap:'isi',jadi:false,lanjut:[{id:++urut,baris:lanjut}]};
+    var lanjut=[[r,'Kak, tunggu dulu!'],[k,'Belum dibagi rata!'],[a,'Aku cuma lihat.'],[r,'Katanya lemas tadi?'],
+      [a,'Sudah sembuh mendadak.'],[k,'Kok bisa begitu?'],[a,'Begitu lihat makanan!'],[r,'Pura-pura lemas, ya?!']
+    ].map(function(x){return {id:++urut,siapa:x[0],teks:x[1]};});
+    S={urut:urut,pemain:p,dialog:baris,tahap:'isi',jadi:false,lanjut:[{id:++urut,baris:lanjut}],buka:0};
   }
   function hapusPemain(id){
     S.pemain=S.pemain.filter(function(p){return p.id!==id;});
     S.dialog=S.dialog.filter(function(d){return d.siapa!==id;});
     S.lanjut.forEach(function(a){a.baris=a.baris.filter(function(d){return d.siapa!==id;});});
-    S.dialog.concat(semuaLanjut()).forEach(function(d){if(d.kepada===id)d.kepada=0;});
     if(!S.dialog.length)S.dialog=[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
     if(foto[id]){URL.revokeObjectURL(foto[id]);delete foto[id];}
     ubah();gambar();
@@ -1009,7 +1215,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';}
-    galatAI='';sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;pilihBuka=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     simpan();gambar();
   }
@@ -1062,11 +1268,11 @@
   }
   function samaObj(a,b){return JSON.stringify(a)===JSON.stringify(b);}
   // salinan baris dialog tanpa id (versi bisa dibandingkan); terapBaris = jadi baris hidup baru (id baru, pemain yang sudah dihapus dibuang)
-  function salinBaris(b){return b.map(function(x){return {siapa:x.siapa,kepada:x.kepada||0,teks:x.teks};});}
+  function salinBaris(b){return b.map(function(x){return {siapa:x.siapa,teks:x.teks};});}
   function barisIsi(sb){return sb.some(function(x){return String(x.teks||'').trim();});}
   function terapBaris(sb){
     var r=sb.filter(function(x){return cari(S.pemain,x.siapa);}).map(function(x){
-      return {id:idBaru(),siapa:x.siapa,kepada:(x.kepada&&cari(S.pemain,x.kepada))?x.kepada:0,teks:String(x.teks||'')};
+      return {id:idBaru(),siapa:x.siapa,teks:String(x.teks||'')};
     });
     return r.length?r:[{id:idBaru(),siapa:S.pemain[0].id,teks:''}];
   }
@@ -1101,7 +1307,7 @@
   function terapCerita(c){
     S.dialog=terapBaris(c.d);S.tutup1=!!c.t1;S.sambung1=!!c.s1;
     S.lanjut=c.l.map(function(a){return {id:idBaru(),tutup:!!a.t,sambung:!!a.s,baris:terapBaris(a.b)};});
-    S.rwAdegan={};S.jadi=false;tabAdegan={};revisiBuka=null;revisiTeks={};simpan();
+    S.rwAdegan={};S.jadi=false;tabAdegan={};revisiBuka=null;revisiTeks={};S.buka=0;simpan();
   }
   function geserAdegan(k,arah){
     var ad=k?cari(S.lanjut,k):null, daftar=k?(ad&&ad.baris):S.dialog;
@@ -1186,10 +1392,9 @@
         var isi=terisi(b);if(!isi.length)return;
         baris.push('Adegan '+(++no)+':');
         isi.forEach(function(d){
-          var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
-          // dialog "milik" pemain ini: dia yang bicara, dia yang dituju, atau namanya disebut
-          if(d.siapa===id||d.kepada===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
-          baris.push(nama(d.siapa)+ke+': '+d.teks.trim());
+          // dialog "milik" pemain ini: dia yang bicara atau namanya disebut
+          if(d.siapa===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
+          baris.push(nama(d.siapa)+': '+d.teks.trim());
         });
       });
       var lain=S.pemain.filter(function(q){return q.id!==id&&q.nama.trim();}).map(function(q){return '- '+q.nama.trim()+(deskripsi(q)?': '+deskripsi(q):'');});
@@ -1264,9 +1469,8 @@
         var isi=terisi(b);if(!isi.length)return;
         baris.push('Adegan '+(++no)+':');
         isi.forEach(function(d){
-          var ke=d.kepada&&d.kepada!==d.siapa&&cari(S.pemain,d.kepada)?' ke '+nama(d.kepada):'';
-          if(d.siapa===id||d.kepada===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
-          baris.push(nama(d.siapa)+ke+': '+d.teks.trim());
+          if(d.siapa===id||kata(d.teks).some(function(k){return k.toLowerCase()===nm.toLowerCase();}))milik++;
+          baris.push(nama(d.siapa)+': '+d.teks.trim());
         });
       });
       var lain=S.pemain.filter(function(q){return q.id!==id&&q.nama.trim();}).map(function(q){return '- '+q.nama.trim()+(deskripsi(q)?': '+deskripsi(q):'')+(suaraPemain(q)?' (suara: '+suaraPemain(q)+')':'');});
@@ -1331,16 +1535,16 @@
     pemainBuka=false;simpan();gambar();
     if(typeof showToast==='function')showToast('Pemain tersimpan');
   }
-  // tambah satu baris di ujung daftar (pembicaranya pemain setelah pembicara terakhir), lalu kolomnya dibuka untuk diketik
-  function tambahBaris(daftar,aw){
+  // tambah satu baris di ujung daftar (pembicaranya pemain setelah pembicara terakhir), lalu kolomnya dibuka untuk diketik.
+  // key = kunci adegan (0 = adegan 1). Hanya lembar adegan itu yang digambar ulang.
+  function tambahBaris(daftar,aw,key){
     if(daftar.length>=MAKS_KATA)return;
     var akhir=daftar[daftar.length-1];
     var i=akhir?(S.pemain.indexOf(cari(S.pemain,akhir.siapa))+1)%S.pemain.length:0;
     var baru={id:idBaru(),siapa:S.pemain[i].id,teks:''};
     daftar.push(baru);
     if(aw)simpan();else ubah();
-    gambar();
-    var kolom=cariEl('[data-'+aw+'teks="'+baru.id+'"]');if(kolom)kolom.focus();
+    segarLembar(key,baru.id);
   }
   // tombol Salin: ikon dan tulisan kembali seperti semula setelah 1,8 detik
   function salin(idx,tombol){
@@ -1471,19 +1675,20 @@
       else hapusPemain(id);
       return;
     }
-    if(t.hasAttribute('data-hapus-baris')){
-      id=+t.getAttribute('data-hapus-baris');
-      S.dialog=S.dialog.filter(function(d){return d.id!==id;});
-      ubah();gambar();return;
+    if(t.hasAttribute('data-hapus-baris')||t.hasAttribute('data-l-hapus-baris')){
+      hapusBaris(+(t.getAttribute('data-hapus-baris')||t.getAttribute('data-l-hapus-baris')),false);return;
     }
-    if(t.hasAttribute('data-l-hapus-baris')){
-      id=+t.getAttribute('data-l-hapus-baris');
-      S.lanjut.forEach(function(a){a.baris=a.baris.filter(function(d){return d.id!==id;});});
-      simpan();gambar();return;
-    }
+    if(t.hasAttribute('data-pilih')){togglePilih(+t.getAttribute('data-pilih'));return;}
+    if(t.hasAttribute('data-pilih-siapa')){var ps=t.getAttribute('data-pilih-siapa').split(':');setSiapa(+ps[0],+ps[1]);return;}
     if(t.hasAttribute('data-hapus-adegan')){
       id=+t.getAttribute('data-hapus-adegan');
-      tanya('Hapus adegan ini?','Ya, hapus',function(){S.lanjut=S.lanjut.filter(function(x){return x.id!==id;});simpan();gambar();});
+      tanya('Hapus adegan ini?','Ya, hapus',function(){
+        var prev=0;S.lanjut.forEach(function(x,i){if(x.id===id)prev=i>0?S.lanjut[i-1].id:0;});
+        S.lanjut=S.lanjut.filter(function(x){return x.id!==id;});
+        if(S.buka===id)S.buka=prev; // adegan yang terbuka dihapus: buka adegan sebelumnya
+        if(revisiBuka===id)revisiBuka=null;
+        simpan();gambar();
+      });
       return;
     }
     if(a==='kembali'){ if(LAPIS>0)history.back(); else mundur(); }
@@ -1499,15 +1704,17 @@
       if(S.pemain.length>=MAKS_PEMAIN)return;
       var pm={id:idBaru(),nama:''};S.pemain.push(pm);ubah();gambar();
       var kn=cariEl('[data-nama="'+pm.id+'"]');if(kn)kn.focus();
+    }else if(a==='adegan-buka'){
+      bukaAdegan(+t.getAttribute('data-ad-k'));
     }else if(a==='tambah-baris'){
-      tambahBaris(S.dialog,'');
+      tambahBaris(S.dialog,'',0);
     }else if(a==='tambah-baris-l'){
       var ad=cari(S.lanjut,+t.getAttribute('data-ad'));
-      if(ad)tambahBaris(ad.baris,'l-');
+      if(ad)tambahBaris(ad.baris,'l-',ad.id);
     }else if(a==='adegan-manual'){
       var as={id:idBaru(),baris:[{id:idBaru(),siapa:S.pemain[0].id,teks:''}]};
-      S.lanjut.push(as);simpan();gambar();
-      var ks=cariEl('[data-l-teks="'+as.baris[0].id+'"]');if(ks)ks.focus();
+      S.lanjut.push(as);S.buka=as.id;simpan();gambar(); // adegan baru langsung terbuka, yang lain tertutup
+      var ks=cariEl('[data-l-teks="'+as.baris[0].id+'"]');if(ks){ks.focus();geserKe(ks.closest('.pb-fp-adegan'));}
     }else if(a==='ai-buka'){
       if(SIBUK)return;
       aiBuka=!aiBuka;galatAI='';gambar();
@@ -1543,7 +1750,12 @@
         if(!pemainBuka&&m.sel.indexOf('[data-nama=')===0){pemainBuka=true;gambar();} // kolom nama tersembunyi: dibuka dulu
         cariEl('[data-err]').textContent=m.pesan;
         var el=cariEl(m.sel);
-        if(el){el.classList.add('salah');el.focus();}
+        if(el){
+          var ka=el.closest('[data-adegan]');
+          if(ka)bukaAdegan(+ka.getAttribute('data-adegan'),{paksa:true,tanpaFokus:true}); // adegan yang bermasalah dibuka, yang lain tertutup
+          el.classList.add('salah');var br=el.closest('.pb-fp-dl');if(br)br.classList.add('salah');
+          el.focus();
+        }
         return;
       }
       if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();
@@ -1635,7 +1847,8 @@
 @@ .pb-fp-rw-w:empty{display:none;}
 @@ .pb-fp-rw-suara{align-self:flex-end;}
 @@ .pb-fp-rw-cerita:not(:empty){display:flex;justify-content:flex-end;margin-top:10px;}
-@@ .pb-fp-rev-baris{margin-top:10px;}
+@@ .pb-fp-rev-baris{margin-top:12px;justify-content:flex-start;}
+@@ .pb-fp-hapus-ad{margin-left:auto;}
 @@ .pb-fp-rev-baris .pb-fp-rev-btn{margin-top:0;}
 @@ .pb-fp-rw{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
 @@ .pb-fp-rw button{display:grid;place-items:center;width:40px;height:40px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--text);cursor:pointer;}
@@ -1663,36 +1876,73 @@
 @@ .pb-fp-lokasi{--pcr:217,184,118;display:flex;align-items:center;gap:14px;cursor:pointer;}
 @@ .pb-fp-lok-teks{font-size:var(--fs-md2);font-weight:500;}
 
-/* adegan dan baris dialog */
-@@ .pb-fp-adegan-atas{display:flex;align-items:center;gap:8px;min-height:36px;}
-@@ .pb-fp-adegan-judul{font-size:var(--fs-md2);font-weight:600;}
-@@ .pb-fp-hitung{margin-left:auto;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
+/* adegan: kartu akordeon (hanya satu terbuka) berisi satu lembar dialog */
+@@ .pb-fp-adegan{position:relative;padding:0;overflow:hidden;transition:border-color .22s,box-shadow .22s;}
+@@ .pb-fp-adegan.buka{border-color:rgba(var(--pulse-rgb),.5);box-shadow:0 10px 28px rgba(0,0,0,.34);}
+@@ .pb-fp-ad-kepala{position:relative;display:flex;align-items:center;gap:12px;width:100%;min-height:70px;margin:0;padding:14px 14px 16px;border:0;border-radius:0;background:transparent;color:var(--text);text-align:left;cursor:pointer;}
+@@ .pb-fp-ad-kepala:focus-visible{outline-offset:-3px;}
+@@ .pb-fp-ad-kepala:active{background:rgba(255,255,255,.03);}
+@@ .pb-fp-ad-kepala>.pb-fp-i{flex:none;width:18px;height:18px;color:var(--muted);transition:transform .26s cubic-bezier(.22,1,.36,1),color .2s;}
+@@ .pb-fp-adegan.buka .pb-fp-ad-kepala>.pb-fp-i{transform:rotate(180deg);color:var(--accent-2);}
+@@ .pb-fp-ad-no{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid rgba(var(--pulse-rgb),.45);background:var(--accent-dim-bg);color:var(--accent-2);font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;transition:background .2s,border-color .2s,color .2s;}
+@@ .pb-fp-adegan.kosong .pb-fp-ad-no{border:1.5px dashed var(--border-hi);background:transparent;color:var(--muted);}
+@@ .pb-fp-adegan.lewat .pb-fp-ad-no{border:1px solid rgba(248,113,113,.55);background:rgba(248,113,113,.14);color:#FCA5A5;}
+@@ .pb-fp-ad-tengah{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;}
+@@ .pb-fp-ad-baris1{display:flex;align-items:center;gap:8px;min-width:0;}
+@@ .pb-fp-adegan-judul{font-size:var(--fs-md2);font-weight:600;white-space:nowrap;}
+@@ .pb-fp-ad-pra{display:flex;align-items:center;gap:8px;min-width:0;font-size:var(--fs-base);color:var(--muted);}
+@@ .pb-fp-ad-pra:empty,@@ .pb-fp-adegan.buka .pb-fp-ad-pra{display:none;}
+@@ .pb-fp-pra-t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@@ .pb-fp-tumpuk{flex:none;display:inline-flex;}
+@@ .pb-fp-tumpuk .pb-fp-av+.pb-fp-av{margin-left:-7px;}
+@@ .pb-fp-hitung{flex:none;font-size:var(--fs-sm);color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;}
 @@ .pb-fp-hitung b{color:var(--text);font-weight:700;}
 @@ .pb-fp-adegan.lewat .pb-fp-hitung,@@ .pb-fp-adegan.lewat .pb-fp-hitung b{color:#FCA5A5;}
-@@ .pb-fp-garis{height:4px;margin:6px 0 2px;border-radius:4px;background:var(--surface3);overflow:hidden;}
-@@ .pb-fp-garis u{display:block;height:100%;width:0;border-radius:4px;background:var(--green);text-decoration:none;transition:width .2s;}
+@@ .pb-fp-garis{position:absolute;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.05);}
+@@ .pb-fp-garis u{display:block;height:100%;width:0;background:var(--accent);text-decoration:none;transition:width .2s,background .2s;}
 @@ .pb-fp-adegan.lewat .pb-fp-garis u{background:var(--red);}
-@@ .pb-fp-baris{margin-top:10px;padding:10px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid rgb(var(--pcr));}
-@@ .pb-fp-baris-atas{display:flex;align-items:center;gap:4px;margin-bottom:8px;}
-@@ .pb-fp-teks-baris{display:flex;align-items:center;gap:8px;}
-@@ .pb-fp-pil{position:relative;flex:1 1 0;min-width:0;display:flex;align-items:center;height:40px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);}
-@@ .pb-fp-siapa{background:rgba(var(--pcr),.14);border-color:rgba(var(--pcr),.5);}
-@@ .pb-fp-titik{flex:none;width:8px;height:8px;margin-left:12px;border-radius:50%;background:rgb(var(--pcr));}
-@@ .pb-fp-pil select{appearance:none;-webkit-appearance:none;width:100%;min-width:0;height:100%;margin:0;padding:0 22px 0 7px;background:transparent;border:0;outline:none;color:var(--text);font-size:16px;font-weight:500;text-overflow:ellipsis;cursor:pointer;}
-@@ .pb-fp-kepada select{padding-left:13px;}
-@@ .pb-fp-pil select option{background:var(--surface2);color:var(--text);}
-@@ .pb-fp-pil:focus-within{border-color:var(--accent);}
-@@ .pb-fp-pil .pb-fp-i{position:absolute;right:7px;top:50%;width:14px;height:14px;margin-top:-7px;color:var(--muted);pointer-events:none;}
-@@ .pb-fp-ke{flex:none;display:grid;place-items:center;color:var(--muted);}
-@@ .pb-fp-ke .pb-fp-i{width:14px;height:14px;}
-@@ .pb-fp-detik{flex:none;width:38px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:-.2px;color:var(--muted);}
-@@ .pb-fp-teks-baris .pb-fp-teks{flex:1 1 auto;}
-@@ .pb-fp-kata{display:flex;flex-wrap:wrap;gap:6px 5px;margin-top:8px;}
-@@ .pb-fp-kata:empty{display:none;}
-@@ .pb-fp-kata span{max-width:100%;display:inline-flex;align-items:center;gap:5px;padding:2px 8px 2px 3px;border-radius:8px;background:var(--surface3);font-size:13px;overflow-wrap:anywhere;}
-@@ .pb-fp-kata i{min-width:19px;height:19px;border-radius:6px;background:rgb(var(--pcr));color:#17130a;font-style:normal;font-size:11px;font-weight:700;line-height:19px;text-align:center;}
-@@ .pb-fp-kata span.lebih{background:rgba(248,113,113,.16);color:#FCA5A5;}
-@@ .pb-fp-kata span.lebih i{background:var(--red);}
+@@ .pb-fp-ad-isi{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1),visibility 0s linear .3s;}
+@@ .pb-fp-adegan.buka .pb-fp-ad-isi{grid-template-rows:1fr;visibility:visible;transition:grid-template-rows .3s cubic-bezier(.22,1,.36,1),visibility 0s;}
+@@ .pb-fp-adegan.snap .pb-fp-ad-isi{transition:none;}
+@@ .pb-fp-ad-dalam{min-height:0;overflow:hidden;}
+@@ .pb-fp-ad-pad{padding:4px 10px 12px;}
+/* satu lembar dialog: foto pemain + nama + ucapan, tanpa kotak per baris */
+@@ .pb-fp-lembar{padding:6px 4px;border-radius:16px;background:var(--surface2);border:1px solid var(--border);}
+@@ .pb-fp-dl{position:relative;display:flex;align-items:flex-start;gap:12px;padding:8px 10px 8px 8px;border-radius:12px;transition:background .15s,box-shadow .15s;}
+@@ .pb-fp-dl:focus-within{background:rgba(var(--pcr),.09);}
+@@ .pb-fp-dl.lebih{background:rgba(248,113,113,.08);}
+@@ .pb-fp-dl.lebih .pb-fp-dl-nama{color:#FCA5A5;}
+@@ .pb-fp-dl.salah{background:rgba(248,113,113,.12);box-shadow:inset 0 0 0 1px rgba(248,113,113,.5);}
+@@ .pb-fp-dl-av{position:relative;flex:none;width:42px;height:42px;margin:0;padding:0;border:0;border-radius:50%;background:transparent;cursor:pointer;}
+@@ .pb-fp-dl-av::after{content:'';position:absolute;inset:-4px -6px;}
+@@ .pb-fp-dl-av .pb-fp-av{transition:transform .12s;}
+@@ .pb-fp-dl-av:active .pb-fp-av{transform:scale(.92);}
+@@ .pb-fp-dl-av>.pb-fp-i{position:absolute;right:-3px;bottom:-3px;width:17px;height:17px;padding:3px;border-radius:50%;border:1px solid var(--border-hi);background:var(--surface3);color:var(--muted);stroke-width:2.6;transition:transform .2s;}
+@@ .pb-fp-dl-av[aria-expanded="true"]>.pb-fp-i{border-color:var(--accent);background:var(--accent-dim-bg);color:var(--accent-2);transform:rotate(180deg);}
+@@ .pb-fp-dl-isi{flex:1;min-width:0;padding-top:1px;}
+@@ .pb-fp-dl-kop{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:20px;}
+@@ .pb-fp-dl-nama{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--fs-sm);font-weight:700;line-height:1.3;color:rgb(var(--pcr));}
+@@ .pb-fp-dl-x{flex:none;display:grid;place-items:center;width:30px;height:30px;margin:-5px -6px -5px 0;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted);cursor:pointer;opacity:0;pointer-events:none;transition:opacity .15s;}
+@@ .pb-fp-dl:focus-within .pb-fp-dl-x{opacity:1;pointer-events:auto;}
+@@ .pb-fp-dl-x .pb-fp-i{width:16px;height:16px;}
+@@ .pb-fp-dl-x:active{background:var(--surface3);color:var(--text);}
+@@ .pb-fp-dl-ta{display:block;width:100%;min-width:0;margin:0;padding:2px 0 3px;border:0;border-radius:0;background:transparent;color:var(--text);font-size:16px;line-height:1.4;resize:none;overflow:hidden;outline:none;scroll-margin:110px 0 140px;}
+@@ .pb-fp-dl-ta::placeholder{color:var(--muted);opacity:.65;}
+@@ .pb-fp-pilih{display:flex;flex-wrap:wrap;gap:6px;margin:0 8px 8px 8px;}
+@@ .pb-fp-chip-p{flex:1 1 auto;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px;padding:0 12px 0 5px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface3);color:var(--text);font-size:var(--fs-base);font-weight:500;cursor:pointer;}
+@@ .pb-fp-chip-p.on{border-color:rgba(var(--pcr),.85);background:rgba(var(--pcr),.16);}
+@@ .pb-fp-chip-p:active{transform:scale(.97);}
+@@ .pb-fp-dl-tambah{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;margin:0;padding:6px 10px 6px 8px;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:var(--fs-md);font-weight:500;text-align:left;cursor:pointer;}
+@@ .pb-fp-dl-plus{flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:1.5px dashed var(--border-hi);}
+@@ .pb-fp-dl-plus .pb-fp-i{width:18px;height:18px;}
+@@ .pb-fp-dl-tambah:active{background:rgba(255,255,255,.04);color:var(--text);}
+/* bulatan pemain: foto, atau huruf pertama nama di atas warna pemain */
+@@ .pb-fp-av{position:relative;flex:none;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;border:2px solid rgba(var(--pcr),.8);background:rgba(var(--pcr),.16);color:rgb(var(--pcr));font-size:16px;font-weight:700;line-height:1;overflow:hidden;}
+@@ .pb-fp-av.foto{background:var(--surface3);}
+@@ .pb-fp-av img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
+@@ .pb-fp-av b{font-weight:700;}
+@@ .pb-fp-av.kecil{width:30px;height:30px;border-width:1.5px;font-size:13px;}
+@@ .pb-fp-av.mini{width:22px;height:22px;border-width:1.5px;font-size:11px;box-shadow:0 0 0 2px var(--surface);}
 
 /* tombol di bawah adegan dan panel AI */
 @@ .pb-fp-dua{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px;}
@@ -1745,11 +1995,12 @@ html.pb-kb-open @@ .pb-fp-bar{position:static;box-shadow:none;} /* saat mengetik
 @@ .pb-fp-slot-gb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;}
 @@ .pb-fp-slot-gb i{position:absolute;left:4px;top:4px;min-width:20px;height:20px;border-radius:10px;background:var(--accent);color:#17130a;font-style:normal;font-size:12px;font-weight:700;line-height:20px;text-align:center;}
 @@ .pb-fp-slot span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-/* dialog di atas prompt (nama pemain + ucapan, tanpa detik) */
-@@ .pb-fp-dlg{margin-top:14px;padding:10px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);}
-@@ .pb-fp-dlg-b{margin:0;padding:0;font-size:var(--fs-md);line-height:1.5;overflow-wrap:anywhere;}
-@@ .pb-fp-dlg-b+.pb-fp-dlg-b{margin-top:6px;}
-@@ .pb-fp-dlg-b b{margin-right:6px;font-weight:700;color:rgb(var(--pcr));}
+/* dialog di atas prompt (foto pemain + nama + ucapan, tanpa detik) */
+@@ .pb-fp-dlg{margin-top:14px;padding:4px 12px;border-radius:14px;background:var(--surface2);border:1px solid var(--border);}
+@@ .pb-fp-dlg-b{display:flex;align-items:flex-start;gap:10px;margin:0;padding:8px 0;}
+@@ .pb-fp-dlg-b+.pb-fp-dlg-b{border-top:1px solid var(--border);}
+@@ .pb-fp-dlg-t{flex:1;min-width:0;padding-top:3px;font-size:var(--fs-md);line-height:1.5;overflow-wrap:anywhere;}
+@@ .pb-fp-dlg-t b{margin-right:7px;font-weight:700;color:rgb(var(--pcr));}
 /* kotak prompt tertutup; panah kanan membuka */
 @@ .pb-fp-pre-bungkus{margin-top:12px;border-radius:14px;border:1px solid var(--border);background:var(--surface3);overflow:hidden;}
 @@ .pb-fp-lihat{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:46px;padding:0 14px;border:0;background:transparent;color:var(--text);font-size:var(--fs-md);font-weight:600;cursor:pointer;}
