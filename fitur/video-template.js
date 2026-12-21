@@ -353,6 +353,7 @@ var P10_BAWAAN=['hah?!.. serius lu kak?','yaiyalah,, gapercaya coba cek aja kera
 /* mulai = siapa bicara duluan: 'off' (suara luar layar, bawaan) atau 'on' (karakter di foto); baris berikutnya bergantian. */
 var P10={baris:P10_BAWAAN.slice(),gender:'female',off:'male',offAuto:true,mulai:'off'};
 var P10_HINT=['Pembuka percakapan','Balasan','Tanggapan singkat','Penutup'];
+P10.manual=P10.baris;P10.baris=['','','','']; // bawaannya Dibantu AI: skrip kosong sampai dibuat
 function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
 function p10Nama(i){return p10Role(i)==='off'?'Luar layar':'Karakter utama';}
 function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;} // isi kurung tidak diucapkan
@@ -365,6 +366,7 @@ function p10Slot(){
   return w.map(function(n){var a=cum;cum+=n;return p10Fmt(a/P10_KATA_DETIK*k)+'-'+p10Fmt(cum/P10_KATA_DETIK*k);});
 }
 function p10Ringkas(){
+  if(!p10Total())return 'Belum diisi';
   var n=p10Total(),ket=n>P10_MAK?'kepanjangan':(n<P10_MIN?'kependekan':'pas 8 detik');
   return n+' kata · '+ket;
 }
@@ -1195,19 +1197,80 @@ function ketDialogP10(){
   var n=p10Total();
   return 'Bicara '+P10_KATA_DETIK+' kata per detik, jadi total yang pas '+P10_MIN+'–'+P10_MAK+' kata untuk 8 detik. Sekarang '+n+' kata.';
 }
-function langkahP10(){
-  var baris=P10_HINT.map(function(hint,i){
+/* p_10 langkah Skrip (21 Des 2026, permintaan user): "Isi sendiri" / "Dibantu AI" seperti p_1. Isian manual dan hasil AI disimpan
+   terpisah (P10.manual / P10.ai); P10.baris selalu berisi yang sedang tampil. */
+var P10AI={cara:'ai',produk:'',target:'',unggul:'',sibuk:false};
+function p10Cara(v){
+  if((v!=='manual'&&v!=='ai')||v===P10AI.cara||P10AI.sibuk)return;
+  if(v==='ai'){P10.manual=P10.baris.slice();P10.baris=(P10.ai||['','','','']).slice();}
+  else{P10.ai=p10Kosong()?null:P10.baris.slice();P10.baris=(P10.manual||P10_BAWAAN).slice();}
+  P10AI.cara=v;gambarSkripP10();tulisUlangP10();
+}
+function gambarSkripP10(){var el=$page('[data-p10-isi]');if(el)el.innerHTML=isiSkripP10();}
+async function buatSkripP10(tombol){
+  if(P10AI.sibuk)return;
+  var produk=P10AI.produk.trim(),target=P10AI.target.trim();
+  if(!produk){toast('Isi nama produknya dulu ya','error');return;}
+  if(!target){toast('Pilih target penonton, atau tulis sendiri','error');return;}
+  if(typeof _vbGenerateWithFallback!=='function'||typeof dlCheckBeforeCall!=='function'||typeof dlIncrement!=='function'||typeof startGenLogoBtn!=='function'){toast('Mesin skrip belum siap, muat ulang halaman','error');return;}
+  if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
+  var jatah=dlCheckBeforeCall(1);
+  if(!jatah.ok){toast(jatah.message,'error');return;}
+  var layar=null,ok=false;
+  P10AI.sibuk=true;VAI._isGenerating=true;VAI._lastGenTime=Date.now();
+  try{
+    layar=startGenLogoBtn(tombol,'Menulis skrip...');
+    if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template p_10 — 1 produk',1);
+    var suara=function(r){return r==='off'?'orang di balik kamera (remaja)':'karakter di foto (memegang tas)';};
+    var sistem='Kamu penulis skrip video pendek TikTok Shop berbahasa Indonesia santai sehari-hari. Tulis percakapan 2 suara berdurasi 8 detik, tepat 4 baris bergantian, total '+P10_MIN+' sampai '+P10_MAK+' kata (hitung sendiri sebelum jawab). '
+      +'Urutan: pembuka yang bikin penasaran, balasan, tanggapan singkat, penutup berisi ajakan. Beri koma dan titik yang wajar. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Jawab HANYA JSON: {"baris":["","","",""]}';
+    var pesan='Produk: '+produk+'\nTarget penonton: '+target+(P10AI.unggul.trim()?'\nKeunggulan: '+P10AI.unggul.trim():'')
+      +'\n'+[0,1,2,3].map(function(i){return 'Baris '+(i+1)+' diucapkan '+suara(p10Role(i));}).join('\n');
+    var out=await _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048);
+    if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+    var data=JSON.parse(out.rawText),t=data.candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
+    var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+    var L=(j.baris||[]).slice(0,4).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
+    if(L.length<4||L.some(function(x){return !x;}))throw new Error('Skripnya belum lengkap, coba lagi.');
+    P10.baris=L;P10.ai=L.slice();ok=true;dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
+  }catch(e){
+    console.error('[template] skrip p_10 gagal:',e);
+    toast('Gagal membuat skrip: '+((e&&(e.toastMsg||e.message))||'coba lagi'),'error');
+  }finally{
+    stopGenLogoBtn(tombol,layar,ok?'ok':'err');
+    P10AI.sibuk=false;VAI._isGenerating=false;
+  }
+  if(ok){gambarSkripP10();tulisUlangP10();}
+}
+function isiSkripP10(){
+  var ai=P10AI.cara==='ai';
+  var h='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Cara isi skrip</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Cara isi skrip">'
+    +CARA.map(function(o){return '<button type="button" class="pb-tp-pil" data-p10c="'+o[0]+'" aria-pressed="'+(P10AI.cara===o[0]?'true':'false')+'"><span>'+o[1]+'</span><small>'+o[2]+'</small></button>';}).join('')
+    +'</div></div>';
+  h+='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Bicara duluan</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Siapa bicara duluan">'
+    +[['off','Luar layar'],['on','Karakter utama']].map(function(o){return '<button type="button" class="pb-tp-pil" data-p10m="'+o[0]+'" aria-pressed="'+(P10.mulai===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')
+    +'</div></div>';
+  if(ai){
+    var f=function(k,label,ph,maks){return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">'+label+'</span><input class="inp pb-tp-in" type="text" data-p10in="'+k+'" maxlength="'+maks+'" value="'+esc(P10AI[k])+'" placeholder="'+ph+'"></label>';};
+    h+=f('produk','Nama produk','Contoh: tas selempang wanita',80)
+      +f('target','Target penonton','Contoh: ibu muda yang suka belanja online',120)
+      +'<div class="pb-tp-grid pb-tp-g2">'+TARGET.map(function(o){return '<button type="button" class="pb-tp-pil" data-p10t="'+o[0]+'" aria-pressed="'+(P10AI.target===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')+'</div>'
+      +f('unggul','Keunggulan produk <small>· boleh dikosongkan</small>','Contoh: muat banyak, talinya bisa diatur',300)
+      +'<div class="pb-tp-sf-f"><button type="button" class="btn" data-p10buat style="width:100%">'+(p10Kosong()?'Buat skrip':'Buat skrip baru')+'</button></div>';
+    if(p10Kosong()&&!P10.baris.some(function(x){return x.trim();}))return h;
+  }
+  h+=P10_HINT.map(function(hint,i){
     return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl"><span data-p10nama="'+i+'">'+(i+1)+'. '+esc(p10Nama(i))+'</span> <small>· '+esc(hint)+'</small></span>'
       +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Dialog '+(i+1)+', '+esc(p10Nama(i))+'" placeholder="'+esc(hint)+'">'+esc(P10.baris[i])+'</textarea></label>';
   }).join('');
-  var mulai='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Bicara duluan</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Siapa bicara duluan">'
-    +[['off','Luar layar'],['on','Karakter utama']].map(function(o){return '<button type="button" class="pb-tp-pil" data-p10m="'+o[0]+'" aria-pressed="'+(P10.mulai===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')
-    +'</div></div>';
-  var dialog=mulai+baris+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
+  return h+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
+}
+function langkahP10(){
+  var dialog='<div data-p10-isi>'+isiSkripP10()+'</div>';
   var suara='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter di foto</span>'+pilSuaraP10('data-p10g',P10.gender,'Suara karakter di foto')+'</div>'
     +'<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Suara luar layar <small>· remaja usia 15 tahun</small></span>'+pilSuaraP10('data-p10o',P10.off,'Suara luar layar')+'</div>'
     +'<p class="pb-tp-sf-ket" data-p10-ketsuara>'+esc(ketSuaraP10())+'</p>';
-  return langkahSelfie(1,'Dialog',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
+  return langkahSelfie(1,'Skrip',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
 }
 // dialog p_10 diubah: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
 function tulisUlangP10(){
@@ -1320,9 +1383,9 @@ function ubahOutfit(v){
 // prompt p_8 belum boleh disalin sebelum Jenis outfit terisi: buka langkahnya dan arahkan ke kolomnya
 function tolakOutfitKosong(){
   if(T()&&T().dua&&p10Kosong()){ // p_10: keempat dialog wajib terisi
-    toast('Isi keempat dialog dulu ya','error');
+    toast(P10AI.cara==='ai'?'Buat skripnya dulu ya':'Isi keempat dialog dulu ya','error');
     if(LEMBAR){LEMBAR.buka=1;segarCek();}
-    var di=$page('[data-p10]');if(di)try{di.focus();}catch(e){}
+    var di=$page('[data-p10]')||$page('[data-p10in]');if(di)try{di.focus();}catch(e){}
     return true;
   }
   if(!outfitKosong())return false;
@@ -1919,6 +1982,9 @@ function pasangEvent(pg){
     else if(aksi==='revisi-undo')revisiUndo(+b.getAttribute('data-i'));
     else if(b.hasAttribute('data-sapa')){var sv=b.getAttribute('data-v');S.sapaan=S.sapaan===sv?'':sv;var si=$page('[data-sapaan]');if(si)si.value=S.sapaan;segarIsian();}
     else if(b.hasAttribute('data-hook')){var ih=S.items[+b.getAttribute('data-i')],hv=b.getAttribute('data-v');if(ih){ih.hookType=ih.hookType===hv?'':hv;segarIsian();}}
+    else if(b.hasAttribute('data-p10c'))p10Cara(b.getAttribute('data-p10c'));
+    else if(b.hasAttribute('data-p10t')){P10AI.target=b.getAttribute('data-p10t');gambarSkripP10();}
+    else if(b.hasAttribute('data-p10buat'))buatSkripP10(b);
     else if(b.hasAttribute('data-p10g'))ubahSuaraP10(b.getAttribute('data-p10g'));
     else if(b.hasAttribute('data-p10o'))ubahOffP10(b.getAttribute('data-p10o'));
     else if(b.hasAttribute('data-p10m'))ubahMulaiP10(b.getAttribute('data-p10m'));
@@ -1964,6 +2030,7 @@ function pasangEvent(pg){
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,false);return;}
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
+    if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value);return;}
     if(wz!==null&&wz!==undefined){ubahUcapan(+wz,el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-sapaan')){S.sapaan=el.value;segarIsian();return;}
