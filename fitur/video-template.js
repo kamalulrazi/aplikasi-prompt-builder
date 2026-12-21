@@ -729,15 +729,10 @@ var IKON_FOTO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5
 var KOTAK_GALAT='<div class="pb-tp-galat" role="alert" hidden></div>';
 // lencana (opsional) = tulisan kecil di pojok kiri atas video, tampilannya sama dengan catatan "Cocok untuk semua produk" di pratinjau mode
 var IKON_PERMATA='<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12l3 5-9 11L3 9z"/><path d="M3 9h18M9 4l-2 5 5 11M15 4l2 5-5 11"/></svg>';
-/* 21 Des 2026: gambar sampul (media/<nama>-sampul.webp) langsung tampil, dan kotak galeri memakai versi ringan (media/<nama>-kecil.mp4).
-   Video baru: tambahkan namanya di sini SETELAH kedua file itu diunggah; yang tidak terdaftar tetap memakai video asli. */
-var VIDEO_RINGAN=['asset-p1-video', 'asset-p2-video', 'p1-video-v2', 'p10-video', 'p2-video-v4', 'p3-video', 'p5-video', 'p6-video', 'p7-video', 'p8-video-v2', 'p9-video', 'selfie-video', 'vbkp-video'];
-function berkasRingan(src,akhiran){var m=/^media\/(.+)\.mp4$/.exec(src||'');return m&&VIDEO_RINGAN.indexOf(m[1])>-1?'media/'+m[1]+akhiran:'';}
-function atrSampul(src){var g=berkasRingan(src,'-sampul.webp');return g?' poster="'+g+'"':'';}
 function kotakVideo(src,lencana){
   if(!src)return '<div class="pb-tp-vid pb-tp-kosong"><span class="pb-tp-kosong-isi">'+IKON_VIDEO+'<span>Video contoh menyusul</span></span></div>';
   return '<div class="pb-tp-vid" data-sound="0" role="button" tabindex="0" aria-label="Contoh video, ketuk untuk bunyi">'
-    +'<video muted loop playsinline preload="none"'+atrSampul(src)+' data-src="'+esc(src)+'"></video>'
+    +'<video muted loop playsinline preload="none" data-src="'+esc(src)+'"></video>'
     +(lencana?'<span class="pb-tp-lencana-kolom">'+[].concat(lencana).map(function(x){return '<span class="pb-tp-lencana" role="note">'+IKON_PERMATA+'<b>'+esc(x)+'</b></span>';}).join('')+'</span>':'')
     +'<span class="pb-tp-snd" aria-hidden="true">'+IKON_BISU+'<span>Ketuk untuk bunyi</span></span></div>';
 }
@@ -871,7 +866,7 @@ function tampilPilihan(){
   var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
     +'</div><div class="pb-tp-tiles">'
-    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none"'+atrSampul(t.video)+' data-src="'+esc(t.video)+'"></video>':'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span><span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+(t.bahan?t.bahan.length:0)+'</span></span></button>';});
+    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="metadata" data-src="'+esc(t.video)+'"></video>':'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span><span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+(t.bahan?t.bahan.length:0)+'</span></span></button>';});
       return item.join('');})()
     +'</div>';
   return h+tampilPintu()+'</div>';
@@ -1637,9 +1632,7 @@ function segarTile(){
   }
   if(ioTile){ioTile.disconnect();DEKAT=[];}
   [].forEach.call(pg.querySelectorAll('.pb-tp-tile-vid'),function(v){
-    if(!v.getAttribute('src')){var u=v.getAttribute('data-src');if(u){var k=berkasRingan(u,'-kecil.mp4');
-      if(k)v.onerror=function(){v.onerror=null;v.src=u+'#t=0.1';if(!hidup)return;aturTile();}; // versi ringan belum terunggah: pakai video asli
-      v.src=(k||u)+'#t=0.1';}}
+    if(!v.getAttribute('src')){var u=v.getAttribute('data-src');if(u)v.src=u+'#t=0.1';}
     if(hidup&&ioTile)ioTile.observe(v);
     else{try{v.pause();v.currentTime=0.1;}catch(e){}}
   });
