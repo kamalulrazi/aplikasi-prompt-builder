@@ -126,7 +126,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'casual Jakarta accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
+  {key:'start',atas:'Karakter akan mempromosikan produk tanpa ada transisi atau pergantian angle kamera.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -135,14 +135,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',atas:'Prompt ini akan membuat karakter dalam video berbicara dan mempromosikan produk dengan berbagai transisi. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
+  {key:'p_2',atas:'Karakter akan mempromosikan produk dengan gaya pergantian angle kamera tiap 2 detik.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',atas:'Prompt ini akan membuat video yang berfokus pada produk. Lokasi dan suasananya diambil dari foto yang kamu siapkan.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
+  {key:'editorial',atas:'Prompt ini bakalan membuat video promosi yang berfokus ke produk aja, dengan gaya pergantian scene tiap 2 detik.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -211,7 +211,7 @@ var TEMPLATES=[
      suara luar layar otomatis kebalikannya). Layar tunggal Mirror Selfie (selfie:true); dua:true mengganti langkah Durasi dan Teks hook dengan
      langkah Dialog dan Suara (lihat langkahP10).
      19 Des 2026 (permintaan user): suara luar layar bisa dipilih sendiri, laki-laki atau perempuan (P10.off). Bawaannya tetap kebalikan karakter di foto. */
-  {key:'frame_p10',atas:'Prompt ini akan membuat video percakapan 2 suara: karakter di foto berbicara bergantian dengan satu suara remaja (laki-laki atau perempuan) dari balik kamera sambil menunjukkan produknya. Lokasi dan suasananya bakalan ngikutin foto yang kamu siapkan.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
+  {key:'frame_p10',atas:'Di sini akan ada dua suara yang dihasilkan: yang pertama suara karakter di dalam foto, dan yang kedua suara karakter di luar layar. Tanpa ada pergantian angle kamera.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
    desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -841,7 +841,7 @@ function kartuSatu(t,rumah){
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+t.bahan.length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+t.bahan.map(function(b){return foto(b.src,b.mini,'',b.kelas);}).join('')
-    +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':'Dalam foto wajib menampilkan karakter dan produk.')+'</p>':'')+'</div>'
+    +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.selfie&&!t.dua?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
     /* 11 Des 2026 (permintaan user): Frame menampilkan ketiga efek; yang ada di demoEfek dicentang, sisanya diberi palang (seperti Asset) */
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
