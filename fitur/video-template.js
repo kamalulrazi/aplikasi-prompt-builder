@@ -1185,7 +1185,6 @@ function ringkasHook(){
   var c=Array.from(h); // per karakter utuh, supaya emoji tidak terbelah saat dipotong
   return '“'+(c.length>24?c.slice(0,24).join('').trim()+'…':h)+'” · detik 0–'+durHook();
 }
-var OUTFIT_CEPAT=['Gamis','Abaya','Tunik','Dress','Kemeja','Setelan'];
 function ringkasOutfit(){var o=String(S.outfit||'').replace(/\s+/g,' ').trim();return o||'Wajib diisi';}
 function ketHookDur(){return 'Tampil dari detik 0 sampai detik '+durHook()+' (angka 1–'+(+S.dur||10)+').';}
 function langkahSelfie(no,judul,ringkas,isi){
@@ -1341,13 +1340,10 @@ function tampilSelfie(){
     +'<p class="pb-tp-sf-ket" data-hd-ket>'+esc(ketHookDur())+'</p>';
   var outfit='';
   if(T().outfit){
-    var cp=S.outfit.trim().toLowerCase();
     outfit=langkahSelfie(3,'Jenis outfit',ringkasOutfit(),
       '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Jenis outfit <b>(wajib diisi)</b></span>'
       +'<input class="inp pb-tp-in" type="text" data-outfit autocomplete="off" maxlength="40" value="'+esc(S.outfit)+'" aria-label="Jenis outfit" placeholder="Contoh: gamis, abaya, tunik"></label>'
-      +'<div class="pb-tp-grid pb-tp-g3" role="group" aria-label="Pilihan cepat jenis outfit" style="margin-top:12px">'
-      +OUTFIT_CEPAT.map(function(o){return '<button type="button" class="pb-tp-pil" data-outfitpil="'+esc(o)+'" aria-pressed="'+(cp===o.toLowerCase()?'true':'false')+'"><span>'+esc(o)+'</span></button>';}).join('')
-      +'</div><p class="pb-tp-sf-ket">Jenis outfit ini masuk ke prompt, jadi isi sesuai baju di foto.</p>');
+      +'<p class="pb-tp-sf-ket">Jenis outfit ini masuk ke prompt, jadi isi sesuai baju di foto.</p>');
   }
   var langkah=T().dua?langkahP10():langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: langkah Dialog + Suara (percakapan 2 suara)
   return outfit+langkah
@@ -1382,14 +1378,12 @@ function ubahDurHook(el,akhir){
   var pre=$page('.pb-tp-sf-pr .pb-tp-pre');if(pre)pre.textContent=k.text;
   segarRingkasSelfie();segarHasil();
 }
-// Jenis outfit (p_8) diketik / dipilih: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
+// Jenis outfit (p_8) diketik: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
 function ubahOutfit(v){
   S.outfit=String(v||'').replace(/\s+/g,' ').slice(0,40);
   var k=S.hasil[0];
   if(k){k.text=promptSelfie(String(k.ucapan||'').trim());S.sudah[0]=false;}
   var pre=$page('.pb-tp-sf-pr .pb-tp-pre');if(pre&&k)pre.textContent=k.text;
-  var cp=S.outfit.trim().toLowerCase();
-  [].forEach.call(document.querySelectorAll('[data-outfitpil]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-outfitpil').toLowerCase()===cp?'true':'false');});
   segarRingkasSelfie();segarHasil();
 }
 // prompt p_8 belum boleh disalin sebelum Jenis outfit terisi: buka langkahnya dan arahkan ke kolomnya
@@ -2003,7 +1997,6 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-p10g'))ubahSuaraP10(b.getAttribute('data-p10g'));
     else if(b.hasAttribute('data-p10o'))ubahOffP10(b.getAttribute('data-p10o'));
     else if(b.hasAttribute('data-p10m'))ubahMulaiP10(b.getAttribute('data-p10m'));
-    else if(b.hasAttribute('data-outfitpil')){var ov=b.getAttribute('data-outfitpil'),oi=$page('[data-outfit]');if(oi)oi.value=ov;ubahOutfit(ov);}
     else if(b.hasAttribute('data-efek-buka')){
       var ef=b.closest('.pb-tp-efek');EFEK_BUKA=!EFEK_BUKA;
       if(ef)ef.classList.toggle('open',EFEK_BUKA);
