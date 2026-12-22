@@ -2288,6 +2288,10 @@
 @@ .pb-fp-ob-kirim .pb-fp-btn{flex:0 0 48px;width:48px;min-height:48px;padding:0;}
 @@ .pb-fp-ob .pb-fp-rev-baris{margin-top:0;}
 @@ .pb-fp-ai-atas{width:100%;margin-top:14px;}
+@@ .pb-fp-ob .pb-fp-saran button{min-width:0;overflow-wrap:anywhere;}
+@@ .pb-fp-ob .pb-fp-psn{overflow-wrap:anywhere;}
+@@ .pb-fp-pr .pb-fp-aksi{flex-wrap:wrap;}
+@@ .pb-fp-pr .pb-fp-aksi .pb-fp-emas[data-salin]{flex:1 1 100%;}
 @@ .pb-fp-ai-atas+.pb-fp-ai{margin-top:8px;}
 `.replace(/@@/g,'#pb-fp-page');
     (document.head||document.documentElement).appendChild(st);
