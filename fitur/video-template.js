@@ -536,6 +536,8 @@ function kalimatLokasiAsset(){
   var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,''):'';
   return l?'Lokasi: '+l+'.':'Lokasi: kamu aja yang sesuaikan.';
 }
+// baris aksen di semua template Asset (22 Des 2026, permintaan user: aksen Medan tertulis "Medan" saja)
+function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia santai':(a==='light Medan accent'?'Medan':'santai');}
 function promptAsset(produk,ucapan,label,gender,age,accent){
   if(T().key==='asset_p3')return promptAssetP3(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
@@ -554,9 +556,7 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
     +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +(accent==='light Malaysian accent'
-      ?'- Aksen: Malaysia santai\n'
-      :'- Aksen: santai\n')
+    +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ].concat(efek).join('\n\n');
 }
@@ -574,7 +574,7 @@ function promptAssetP3(produk,ucapan,label,gender,age,accent){
     'Dialog:\nSuara karakter:\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
     +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +'- Aksen: '+(accent==='light Malaysian accent'?'Malaysia santai':'santai')+'\n'
+    +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".',
     'visual:\n'
     +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
@@ -607,7 +607,7 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
     'Dialog:\nSuara karakter:\n-suara: wajib berbisik kekamera secara dekat.\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
     +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +'- Aksen: '+(accent==='light Malaysian accent'?'Malaysia santai':'santai')+'\n'
+    +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".',
     'visual:\n'
     +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
