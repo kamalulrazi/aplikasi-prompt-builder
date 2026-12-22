@@ -7,11 +7,14 @@
   window.vbAjariAktif=function(){var d=baca();return !!(admin()&&d.a&&d.b);};
   // Deteksi jiplakan: 4 kata berurutan yang sama dengan contoh (dipakai tim kreatif untuk menulis ulang bagian itu).
   function kata(t){return String(t||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim().split(' ').filter(Boolean);}
-  window.vbAjariSalinan=function(teks){
+  // Kata ajakan baku & nama produk memang wajar sama: jendela baru dihitung kalau punya minimal 2 kata di luar itu.
+  var BAKU='yuk cus cek klik harga harganya di keranjang bawah aja deh ya langsung sekarang dulu buruan';
+  window.vbAjariSalinan=function(teks,nama){
     if(!window.vbAjariAktif())return '';
-    var d=baca(),contoh=[d.a,d.b].map(function(x){return ' '+kata(x).join(' ')+' ';}),w=kata(teks);
+    var d=baca(),contoh=[d.a,d.b].map(function(x){return ' '+kata(x).join(' ')+' ';}),w=kata(teks),boleh=kata(BAKU+' '+(nama||''));
     for(var i=0;i+4<=w.length;i++){
-      var f=w.slice(i,i+4).join(' ');
+      var j=w.slice(i,i+4),f=j.join(' ');
+      if(j.filter(function(k){return boleh.indexOf(k)<0;}).length<2)continue;
       if(f.indexOf('keranjang')<0&&contoh.some(function(c){return c.indexOf(' '+f+' ')>=0;}))return f;
     }
     return '';

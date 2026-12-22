@@ -877,7 +877,7 @@ function _vbTimKreatifItems(arr,batch,byNo,range){
       var raw=String(p[k]),txt=raw.replace(/\s*\r?\n+\s*/g,dua?' || ':' ').trim(),n=_vbWcNoParen(raw);
       var st=n<range.min?('too short, add '+(range.min-n)+' to '+(range.max-n)+' words'):(n>range.max?('too long, cut '+(n-range.max)+' to '+(n-range.min)+' words'):'ok');
       lines.push(k+': '+txt);
-      var sama=window.vbAjariSalinan?window.vbAjariSalinan(txt):'';
+      var sama=window.vbAjariSalinan?window.vbAjariSalinan(txt,bp.nama):'';
       if(sama)counts.push(k+' is COPIED from the SAMPLE ("'+sama+'"), rewrite the whole part');
       if(dua)duaFirst.push(k+' line 1 = '+((p[k+'First']==='on')?'CHARACTER':'OFF-SCREEN VOICE'));
       counts.push(k+' = '+n+' words ('+st+')');
