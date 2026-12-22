@@ -340,7 +340,6 @@
     return String(t||'').replace(/\([^)]*\)?/g,' ').match(/\p{N}+(?:[.,]\p{N}+)+|[\p{L}\p{N}]+(?:['’-][\p{L}\p{N}]+)*/gu)||[];
   }
   function barisTerisi(){return S.dialog.filter(function(d){return d.teks.trim();});}
-  function jumlahKata(){return hitungBaris(S.dialog);}
 
   // ── PROMPT (kalimat milik user) ─────────────────────────────────
   function hurufBesar(s){return s.charAt(0).toUpperCase()+s.slice(1);}
