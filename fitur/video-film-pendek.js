@@ -809,6 +809,11 @@
       .concat(S.lanjut.map(function(x){return {k:x.id,baris:x.baris,tanda:x.tutup?'tutup':(x.sambung?'sambung':'')};}));
   }
   function aiSedang(){return SIBUK||sibukRevisi!==null||sibukPr!==null||sibukBaris!==null||Object.keys(sibukPemain).length>0;}
+  function sibukTolak(){ // true = masih ada AI bekerja; user diberi tahu, bukan tombolnya diam saja
+    if(!aiSedang())return false;
+    if(typeof showToast==='function')showToast('Tunggu AI selesai dulu.','error');
+    return true;
+  }
   function htmlObrol(k,no,hapusId){
     var o=(S.obrol||{})[k], sb=sibukRevisi===k, mati=sibukRevisi!==null||SIBUK?' disabled':'';
     var semua=kartuSemua(), akhir=semua[semua.length-1], dk=S.dk;
@@ -906,7 +911,7 @@
   function geserKartu(k){var el=cariEl('[data-adegan="'+k+'"]');if(el)geserKe(el);}
   // Mulai diskusi: adegan pertama cerita langsung masuk ke kartu. Dialog lama baru diganti setelah AI berhasil.
   function mulaiDiskusi(){
-    if(aiSedang())return;
+    if(sibukTolak())return;
     var cast=pilihan();
     galatAI=!cast.length?'Pilih dulu pemain yang masuk cerita.':(cast.some(function(id){return !cari(S.pemain,id).nama.trim();})?'Isi nama pemain yang dipilih dulu.':'');
     if(galatAI){if(cast.length)pemainBuka=true;gambar();return;}
@@ -939,7 +944,7 @@
   }
   // usulan untuk adegan k (diketik atau dari tombol saran): dialog di kartu itu langsung diperbarui
   async function kirimObrol(k,minta){
-    if(aiSedang())return;
+    if(sibukTolak())return;
     var semua=kartuSemua(), pos=-1;semua.forEach(function(x,i){if(x.k===k)pos=i;});
     if(pos<0)return;
     var draf=terisi(semua[pos].baris);
@@ -964,7 +969,7 @@
     finally{if(S===sesi&&sibukRevisi===k){sibukRevisi=null;if(terbuka())gambar();}}
   }
   async function lanjutAdegan(){
-    if(aiSedang()||!S.dk)return;
+    if(!S.dk||sibukTolak())return;
     var sesi=S, dk=S.dk, semua=kartuSemua(), terakhir=semua[semua.length-1].k, no=semua.length+1, total=dk.awal+dk.jml;
     var tanda=no===total?(dk.sambung?'sambung':'tutup'):'';
     var cast=castAI();
@@ -1044,7 +1049,7 @@
   // Ketuk Prompt: deskripsi dan suara pemain yang MASIH KOSONG diisi AI, lalu AI mengisi alur adegan itu. Tulisan user tidak ditimpa.
   async function bukaPrompt(k){
     if(promptPanel===k&&sibukPr===null){promptPanel=null;edit=null;segarPrompt();return;}
-    if(aiSedang()){if(typeof showToast==='function')showToast('Tunggu AI selesai dulu.','error');return;}
+    if(sibukTolak())return;
     var d=dialogAdegan(k);if(!d.length)return;
     var n=hitungBaris(d);
     if(n>MAKS_KATA){galatKartu(k,'Dialog '+n+' kata. Maksimal '+MAKS_KATA+' kata.');return;}
@@ -1447,6 +1452,7 @@
     galatAI='';sibukPemain={};revisiTeks={};sibukRevisi=null;sibukPr=null;SIBUK=false;galatAdg={};promptPanel=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     delete S.dk;S.pilih=[]; // diskusi lama memakai pemain lama, jadi ikut dibersihkan
+    aiBuka=jenis==='baru';
     simpan();gambar();
   }
   // ── Riwayat AI per kolom (k = 'd' deskripsi, 's' suara): versi-versi isian yang bisa dipilih dengan < dan > ──
@@ -1664,6 +1670,7 @@
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       // 4) pasang ke kolom Deskripsi (user masih bisa mengubahnya)
       if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      if(deskripsi(p)!==lama)return; // user mengetik sendiri selama AI menulis: tulisannya tidak ditimpa
       catatRw(p,'d',deskripsi(p),hasil);
       p.deskripsi=hasil;ubah();
       segarkanRw(p,'d');
@@ -1740,6 +1747,7 @@
       }
       if(!hasil)throw new Error('Jawaban AI tidak terbaca, coba lagi.');
       if(S!==sesi||S.tahap!=='isi'||!cari(S.pemain,id))return;
+      if(suaraPemain(p)!==lama)return; // user mengetik sendiri selama AI menulis: tulisannya tidak ditimpa
       catatRw(p,'s',suaraPemain(p),hasil);
       p.suara=hasil;simpan(); // suara tidak mengubah storyboard
       segarkanRw(p,'s');
@@ -1833,12 +1841,12 @@
   // prompts[] = hasil rakitan aplikasi; editan user menggantikannya hanya kalau prompt dasarnya masih sama persis
   function terapkanUbahan(i){
     dasar[i]=prompts[i];
-    var u=ubahan[i];if(!u)return;
+    var k=kunciKe(i), u=ubahan[k];if(!u)return;
     if(typeof u.teks==='string'&&u.dasar===dasar[i]&&u.teks!==dasar[i])prompts[i]=u.teks;
-    else{delete ubahan[i];simpanUbahan();}
+    else{delete ubahan[k];simpanUbahan();}
   }
   function tombolPensil(idx){
-    var ada=!!ubahan[idx];
+    var ada=!!ubahan[kunciKe(idx)];
     return '<button type="button" class="pb-fp-btn pb-fp-ikon'+(ada?' ada':'')+'" data-edit-buka="'+idx+'" aria-label="Edit prompt" title="Edit prompt">'+IKON.pensil+'</button>';
   }
   function htmlEditor(idx){
@@ -1868,7 +1876,7 @@
     var t=edit.teks.replace(/\r\n?/g,'\n').trim(), idx=edit.idx;
     if(!t){galatEdit('Prompt tidak boleh kosong');return;}
     if(t.length>batasUbahan(idx)){galatEdit('Terlalu panjang');return;}
-    if(t===dasar[idx])delete ubahan[idx];else ubahan[idx]={dasar:dasar[idx],teks:t};
+    if(t===dasar[idx])delete ubahan[kunciKe(idx)];else ubahan[kunciKe(idx)]={dasar:dasar[idx],teks:t};
     if(!simpanUbahan()){galatEdit('Gagal menyimpan');return;}
     edit=null;gambar();
     if(typeof showToast==='function')showToast('Prompt tersimpan');
