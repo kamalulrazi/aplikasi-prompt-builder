@@ -11,7 +11,7 @@
 // baris dialog kosong — jumlah baris dibatasi oleh MAKS_KATA (bukan MAKS_BARIS), sebab cuma
 // jumlah kata yang membatasi durasi. BARIS_ADEGAN (8 baris x KATA_PER_DETIK kata = 24 kata = 8 detik) dipakai KHUSUS
 // oleh AI: tiap adegan buatan AI dibuat pas segitu (lihat mintaDiskusi()). AI sekarang menulis SATU CERITA UTUH: user cukup memilih
-// jumlah adegan (stepper "Adegan" di panel AI, maks MAKS_ADEGAN) dan semua adegan dibuat bersambung.
+// jumlah adegan (stepper "Adegan" di panel AI, tanpa batas sejak 22 Des 2026) dan semua adegan dibuat bersambung.
 //
 // ATURAN DARI USER (jangan diubah tanpa diminta):
 //  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
@@ -103,7 +103,7 @@
 // masuk draf). Foto pemain baru disimpan/disinkronkan lewat tombol Simpan di panel pemain (lihat atas);
 // foto lokasi hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun.
 (function(){
-  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=8, MAKS_PEMAIN=6, MAKS_SUARA=120, MAKS_RIWAYAT=10, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
+  var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=Infinity, MAKS_PEMAIN=6, MAKS_SUARA=120, MAKS_RIWAYAT=10, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
   var halaman=null, S=null, foto={}, fotoLokasi='', prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
   var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
@@ -698,7 +698,7 @@
   }
 
   // ── AI Gemini: SATU CERITA UTUH (permintaan user, 20 Des 2026) ──────────────
-  // User hanya memilih jumlah adegan (S.jmlAdegan, 1..MAKS_ADEGAN) dan menulis arah cerita. AI menulis SELURUH cerita sekaligus:
+  // User hanya memilih jumlah adegan (S.jmlAdegan, 1 ke atas, tanpa batas) dan menulis arah cerita. AI menulis SELURUH cerita sekaligus:
   // tiap adegan 8 detik (BARIS_ADEGAN baris x KATA_PER_DETIK kata), adegan berikutnya melanjutkan tepat dari ujung adegan sebelumnya
   // (tempat, suasana, dan percakapan nyambung), adegan terakhir menamatkan cerita. Hasilnya MENGGANTI semua dialog yang ada
   // (adegan 1 = S.dialog, sisanya = S.lanjut). Tombol AI hanya ada di halaman isian.
@@ -869,7 +869,7 @@
     try{
       var out=null, ulang='';
       for(var c=0;c<3&&!out;c++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+ulang}],null,null,sistem,false,4096,60000);
+        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+ulang}],null,null,sistem,false,k.oke?4096:Math.min(32768,Math.max(4096,k.jml*200)),k.oke?60000:Math.max(60000,k.jml*3000));
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         var j=null;try{j=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);}catch(e){}
         ulang='\n\nPENTING: ikuti format JSON, pakai nama pemain terpilih, total ucapan maksimal '+MAKS_KATA+' kata.';
