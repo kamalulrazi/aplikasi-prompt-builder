@@ -127,6 +127,7 @@
   // ── ikon (garis tipis, warna ikut teks) ─────────────────────────
   function ik(isi,kelas){return '<svg class="pb-fp-i'+(kelas?' '+kelas:'')+'" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+isi+'</svg>';}
   var IKON={
+    kunci:ik('<circle cx="8" cy="15" r="4.5"/><path d="M11.3 11.7L20 3M16 7l3 3M13.5 9.5l2 2"/>'),
     kembali:ik('<polyline points="15 6 9 12 15 18"/>'),
     maju:ik('<polyline points="9 6 15 12 9 18"/>'),
     plus:ik('<path d="M12 5v14M5 12h14"/>'),
@@ -159,6 +160,69 @@
     adegan:ik('<rect x="3.5" y="9.5" width="17" height="10.5" rx="2.5"/><path d="M4 9.5l15-5 1 3.2M9 7.8l2 3M14 6.2l2 3"/>'),
     putar:ik('<path d="M12 3a9 9 0 1 0 9 9"/>','pb-fp-spin')
   };
+
+  // ── API KEY GEMINI MILIK USER (22 Des 2026) ─────────────────────
+  // Kalau diisi: SEMUA panggilan AI fitur ini langsung ke Google memakai key itu (biayanya ke key user, tidak lewat
+  // Worker, tidak dicatat di statistik pemilik aplikasi). Key gagal = tampil pesan, TIDAK diam-diam pindah ke Worker.
+  // Kosong = seperti biasa lewat Worker. Key hanya disimpan di perangkat ini (tidak ikut PB_SYNC_KEYS / draf).
+  var KUNCI_GK='pb_film_gemini_key_v1', GK_URL='https://generativelanguage.googleapis.com/v1beta/models/';
+  var gkBuka=false, gkKetik='', gkPesan='', gkCek=false;
+  function gkAmbil(){try{return localStorage.getItem(KUNCI_GK)||'';}catch(e){return '';}}
+  function gkGalat(status,teks){
+    if(status===429)return 'Kuota API key kamu habis, coba lagi nanti.';
+    if(status===401||status===403||(status===400&&/API[ _]?key/i.test(teks||'')))return 'API key kamu ditolak Google.';
+    if(status===404)return 'Model AI tidak tersedia untuk API key kamu.';
+    if(status>=500)return 'Server Google sedang sibuk, coba lagi.';
+    return 'AI gagal ('+status+'), coba lagi.';
+  }
+  async function gkFetch(url,opsi,ms){
+    var ctl=new AbortController(), tm=setTimeout(function(){ctl.abort();},ms);
+    opsi.signal=ctl.signal;
+    try{var r=await fetch(url,opsi);return {status:r.status,ok:r.ok,teks:await r.text()};}
+    catch(e){throw new Error('Tidak bisa tersambung ke Google, cek internet.');}
+    finally{clearTimeout(tm);}
+  }
+  // bentuk balikannya sama dengan _vbStreamClaudeJSONWithRetryModel: {resp:{ok,status}, rawText}
+  async function panggilAI(bagian,sistem,maks,ms){
+    var key=gkAmbil(), model=PB_AI_MODELS.gemini.id;
+    if(!key)return _vbStreamClaudeJSONWithRetryModel(model,bagian,null,null,sistem,false,maks,ms);
+    var r=await gkFetch(GK_URL+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
+      body:JSON.stringify({systemInstruction:{parts:[{text:sistem}]},contents:[{role:'user',parts:bagian}],generationConfig:{maxOutputTokens:maks}})},ms);
+    if(!r.ok)throw new Error(gkGalat(r.status,r.teks));
+    var teks='';
+    try{teks=JSON.parse(r.teks).candidates[0].content.parts.filter(function(p){return !p.thought;}).map(function(p){return p.text||'';}).join('');}catch(e){}
+    return {resp:{ok:true,status:200},rawText:JSON.stringify({candidates:[{content:{parts:[{text:teks}]}}]})};
+  }
+  // Simpan = cek dulu ke Google (hanya membaca info model, tidak memakai token)
+  async function gkSimpan(){
+    if(gkCek)return;
+    var key=gkKetik.replace(/[\s"'`]/g,'');
+    if(!key){gkPesan='Isi API key dulu.';gambar();return;}
+    if(/[^\x21-\x7e]/.test(key)){gkPesan='API key tidak sah.';gambar();return;}
+    gkCek=true;gkPesan='';gambar();
+    try{
+      var r=await gkFetch(GK_URL+PB_AI_MODELS.gemini.id,{headers:{'x-goog-api-key':key}},30000);
+      if(!r.ok)throw new Error(gkGalat(r.status,r.teks));
+      localStorage.setItem(KUNCI_GK,key);gkKetik='';
+    }catch(e){gkPesan=(e&&e.message)||'Gagal menyimpan.';}
+    finally{gkCek=false;if(terbuka())gambar();}
+  }
+  function gkHapus(){
+    tanya('Hapus API key ini?','Ya, hapus',function(){try{localStorage.removeItem(KUNCI_GK);}catch(e){}gkKetik='';gkPesan='';gambar();});
+  }
+  function htmlTombolKey(){
+    return '<button type="button" class="pb-fp-chip pb-fp-gk-t'+(gkAmbil()?' ada':'')+(gkBuka?' on':'')+'" data-aksi="gk" aria-label="API key Gemini'+(gkAmbil()?' (aktif)':'')+'" aria-expanded="'+(gkBuka?'true':'false')+'">'+IKON.kunci+'</button>';
+  }
+  function htmlKey(){
+    if(!gkBuka)return '';
+    var k=gkAmbil();
+    return '<div class="pb-fp-gk">'
+      +(k?'<div class="pb-fp-gk-baris"><span class="pb-fp-gk-aktif">'+IKON.centang+'<span>API key aktif ••••'+esc(k.slice(-4))+'</span></span>'
+          +'<button type="button" class="pb-fp-btn pb-fp-gk-b" data-aksi="gk-hapus" aria-label="Hapus API key">'+IKON.sampah+'</button></div>'
+        :'<div class="pb-fp-gk-baris"><input type="password" class="pb-fp-in" data-gk value="'+esc(gkKetik)+'" placeholder="API key Gemini" aria-label="API key Gemini" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="done">'
+          +'<button type="button" class="pb-fp-btn pb-fp-gk-b" data-aksi="gk-simpan" aria-label="Simpan API key"'+(gkCek?' disabled':'')+'>'+(gkCek?IKON.putar:IKON.centang)+'</button></div>')
+      +'<div class="pb-fp-err" role="alert">'+esc(gkPesan)+'</div></div>';
+  }
 
   // ── data ────────────────────────────────────────────────────────
   // Pemain tersimpan (tombol Simpan di panel pemain): dipakai terus di isian baru (draf kosong dan "Mulai baru").
@@ -415,7 +479,7 @@
         var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
         var out=null;
         for(var c=0;c<2&&!out;c++){
-          var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,bagian,null,null,sistem,false,8192,60000);
+          var r=await panggilAI(bagian,sistem,8192,60000);
           if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
           try{
             var j=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]).adegan;
@@ -516,7 +580,7 @@
       +(denganMenu?'<button type="button" class="pb-fp-menu'+(menuBuka?' on':'')+'" data-aksi="menu" aria-label="Menu" aria-expanded="'+(menuBuka?'true':'false')+'">'+IKON.titik+'</button>':'')
       +'</div>'
       +(denganMenu?'<div class="pb-fp-menu-isi"'+(menuBuka?'':' hidden')+'><button type="button" class="pb-fp-chip" data-aksi="contoh">Isi pakai contoh</button>'
-        +'<button type="button" class="pb-fp-chip" data-aksi="baru">Mulai baru</button></div>':'')
+        +'<button type="button" class="pb-fp-chip" data-aksi="baru">Mulai baru</button>'+htmlTombolKey()+htmlKey()+'</div>':'')
       +'<div class="pb-fp-judul" role="heading" aria-level="2">'+judul+'</div>';
   }
   function htmlPemain(){
@@ -661,7 +725,7 @@
     try{
       var hasil='', tambahan='', lebih=false;
       for(var coba=0;coba<2&&!hasil;coba++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+tambahan}],null,null,sistem,false,1024,40000);
+        var r=await panggilAI([{text:isi+tambahan}],sistem,1024,40000);
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         var tk='';
         try{
@@ -838,7 +902,7 @@
     try{
       var hasil=null, tambahan='', lebih=false;
       for(var coba=0;coba<2;coba++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+tambahan}],null,null,sistem,false,2048,50000);
+        var r=await panggilAI([{text:isi+tambahan}],sistem,2048,50000);
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         var sc=null;
         try{
@@ -939,7 +1003,7 @@
     try{
       var out=null, ulang='';
       for(var c=0;c<3&&!out;c++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,[{text:isi+ulang}],null,null,sistem,false,4096,60000);
+        var r=await panggilAI([{text:isi+ulang}],sistem,4096,60000);
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         var j=null;try{j=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);}catch(e){}
         ulang='\n\nPENTING: ikuti format JSON, pakai nama pemain terpilih, total ucapan maksimal '+MAKS_KATA+' kata.';
@@ -1187,7 +1251,7 @@
       halaman.addEventListener('focusin',fokusMasuk);
       wrap.appendChild(halaman);
     }
-    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
+    S=muat();pasangFotoTersimpan();ubahan=muatUbahan();sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};galatAI='';edit=null;gambar();
     tab.classList.add('pb-fp-on');
     autoTinggiSemua(); // baru bisa diukur setelah halaman tampil
     LAPIS=0;dorong();
@@ -1206,6 +1270,7 @@
     var t=e.target,d,er;
     if(t.classList.contains('salah'))t.classList.remove('salah');
     var rsalah=t.closest&&t.closest('.pb-fp-dl.salah');if(rsalah)rsalah.classList.remove('salah');
+    if(t.hasAttribute('data-gk')){gkKetik=t.value;gkPesan='';return;}
     if(t.hasAttribute('data-dk')&&S.dk){S.dk.tulis=t.value;simpan();autoTinggi(t);}
     else if(t.hasAttribute('data-arah')){
       S.arah=t.value;simpan();autoTinggi(t);
@@ -1286,6 +1351,7 @@
       return;
     }
     if(e.key!=='Enter')return;
+    if(e.target.hasAttribute&&e.target.hasAttribute('data-gk')){e.preventDefault();e.stopPropagation();gkKetik=e.target.value;gkSimpan();return;}
     // Aplikasi punya pintasan Enter di tingkat dokumen (umum-alat-bantu.js): Enter di kolom isian "mengklik tombol .btn
     // terdekat". Di halaman ini pintasan itu salah sasaran (membuka jendela Upgrade), jadi Enter dihentikan di sini.
     e.stopPropagation();
@@ -1495,7 +1561,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';fotoLokasiData='';}
-    galatAI='';sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';sibukPemain={};revisiBuka=null;revisiTeks={};sibukRevisi=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     delete S.dk;S.pilih=[]; // diskusi lama memakai pemain lama, jadi ikut dibersihkan
     simpan();gambar();
@@ -1701,7 +1767,7 @@
       // 3) minta AI (maksimal 2 percobaan kalau jawabannya tidak terbaca)
       var hasil='';
       for(var coba=0;coba<2&&!hasil;coba++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,bagian,null,null,sistem,false,2048,45000);
+        var r=await panggilAI(bagian,sistem,2048,45000);
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         try{
           var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
@@ -1777,7 +1843,7 @@
       var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
       var hasil='';
       for(var coba=0;coba<2&&!hasil;coba++){
-        var r=await _vbStreamClaudeJSONWithRetryModel(PB_AI_MODELS.gemini.id,bagian,null,null,sistem,false,1024,40000);
+        var r=await panggilAI(bagian,sistem,1024,40000);
         if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
         try{
           var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
@@ -1976,8 +2042,15 @@
     if(a==='kembali'){ if(LAPIS>0)history.back(); else mundur(); }
     else if(a==='menu'){
       menuBuka=!menuBuka;
+      if(!menuBuka&&gkBuka){gkBuka=false;gkKetik='';gkPesan='';gambar();return;}
       var mi=cariEl('.pb-fp-menu-isi');if(mi)mi.hidden=!menuBuka;
       t.classList.toggle('on',menuBuka);t.setAttribute('aria-expanded',menuBuka?'true':'false');
+    }else if(a==='gk'){
+      gkBuka=!gkBuka;gkPesan='';gambar();
+    }else if(a==='gk-simpan'){
+      gkSimpan();
+    }else if(a==='gk-hapus'){
+      gkHapus();
     }else if(a==='pemain-buka'){
       pemainBuka=!pemainBuka;gambar();
     }else if(a==='pemain-simpan'){
@@ -2073,6 +2146,15 @@
 @@ .pb-fp-menu.on{border-color:var(--accent);color:var(--accent-2);}
 @@ .pb-fp-menu-isi{display:flex;flex-wrap:wrap;gap:8px;margin:-2px 0 14px;}
 @@ .pb-fp-chip{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface2);color:var(--text);font-size:var(--fs-sm);cursor:pointer;}
+@@ .pb-fp-gk-t{display:grid;place-items:center;width:40px;padding:0;}
+@@ .pb-fp-gk-t.on{border-color:var(--accent);color:var(--accent-2);}
+@@ .pb-fp-gk-t.ada{border-color:rgba(52,211,153,.5);color:var(--green);}
+@@ .pb-fp-gk{flex:0 0 100%;}
+@@ .pb-fp-gk-baris{display:flex;align-items:center;gap:8px;}
+@@ .pb-fp-gk-baris input{flex:1;min-width:0;}
+@@ .pb-fp-gk-aktif{flex:1;min-width:0;display:flex;align-items:center;gap:8px;color:var(--green);font-size:var(--fs-sm);}
+@@ .pb-fp-gk .pb-fp-gk-b{flex:none;display:grid;place-items:center;width:44px;height:44px;padding:0;}
+@@ .pb-fp-gk .pb-fp-err:not(:empty){margin-top:6px;}
 @@ .pb-fp-judul{margin:0 0 18px;font-size:var(--fs-2xl);font-weight:600;letter-spacing:-.4px;line-height:1.2;}
 @@ .pb-fp-label{margin:26px 2px 10px;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);}
 @@ .pb-fp-judul+.pb-fp-label{margin-top:2px;}
