@@ -179,7 +179,7 @@
     </svg>
   </div>
   <div class="splash-title" id="splash-title">Prompt Builder</div>
-  <div class="splash-version" id="splash-version">v23.2</div>
+  <div class="splash-version" id="splash-version">v23.3</div>
 </div>
 <script src="fitur/umum-splash-logo.js"></script>
 
@@ -1864,6 +1864,10 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
       <a href="kontak.html" target="_blank" rel="noopener" style="color:inherit;text-decoration:underline;">Kontak</a>
     </div>
   </div>
+  <button type="button" id="pb-ajari-card" class="pb-ms-entry" style="display:none" onclick="pbAjariBuka()">
+    <span class="pb-ms-entry-ic" aria-hidden="true"><svg class="icon"><use href="#ic-edit"></use></svg></span>
+    <span class="pb-ms-entry-tx"><b>Ajari AI</b><small>Khusus admin: ajari AI struktur dialog dari skripmu.</small></span>
+  </button>
   <!-- BIKIN SKRIP MU SENDIRI (permintaan user, 30 Nov 2026): satu-satunya pintu ke fitur skrip buatan user. Halaman, Album Skripku, dan gayanya dibuat fitur/video-skrip-referensi-milik-user.js. -->
   <button type="button" id="pb-refscript-card" class="pb-ms-entry" onclick="pbMySkripBuka()">
     <span class="pb-ms-entry-ic" aria-hidden="true"><svg class="icon"><use href="#ic-edit"></use></svg></span>
@@ -1988,7 +1992,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
          selisihnya. Aturan yang SAMA PERSIS ini diulang di baris paling
          atas & paling bawah file — lihat itu kalau entah kenapa baris ini
          terlewat saat file dibuka sebagian. -->
-    <div style="font-size:var(--fs-2xs);color:var(--muted);opacity:0.65;letter-spacing:0.5px;">v23.2 &middot; by Kamalul Razi</div>
+    <div style="font-size:var(--fs-2xs);color:var(--muted);opacity:0.65;letter-spacing:0.5px;">v23.3 &middot; by Kamalul Razi</div>
   </div>
 </div>
 </div>
@@ -2305,7 +2309,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
      Penjaga jalur manual ada di fitur/video-builder-alur-percabangan.js (pbSelectPath/pbConfirmPath). Penyaring sisi tampilan, sama seperti Statistik Biaya. -->
 <script>
 (function(){
-  var IDS=['pb-template-card','pb-film-card','pfa-entry-btn','os-entry-btn','pb-fk-manual'];
+  var IDS=['pb-template-card','pb-film-card','pb-ajari-card','pfa-entry-btn','os-entry-btn','pb-fk-manual'];
   var DIKUNCI={pfa:1,os:1};
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
   function pasang(){
@@ -2404,6 +2408,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
 <script id="povhand-skip-js" src="fitur/foto-pov-tangan-lewati-sudut-kamera.js"></script>
 <script id="mc-dua-karakter-js" src="fitur/foto-dua-karakter.js"></script>
 <script id="pb-refscript-js" src="fitur/video-skrip-referensi-milik-user.js"></script>
+<script src="fitur/video-ajari-ai.js"></script>
 <script id="pb-film-js" src="fitur/video-film-pendek.js"></script>
 
 <!-- PERMINTAAN USER (Nov 2026): klik video pratinjau di tiap mode = nyalakan/matikan SUARA (bukan buka tutorial).
