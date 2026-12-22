@@ -674,7 +674,7 @@
   }
   async function bantuBaris(id,jenis){
     if(jenis!=='dialog'&&jenis!=='scene')return;
-    if(sibukBaris!==null||sibukRevisi!==null||SIBUK||Object.keys(sibukPemain).length){
+    if(sibukBaris!==null||sibukRevisi!==null||sibukPr!==null||SIBUK||Object.keys(sibukPemain).length){
       if(typeof showToast==='function')showToast('Tunggu AI selesai dulu.','error');
       return;
     }
@@ -1065,7 +1065,7 @@
       if(S!==sesi||(k&&!cari(S.lanjut,k))||!dialogAdegan(k).length)return;
       await buatAlur(idxAdegan(k),k);
       if(S!==sesi)return;
-      sibukPr=null;gambar();geserPanel(k);
+      sibukPr=null;segarPrompt();geserPanel(k);
       if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Prompt lagi.');
     }catch(e){if(S===sesi){promptPanel=null;galatKartu(k,(e&&e.message)||'AI gagal, coba lagi.');}}
     finally{if(S===sesi&&sibukPr===k){sibukPr=null;if(terbuka())segarPrompt();}}
@@ -1199,7 +1199,7 @@
         var url=URL.createObjectURL(berkas);
         if(fotoLokasi)URL.revokeObjectURL(fotoLokasi);fotoLokasi=url;
         fotoLokasiData='';
-        var pl=kecilkanFoto(berkas).then(function(d){if(fotoLokasi===url)fotoLokasiData=d||'';},function(){})
+        var pl=kecilkanFoto(berkas).then(function(d){if(fotoLokasi===url){fotoLokasiData=d||'';if(halaman)segarPrompt();}},function(){})
           .then(function(){fotoProses=fotoProses.filter(function(x){return x!==pl;});});
         fotoProses.push(pl);
         pasangFoto(t,url);
@@ -1211,6 +1211,7 @@
           foto[k]=du;
           var kolom=halaman&&cariEl('[data-foto="'+k+'"]');if(kolom)pasangFoto(kolom,du);
           segarAvatar(+k); // foto pemain langsung tampil di dialog dan pratinjau adegan
+          segarPrompt(); // kotak Upload foto di panel prompt ikut berganti
         }).catch(function(){
           if(typeof showToast==='function')showToast('Foto tidak bisa dibaca','error');
         }).then(function(){fotoProses=fotoProses.filter(function(x){return x!==pr;});});
@@ -1443,7 +1444,7 @@
   function gantiIsian(jenis){
     Object.keys(foto).forEach(function(k){URL.revokeObjectURL(foto[k]);});foto={};
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';fotoLokasiData='';}
-    galatAI='';sibukPemain={};revisiTeks={};sibukRevisi=null;sibukPr=null;galatAdg={};promptPanel=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
+    galatAI='';sibukPemain={};revisiTeks={};sibukRevisi=null;sibukPr=null;SIBUK=false;galatAdg={};promptPanel=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
     delete S.dk;S.pilih=[]; // diskusi lama memakai pemain lama, jadi ikut dibersihkan
     simpan();gambar();
@@ -1550,6 +1551,7 @@
     gambar();
   }
   function geserCerita(arah){
+    if(SIBUK||sibukRevisi!==null)return; // AI sedang menulis ke versi yang sekarang
     var r=rwCerita(true), cur=fotoCerita();
     var n=pindahRw(r,ceritaIsi(cur)?cur:null,samaObj,arah);
     if(n<0){simpan();segarkanNav('c:0',r);return;}
@@ -1572,6 +1574,7 @@
       el=cariEl('[data-suara="'+id+'"]');if(el)el.value=v;
     }
     segarkanRw(p,k);
+    segarPrompt();
   }
   // dipanggil tepat sebelum hasil AI dipasang: tulisan user saat ini (kalau belum ada di daftar) dan hasil AI jadi versi, hasil AI jadi yang aktif
   function catatRw(p,k,sekarang,hasil){
@@ -1666,6 +1669,7 @@
       segarkanRw(p,'d');
       var ta=terbuka()&&halaman&&cariEl('[data-desk="'+id+'"]');
       if(ta){ta.value=hasil;autoTinggi(ta);}
+      segarPrompt();
       if(typeof showToast==='function')showToast('Deskripsi dibuat');
     }catch(e){
       if(S===sesi)galatPemain((e&&e.message)||'AI gagal, coba lagi.');
@@ -1741,6 +1745,7 @@
       segarkanRw(p,'s');
       var kol=terbuka()&&halaman&&cariEl('[data-suara="'+id+'"]');
       if(kol)kol.value=hasil;
+      segarPrompt();
       if(typeof showToast==='function')showToast('Suara dibuat');
     }catch(e){
       if(S===sesi)galatPemain((e&&e.message)||'AI gagal, coba lagi.');
