@@ -104,6 +104,11 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
 var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
 /* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
 var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
+/* 22 Des 2026 (permintaan user): Asset p_3 = video pratinjau, foto karakter, foto produk (tas anyaman). */
+var VIDEO_A3='media/asset-p3-video.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
+/* 22 Des 2026 (permintaan user): Asset p_4 (video pratinjau, lokasi, produk; karakter sama dengan p_3). Asset p_5: video & foto masih kosong. */
+var VIDEO_A4='media/asset-p4-video.mp4',FOTO_P4L='media/asset-p4-foto2.jpg',FOTO_P4P='media/asset-p4-foto3.jpg';
+var FOTO_KOSONG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 160'%3E%3Crect width='90' height='160' fill='%23222'/%3E%3Ctext x='45' y='83' fill='%23999' font-size='9' text-anchor='middle'%3EFoto menyusul%3C/text%3E%3C/svg%3E";
 /* 18 Des 2026 (permintaan user): p_10 (Frame). Satu foto AI + video pratinjau dari user. */
 var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -239,6 +244,34 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true},
+  /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
+     Teks prompt dari user lewat promptAssetP3(). Video pratinjau & foto dari user (media/asset-p3-*). */
+  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk'],
+   desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
+   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_P3B,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true},
+  /* 22 Des 2026 (permintaan user): Asset p_4 & p_5 = karakter berbisik, teks lewat promptAssetBisik() */
+  {key:'asset_p4',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya diambil dari foto 2.',nama:'p_4',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,video:VIDEO_A4,lencana:['Cocok semua produk'],
+   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 lokasi, foto 3 produk.',
+   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_P4L,mini:'Lokasi',judul:'Foto 2',ket:'Lokasi',kelas:''},
+          {src:FOTO_P4P,mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter), Foto 2 (Lokasi), lalu Foto 3 (Produk) sesuai urutan itu, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true},
+  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_5',rumah:true,demoEfek:[],bagian:'Asset',mode:'satu',asset:true,video:'',lencana:['Cocok semua produk'],
+   desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk.',
+   bahan:[{src:FOTO_KOSONG,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_KOSONG,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Produk), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true}
 ];
 
@@ -273,7 +306,9 @@ function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggul
 /* 11 Des 2026 (permintaan user): bawaan efek video per template (bisa diubah user di isian).
    Frame p_1 = emotikon mati; Frame p_2 & p_3 = hanya tulisan estetik; Asset p_1 = semua mati. Template lain: aktif semua. */
 var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx:false,vis:false},
-  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false}};
+  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false},
+  asset_p3:{aesthetic:true,sfx:false,vis:false},
+  asset_p4:{aesthetic:true,sfx:false,vis:false},asset_p5:{aesthetic:true,sfx:false,vis:false}};
 function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
@@ -484,7 +519,8 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     'Jangan tampilkan wajah manusia sama sekali, tangan saja boleh.\nIni video dengan voice-over: tidak ada orang di layar yang berbicara. Narasi hanya terdengar sebagai suara dari luar layar, karakter suaranya ada di suara narator dibawah.',
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
-    'Suara narator (off-screen): '+jk+', '+um+'\n'
+    'Suara narator (off-screen):\n'
+    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um.replace(/(\d)-(\d)/,'$1\u2013$2')+'.\n' // 22 Des 2026 (permintaan user)
     +'Nada: santai, seperti ngobrol sama teman sendiri\n'
     +(accent==='light Malaysian accent'?'Aksen: Malaysia santai':'Aksen: casual indonesia'),
     'Naskah narasi: "'+n+'"',
@@ -501,6 +537,8 @@ function kalimatLokasiAsset(){
   return l?'Lokasi: '+l+'.':'Lokasi: kamu aja yang sesuaikan.';
 }
 function promptAsset(produk,ucapan,label,gender,age,accent){
+  if(T().key==='asset_p3')return promptAssetP3(produk,ucapan,label,gender,age,accent);
+  if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -521,6 +559,66 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
       :'- Aksen: santai\n')
     +'-naskah: "'+n+'".'
   ].concat(efek).join('\n\n');
+}
+
+/* Asset p_3 (permintaan user, 22 Des 2026): teks dari user apa adanya. Yang berubah hanya nama produk, jenis kelamin + usia, aksen
+   (kalau Malaysia), dan naskah. Visual hook detik 0-3 hanya di prompt 1. Sakelar Tulisan Estetik mengatur paragraf tulisan. */
+function promptAssetP3(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var jk=gender==='male'?'Laki-laki':'Perempuan';
+  var um='dewasa muda, sekitar 20\u201330 tahun';
+  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var bagian=[
+    'aku ingin kamu bikin satu vidio promosi dengan sangat menarik, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
+    'foto 1 adalah karakter.\nfoto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'Dialog:\nSuara karakter:\n'
+    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
+    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Aksen: '+(accent==='light Malaysian accent'?'Malaysia santai':'santai')+'\n'
+    +'-naskah: "'+n+'".',
+    'visual:\n'
+    +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
+    +'-karakter: didalam vidio ini, karakter tidak boleh berbicara sedikitpun(artinya adalah dialog harus dari luar layar atau voice over)\n'
+    +'-yang dilakukan oleh karakter : peran karakter dalam vidionya nanti adalah memperlihatkan kegiatan karakter memakai produk, bebas mau ngapain pokonya jangan sampai karakter melihat ke arah kamera didalam vidio, aku mau vidio ala-ala anak instagram estetik yang lagi memakai produk untuk kesehariannya.\n'
+    +'scane: lakukan 4 pergantian scane yang menarik dan sesuai dengan vidio ala anak-anak estetik. bebas, mau scane close-up produk, atau kesehariannya, pokoknya terserah kamu yang penting produknya jangan sampai berbeda dengan foto 2 dan seterusnya(kalo ada).'
+  ];
+  if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.');
+  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
+  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
+  return bagian.join('\n\n');
+}
+
+/* Asset p_4 & p_5 (permintaan user, 22 Des 2026): teks dari user apa adanya. p_4: foto 2 lokasi, foto 3 produk. p_5: foto 2 produk,
+   lokasi dari langkah Lokasi. Visual hook detik 0-3 hanya di prompt 1. */
+function promptAssetBisik(produk,ucapan,label,gender,age,accent){
+  var p4=T().key==='asset_p4',no=p4?3:2;
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var jk=gender==='male'?'Laki-laki':'Perempuan';
+  var um='dewasa muda, sekitar 20\u201330 tahun';
+  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var lok='';
+  if(!p4){
+    var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,''):'';
+    lok='\n-lokasi: '+(l||'kamu aja yang sesuakan, pokoknya lokasinya wajib lokasi yang menarik dan bukan lokasi yang tempate')+'.';
+  }
+  var bagian=[
+    'aku ingin kamu bikin satu vidio promosi yang dimana karakter didalam foto satu bakalan terus berbisik kekamera ketika berbicara, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto '+no+' dan seterusnya(kalo memang ada).',
+    'foto 1 adalah karakter.\n'+(p4?'foto 2 adalah lokasi.\n':'')+'foto '+no+' dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'Dialog:\nSuara karakter:\n-suara: wajib berbisik kekamera secara dekat.\n'
+    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
+    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Aksen: '+(accent==='light Malaysian accent'?'Malaysia santai':'santai')+'\n'
+    +'-naskah: "'+n+'".',
+    'visual:\n'
+    +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
+    +'-karakter: karakter dalam foto 1 bakalan sangat dekat dengan kamera, dan ketika berbisik maka langsung mendekat ke kamera dengan sangat dekat dengan gerakan ala-ala orang yang lagi berbisik. gunanya supaya suaranya keliahatan berbisik, pastikan suara yang dihasilkan benar-benar bisikan.\n'
+    +'-yang dilakukan oleh karakter : karakter bakalan berbisik kekamera sambil sesekali memperlihatkan produk, jadi kamu sesuaikan aja.\n'
+    +'scane: tidak ada pergantian scane, disini kameranya diam dan karakter sangat dekat dengan kamera.'+lok
+  ];
+  if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.');
+  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
+  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
+  return bagian.join('\n\n');
 }
 
 /* ───────── isolasi pemanggilan mesin prompt & mesin skrip ───────── */
