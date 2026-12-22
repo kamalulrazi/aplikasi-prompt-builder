@@ -106,9 +106,9 @@ var VIDEO_A1='media/asset-p1-video.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_
 var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_3 = video pratinjau, foto karakter, foto produk (tas anyaman). */
 var VIDEO_A3='media/asset-p3-video.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
-/* 22 Des 2026 (permintaan user): Asset p_4 (video pratinjau, lokasi, produk; karakter sama dengan p_3). Asset p_5: video & foto masih kosong. */
+/* 22 Des 2026 (permintaan user): Asset p_4 (video pratinjau, lokasi, produk; karakter sama dengan p_3). Asset p_5: video pratinjau + foto produk dari user, karakter sama dengan p_3. */
 var VIDEO_A4='media/asset-p4-video.mp4',FOTO_P4L='media/asset-p4-foto2.jpg',FOTO_P4P='media/asset-p4-foto3.jpg';
-var FOTO_KOSONG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 90 160'%3E%3Crect width='90' height='160' fill='%23222'/%3E%3Ctext x='45' y='83' fill='%23999' font-size='9' text-anchor='middle'%3EFoto menyusul%3C/text%3E%3C/svg%3E";
+var VIDEO_A5='media/asset-p5-video.mp4',FOTO_P5P='media/asset-p5-foto2.jpg';
 /* 18 Des 2026 (permintaan user): p_10 (Frame). Satu foto AI + video pratinjau dari user. */
 var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -265,10 +265,10 @@ var TEMPLATES=[
    unggah:'Upload Foto 1 (Karakter), Foto 2 (Lokasi), lalu Foto 3 (Produk) sesuai urutan itu, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_5',rumah:true,demoEfek:[],bagian:'Asset',mode:'satu',asset:true,video:'',lencana:['Cocok semua produk'],
+  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_5',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,video:VIDEO_A5,lencana:['Cocok semua produk'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk.',
-   bahan:[{src:FOTO_KOSONG,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_KOSONG,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_P5P,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Produk), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
