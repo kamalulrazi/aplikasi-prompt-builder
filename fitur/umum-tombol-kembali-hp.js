@@ -52,7 +52,7 @@
     if(tampak($('#vb-videoguide-overlay'))){klik('#vb-videoguide-back-btn');return true;}
 
     // 1. popup & lembar, dari yang paling atas
-    var tutup=['#pb-vz.show,#pb-vz.open','#pb-flow-sublightbox','#pb-flow-lightbox','#pb-shot-lightbox',
+    var tutup=['#pb-ajari-page [data-a=tutup]','#pb-vz.show,#pb-vz.open','#pb-flow-sublightbox','#pb-flow-lightbox','#pb-shot-lightbox',
       '#vb-foto-zoom-overlay','.vbc-sheet .vbc-x','#pb-saved-overlay-close',
       '[onclick="pbCloseUpgradeModal()"]','.pbi-x','.pb-tp-ls-x'];
     for(var i=0;i<tutup.length;i++) if(klik(tutup[i]))return true;
