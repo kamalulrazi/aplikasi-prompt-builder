@@ -1402,10 +1402,11 @@ function tolakOutfitKosong(){
 }
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
-  /* p_4 (permintaan user, 12 Des 2026): angka detik di petunjuk unggah ikut Panjang video yang dipilih (8/10 detik) */
-  var unggah=t.selfie?t.unggah.replace(/\d+ detik\)/,(+S.dur||10)+' detik)'):t.unggah;
-  var h='<div class="pb-tp-petunjuk"><div class="pb-tp-minis">'+t.bahan.map(function(b){return foto(b.src,b.judul,'',b.kelas);}).join('')+'</div>'
-    +'<p>'+unggah+(banyak?' Tiap produk pakai fotonya sendiri, untuk prompt milik produk itu.':'')+'</p></div>';
+  /* 22 Des 2026 (permintaan user): petunjuk hasil sama untuk semua template (Frame & Asset), tanpa foto contoh.
+     Durasi: 8 detik per prompt; template Mirror Selfie yang dipilih 10 detik tetap tertulis 10. */
+  var h='<div class="pb-tp-petunjuk"><p>Tambahkan foto yang kamu siapkan sebagai foto referensi dan tempel prompt di bawah. Tiap prompt durasinya adalah '
+    +(t.selfie?(+S.dur||10):8)+' detik.'
+    +(t.bahan.length>1?' Unggah fotonya sesuai urutan: '+t.bahan.map(function(b){return b.judul.toLowerCase()+' ('+b.ket.toLowerCase()+')';}).join(', lalu ')+'.':'')+'</p></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
   h+=S.hasil.map(function(k,i){
     var kepala='';
