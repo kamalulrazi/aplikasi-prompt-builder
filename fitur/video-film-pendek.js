@@ -189,12 +189,13 @@
   }
   // bentuk balikannya sama dengan _vbStreamClaudeJSONWithRetryModel: {resp:{ok,status}, rawText}
   // Semua pemakaian AI (lewat Worker maupun key milik user) dicatat di statistik biaya dan cache.
+  var aiJalan=0, aiLama=null; // panggilan bersamaan: label lama dipulihkan setelah yang terakhir selesai
   async function panggilAI(bagian,sistem,maks,ms){
-    var lama=[_vbCurrentSessionId,_vbCurrentSessionLabel,_vbCurrentSessionTotal,_vbCurrentCallMode,_vbCurrentCallProdukCount,_vbCurrentCallFotoCount];
+    if(!aiJalan++)aiLama=[_vbCurrentSessionId,_vbCurrentSessionLabel,_vbCurrentSessionTotal,_vbCurrentCallMode,_vbCurrentCallProdukCount,_vbCurrentCallFotoCount];
     _vbStartUsageSession('Film Pendek',1);_vbCurrentCallMode='film';_vbCurrentCallProdukCount=1;
     _vbCurrentCallFotoCount=bagian.filter(function(p){return !p.text;}).length;
     try{return await kirimAI(bagian,sistem,maks,ms);}
-    finally{_vbCurrentSessionId=lama[0];_vbCurrentSessionLabel=lama[1];_vbCurrentSessionTotal=lama[2];_vbCurrentCallMode=lama[3];_vbCurrentCallProdukCount=lama[4];_vbCurrentCallFotoCount=lama[5];}
+    finally{if(!--aiJalan){_vbCurrentSessionId=aiLama[0];_vbCurrentSessionLabel=aiLama[1];_vbCurrentSessionTotal=aiLama[2];_vbCurrentCallMode=aiLama[3];_vbCurrentCallProdukCount=aiLama[4];_vbCurrentCallFotoCount=aiLama[5];}}
   }
   async function kirimAI(bagian,sistem,maks,ms){
     var key=gkAmbil(), model=PB_AI_MODELS.gemini.id;

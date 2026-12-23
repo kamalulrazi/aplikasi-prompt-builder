@@ -243,7 +243,7 @@ function _vbBucketAddTokens(b,e){
 }
 function _vbMergeBucket(dst,src){
   if(!src)return;
-  dst.calls+=src.calls||0; dst.single+=src.single||0; dst.bulk+=src.bulk||0;
+  dst.calls+=src.calls||0; dst.single+=src.single||0; dst.bulk+=src.bulk||0; dst.film=(dst.film||0)+(src.film||0);
   dst.noCacheInTok+=src.noCacheInTok||0; dst.cacheWriteInTok+=src.cacheWriteInTok||0;
   dst.cacheReadInTok+=src.cacheReadInTok||0; dst.outTok+=src.outTok||0;
   if(src.byModel&&typeof src.byModel==='object'){
@@ -302,7 +302,7 @@ function _vbArchiveAdd(arc,e){
   if(!arc[day][kind])arc[day][kind]=_vbEmptyKindBucket(); // arsip hari lama dibuat sebelum jenis 'cek' ada
   var b=arc[day][kind];
   b.calls++;
-  if(e.mode==='bulk')b.bulk++; else if(e.mode==='single')b.single++;
+  if(e.mode==='bulk')b.bulk++; else if(e.mode==='single')b.single++; else if(e.mode==='film')b.film=(b.film||0)+1;
   _vbBucketAddTokens(b,e); // token datar + rincian per model (lihat _vbBucketAddTokens)
 }
 // Pindahkan entri mentah yang sudah lebih tua dari PB_USAGE_LOG_RAW_DAYS ke
@@ -351,7 +351,7 @@ function _vbPeriodTotals(startTs,endTs,archiveData,logData){
       var k=e.kind==='fix'?'fix':(e.kind==='cek'?'cek':'generate');
       var t=totals[k];
       t.calls++;
-      if(e.mode==='bulk')t.bulk++; else if(e.mode==='single')t.single++;
+      if(e.mode==='bulk')t.bulk++; else if(e.mode==='single')t.single++; else if(e.mode==='film')t.film=(t.film||0)+1;
       _vbBucketAddTokens(t,e);
     }
   });
@@ -587,7 +587,7 @@ async function _vbExportUsageCsv(){
     var usd=_vbCalcUsd(e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,e.model);
     var estTokE=e.outEstTok||0,estUsdE=_vbCalcUsd(0,0,0,estTokE,e.model);
     var fotoUsd=_vbEstFotoUsd(e.fotoCount||0,e.model);
-    rows.push([_vbDayKey(e.ts),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),e.sesiId||'-',e.sesiLabel||'-',e.sesiTotal||1,e.kind==='fix'?'Perbaikan Kata':(e.kind==='cek'?'Tim Kreatif':'Generate'),e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'-'),e.produkCount||1,e.fotoCount||0,fotoUsd.toFixed(6),e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,_vbModelLabel(e.model||''),estTokE,estUsdE.toFixed(6),usd.toFixed(6)]);
+    rows.push([_vbDayKey(e.ts),String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),e.sesiId||'-',e.sesiLabel||'-',e.sesiTotal||1,e.kind==='fix'?'Perbaikan Kata':(e.kind==='cek'?'Tim Kreatif':'Generate'),e.mode==='film'?'Film Pendek':e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'-'),e.produkCount||1,e.fotoCount||0,fotoUsd.toFixed(6),e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,_vbModelLabel(e.model||''),estTokE,estUsdE.toFixed(6),usd.toFixed(6)]);
   });
   var arc=_vbLoadUsageArchive();
   Object.keys(arc).sort().forEach(function(day){
@@ -602,7 +602,7 @@ async function _vbExportUsageCsv(){
         var tk=sp[k]||_vbEmptyTok();
         var u=_vbCalcUsd(tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,k);
         var eu=_vbCalcUsd(0,0,0,tk.outEstTok,k);
-        rows.push([day,'(ringkasan harian)','-','-','-',kind==='fix'?'Perbaikan Kata':(kind==='cek'?'Tim Kreatif':'Generate'),ki===0?('Single:'+b.single+' Bulk:'+b.bulk):'(lanjutan)','-','-','-',tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,_vbModelLabel(k==='unknown'?'':k),tk.outEstTok,eu.toFixed(6),u.toFixed(6)]);
+        rows.push([day,'(ringkasan harian)','-','-','-',kind==='fix'?'Perbaikan Kata':(kind==='cek'?'Tim Kreatif':'Generate'),ki===0?('Single:'+b.single+' Bulk:'+b.bulk+(b.film?' Film:'+b.film:'')):'(lanjutan)','-','-','-',tk.noCacheInTok,tk.cacheWriteInTok,tk.cacheReadInTok,tk.outTok,_vbModelLabel(k==='unknown'?'':k),tk.outEstTok,eu.toFixed(6),u.toFixed(6)]);
       });
     });
   });
@@ -851,9 +851,9 @@ function _vbRenderUsageBadge(s){
   // BREAKDOWN PER JENIS & MODE (permintaan user, Sept 2026): dari riwayat +
   // arsip juga (catatan yang sama berlaku seperti di atas).
   var allT=_vbPeriodTotals(0,now+1,archiveData,logAll);
-  var modeHtml='Generate — Single: '+allT.generate.single+'x, Bulk: '+allT.generate.bulk+'x ($'+_vbBucketUsd(allT.generate).toFixed(4)+')'
-    +'<br>Perbaikan Kata — Single: '+allT.fix.single+'x, Bulk: '+allT.fix.bulk+'x ($'+_vbBucketUsd(allT.fix).toFixed(4)+')'
-    +(allT.cek.calls>0?'<br>Tim Kreatif — Single: '+allT.cek.single+'x, Bulk: '+allT.cek.bulk+'x ($'+_vbBucketUsd(allT.cek).toFixed(4)+')':''); // baris sendiri (2 Des 2026): cek AI skrip menyontek contoh referensi
+  var modeHtml='Generate — Single: '+allT.generate.single+'x, Bulk: '+allT.generate.bulk+'x'+(allT.generate.film?', Film Pendek: '+allT.generate.film+'x':'')+' ($'+_vbBucketUsd(allT.generate).toFixed(4)+')'
+    +'<br>Perbaikan Kata — Single: '+allT.fix.single+'x, Bulk: '+allT.fix.bulk+'x'+(allT.fix.film?', Film Pendek: '+allT.fix.film+'x':'')+' ($'+_vbBucketUsd(allT.fix).toFixed(4)+')'
+    +(allT.cek.calls>0?'<br>Tim Kreatif — Single: '+allT.cek.single+'x, Bulk: '+allT.cek.bulk+'x'+(allT.cek.film?', Film Pendek: '+allT.cek.film+'x':'')+' ($'+_vbBucketUsd(allT.cek).toFixed(4)+')':''); // baris sendiri (2 Des 2026): cek AI skrip menyontek contoh referensi
   // PERBANDINGAN MINI CHAT vs CHAT PENUH (permintaan user, 9 Okt 2026): dihitung dari baris riwayat perbaikan kata
   // yang punya label chatMode. Panggilan sebelum update ini tidak punya label, jadi tidak ikut.
   var cmAgg={mini:{calls:0,sesi:{},nc:0,cr:0,out:0,usd:0},full:{calls:0,sesi:{},nc:0,cr:0,out:0,usd:0}};
