@@ -1667,6 +1667,24 @@ function tolakOutfitKosong(){
   var i=$page('[data-outfit]');if(i)try{i.focus();}catch(e){}
   return true;
 }
+/* 23 Des 2026 (permintaan user): ikon referensi di layar hasil (pengganti foto). Kunci = keterangan bahan (b.ket). */
+function ikonRef(ket){
+  var F=' fill="currentColor" fill-opacity=".18"';
+  var orang='<circle cx="16" cy="10.5" r="5"'+F+'/><path d="M6.5 27c0-5.5 4.2-9 9.5-9s9.5 3.5 9.5 9"'+F+'/>';
+  var samping='<circle cx="12" cy="10" r="4.5"'+F+'/><path d="M3.5 26c0-5 3.8-8.5 8.5-8.5 2.3 0 4.3.8 5.8 2.2"/>';
+  var I={
+    'Karakter utama':orang,
+    'Karakter Sheet':'<rect x="3" y="5" width="26" height="22" rx="4"/><circle cx="9.5" cy="12" r="2.3"'+F+'/><circle cx="16" cy="12" r="2.3"'+F+'/><circle cx="22.500" cy="12" r="2.3"'+F+'/><path d="M6.500 22v-2.500a3 3 0 0 1 6 0V22M13 22v-2.500a3 3 0 0 1 6 0V22M19.500 22v-2.500a3 3 0 0 1 6 0V22"/>',
+    'Karakter yang bicara':samping+'<path d="M20.500 8.500a5 5 0 0 1 0 7M24 5.500a9.500 9.500 0 0 1 0 13"/>',
+    'Karakter + produk':samping+'<path d="M19 18.500h9.500l1.300 8.200a1.500 1.500 0 0 1-1.500 1.800h-9.100a1.500 1.500 0 0 1-1.500-1.8z"'+F+'/><path d="M21 21v-4.300a2.750 2.750 0 0 1 5.500 0V21"/>',
+    'Karakter + outfit':samping+'<path d="M20.500 17.500 16.500 20l1.500 3.200 2-.9V29h8v-6.7l2 .9L31.500 20l-4-2.500c-1 2-6 2-7 0z"'+F+'/>',
+    'Produk':'<path d="M7 11.500h18l1.500 14a2.500 2.500 0 0 1-2.500 2.800H8a2.500 2.500 0 0 1-2.500-2.800z"'+F+'/><path d="M11.500 15V9a4.500 4.500 0 0 1 9 0v6"/>',
+    'Lokasi':'<path d="M16 25s-8.500-7.200-8.500-13.500a8.500 8.500 0 0 1 17 0C24.500 17.800 16 25 16 25z"'+F+'/><circle cx="16" cy="11.500" r="3"/><path d="M9 26.500c1.500 1.500 4 2.300 7 2.300s5.500-.800 7-2.300"/>',
+    'Outfit':'<path d="M16 9V8a2.500 2.500 0 1 0-2.500-2.500M16 9l-5 3.500h10z"/><path d="M11 12.500 13 18l-6 10h18l-6-10 2-5.500"'+F+'/><path d="M13 18h6"/>'
+  };
+  I['Karakter pemakai produk']=I['Karakter + produk'];
+  return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
+}
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
   /* 23 Des 2026 (permintaan user): petunjuk teks diganti foto referensi tiap template + keterangan dalam kurung.
@@ -1677,7 +1695,7 @@ function tampilHasil(){
     +'<span class="pb-tp-ref-durasi">Tiap prompt durasinya adalah '+(t.selfie?(+S.dur||10):8)+' detik</span>'
     +'<p>Foto referensi sesuaikan dengan urutan di bawah</p>'
     +'<div class="pb-tp-ref-deret">'+refs.map(function(b){
-      return '<figure'+(b.opsional?' class="pb-tp-ref-ops"':'')+'><img src="'+esc(b.src)+'" alt="'+esc(b.ket)+'"'+(b.kelas?' class="'+b.kelas+'-ref"':'')+'>'
+      return '<figure'+(b.opsional?' class="pb-tp-ref-ops"':'')+'>'+ikonRef(b.ket)
         +'<figcaption>('+esc(b.ket==='Foto referensi'?b.mini:b.ket)+(b.opsional?', opsional':'')+')</figcaption></figure>';
     }).join('')+'</div></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
@@ -3056,9 +3074,9 @@ function css(){
     '.pb-tp-ref p{margin:0;color:var(--text);font-weight:600;text-align:center;}',
     '.pb-tp-ref-deret{display:flex;justify-content:center;gap:10px;}',
     '.pb-tp-ref figure{flex:1 1 0;min-width:0;max-width:96px;margin:0;text-align:center;}',
-    '.pb-tp-ref img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--border-hi);}',
-    '.pb-tp-ref img.pb-tp-sheet-ref{object-fit:contain;background:#fff;}',
-    '.pb-tp-ref .pb-tp-ref-ops img{border-style:dashed;opacity:.7;}',
+    '.pb-tp-ref-ikon{display:flex;align-items:center;justify-content:center;width:100%;max-width:76px;aspect-ratio:1;margin:0 auto;border-radius:20px;color:#E9CB8B;border:1px solid rgba(227,194,126,.38);background:radial-gradient(120% 90% at 50% 0%,rgba(227,194,126,.22),rgba(227,194,126,.03) 70%),#17161A;box-shadow:inset 0 1px 0 rgba(255,236,190,.14),0 8px 18px rgba(0,0,0,.35);}',
+    '.pb-tp-ref-ikon svg{width:56%;height:56%;}',
+    '.pb-tp-ref .pb-tp-ref-ops .pb-tp-ref-ikon{border-style:dashed;opacity:.65;}',
     '.pb-tp-ref figcaption{margin-top:6px;font-size:11.5px;line-height:1.35;}',
     '.pb-tp-out{margin-bottom:12px;padding:14px;background:var(--surface);border:1px solid var(--border-hi);border-radius:18px;}',
     '.pb-tp-out.pb-tp-sudah{border-color:rgba(52,211,153,.45);}',
