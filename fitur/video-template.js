@@ -1686,6 +1686,12 @@ function ikonRef(ket){
   return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
 }
 var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.900L4 8M4 3.500V8h4.500M4 13a8 8 0 0 0 14.300 4.900L20 16M20 20.500V16h-4.500"/><path d="M12 8.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
+// keterangan di bawah ikon referensi (23 Des 2026, permintaan user): "Foto karakter", "Foto produk", dst.
+function ketRef(ket){
+  if(ket==='Karakter utama')return 'Foto karakter';
+  if(ket==='Foto referensi')return 'Foto produk'; // Produk Editorial
+  return 'Foto '+ket.toLowerCase();
+}
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
   /* 23 Des 2026 (permintaan user): petunjuk teks diganti foto referensi tiap template + keterangan dalam kurung.
@@ -1697,7 +1703,7 @@ function tampilHasil(){
     +'<p>Foto referensi sesuaikan dengan urutan di bawah</p>'
     +'<div class="pb-tp-ref-deret">'+refs.map(function(b){
       return '<figure'+(b.opsional?' class="pb-tp-ref-ops"':'')+'>'+ikonRef(b.ket)
-        +'<figcaption>('+esc(b.ket==='Foto referensi'?b.mini:b.ket)+(b.opsional?', opsional':'')+')</figcaption></figure>';
+        +'<figcaption>('+esc(ketRef(b.ket))+(b.opsional?', opsional':'')+')</figcaption></figure>';
     }).join('')+'</div></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
   h+=S.hasil.map(function(k,i){
