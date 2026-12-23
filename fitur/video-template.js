@@ -115,6 +115,8 @@ var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
 var VIDEO_A7='media/asset-p7-video.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
+/* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk, foto 3-4 disarankan. */
+var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -305,7 +307,18 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:false,banyak:false}
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 23 Des 2026 (permintaan user): Asset p_9, teks lewat promptAssetP9(); ada langkah Arahan */
+  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'p_9',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk'],
+   desk:'Siapkan foto 1 lokasi dan foto 2 produk. Foto produk tambahan disarankan, tapi tidak wajib.',
+   bahan:[{src:'media/asset-p9-foto1.jpg',mini:'Lokasi',judul:'Foto 1',ket:'Lokasi',kelas:''},
+          {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:'',wajibPanah:true},
+          {src:'media/asset-p9-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:'',opsional:true},
+          {src:'media/asset-p9-foto4.jpg',mini:'Produk',judul:'Foto 4',ket:'Produk',kelas:'',opsional:true}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Lokasi), lalu Foto 2 (Produk). Foto produk lain boleh menyusul setelahnya.',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:true}
 ];
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
@@ -342,7 +355,7 @@ var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx
   editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false},
   asset_p3:{aesthetic:true,sfx:false,vis:false},
   asset_p4:{aesthetic:true,sfx:false,vis:false},asset_p5:{aesthetic:true,sfx:false,vis:false},
-  asset_p6:{aesthetic:true,sfx:false,vis:false}};
+  asset_p6:{aesthetic:true,sfx:false,vis:false},asset_p9:{aesthetic:true,sfx:false,vis:false}};
 function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
 function baru(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokMode:'ai',lokTeks:'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
@@ -597,6 +610,7 @@ function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia santai':(a=
 function promptAsset(produk,ucapan,label,gender,age,accent){
   if(T().key==='asset_p3')return promptAssetP3(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
+  if(T().key==='asset_p9')return promptAssetP9(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p6')return promptAssetVlog(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   var cta=(label==='CTA');
@@ -701,6 +715,30 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
     +'-naskah: "'+n+'".'
   ];
   if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.');
+  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
+  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
+  return bagian.join('\n\n');
+}
+
+/* Asset p_9 (permintaan user, 23 Des 2026): teks dari user apa adanya. Prompt 2 (CTA) tanpa baris visual hook. */
+function promptAssetP9(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var jk=gender==='male'?'Laki-laki':'Perempuan';
+  var um='muda, sekitar 20\u201330 tahun';
+  if(age&&age.indexOf('young adult')!==0)for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var ar=rapikanIsian(S.arahan);
+  var bagian=[
+    'aku ingin kamu bikin satu vidio promosi yang berfokus pada produk aja, jangan pernah menampilkan wajah manusia, cukup tangan aja. lakukan 4 pergantian scane, scane harus scane yang yang gak membuat produk jadi berbeda dengan foto 2 dan seterusnya (kalo ada),artinya aku gak mau kamu MENGARANG detail apapun yang tidak ada dalam produk di foto 2 dan seterusnya (kalo ada). jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
+    'Foto 1 adalah lokasi.\nfoto 2 dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'Dialog:\nSuara dialog manusia, bukan robot ai:\n'
+    +'-suara: '+jk+' '+um+'\n'
+    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Aksen: '+aksenAsset(accent)+'\n'
+    +'-naskah: "'+n+'".'
+  ];
+  if(ar)bagian.push('arahan: '+ar+'.');
+  if(label!=='CTA')bagian.push('visual:\n-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.');
+  if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk. Tulisannya dalam bahasa Indonesia.');
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
   return bagian.join('\n\n');
@@ -987,9 +1025,9 @@ function ubahEfek(k){
   segarIsian();
 }
 // polos = tanpa judul bernomor (template rumah)
-var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip',4:'Lokasi'};
+var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip',4:'Lokasi',5:'Arahan'};
 // urutan kartu di lembar: Lokasi (4, hanya Asset) ada di antara Karakter dan Skrip
-var URUT_SEK=[1,2,4,3];
+var URUT_SEK=[1,2,4,3,5];
 // Asset p_1: pilihan Lokasi. Bawaan 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."; "Tulis sendiri" (11 Des 2026) = "Lokasi: <tulisan user>."
 var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok']];
 function bagian(no,judul,isi,polos){
@@ -1214,6 +1252,7 @@ function tampilForm(){
   h+=bagian(3,'Skrip',t.pilihSkrip
     ?bidang('cara','Cara isi skrip',pilihan('cara',CARA,2))+'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
     :isianSkripSendiri(),t.rumah);
+  if(t.arahan)h+=bagian(5,'Arahan','<div class="pb-tp-bid"><input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" aria-label="Arahan" placeholder="Contoh: jangan buka isi tas"></div>',t.rumah);
   if(t.rumah)h+=isianEfek();
   h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
@@ -2285,7 +2324,7 @@ function pasangEvent(pg){
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,false);return;}
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
-    if(el.hasAttribute&&el.hasAttribute('data-arahan')){S.arahan=el.value;tulisUlangVid();return;}
+    if(el.hasAttribute&&el.hasAttribute('data-arahan')){S.arahan=el.value;if(T().vidOutfit)tulisUlangVid();else segarIsian();return;}
     if(el.hasAttribute&&el.hasAttribute('data-vlokteks')){S.lokTeks=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value);return;}
@@ -2511,6 +2550,7 @@ function sekSelesai(n){
   if(n===1)return S.items.every(function(it){return it.produk.trim();});
   if(n===2)return !kosong('gender')&&!kosong('age');
   if(n===4)return !S.sendiri.lokasiAset||!kosong('lokasiAset'); // Lokasi Asset: bawaan "AI sesuaikan" selalu beres; tulis sendiri wajib diisi
+  if(n===5)return true; // Arahan opsional
   return skripAI()?!kosong('target'):skripBeres();
 }
 // kartu pertama yang belum lengkap (null kalau semua sudah lengkap)
@@ -2522,6 +2562,7 @@ function nilaiKartu(n){
   if(n===1){var p=sekSelesai(1);return {ok:p,t:p?S.items.map(function(it){return it.produk.trim();}).join(', '):'Perlu diisi'};}
   if(n===4){if(!S.sendiri.lokasiAset)return {ok:true,t:labelDari(LOKASI_ASET,S.lokasiAset)||'AI sesuaikan'};var l=sekSelesai(4);return {ok:l,t:l?S.lokasiAset:'Perlu diisi'};}
   if(n===2){var k=sekSelesai(2);return {ok:k,t:k?labelDari(GENDER,S.gender)+', '+labelDari(USIA,S.age).toLowerCase():'Perlu diisi'};}
+  if(n===5)return {ok:true,t:rapikanIsian(S.arahan)||'Opsional'};
   var s3=sekSelesai(3);return {ok:s3,t:s3?(skripAI()?'Dibantu AI':'Sudah diisi'):'Perlu diisi'};
 }
 // segarkan judul & nilai tiap kartu, buka/tutup sesuai pilihan, dan progres di bawah judul
@@ -2561,7 +2602,7 @@ function segarCek(){
 function cekFokusSelesai(){
   if(!LEMBAR||!LEMBAR.buka)return;
   if(LEMBAR.pg.getAttribute('data-view')!=='form')return; // sedang menampilkan hasil
-  if(!sekSelesai(LEMBAR.buka))return;
+  if(!sekSelesai(LEMBAR.buka)||LEMBAR.buka===5)return; // Arahan opsional: tidak menutup sendiri saat diketik
   if(LEMBAR.buka===3&&skripAI())return; // tombol "Lanjutan" ada di bawah target penonton, jangan tertutup duluan
   LEMBAR.buka=sekBelumLengkap();
   segarCek();
