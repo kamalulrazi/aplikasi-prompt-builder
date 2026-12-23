@@ -903,7 +903,7 @@ function _vbRenderUsageBadge(s){
       if(isOpen){
         detailHtml='<div style="margin-top:8px;padding:8px 10px;border-radius:var(--radius-xs,8px);background:var(--bg-subtle,rgba(127,127,127,0.08));">'
           +g.entries.map(function(e){
-            var modeLabel=e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':'?');
+            var modeLabel=e.mode==='bulk'?'Bulk':(e.mode==='single'?'Single':(e.mode==='film'?'Film Pendek':'?'));
             var kindLabel=e.kind==='fix'?('Perbaikan Kata'+(e.chatMode==='mini'?' · Mini chat':(e.chatMode==='full'?' · Chat penuh':''))):(e.kind==='cek'?'Tim Kreatif':'Generate');
             var cacheLabel=e.cacheReadInTok>0?'cache HIT (diskon ~90%)':(e.cacheWriteInTok>0?'nulis cache baru (+25%)':'tanpa cache');
             var evUsd=_vbCalcUsd(e.noCacheInTok,e.cacheWriteInTok,e.cacheReadInTok,e.outTok,e.model);

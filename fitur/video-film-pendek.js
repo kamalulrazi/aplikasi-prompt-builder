@@ -188,12 +188,27 @@
     finally{clearTimeout(tm);}
   }
   // bentuk balikannya sama dengan _vbStreamClaudeJSONWithRetryModel: {resp:{ok,status}, rawText}
+  // Semua pemakaian AI (lewat Worker maupun key milik user) dicatat di statistik biaya dan cache.
   async function panggilAI(bagian,sistem,maks,ms){
+    var lama=[_vbCurrentSessionId,_vbCurrentSessionLabel,_vbCurrentSessionTotal,_vbCurrentCallMode,_vbCurrentCallProdukCount,_vbCurrentCallFotoCount];
+    _vbStartUsageSession('Film Pendek',1);_vbCurrentCallMode='film';_vbCurrentCallProdukCount=1;
+    _vbCurrentCallFotoCount=bagian.filter(function(p){return !p.text;}).length;
+    try{return await kirimAI(bagian,sistem,maks,ms);}
+    finally{_vbCurrentSessionId=lama[0];_vbCurrentSessionLabel=lama[1];_vbCurrentSessionTotal=lama[2];_vbCurrentCallMode=lama[3];_vbCurrentCallProdukCount=lama[4];_vbCurrentCallFotoCount=lama[5];}
+  }
+  async function kirimAI(bagian,sistem,maks,ms){
     var key=gkAmbil(), model=PB_AI_MODELS.gemini.id;
     if(!key)return _vbStreamClaudeJSONWithRetryModel(model,bagian,null,null,sistem,false,maks,ms);
     var r=await gkFetch(GK_URL+model+':generateContent',{method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},
       body:JSON.stringify({systemInstruction:{parts:[{text:sistem}]},contents:[{role:'user',parts:bagian}],generationConfig:{maxOutputTokens:maks}})},ms);
-    if(!r.ok)throw new Error(gkGalat(r.status,r.teks));
+    if(!r.ok){
+      try{_vbLogUsageEvent('generate','film',null,0,{model:'gemini',failed:true,status:r.status});}catch(e){}
+      throw new Error(gkGalat(r.status,r.teks));
+    }
+    try{
+      var u=JSON.parse(r.teks).usageMetadata||{}, dariCache=u.cachedContentTokenCount||0;
+      _vbTrackUsage({input_tokens:Math.max(0,(u.promptTokenCount||0)-dariCache),output_tokens:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),cache_creation_input_tokens:0,cache_read_input_tokens:dariCache},{model:model});
+    }catch(e){console.warn('[film] catat pemakaian gagal:',e);}
     var teks='';
     try{teks=JSON.parse(r.teks).candidates[0].content.parts.filter(function(p){return !p.thought;}).map(function(p){return p.text||'';}).join('');}catch(e){}
     return {resp:{ok:true,status:200},rawText:JSON.stringify({candidates:[{content:{parts:[{text:teks}]}}]})};
