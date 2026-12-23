@@ -329,6 +329,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
       if(_offIdx.length){
         console.warn('[_vbCallBulkBatch] '+_offIdx.length+' skrip menyebut produk contoh referensi — dibuat ulang sekali.');
         let _saveMode=_vbCurrentCallMode,_savePC=_vbCurrentCallProdukCount,_saveFC=_vbCurrentCallFotoCount;
+        let _pulih=window.vbAjariSimpan?window.vbAjariSimpan():null;
         try{
           let _rr=await _vbCallBulkBatch(_offProd,targetAudience,'OFF-TOPIC RETRY: the previous draft talked about another product. Write ONLY about the product on each line of the list, with its own daily problem.'+(extraNote?' '+String(extraNote):''),onWait,undefined,usedHooks,cacheSystem,totalProdukInSesi);
           (_rr||[]).forEach(function(o,j){
@@ -341,6 +342,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
           });
         }catch(eOff){console.warn('[_vbCallBulkBatch] regenerasi skrip nyasar dilewati:',eOff);}
         _vbCurrentCallMode=_saveMode;_vbCurrentCallProdukCount=_savePC;_vbCurrentCallFotoCount=_saveFC;
+        if(_pulih)_pulih();
       }
     }
   }catch(eGuard){console.warn('[_vbCallBulkBatch] pengaman skrip nyasar dilewati:',eGuard);}

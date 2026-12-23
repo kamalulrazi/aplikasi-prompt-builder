@@ -34,6 +34,8 @@
   function contohAktif(){return punyaAdmin()?[baca()]:pilih.map(function(i){return BAWAAN[i];});}
   // Dipanggil sekali tiap menyusun prompt; jumlah = banyaknya produk.
   window.vbAjariAcak=function(jumlah){if(!punyaAdmin())pilih=kocok(Math.min(Math.max(jumlah||1,1),BAWAAN.length));};
+  // Dipakai saat buat-ulang sebagian produk: hasil kocokan utama dikembalikan setelahnya.
+  window.vbAjariSimpan=function(){var s=pilih.slice();return function(){pilih=s;};};
   // Teks SAMPLE untuk satu bagian ('a' / 'b'). Banyak produk = tiap produk kebagian contoh berbeda, bergiliran.
   function sampel(k){
     var c=contohAktif();
