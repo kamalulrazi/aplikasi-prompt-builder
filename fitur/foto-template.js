@@ -677,6 +677,7 @@ function tampilForm(){
   kepala('Edit dan gunakan','Template '+T.nama+' siap dipakai');
   LS.querySelector('.pb-ft-isi').innerHTML=isiUtama();
   LS.querySelector('.pb-ft-aksi').innerHTML=aksiUtama();
+  var an=LS.querySelector('#pb-ft-adsnote');if(an)an.style.display='';
 }
 /* hanya isi daftar + tombol yang digambar ulang (nama produk tidak, supaya kursor/keyboard tidak lepas) */
 function segarUtama(){
@@ -730,6 +731,7 @@ function tutupPick(){
 var LAMA_BUAT=2000;
 function buatDenganLoading(tombol){
   if(tombol.getAttribute('aria-busy')==='true')return;
+  if(typeof window.pbMaybeShowAd==='function')window.pbMaybeShowAd(); // ads sekali sehari, cuma saat beneran berhasil Buat prompt
   var lembar=LS,isi=lembar.querySelector('.pb-ft-isi');
   [].forEach.call(lembar.querySelectorAll('.pb-ft-aksi button'),function(x){x.disabled=true;}); // Reset dkk ikut terkunci, supaya hasil sesuai pilihan saat tombol ditekan
   tombol.setAttribute('aria-busy','true');tombol.disabled=true;
@@ -745,6 +747,7 @@ function tampilHasil(){
   kepala('Prompt siap',(T.foto&&T.foto.length)?'Urutan foto:\n'+urutFoto(T):'Template '+T.nama); // 17 Des 2026 (permintaan user): ganti "Template p_1" dengan urutan foto
   LS.querySelector('.pb-ft-isi').innerHTML='<div class="pb-ft-kode"><pre class="pb-ft-pre" id="pb-ft-pre">'+esc(window.fotoTeks(T.susun(V)))+'</pre><button type="button" class="pb-ft-salin" data-salin aria-label="Salin prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg></button></div>';
   LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>';
+  var anH=LS.querySelector('#pb-ft-adsnote');if(anH)anH.style.display='none';
   LS.querySelector('.pb-ft-isi').scrollTop=0;
 }
 function salin(){
@@ -780,7 +783,7 @@ function ketik(e){
 function bukaLembar(t,tile,warisRiwayat){
   hapusLembar();T=t;TILE=tile||null;tandaiTile(TILE,true);V={};CUR=null;t.isian.forEach(function(f){V[f.k]=f.opsi?f.awal:'';});
   LS=document.createElement('div');LS.id='pb-ft-lembar';
-  LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-track"><div class="pb-ft-pane pb-ft-main" aria-hidden="false"><div class="pb-ft-atas"><span class="pb-ft-thumb"><img src="'+esc(t.gambar)+'" alt=""><i>'+esc(t.nama)+'</i></span><div class="pb-ft-t"><h2></h2><p class="pb-ft-st"></p></div><button type="button" class="pb-ft-x" data-x aria-label="Tutup">'+ICO_X+'</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div></div><div class="pb-ft-pane pb-ft-pick" aria-hidden="true"></div></div></section>';
+  LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-track"><div class="pb-ft-pane pb-ft-main" aria-hidden="false"><div class="pb-ft-atas"><span class="pb-ft-thumb"><img src="'+esc(t.gambar)+'" alt=""><i>'+esc(t.nama)+'</i></span><div class="pb-ft-t"><h2></h2><p class="pb-ft-st"></p></div><button type="button" class="pb-ft-x" data-x aria-label="Tutup">'+ICO_X+'</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div><div id="pb-ft-adsnote" style="text-align:center;padding:0 20px 10px;margin-top:-6px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div></div><div class="pb-ft-pane pb-ft-pick" aria-hidden="true"></div></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);LS.addEventListener('keydown',enterNama);
   document.body.appendChild(LS);tampilForm();munculDariFoto();HLS=warisRiwayat?true:dorong();
 }

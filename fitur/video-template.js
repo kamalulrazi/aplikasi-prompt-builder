@@ -1121,7 +1121,8 @@ function tampilForm(){
   h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
     +'<button type="button" class="pb-tp-sisa" data-aksi="lompat"><b></b><small></small></button>'
-    +'<button type="button" class="btn pb-tp-buat" data-aksi="buat">Buat prompt</button></div></div>';
+    +'<button type="button" class="btn pb-tp-buat" data-aksi="buat">Buat prompt</button></div>'
+    +'<div class="pb-tp-adsnote" style="text-align:center;padding:0 0 2px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div></div>';
   return h;
 }
 /* ── tahap 2: baris alat per produk di layar Hasil (pensil + Revisi) ──
@@ -1902,6 +1903,7 @@ function buat(tombol){
     sisa.forEach(function(k){var b=$page('[data-bid="'+k+'"]');if(b)b.classList.add('pb-tp-salah');});
     tunjuk(sisa[0]);return;
   }
+  if(typeof window.pbMaybeShowAd==='function')window.pbMaybeShowAd(); // ads sekali sehari, cuma saat beneran berhasil Pakai/Buat prompt
   if((!T().editorial&&!T().selfie&&typeof _vbBuildFlowText!=='function')||typeof VB==='undefined'){toast('Mesin prompt belum siap, muat ulang halaman','error');return;}
   if(skripAI()&&!adaSkripAI()){buatSkripAI(tombol,false);return;}
   try{tampilkanHasil(skripAI());}
@@ -2465,6 +2467,7 @@ function bukaLembar(){
     +(t.selfie?'<p class="pbi-info">'+esc(S.dur+' detik')+'</p>':'<p class="pbi-info pbi-info-isi">Cukup isi bagian yang diperlukan untuk pakai prompt</p>')
     +'<div class="pbi-badan"></div>'
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Prompt</button>'
+    +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
@@ -3041,6 +3044,7 @@ function css(){
     '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr 1.5fr;gap:10px;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
+    '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-adsnote{display:none;}',
     '#pb-tp-isi-lembar .btn.pbi-act{display:block;width:100%;min-height:52px;margin:0;padding:12px 10px;border-radius:16px;font-size:16px;font-weight:600;}',
     '#pb-tp-isi-lembar .btn.pbi-act-main{background:linear-gradient(180deg,#2A2216,#1E1911);border:1px solid var(--accent-dim,#B8965F);color:var(--accent-2,#F0D9A0);}',
     '#pb-tp-isi-lembar .pb-tp-petunjuk{margin-top:4px;}',
