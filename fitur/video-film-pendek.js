@@ -114,7 +114,7 @@
   var revisiTeks={}, sibukRevisi=null; // revisiTeks = usulan per adegan; sibukRevisi = adegan yang sedang ditulis AI (0 = adegan 1, 'baru' = adegan berikutnya)
   var pilihBuka=null; // id baris yang daftar pembicaranya (foto pemain) sedang terbuka
   var aiBarisBuka=null, sibukBaris=null; // aiBarisBuka = id baris yang menu AI-nya (Dialog / Scene) sedang terbuka; sibukBaris = id baris yang sedang ditulis AI
-  var menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, promptPanel=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
+  var orang='', menuBuka=false, aiBuka=false, pemainBuka=false, promptBuka={}, geserSetelah=null, edit=null, promptPanel=null, dasar=[], ubahan={}, tabAdegan={}; // edit = {idx,teks,galat} selama editor prompt terbuka; dasar = prompt buatan aplikasi; ubahan = {idx:{dasar,teks}}; tabAdegan = {noAdegan-1: 'foto'|'video'} ikon yang sedang aktif di tiap kartu adegan (kosong = 'foto')
   // warna tiap pemain menurut urutannya: bulatan foto, nama pembicara, dan nomor kata
   var WARNA=['217,184,118','125,183,240','242,155,181','116,211,174','185,160,245','244,166,114'];
 
@@ -646,14 +646,14 @@
   // Isinya baru tampil setelah logo diketuk; tombol Simpan menyimpan pemain untuk dipakai seterusnya.
   function htmlBagianPemain(){
     return '<div class="pb-fp-baris-av">'+S.pemain.map(function(p){
-        return '<button type="button" class="pb-fp-org" data-aksi="pemain-buka" aria-expanded="'+(pemainBuka?'true':'false')+'">'+htmlAvatar(p.id)+'<span data-nm="'+p.id+'">'+esc(hurufBesar(nama(p.id)))+'</span></button>';
+        return '<button type="button" class="pb-fp-org" data-aksi="pemain-buka" data-p="'+p.id+'" aria-expanded="'+(pemainBuka?'true':'false')+'">'+htmlAvatar(p.id)+'<span data-nm="'+p.id+'">'+esc(hurufBesar(nama(p.id)))+'</span></button>';
       }).join('')
       +(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-org baru" data-aksi="tambah-pemain"><span class="pb-fp-av">'+IKON.plus+'</span><span>Tambah</span></button>':'')
       +'</div>'
       +(pemainBuka?htmlPemain()+'<div class="pb-fp-err pb-fp-err-pemain" data-err-pemain role="alert"></div>'
         +'<button type="button" class="pb-fp-emas pb-fp-simpan-pemain" data-aksi="pemain-simpan">'+IKON.centang+'<span>Simpan</span></button>':'');
   }
-  function htmlLangkah(no,teks){return '<div class="pb-fp-step" data-step="'+no+'"><i>'+no+'</i><b>'+teks+'</b></div>';}
+  function htmlLangkah(no,teks){return '<div class="pb-fp-lkh" data-step="'+no+'"><i>'+no+'</i><b>'+teks+'</b></div>';}
   function htmlLokasi(){
     // badge nomor lokasi disamakan dengan yang nanti dipakai di prompt (pemainDipakai), bukan jumlah semua pemain —
     // supaya nomornya tidak kelihatan beda antara halaman isian dan halaman hasil (permintaan user, 20 Des 2026).
@@ -1063,7 +1063,7 @@
       await buatAlur(idxAdegan(k),k);
       if(S!==sesi)return;
       sibukPr=null;segarPrompt();geserPanel(k);
-      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Prompt lagi.');
+      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt video lagi.');
     }catch(e){if(S===sesi){promptPanel=null;galatKartu(k,(e&&e.message)||'AI gagal, coba lagi.');}}
     finally{if(S===sesi&&sibukPr===k){sibukPr=null;if(terbuka())segarPrompt();}}
   }
@@ -1937,7 +1937,10 @@
     }else if(a==='gk-hapus'){
       gkHapus();
     }else if(a==='pemain-buka'){
-      pemainBuka=!pemainBuka;gambar();
+      var ob=e.target.closest('[data-p]'), idp=ob?ob.getAttribute('data-p'):'';
+      if(!pemainBuka||idp===orang){pemainBuka=!pemainBuka;gambar();}
+      orang=idp;
+      var kp=pemainBuka&&cariEl('[data-nama="'+idp+'"]');if(kp)geserKe(kp.closest('.pb-fp-pemain'));
     }else if(a==='pemain-simpan'){
       simpanPemain();
     }else if(a==='tambah-pemain'){
@@ -2290,10 +2293,10 @@
 @@ .pb-fp-ai-atas+.pb-fp-ai{margin-top:8px;}
 /* v24.4: tampilan 3 langkah */
 @@ .pb-fp-judul{font-size:26px;letter-spacing:-.6px;margin-bottom:4px;}
-@@ .pb-fp-step{display:flex;align-items:center;gap:12px;margin:30px 0 14px;}
-@@ .pb-fp-step i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);color:var(--accent-2);font-style:normal;font-size:14px;font-weight:700;}
-@@ .pb-fp-step b{font-size:18px;font-weight:600;letter-spacing:-.2px;}
-@@ .pb-fp-step.beres i{border-color:transparent;color:#17130a;background:linear-gradient(135deg,var(--accent),var(--accent-2));}
+@@ .pb-fp-lkh{display:flex;align-items:center;gap:12px;margin:30px 0 14px;}
+@@ .pb-fp-lkh i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);color:var(--accent-2);font-style:normal;font-size:14px;font-weight:700;}
+@@ .pb-fp-lkh b{font-size:18px;font-weight:600;letter-spacing:-.2px;}
+@@ .pb-fp-lkh.beres i{border-color:transparent;color:#17130a;background:linear-gradient(135deg,var(--accent),var(--accent-2));}
 @@ .pb-fp-baris-av{display:flex;flex-wrap:wrap;gap:14px;padding:3px;}
 @@ .pb-fp-org{display:flex;flex-direction:column;align-items:center;gap:8px;width:66px;padding:0;border:0;background:none;color:var(--text);font-size:12px;cursor:pointer;}
 @@ .pb-fp-org>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
