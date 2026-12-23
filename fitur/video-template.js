@@ -1669,12 +1669,17 @@ function tolakOutfitKosong(){
 }
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
-  /* 22 Des 2026 (permintaan user): petunjuk hasil sama untuk semua template (Frame & Asset), tanpa foto contoh.
-     Durasi: 8 detik per prompt; template Mirror Selfie yang dipilih 10 detik tetap tertulis 10. */
-  var h='<div class="pb-tp-petunjuk"><p>Tambahkan foto yang kamu siapkan sebagai foto referensi dan tempel prompt di bawah. Tiap prompt durasinya adalah '
-    +(t.selfie?(+S.dur||10):8)+' detik.'
-    +(t.bahan.length>1?' Unggah fotonya sesuai urutan: '+bahanWajib(t).map(function(b){return b.judul.toLowerCase()+' ('+b.ket.toLowerCase()+')';}).join(', lalu ')+'.':'')
-    +(bahanWajib(t).length<t.bahan.length?' Foto produk tambahan disarankan, tapi tidak wajib.':'')+'</p></div>';
+  /* 23 Des 2026 (permintaan user): petunjuk teks diganti foto referensi tiap template + keterangan dalam kurung.
+     Label kuning kanan atas = durasi per prompt (8 detik; Mirror Selfie yang dipilih 10 detik tertulis 10).
+     Dari foto opsional hanya yang pertama ditampilkan, ditandai "opsional". */
+  var refs=bahanWajib(t).concat((t.bahan||[]).filter(function(b){return b.opsional;}).slice(0,1));
+  var h='<div class="pb-tp-petunjuk pb-tp-ref">'
+    +'<span class="pb-tp-ref-durasi">Tiap prompt durasinya adalah '+(t.selfie?(+S.dur||10):8)+' detik</span>'
+    +'<p>Foto referensi sesuaikan dengan urutan di bawah</p>'
+    +'<div class="pb-tp-ref-deret">'+refs.map(function(b){
+      return '<figure'+(b.opsional?' class="pb-tp-ref-ops"':'')+'><img src="'+esc(b.src)+'" alt="'+esc(b.ket)+'"'+(b.kelas?' class="'+b.kelas+'-ref"':'')+'>'
+        +'<figcaption>('+esc(b.ket==='Foto referensi'?b.mini:b.ket)+(b.opsional?', opsional':'')+')</figcaption></figure>';
+    }).join('')+'</div></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
   h+=S.hasil.map(function(k,i){
     var kepala='';
@@ -3046,6 +3051,15 @@ function css(){
     '.pb-tp-petunjuk .pb-tp-minis{flex:none;}',
     '.pb-tp-petunjuk .pb-tp-minis figure{flex:none;width:48px;}',
     '.pb-tp-petunjuk b{color:var(--text);font-weight:600;}',
+    '.pb-tp-petunjuk.pb-tp-ref{flex-direction:column;align-items:stretch;gap:10px;}',
+    '.pb-tp-ref-durasi{align-self:flex-end;padding:5px 11px;border-radius:999px;background:#E3C27E;color:#1A1408;font-size:11.5px;font-weight:700;line-height:1.35;}',
+    '.pb-tp-ref p{margin:0;color:var(--text);font-weight:600;text-align:center;}',
+    '.pb-tp-ref-deret{display:flex;justify-content:center;gap:10px;}',
+    '.pb-tp-ref figure{flex:1 1 0;min-width:0;max-width:96px;margin:0;text-align:center;}',
+    '.pb-tp-ref img{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:12px;border:1px solid var(--border-hi);}',
+    '.pb-tp-ref img.pb-tp-sheet-ref{object-fit:contain;background:#fff;}',
+    '.pb-tp-ref .pb-tp-ref-ops img{border-style:dashed;opacity:.7;}',
+    '.pb-tp-ref figcaption{margin-top:6px;font-size:11.5px;line-height:1.35;}',
     '.pb-tp-out{margin-bottom:12px;padding:14px;background:var(--surface);border:1px solid var(--border-hi);border-radius:18px;}',
     '.pb-tp-out.pb-tp-sudah{border-color:rgba(52,211,153,.45);}',
     '.pb-tp-out-atas{display:flex;align-items:center;gap:10px;}',
