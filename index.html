@@ -949,7 +949,8 @@
     </div>
 
     <!-- Fitur "Generate Beberapa Variasi Sekaligus" dihapus (permintaan user, v12.0) -->
-    <button id="f-gen-btn" class="btn" style="font-size:var(--fs-md2);padding:15px;" onclick="fGenerate()"><svg class="icon"><use href="#ic-sparkle"></use></svg> Generate Prompt Foto</button>
+    <button id="f-gen-btn" class="btn" style="font-size:var(--fs-md2);padding:15px;" onclick="pbMaybeShowAd();fGenerate()"><svg class="icon"><use href="#ic-sparkle"></use></svg> Generate Prompt Foto</button>
+    <div style="text-align:center;margin-top:5px;font-size:var(--fs-3xs);color:var(--muted2);">Ads sehari sekali</div>
   </div>
 
   <!-- KOLOM KANAN (khusus desktop): preview live + histori mini, sticky -->
@@ -1240,7 +1241,8 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
             <p class="vb-fe-seq" id="vb-fe-seq" aria-live="polite">Belum ada yang dipilih</p>
             <!-- Nov 2026: Teks Hook (tulisan estetik detik 1-3), opsional, berlaku di semua Fashion Editorial. Lihat vbFeHookOpen() -->
             <button type="button" class="vb-fe-hookbtn" id="vb-fe-hook-btn" aria-pressed="false" onclick="vbFeHookOpen('vb-fe-hook-btn')"><span>Isi Teks Hook</span><small>Opsional</small></button>
-            <button class="btn" id="vb-fe-generate-btn" onclick="vbFeGenerate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <button class="btn" id="vb-fe-generate-btn" onclick="pbMaybeShowAd();vbFeGenerate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <div style="text-align:center;margin-top:5px;font-size:var(--fs-3xs);color:var(--muted2);">Ads sehari sekali</div>
           </div>
           <div class="vb-fe-layout hidden" id="vb-fe-resultview">
             <div class="vb-fe-preview">
@@ -1293,7 +1295,8 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
             <div class="vb-fe-strip vb-fe-strip4" id="vb-fe10-strip"></div>
             <p class="vb-fe-seq" id="vb-fe10-seq" aria-live="polite">Belum ada yang dipilih</p>
             <button type="button" class="vb-fe-hookbtn" id="vb-fe10-hook-btn" aria-pressed="false" onclick="vbFeHookOpen('vb-fe10-hook-btn')"><span>Isi Teks Hook</span><small>Opsional</small></button>
-            <button class="btn" id="vb-fe10-generate-btn" onclick="vbFe10Generate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <button class="btn" id="vb-fe10-generate-btn" onclick="pbMaybeShowAd();vbFe10Generate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <div style="text-align:center;margin-top:5px;font-size:var(--fs-3xs);color:var(--muted2);">Ads sehari sekali</div>
           </div>
           <div id="vb-fe10-loading" class="hidden" style="text-align:center;padding:18px 0;color:var(--muted2);font-size:var(--fs-xs2);">⏳ Membuat prompt…</div>
           <div id="vb-fe10-result" class="hidden">
@@ -1414,7 +1417,8 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
             </div>
             <div class="vb-fe-strip" id="vb-ui-strip"></div>
             <p class="vb-fe-seq" id="vb-ui-seq" aria-live="polite">Belum ada yang dipilih</p>
-            <button class="btn" id="vb-ui-generate-btn" onclick="vbUiGenerate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <button class="btn" id="vb-ui-generate-btn" onclick="pbMaybeShowAd();vbUiGenerate()" disabled style="max-width:420px;margin:12px auto 0;">Generate Prompt</button>
+            <div style="text-align:center;margin-top:5px;font-size:var(--fs-3xs);color:var(--muted2);">Ads sehari sekali</div>
           </div>
           <div class="vb-fe-layout hidden" id="vb-ui-resultview">
             <div class="vb-fe-preview">
@@ -1752,7 +1756,8 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
           </div>
           <div class="vt-sum" id="vb-info-sum" aria-live="polite"></div>
           </div>
-          <button id="vb-bulk-btn" class="btn" onclick="vbBulkMainAction()" style="font-size:var(--fs-md);padding:13px;">Generate Prompt</button>
+          <button id="vb-bulk-btn" class="btn" onclick="pbMaybeShowAd();vbBulkMainAction()" style="font-size:var(--fs-md);padding:13px;">Generate Prompt</button>
+          <div id="vb-bulk-ads-note" style="text-align:center;margin-top:5px;font-size:var(--fs-3xs);color:var(--muted2);">Ads sehari sekali</div>
           <!-- PERMINTAAN USER (Okt 2026): di tab Produk tombolnya "Lanjut" (pindah ke tab Penonton); "Generate Prompt" baru muncul di tab Penonton. Lihat vbInfoSyncBtns(). -->
           <button id="vb-bulk-next-btn" type="button" class="btn hidden" onclick="vbInfoNext()" style="font-size:var(--fs-md);padding:13px;">Lanjut</button>
           <div id="vb-bulk-error" class="hidden" style="margin-top:8px;background:rgba(224,92,92,0.1);border:1px solid rgba(224,92,92,0.3);border-radius:var(--radius-md);padding:10px;font-size:var(--fs-xs2);color:var(--red);"></div>
@@ -1998,6 +2003,7 @@ MANDATORY TASK: COPY 100% OF THE HUMAN'S MOVEMENTS IN THE REFERENCE VIDEO. NEVER
 </div>
 
 
+<script src="fitur/ads-harian.js"></script>
 <script src="fitur/umum-alat-bantu.js"></script>
 <script src="fitur/foto-wizard-langkah.js"></script>
 <script src="fitur/foto-teks-indonesia.js"></script>
