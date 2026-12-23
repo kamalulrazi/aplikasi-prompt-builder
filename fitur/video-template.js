@@ -36,7 +36,7 @@
    elemen yang berubah diperbarui lewat segarIsian() / segarHasil(). Pengecualian: tambah/hapus produk
    menggambar ulang isian (gambarForm) dengan posisi gulir dipertahankan.
    Layar hanya digulir otomatis saat user sendiri mengetuk "Buat prompt" (masih ada yang kosong),
-   keterangan "Berikutnya", atau "Edit skrip". scrollIntoView() tidak dipakai karena dimatikan app.
+   keterangan "Berikutnya". scrollIntoView() tidak dipakai karena dimatikan app.
 
    Wizard Prompt Video yang lama TIDAK diubah dan tidak dipakai di sini. Yang dipakai ulang hanya
    mesin penyusun prompt, _vbBuildFlowText() (video-revisi-skrip.js), supaya hasilnya sama persis
@@ -84,7 +84,7 @@
    Tulisan Estetik membawa Sound Effect (kalimat sound effect mengacu ke tulisan estetik). Tidak mengubah skrip, jadi tidak memakai jatah.
    Template yang punya video pratinjau diberi keterangan bahwa videonya dibuat dengan ketiganya aktif.
 
-   BAGIAN ASSET (11 Des 2026, permintaan user): tab kedua "Asset" di layar pilihan ikon Video (GRUP_VIDEO). Template p_1 (key 'asset_p1',
+   BAGIAN ASSET (11 Des 2026, permintaan user): tab "Asset" (sejak 23 Des 2026 urutan pertama) di layar pilihan ikon Video (GRUP_VIDEO). Template p_1 (key 'asset_p1',
    flag asset:true): foto 1 karakter + foto 2 produk, isian sama dengan Frame ditambah kartu Lokasi (data-sek 4, urutan URUT_SEK) yang
    bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) mati bawaannya (EFEK_AWAL).
 
@@ -1092,9 +1092,9 @@ function tampilGaleri(){
   return '<div class="pb-tp-galeri">'+kartuMode()+'<h3 class="pb-tp-kelompok">Isian cepat satu halaman</h3>'+kartuTemplate(false)+'</div>';
 }
 /* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
-var GRUP_KEY='frame',TPL_PILIH=null;
+var GRUP_KEY='asset',TPL_PILIH=null;
 var KOLOM_TILE=2; // harus sama dengan repeat(2,...) di .pb-tp-tiles (13 Des 2026: 4 -> 2 kotak per baris karena di HP kekecilan)
-var GRUP_VIDEO=[{id:'frame',nama:'Frame'},{id:'asset',nama:'Asset'}]; // 11 Des 2026: bagian Asset (permintaan user)
+var GRUP_VIDEO=[{id:'asset',nama:'Asset'},{id:'frame',nama:'Frame'}]; // 11 Des 2026: bagian Asset; 23 Des 2026: Asset jadi urutan pertama dan terbuka bawaannya (permintaan user)
 /* 10 Des 2026 (permintaan user): kotak pilihan template dibuat seperti kartu template video, bukan album foto: rasio 9:16, tombol putar,
    label gerakan kamera, nama + jumlah foto di kaki kartu. Kontrak DOM untuk animasi tetap: .pb-tp-tile > .pb-tp-tile-gambar */
 var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
@@ -1685,6 +1685,7 @@ function ikonRef(ket){
   I['Karakter pemakai produk']=I['Karakter + produk'];
   return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
 }
+var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.900L4 8M4 3.500V8h4.500M4 13a8 8 0 0 0 14.300 4.900L20 16M20 20.500V16h-4.500"/><path d="M12 8.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
 function tampilHasil(){
   var t=T(),banyak=S.items.length>1,pi=-1;
   /* 23 Des 2026 (permintaan user): petunjuk teks diganti foto referensi tiap template + keterangan dalam kurung.
@@ -1724,8 +1725,8 @@ function tampilHasil(){
   /* 7 Des 2026: di dalam lembar, "Salin semua" dan "Ubah isian" ada di bar bawah lembar (lihat bukaLembar); di sini tinggal alat skrip AI */
   var aksi='';
   if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
-  if(S.dariAI)aksi+='<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
-    +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>';
+  /* 23 Des 2026 (permintaan user): "Edit skrip" dibuang (skrip diedit langsung di kolomnya), "Buat skrip baru" jadi ikon di sebelah "Ubah isian". */
+  if(!LEMBAR&&S.dariAI)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="skrip-baru" aria-label="Buat skrip baru" title="Buat skrip baru">'+IKON_BARU+'</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   return h;
 }
@@ -2319,14 +2320,6 @@ function pasangEvent(pg){
     else if(aksi==='hapus-produk'){var hi=+b.getAttribute('data-i');if(S.items.length>1&&hi>=0&&hi<S.items.length){S.items.splice(hi,1);gambarForm();}}
     else if(aksi==='hapus-foto'){var fi=S.items[+b.getAttribute('data-i')];if(fi){fi.foto=null;segarIsian();}}
     else if(aksi==='ubah')ke('form');
-    else if(aksi==='edit-skrip'){
-      S.items.forEach(function(it){
-        var sk=it.ai?it.ai.skrip:null;if(!sk)return;
-        it.hook=sk.hook;if(S.dur!==16)it.story=sk.story;it.cta=sk.cta;
-      });
-      S.cara='manual';
-      ke('form');bukaKartu(3);tunjuk(kolomSkrip()[0]+'.0');
-    }
     else if(aksi==='skrip-baru')buatSkripAI(b,true);
     else if(aksi==='salin-semua')salinSemua(b);
     else if(b.hasAttribute('data-lihat')){
@@ -2595,6 +2588,7 @@ function segarCek(){
   halusSiap();
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){
     LEMBAR.cek.innerHTML='<b>'+S.hasil.length+'</b> prompt siap';
+    var baru=LEMBAR.el.querySelector('[data-lb="skrip-baru"]');if(baru)baru.hidden=!S.dariAI||!!T().selfie; // ikon bikin baru hanya untuk skrip dari AI
     if(T().selfie)[1,2,3].forEach(function(n){ // p_4–p_8: langkah lipat (p_8 ditambah Jenis outfit = langkah 3), tertutup sampai user membukanya
       var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
       var buka=LEMBAR.buka===n,kep=sek.querySelector('.pbi-kepala');
@@ -2631,7 +2625,7 @@ function cekFokusSelesai(){
   LEMBAR.buka=sekBelumLengkap();
   segarCek();
 }
-// buka kartu n di lembar (dipakai "Ubah isian" dan "Edit skrip" supaya kartu Skrip langsung terbuka)
+// buka kartu n di lembar (dipakai "Ubah isian" supaya kartu Skrip langsung terbuka)
 function bukaKartu(n){
   if(!LEMBAR||!sekAda(n))return;
   LEMBAR.buka=n;segarCek();
@@ -2665,6 +2659,7 @@ function bukaLembar(){
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
+    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat skrip baru" title="Buat skrip baru" hidden>'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
   document.body.appendChild(el);
@@ -2681,6 +2676,7 @@ function bukaLembar(){
       var al=lb.getAttribute('data-lb');
       if(al==='ubah'){ke('form');bukaKartu(3);}
       else if(al==='salin-semua')salinSemua(lb);
+      else if(al==='skrip-baru')buatSkripAI(lb,true);
       return;
     }
     if(e.target.closest('[data-go]')){
@@ -3253,7 +3249,10 @@ function css(){
     '#pb-tp-isi-lembar .btn.pbi-go.rdy{background:linear-gradient(135deg,#F0D9A0,#B8965F);border-color:#F7E6B8;color:#1A1408;box-shadow:0 8px 28px rgba(184,150,95,.25);}',
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:none;}}',
     /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
-    '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr;gap:10px;}',
+    '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr;grid-auto-flow:column;grid-auto-columns:auto;gap:10px;}',
+    '#pb-tp-isi-lembar .btn.pb-tp-baru,.pb-tp-aksi .btn.pb-tp-baru{display:flex;align-items:center;justify-content:center;width:56px;min-width:56px;padding:0;color:#E9CB8B;border:1px solid rgba(227,194,126,.45);background:rgba(227,194,126,.08);}',
+    '#pb-tp-isi-lembar .btn.pb-tp-baru[hidden]{display:none;}',
+    '.pb-tp-baru svg{width:22px;height:22px;flex:none;}',
     '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="salin-semua"]{display:none;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
