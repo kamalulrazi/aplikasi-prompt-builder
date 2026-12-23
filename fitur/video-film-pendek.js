@@ -426,7 +426,7 @@
   // ── ALUR CERITA (permintaan user, 22 Des 2026) ──────────────────
   // Detik tiap bagian dihitung aplikasi (selalu pas 0-8), dialog disalin dari isian. AI hanya mengisi suasana, sambungan,
   // kamera, sorotan, visual, dan pergantian, jadi struktur dan detiknya tidak bisa melenceng.
-  var DURASI=8;
+  var DURASI=8, subjekBuka=null;
   function semuaAdegan(){return [barisTerisi()].concat(adeganIsi().map(function(a){return terisi(a.baris);}));}
   function segmen(daftar){
     var n=Math.min(daftar.length,DURASI), grup=[], i;
@@ -442,7 +442,7 @@
   // sidik per adegan: mengubah adegan lain tidak membatalkan prompt adegan ini
   function sidikAlur(i){
     var d=semuaAdegan()[i]||[];
-    return JSON.stringify([pemainDipakai(d).map(function(p){return [p.id,nama(p.id),deskripsi(p),suaraPemain(p)];}),d.map(function(x){return [x.siapa,x.teks.trim()];})]);
+    return JSON.stringify([2,pemainDipakai(d).map(function(p){return [p.id,nama(p.id),deskripsi(p),suaraPemain(p)];}),d.map(function(x){return [x.siapa,x.teks.trim()];})]);
   }
   function kunciKe(i){var a=i?adeganIsi()[i-1]:null;return a?a.id:0;}
   function alurUntuk(i){
@@ -450,15 +450,40 @@
     if(!a||a.sig!==sidikAlur(i)||(fotoLokasiData&&a.foto!==fotoLokasiData.length))return null;
     return a.a;
   }
+  // hanya pemain yang punya ucapan (di luar kurung) yang boleh bicara; yang lain diam
+  function aturanBicara(baris){
+    var siapa=[];
+    baris.forEach(function(d){var n=hurufBesar(nama(d.siapa).replace(/\s+/g,''));if(kata(d.teks).length&&siapa.indexOf(n)<0)siapa.push(n);});
+    if(!siapa.length)return 'larangan: tidak ada yang berbicara; semua karakter diam dengan mulut tertutup.';
+    return 'larangan: hanya '+siapa.join(' dan ')+' yang berbicara'+(siapa.length>1?' secara bergantian sesuai urutan dialog':'')+'. karakter lain DILARANG ikut berbicara atau menggerakkan bibir; mulut mereka tetap tertutup, cukup mendengarkan.';
+  }
   function teksAlur(daftar,a){
-    var h=a?'suasana: '+a.suasana+'\nsambungan: '+a.sambungan+'\n\n':'';
+    var h=a?'gaya visual: '+a.gaya+'\nsuasana: '+a.suasana+'\ntata letak adegan: '+a.tata+'\nsambungan: '+a.sambungan+'\n\n':'';
+    if(a&&a.subjek.length)h+='subjek penting (bentuk dan warnanya harus sama di setiap shot; kalau foto referensinya saya lampirkan, ikuti persis):\n'+a.subjek.map(function(x){return '- '+x.nama+': '+x.ciri;}).join('\n')+'\n\n';
     h+='alur cerita ('+DURASI+' detik):';
     segmen(daftar).forEach(function(g,i){
       h+='\n\n['+g.waktu+']\ndialog:\n'+g.baris.map(ucapan).join('\n');
+      h+='\n'+aturanBicara(g.baris);
       var x=a&&a.bagian[i];
-      if(x)h+='\nkamera: '+x.kamera+'\nsorotan: '+x.sorotan+'\nvisual: '+x.visual+'\npergantian: '+x.pergantian;
+      if(x)BIDANG.forEach(function(n){h+='\n'+n+': '+x[n];});
     });
-    return h+(a?'\n\nikuti alur di atas sesuai detiknya. jangan menambah adegan, pemain, atau dialog di luar yang tertulis.':'');
+    return h+(a?'\n\nstandar kualitas:\n- sinematik dan realistis, gambar tajam, gerakan alami dengan tempo yang enak ditonton.\n- wajah, rambut, pakaian, dan proporsi pemain konsisten dari awal sampai akhir.\n- gerak bibir pas dengan dialog. DILARANG dua karakter berbicara bersamaan, mengulang atau menirukan dialog karakter lain, atau menukar suara antar karakter.\n- tangan dan anggota tubuh wajar, benda tidak tiba-tiba muncul atau hilang.\n- tanpa subtitle, teks, logo, atau watermark.\n\nikuti alur di atas sesuai detiknya. jangan menambah adegan, pemain, atau dialog di luar yang tertulis.':'');
+  }
+  var BIDANG=['kamera','komposisi','sorotan','akting','visual','cahaya','suara','pergantian'];
+  // prompt foto satu subjek penting dari beberapa sudut pandang
+  function promptSubjek(x){
+    return 'buat satu gambar lembar referensi (reference sheet) untuk: '+x.nama+'.\nciri: '+x.ciri+'\n\ntampilkan subjek yang sama persis dalam 6 sudut pandang, disusun dalam grid 3 x 2:\n1. tampak depan\n2. tiga perempat (45 derajat)\n3. tampak samping\n4. tampak belakang\n5. tampak dari atas\n6. close-up detail paling khas\n\nbentuk, warna, bahan, dan ukuran harus konsisten di semua sudut. latar putih polos, cahaya studio lembut dan merata, foto realistis dan tajam. tanpa teks, tanpa logo tambahan, tanpa watermark.';
+  }
+  function htmlSubjek(i){
+    var al=alurUntuk(i), list=al?al.subjek:[];
+    if(!list.length)return '';
+    var h='<div class="pb-fp-up-label">Foto subjek penting</div><div class="pb-fp-saran">', isi='';
+    list.forEach(function(x,j){
+      var k=-(i*10+j+1), on=subjekBuka===k;
+      h+='<button type="button" data-subjek="'+k+'" aria-expanded="'+on+'">'+esc(x.nama)+'</button>';
+      if(on){prompts[k]=promptSubjek(x);isi='<div class="pb-fp-pre-bungkus buka" data-pre="'+k+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[k])+'</pre></div></div><div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+k+'">'+IKON.salin+'<span>Salin prompt foto</span></button></div>';}
+    });
+    return h+'</div>'+isi;
   }
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
@@ -466,14 +491,15 @@
   }
   async function buatAlur(i,k){
     var sesi=S, sig=sidikAlur(i), adegan=semuaAdegan(), d=adegan[i], fotoAI=fotoUntukAI(fotoLokasiData), lalu=i?alurUntuk(i-1):null;
-    var sistem='Kamu sutradara film pendek berbahasa Indonesia. Tulis alur visual untuk tiap adegan sesuai pembagian detik yang diberikan. '
-      +'DILARANG mengarang: jangan menambah pemain, dialog, kejadian, benda penting, atau tempat di luar data. Visual hanya boleh menjelaskan lokasi, dialog, gerakan dalam kurung, dan deskripsi pemain yang diberikan. '
-      +'Antar bagian dan antar adegan harus nyambung (posisi pemain, arah pandang, cahaya, emosi tetap konsisten). Tanpa musik. '
-      +'Tiap isian 1 kalimat pendek yang jelas. "kamera" = angle, jarak, dan gerak kamera. "sorotan" = kamera fokus ke siapa. "visual" = yang terlihat di layar. "pergantian" = cara pindah ke bagian berikutnya. "sambungan" = hubungan dengan adegan sebelumnya atau pembuka cerita. '
-      +'Balas HANYA JSON: {"adegan":[{"suasana":"","sambungan":"","bagian":[{"kamera":"","sorotan":"","visual":"","pergantian":""}]}]}. '
+    var sistem='Kamu sutradara dan penata kamera film pendek berbahasa Indonesia. Tulis alur visual yang rinci dan sinematik sesuai pembagian detik yang diberikan. '
+      +'DILARANG mengarang pemain, dialog, atau kejadian baru. Detail pendukung (cahaya, warna, suara sekitar, gerak kecil) boleh ditambah selama cocok dengan dialog dan foto lokasi. '
+      +'Jaga kesinambungan posisi pemain, arah pandang, cahaya, dan emosi antar bagian dan antar adegan. Variasikan jarak kamera dengan alasan yang jelas. Tanpa musik. '
+      +'Tiap isian 1 kalimat padat dan konkret. "gaya" = tampilan film, warna, lensa. "tata" = posisi awal pemain dan benda. "kamera" = angle, jarak shot, gerak. "komposisi" = susunan bingkai, depan dan latar. "akting" = ekspresi, gestur, nada bicara. "cahaya" = arah dan warna cahaya. "suara" = suara sekitar dan efek, bukan musik. '
+      +'"subjek" = benda, hewan, atau kendaraan penting bagi cerita yang DISEBUT di dialog atau gerakan (bukan pemain, bukan lokasi), maksimal 4, tiap "ciri" rinci (bentuk, warna, bahan, ukuran); kosongkan [] kalau tidak ada. '
+      +(lalu?'Pakai "gaya" yang sama dengan adegan sebelumnya, dan ciri subjek yang sama. ':'')
+      +'Balas HANYA JSON: {"adegan":[{"gaya":"","suasana":"","tata":"","sambungan":"","subjek":[{"nama":"","ciri":""}],"bagian":[{"kamera":"","komposisi":"","sorotan":"","akting":"","visual":"","cahaya":"","suara":"","pergantian":""}]}]}. '
       +'Jumlah "adegan" dan jumlah "bagian" tiap adegan HARUS sama persis dengan data.';
     var isi='Pemain:\n'+pemainDipakai(d).map(function(p){return '- '+nama(p.id)+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
-      +(String(S.arah||'').trim()?'\nArah cerita: '+S.arah.trim():'')
       +(fotoAI?'\nFoto terlampir adalah lokasi film.':'\nFoto lokasi tidak terlampir: jangan menyebut detail tempat.')
       +(lalu?'\nAlur adegan sebelumnya (lanjutkan dengan konsisten): '+JSON.stringify(lalu)
         :(i&&adegan[i-1].length?'\nDialog adegan sebelumnya: '+adegan[i-1].map(ucapan).join(' / '):''))
@@ -482,13 +508,14 @@
     var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
     var out=null;
     for(var c=0;c<2&&!out;c++){
-      var r=await panggilAI(bagian,sistem,8192,60000);
+      var r=await panggilAI(bagian,sistem,8192,90000);
       if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
       try{
         var x=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]).adegan[0];
         var isiSah=function(o,f){return o&&f.every(function(n){o[n]=String(o[n]||'').replace(/\s+/g,' ').trim();return !!o[n];});};
-        if(isiSah(x,['suasana','sambungan'])&&Array.isArray(x.bagian)&&x.bagian.length===segmen(d).length
-          &&x.bagian.every(function(b){return isiSah(b,['kamera','sorotan','visual','pergantian']);}))out=x;
+        if(isiSah(x,['gaya','suasana','tata','sambungan'])&&Array.isArray(x.bagian)&&x.bagian.length===segmen(d).length
+          &&x.bagian.every(function(b){return isiSah(b,BIDANG);}))out=x;
+        if(out)out.subjek=(Array.isArray(out.subjek)?out.subjek:[]).filter(function(o){return isiSah(o,['nama','ciri']);}).slice(0,4);
       }catch(e){}
     }
     if(!out)throw new Error('Jawaban AI belum pas, coba lagi.');
@@ -829,30 +856,6 @@
       +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
       +'</div></div>';
   }
-  function htmlAI(){
-    if(!aiBuka&&!SIBUK)return '';
-    var cast=pilihan();
-    var mati=SIBUK?' disabled':'', jml=S.jmlAdegan||3, akhir=S.akhir==='sambung'?'sambung':'tutup', lanjutCerita=bisaLanjutCerita();
-    return '<div class="pb-fp-kartu pb-fp-ai">'
-      +'<span class="pb-fp-lbl">Pemain dalam cerita (wajib pilih)</span><div class="pb-fp-cast">'+S.pemain.map(function(p){var on=cast.indexOf(p.id)>=0;return '<button type="button" data-aksi="cast" data-i="'+p.id+'" aria-pressed="'+on+'" class="'+(on?'on':'')+'">'+htmlAvatar(p.id,'kecil')+'<span data-nm="'+p.id+'">'+esc(hurufBesar(nama(p.id)))+'</span></button>';}).join('')+'</div>'
-      +'<textarea class="pb-fp-in" data-arah rows="2" placeholder="Arah cerita (boleh kosong)" aria-label="Arah cerita" spellcheck="false">'+esc(S.arah||'')+'</textarea>'
-      +'<div class="pb-fp-durasi"><span class="pb-fp-lbl">Adegan</span><div class="pb-fp-step">'
-      +'<button type="button" data-aksi="jml-kurang" aria-label="Kurangi adegan"'+(jml<=1||SIBUK?' disabled':'')+'>'+IKON.kurang+'</button>'
-      +'<b data-jml-nilai>'+jml+' adegan</b>'
-      +'<button type="button" data-aksi="jml-tambah" aria-label="Tambah adegan"'+(jml>=MAKS_ADEGAN||SIBUK?' disabled':'')+'>'+IKON.plus+'</button></div>'
-      +'<span class="pb-fp-kecil" data-jml-detik>'+jml*BARIS_ADEGAN+' detik</span></div>'
-      +'<div class="pb-fp-durasi"><span class="pb-fp-lbl">Akhir</span><div class="pb-fp-seg">'
-      +'<button type="button" data-aksi="akhir-tutup" aria-pressed="'+(akhir==='tutup')+'" class="'+(akhir==='tutup'?'on':'')+'"'+mati+'>Penutup</button>'
-      +'<button type="button" data-aksi="akhir-sambung" aria-pressed="'+(akhir==='sambung')+'" class="'+(akhir==='sambung'?'on':'')+'"'+mati+'>Bersambung</button></div></div>'
-      +'<div class="pb-fp-err" data-err-ai role="alert">'+esc(galatAI)+'</div>'
-      +'<button type="button" class="pb-fp-emas" data-aksi="dk-mulai"'+mati+'>'+(SIBUK?IKON.putar+'<span>AI menulis adegan...</span>':'<span>'+(lanjutCerita?'Diskusikan lanjutannya':'Mulai diskusi')+'</span>')+'</button></div>';
-  }
-  function htmlPanelAI(){
-    var aktif=aiBuka||SIBUK;
-    return '<button type="button" class="pb-fp-btn pb-fp-ai-btn pb-fp-ai-atas'+(aktif?' on':'')+'" data-aksi="ai-buka" aria-expanded="'+aktif+'">'+IKON.ai+'<span>Cerita dengan AI</span></button>'
-      +htmlAI()
-      +'<div class="pb-fp-rw-w pb-fp-rw-cerita" data-rw-w="c:0">'+htmlNav('c:0',rwCerita())+'</div>';
-  }
   // tombol di bawah semua adegan
   function htmlAksiBawah(){
     return '<button type="button" class="pb-fp-tambah" data-aksi="adegan-manual">'+IKON.plus+'<span>Tambah adegan</span></button>';
@@ -908,39 +911,6 @@
     }).filter(Boolean).join('\n\n');
   }
   function geserKartu(k){var el=cariEl('[data-adegan="'+k+'"]');if(el)geserKe(el);}
-  // Mulai diskusi: adegan pertama cerita langsung masuk ke kartu. Dialog lama baru diganti setelah AI berhasil.
-  function mulaiDiskusi(){
-    if(sibukTolak())return;
-    var cast=pilihan();
-    galatAI=!cast.length?'Pilih dulu pemain yang masuk cerita.':(cast.some(function(id){return !cari(S.pemain,id).nama.trim();})?'Isi nama pemain yang dipilih dulu.':'');
-    if(galatAI){if(cast.length)pemainBuka=true;gambar();return;}
-    if(!bisaLanjutCerita()&&S.dialog.concat(semuaLanjut()).some(function(d){return d.teks.trim();}))tanya('Dialog yang sudah ada akan diganti cerita baru.','Ya, ganti',mulaiCerita);
-    else mulaiCerita();
-  }
-  async function mulaiCerita(){
-    if(aiSedang())return;
-    var sesi=S, lanjut=bisaLanjutCerita(), jml=S.jmlAdegan||3;
-    var dk={v:2,cast:pilihan().slice(),arah:String(S.arah||'').trim(),jml:jml,sambung:S.akhir==='sambung',sebelum:lanjut?teksAdegan():'',awal:lanjut?adeganIsi().length+1:0};
-    var tanda=jml===1?(dk.sambung?'sambung':'tutup'):'';
-    SIBUK=true;galatAI='';gambar();
-    try{
-      var out=await tulisAdegan({cast:dk.cast,no:dk.awal+1,total:dk.awal+jml,tanda:tanda,arah:dk.arah,sebelum:dk.sebelum});
-      if(S!==sesi)return;
-      var sebelumC=fotoCerita(), k=0;
-      if(lanjut){
-        S.tutup1=S.sambung1=false;S.lanjut=adeganIsi();S.lanjut.forEach(function(a){a.tutup=a.sambung=false;});
-        dk.awal=S.lanjut.length+1;
-        k=idBaru();S.lanjut.push({id:k,tutup:tanda==='tutup',sambung:tanda==='sambung',baris:barisBaru(out.d)});
-      }else{
-        S.dialog=barisBaru(out.d);S.tutup1=tanda==='tutup';S.sambung1=tanda==='sambung';S.lanjut=[];
-        S.rwAdegan={};S.obrol={};S.alur={};revisiTeks={};galatAdg={};tabAdegan={};
-      }
-      S.dk=dk;(S.obrol=S.obrol||{})[k]={a:out.a,s:out.s,u:[]};
-      catatRwUmum(rwCerita(true),sebelumC,ceritaIsi(sebelumC),fotoCerita());
-      S.buka=k;promptPanel=null;edit=null;aiBuka=false;SIBUK=false;simpan();gambar();geserKartu(k);
-    }catch(e){if(S===sesi)galatAI=(e&&e.message)||'AI gagal, coba lagi.';}
-    finally{if(S===sesi&&SIBUK){SIBUK=false;if(terbuka())gambar();}}
-  }
   // usulan untuk adegan k (diketik atau dari tombol saran): dialog di kartu itu langsung diperbarui
   async function kirimObrol(k,minta){
     if(sibukTolak())return;
@@ -987,8 +957,6 @@
   }
   function klikDiskusi(t){
     var a=t.getAttribute('data-aksi')||'', k=+t.getAttribute('data-rev-k');
-    if(a==='cast'){var id=+t.getAttribute('data-i'),c=pilihan(),i=c.indexOf(id);if(i<0)c.push(id);else c.splice(i,1);galatAI='';simpan();gambar();return true;}
-    if(a==='dk-mulai'){mulaiDiskusi();return true;}
     if(a==='ob-kirim'){kirimObrol(k,revisiTeks[k]);return true;}
     if(a==='ob-saran'){kirimObrol(k,((S.obrol||{})[k]||{s:[]}).s[+t.getAttribute('data-i')]);return true;}
     if(a==='ob-lanjut'){lanjutAdegan();return true;}
@@ -999,7 +967,6 @@
     return htmlAtas('Bikin Film Pendek','Kembali',true)
       +htmlBagianPemain()
       +'<div class="pb-fp-label">Lokasi</div>'+htmlLokasi()
-      +htmlPanelAI()
       +'<div class="pb-fp-label">Dialog</div>'
       +htmlAdegan(1,S.dialog,'',null)
       +S.lanjut.map(function(a,i){return htmlAdegan(i+2,a.baris,'l-',a);}).join('')
@@ -1020,6 +987,7 @@
     // kotak "Upload foto" harus cocok dengan prompt: 1 = lokasi, 2 dst = pemain yang bicara di adegan itu
     return '<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'
       +slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemainDipakai(d).map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join('')+'</div>'
+      +htmlSubjek(i)
       +((edit&&edit.idx===i)?htmlEditor(i)
         :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+i+'">'
         +'<button type="button" class="pb-fp-lihat" data-lihat="'+i+'" aria-expanded="'+buka+'"><span>Lihat prompt</span>'+IKON.maju+'</button>'
@@ -1893,6 +1861,7 @@
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
     var a=t.getAttribute('data-aksi'),id;
     if(klikDiskusi(t))return;
+    if(t.hasAttribute('data-subjek')){var sk=+t.getAttribute('data-subjek');subjekBuka=subjekBuka===sk?null:sk;segarPrompt();return;}
     if(t.hasAttribute('data-pr-buka')){bukaPrompt(+t.getAttribute('data-pr-buka'));return;}
     if(t.hasAttribute('data-ai-baris')){toggleMenuAI(+t.getAttribute('data-ai-baris'));return;}
     if(t.hasAttribute('data-ai-baris-jenis')){var aj=t.getAttribute('data-ai-baris-jenis').split(':');tutupMenuAI();bantuBaris(+aj[0],aj[1]);return;}
