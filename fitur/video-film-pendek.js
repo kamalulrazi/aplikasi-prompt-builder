@@ -480,14 +480,16 @@
     var h='<div class="pb-fp-up-label">Foto subjek penting</div><div class="pb-fp-saran">', isi='';
     list.forEach(function(x,j){
       var k=-(i*10+j+1), on=subjekBuka===k;
-      h+='<button type="button" data-subjek="'+k+'" aria-expanded="'+on+'">'+esc(x.nama)+'</button>';
+      h+='<button type="button" data-subjek="'+k+'" aria-expanded="'+on+'">'+esc(x.nama)+'</button><button type="button" data-ref="'+i+':'+j+'" aria-pressed="'+!!x.ref+'" aria-label="Pakai foto referensi '+esc(x.nama)+' di prompt video">'+(x.ref?'✓ Foto dipakai':'+ Foto referensi')+'</button>';
       if(on){prompts[k]=promptSubjek(x);isi='<div class="pb-fp-pre-bungkus buka" data-pre="'+k+'"><div class="pb-fp-pre-isi"><pre>'+esc(prompts[k])+'</pre></div></div><div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+k+'">'+IKON.salin+'<span>Salin prompt foto</span></button></div>';}
     });
     return h+'</div>'+isi;
   }
+  function subjekRef(a){return a?a.subjek.filter(function(x){return x.ref;}):[];}
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
-    return rakit('video',{pemain:daftarFoto(2,true,pemainDipakai(daftar)),dialog:a?teksAlur(daftar,a):dialog(daftar)});
+    var pm=pemainDipakai(daftar), ref=subjekRef(a).map(function(x,n){return 'foto '+(pm.length+2+n)+' adalah foto referensi '+x.nama+'. bentuk, warna, bahan, ukuran, dan detail '+x.nama+' di video harus sama persis dengan foto ini.';}).join('\n');
+    return rakit('video',{pemain:daftarFoto(2,true,pm)+(ref?'\n\n'+ref:''),dialog:a?teksAlur(daftar,a):dialog(daftar)});
   }
   async function buatAlur(i,k){
     var sesi=S, sig=sidikAlur(i), adegan=semuaAdegan(), d=adegan[i], fotoAI=fotoUntukAI(fotoLokasiData), lalu=i?alurUntuk(i-1):null;
@@ -986,7 +988,8 @@
     prompts[i]=promptVideo(i);terapkanUbahan(i);
     // kotak "Upload foto" harus cocok dengan prompt: 1 = lokasi, 2 dst = pemain yang bicara di adegan itu
     return '<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'
-      +slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemainDipakai(d).map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join('')+'</div>'
+      +slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemainDipakai(d).map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join('')
+      +subjekRef(alurUntuk(i)).map(function(x,n){return slot(pemainDipakai(d).length+2+n,'',IKON.prompt,x.nama);}).join('')+'</div>'
       +htmlSubjek(i)
       +((edit&&edit.idx===i)?htmlEditor(i)
         :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+i+'">'
@@ -1861,6 +1864,7 @@
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
     var a=t.getAttribute('data-aksi'),id;
     if(klikDiskusi(t))return;
+    if(t.hasAttribute('data-ref')){var rf=t.getAttribute('data-ref').split(':'), al=alurUntuk(+rf[0]), ob=al&&al.subjek[+rf[1]];if(ob){ob.ref=!ob.ref;edit=null;simpan();segarPrompt();}return;}
     if(t.hasAttribute('data-subjek')){var sk=+t.getAttribute('data-subjek');subjekBuka=subjekBuka===sk?null:sk;segarPrompt();return;}
     if(t.hasAttribute('data-pr-buka')){bukaPrompt(+t.getAttribute('data-pr-buka'));return;}
     if(t.hasAttribute('data-ai-baris')){toggleMenuAI(+t.getAttribute('data-ai-baris'));return;}
