@@ -896,8 +896,10 @@ function namaWajib(k){
   return p.length>1&&S.items.length>1?n+' '+(+p[1]+1):n;
 }
 function labelDari(daftar,v){for(var i=0;i<daftar.length;i++)if(daftar[i][0]===v)return daftar[i][1];return '';}
-// penanda isian yang memengaruhi skrip AI: selama sama, skrip yang sudah jadi ditampilkan lagi tanpa memotong jatah
-function tandaItem(it){return JSON.stringify([S.dur,it.produk.trim(),S.gender,S.age,S.pitch,S.accent,S.target.trim(),it.keunggulan.trim(),it.foto?it.fotoKe:0,it.topik.trim(),it.hookType,it.hookType==='custom'?it.hookCustom.trim():'',S.sapaan.trim()]);}
+// penanda isian untuk skrip AI: selama sama, skrip yang sudah jadi ditampilkan lagi tanpa memotong jatah.
+// 23 Des 2026 (permintaan user): hanya isian bagian Skrip (Dibantu AI) yang membuat ulang. Jenis kelamin, usia, lokasi, arahan, efek TIDAK.
+// Nama/foto produk & panjang video tetap dihitung: kalau berganti, skrip lama membahas produk lain / jumlah klipnya beda.
+function tandaItem(it){return JSON.stringify([S.dur,it.produk.trim(),it.foto?it.fotoKe:0,T().rumah?S.accent:'',S.target.trim(),S.sapaan.trim(),it.keunggulan.trim(),it.topik.trim(),it.hookType,it.hookType==='custom'?it.hookCustom.trim():'']);}
 function itemAIAda(it){return !!(it.ai&&it.ai.tanda===tandaItem(it));}
 function adaSkripAI(){return S.items.every(itemAIAda);}
 // rentang kata sama dengan kartu skrip di wizard (VB_FIXED_WORD_RANGE); isi dalam kurung tidak dihitung
@@ -1698,8 +1700,7 @@ function tampilHasil(){
   h+=KOTAK_GALAT;
   /* 7 Des 2026: di dalam lembar, "Salin semua" dan "Ubah isian" ada di bar bawah lembar (lihat bukaLembar); di sini tinggal alat skrip AI */
   var aksi='';
-  if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="salin-semua">Salin semua</button>'
-    +'<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
+  if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
   if(S.dariAI)aksi+='<button type="button" class="btn ghost" data-aksi="edit-skrip">Edit skrip</button>'
     +'<button type="button" class="btn ghost" data-aksi="skrip-baru">Buat skrip baru</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
@@ -3220,7 +3221,8 @@ function css(){
     '#pb-tp-isi-lembar .btn.pbi-go.rdy{background:linear-gradient(135deg,#F0D9A0,#B8965F);border-color:#F7E6B8;color:#1A1408;box-shadow:0 8px 28px rgba(184,150,95,.25);}',
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:none;}}',
     /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
-    '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr 1.5fr;gap:10px;}',
+    '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr;gap:10px;}',
+    '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="salin-semua"]{display:none;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-adsnote{display:none;}',
