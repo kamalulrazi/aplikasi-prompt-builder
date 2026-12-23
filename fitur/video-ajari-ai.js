@@ -1,17 +1,23 @@
-// AJARI AI (khusus admin): 2 contoh skrip menggantikan STRUKTUR KONTEN pada "Dibantu AI".
+// AJARI AI: 2 contoh skrip menentukan STRUKTUR KONTEN pada "Dibantu AI" untuk SEMUA pengguna (23 Des 2026).
+// Contoh bawaan = BAWAAN di bawah. Admin bisa menimpanya di HP sendiri lewat halaman Ajari AI.
 // p_10 (Frame) punya instruksi sendiri di video-template.js, jadi tidak terpengaruh.
 (function(){
   var K='pb_ajari_ai_v1';
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
   function baca(){try{return JSON.parse(localStorage.getItem(K))||{};}catch(e){return {};}}
-  window.vbAjariAktif=function(){var d=baca();return !!(admin()&&d.a&&d.b);};
+  var BAWAAN={
+    a:'gua suka banget sama tas simpel, soalnya bikin tampilan kita itu kayak cool elegan gitu, ngerti gak sih. kayak seleb loh maksudnya',
+    b:'dan yang paling gua suka itu jahitannya rapi bener dah, kalo lu bawa, nggak bakalan dikatain norak. mana harganya murah banget lagi, kalo mau, belinya dibawah guys.'
+  };
+  function punyaAdmin(){var d=baca();return !!(admin()&&d.a&&d.b);}
+  function contohAktif(){return punyaAdmin()?baca():BAWAAN;}
+  window.vbAjariAktif=function(){return true;};
   // Deteksi jiplakan: 4 kata berurutan yang sama dengan contoh (dipakai tim kreatif untuk menulis ulang bagian itu).
   function kata(t){return String(t||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim().split(' ').filter(Boolean);}
   // Kata ajakan baku & nama produk memang wajar sama: jendela baru dihitung kalau punya minimal 2 kata di luar itu.
   var BAKU='yuk cus cek klik harga harganya di keranjang bawah aja deh ya langsung sekarang dulu buruan';
   window.vbAjariSalinan=function(teks,nama){
-    if(!window.vbAjariAktif())return '';
-    var d=baca(),contoh=[d.a,d.b].map(function(x){return ' '+kata(x).join(' ')+' ';}),w=kata(teks),boleh=kata(BAKU+' '+(nama||''));
+    var d=contohAktif(),contoh=[d.a,d.b].map(function(x){return ' '+kata(x).join(' ')+' ';}),w=kata(teks),boleh=kata(BAKU+' '+(nama||''));
     for(var i=0;i+4<=w.length;i++){
       var j=w.slice(i,i+4),f=j.join(' ');
       if(j.filter(function(k){return boleh.indexOf(k)<0;}).length<2)continue;
@@ -26,10 +32,8 @@
   function pasang(obj){
     if(!obj)return;
     [['hook',1,'a'],['cta',2,'b']].forEach(function(x){
-      var asli=obj[x[0]];
       Object.defineProperty(obj,x[0],{configurable:true,enumerable:true,get:function(){
-        if(!window.vbAjariAktif())return asli;
-        var t=instruksi(x[1],baca()[x[2]]);
+        var t=instruksi(x[1],contohAktif()[x[2]]);
         return x[1]===2?t+' '+VB_STRUKTUR_AJAKAN:t;
       }});
     });
@@ -39,8 +43,7 @@
   [['hook',function(d){return instruksi(1,d.a)+' Spread this structure over the hook and story parts: its first half goes here.';}],
    ['story',function(){return 'PART 2 (the "story" part): the second half of the SAMPLE structure described in PART 1, continuing straight from the hook with new wording.';}],
    ['cta',function(d){return instruksi(2,d.b).replace('PART 2 (','PART 3 (')+' '+VB_STRUKTUR_AJAKAN;}]].forEach(function(x){
-    var asli=VB_STRUKTUR_S24[x[0]];
-    Object.defineProperty(VB_STRUKTUR_S24,x[0],{configurable:true,enumerable:true,get:function(){return window.vbAjariAktif()?x[1](baca()):asli;}});
+    Object.defineProperty(VB_STRUKTUR_S24,x[0],{configurable:true,enumerable:true,get:function(){return x[1](contohAktif());}});
   });
 
   window.pbAjariBuka=function(){
@@ -55,11 +58,11 @@
       +'<label>Skrip 1: Hook + Story<textarea maxlength="1500" style="'+kotak+'"></textarea></label>'
       +'<label>Skrip 2: CTA<textarea maxlength="1500" style="'+kotak+'"></textarea></label>'
       +'<button type="button" data-a="simpan" style="'+tbl+'background:var(--accent);color:#08080A">Simpan dan aktifkan</button>'
-      +'<button type="button" data-a="mati" style="'+tbl+'background:var(--surface);color:var(--text)">Matikan (pakai instruksi bawaan)</button>'
+      +'<button type="button" data-a="mati" style="'+tbl+'background:var(--surface);color:var(--text)">Hapus skripku (pakai skrip bawaan)</button>'
       +'<button type="button" data-a="tutup" style="'+tbl+'background:transparent;color:var(--muted)">Tutup</button></div>';
     var f=el.querySelectorAll('textarea'),st=el.querySelector('[data-st]');
     f[0].value=d.a||'';f[1].value=d.b||'';
-    function status(){st.textContent=window.vbAjariAktif()?'Status: AKTIF':'Status: tidak aktif';}
+    function status(){st.textContent=punyaAdmin()?'Status: pakai skripmu':'Status: pakai skrip bawaan';}
     el.onclick=function(e){
       var b=e.target.closest('[data-a]');if(!b)return;
       var a=b.getAttribute('data-a');
@@ -69,7 +72,7 @@
           var x=f[0].value.trim(),y=f[1].value.trim();
           if(!x||!y){toast('Isi kedua skrip dulu ya','error');return;}
           localStorage.setItem(K,JSON.stringify({a:x,b:y}));toast('Ajari AI aktif','success');
-        }else{localStorage.removeItem(K);f[0].value='';f[1].value='';toast('Ajari AI dimatikan','success');}
+        }else{localStorage.removeItem(K);f[0].value='';f[1].value='';toast('Kembali ke skrip bawaan','success');}
       }catch(err){toast('Gagal menyimpan di HP ini','error');}
       status();
     };
