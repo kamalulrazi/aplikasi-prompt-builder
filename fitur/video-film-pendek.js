@@ -634,29 +634,31 @@
       return '<div class="pb-fp-kartu pb-fp-pemain" style="--pcr:'+WARNA[i%WARNA.length]+'">'
         +kotakFoto(foto[p.id],p.id,'Foto pemain '+(i+1),IKON.kamera,i+1)
         +'<div class="pb-fp-kolom"><div class="pb-fp-nama-baris">'
-        +'<input type="text" class="pb-fp-in" data-nama="'+p.id+'" value="'+esc(p.nama)+'" maxlength="30" placeholder="Nama" aria-label="Nama pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'
+        +'<input type="text" class="pb-fp-in" data-nama="'+p.id+'" value="'+esc(p.nama)+'" maxlength="30" placeholder="Nama pemain" aria-label="Nama pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'
         +(S.pemain.length>1?'<button type="button" class="pb-fp-x" data-hapus-pemain="'+p.id+'" aria-label="Hapus pemain '+(i+1)+'">'+IKON.silang+'</button>':'')
-        +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Deskripsi" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea>'
+        +'</div><textarea class="pb-fp-in pb-fp-desk" data-desk="'+p.id+'" rows="1" placeholder="Umur, wajah, baju" aria-label="Deskripsi pemain '+(i+1)+'" autocapitalize="none" spellcheck="false" enterkeyhint="next">'+esc(p.deskripsi||'')+'</textarea>'
         +'<div class="pb-fp-ai-baris">'+htmlTombolAI(p.id)+'<span class="pb-fp-rw-w" data-rw-w="d:'+p.id+'">'+htmlRw(p,'d')+'</span></div>'
-        +'<div class="pb-fp-suara-baris"><label class="pb-fp-suara">'+IKON.mic+'<input type="text" class="pb-fp-in" data-suara="'+p.id+'" value="'+esc(p.suara||'')+'" maxlength="'+MAKS_SUARA+'" placeholder="Suara" aria-label="Suara pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>'
+        +'<div class="pb-fp-suara-baris"><label class="pb-fp-suara">'+IKON.mic+'<input type="text" class="pb-fp-in" data-suara="'+p.id+'" value="'+esc(p.suara||'')+'" maxlength="'+MAKS_SUARA+'" placeholder="Gaya suara" aria-label="Suara pemain '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next"></label>'
         +htmlTombolSuaraAI(p.id)+'</div><div class="pb-fp-rw-w pb-fp-rw-suara" data-rw-w="s:'+p.id+'">'+htmlRw(p,'s')+'</div></div></div>';
     }).join('');
   }
   // Pengisian pemain (permintaan user, 20 Des 2026): tertutup, hanya logo pemain kecil di samping label.
   // Isinya baru tampil setelah logo diketuk; tombol Simpan menyimpan pemain untuk dipakai seterusnya.
   function htmlBagianPemain(){
-    return '<div class="pb-fp-label pb-fp-label-pemain"><span>Pemain</span>'
-      +'<button type="button" class="pb-fp-logo'+(pemainBuka?' on':'')+'" data-aksi="pemain-buka" aria-label="Pemain" aria-expanded="'+(pemainBuka?'true':'false')+'">'+IKON.pemain+'</button></div>'
-      +(pemainBuka?htmlPemain()
-        +(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-tambah" data-aksi="tambah-pemain">'+IKON.plus+'<span>Tambah pemain</span></button>':'')
-        +'<div class="pb-fp-err pb-fp-err-pemain" data-err-pemain role="alert"></div>'
+    return '<div class="pb-fp-baris-av">'+S.pemain.map(function(p){
+        return '<button type="button" class="pb-fp-org" data-aksi="pemain-buka" aria-expanded="'+(pemainBuka?'true':'false')+'">'+htmlAvatar(p.id)+'<span data-nm="'+p.id+'">'+esc(hurufBesar(nama(p.id)))+'</span></button>';
+      }).join('')
+      +(S.pemain.length<MAKS_PEMAIN?'<button type="button" class="pb-fp-org baru" data-aksi="tambah-pemain"><span class="pb-fp-av">'+IKON.plus+'</span><span>Tambah</span></button>':'')
+      +'</div>'
+      +(pemainBuka?htmlPemain()+'<div class="pb-fp-err pb-fp-err-pemain" data-err-pemain role="alert"></div>'
         +'<button type="button" class="pb-fp-emas pb-fp-simpan-pemain" data-aksi="pemain-simpan">'+IKON.centang+'<span>Simpan</span></button>':'');
   }
+  function htmlLangkah(no,teks){return '<div class="pb-fp-step" data-step="'+no+'"><i>'+no+'</i><b>'+teks+'</b></div>';}
   function htmlLokasi(){
     // badge nomor lokasi disamakan dengan yang nanti dipakai di prompt (pemainDipakai), bukan jumlah semua pemain —
     // supaya nomornya tidak kelihatan beda antara halaman isian dan halaman hasil (permintaan user, 20 Des 2026).
     return '<label class="pb-fp-kartu pb-fp-lokasi" aria-label="Foto lokasi">'+tileFoto(fotoLokasi,IKON.pin,1,'lok')
-      +'<span class="pb-fp-lok-teks">'+(fotoLokasi?'Ganti foto':'Tambah foto')+'</span>'
+      +'<span class="pb-fp-lok-teks">'+(fotoLokasi?'Ganti foto':'Upload foto lokasi')+'</span>'
       +'<input type="file" accept="image/*" data-foto="lokasi"></label>';
   }
   // SATU KOLOM DIALOG (permintaan user, 21 Des 2026): satu baris = foto pemain + nama + ucapan, tanpa kotak sendiri dan tanpa kolom "ke siapa";
@@ -667,7 +669,7 @@
       +'<div class="pb-fp-dl-isi"><div class="pb-fp-dl-kop"><span class="pb-fp-dl-nama" data-nm="'+d.siapa+'">'+esc(hurufBesar(nama(d.siapa)))+'</span>'
       +'<span class="pb-fp-dl-aksi">'+htmlTombolBaris(d.id)
       +(jml>1?'<button type="button" class="pb-fp-dl-x" data-'+aw+'hapus-baris="'+d.id+'" aria-label="Hapus baris '+(i+1)+'">'+IKON.silang+'</button>':'')+'</span></div>'
-      +'<textarea class="pb-fp-dl-ta" data-'+aw+'teks="'+d.id+'" rows="1" placeholder="Ketik dialog" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'+esc(d.teks)+'</textarea></div>'
+      +'<textarea class="pb-fp-dl-ta" data-'+aw+'teks="'+d.id+'" rows="1" placeholder="Ketik ucapannya" aria-label="Dialog baris '+(i+1)+'" autocapitalize="none" autocomplete="off" spellcheck="false" enterkeyhint="next">'+esc(d.teks)+'</textarea></div>'
       +'</div>';
   }
   // ── DIBANTU AI DI TIAP BARIS DIALOG (permintaan user, 21 Des 2026) ───────────
@@ -870,11 +872,11 @@
     return '<div class="pb-fp-ob">'
       +(o&&o.a?'<div class="pb-fp-psn">'+esc(o.a)+'</div>':'')
       +(o&&o.s&&o.s.length?'<div class="pb-fp-saran">'+o.s.map(function(t,i){return '<button type="button" data-aksi="ob-saran" data-rev-k="'+k+'" data-i="'+i+'"'+mati+'>'+esc(t)+'</button>';}).join('')+'</div>':'')
-      +'<div class="pb-fp-ob-kirim"><textarea class="pb-fp-in" data-rev="'+k+'" rows="1" placeholder="Usulanmu" aria-label="Usulan untuk adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
+      +'<div class="pb-fp-ob-kirim"><textarea class="pb-fp-in" data-rev="'+k+'" rows="1" placeholder="Tulis ide, AI buatkan" aria-label="Usulan untuk adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
       +'<button type="button" class="pb-fp-btn pb-fp-ikon" data-aksi="ob-kirim" data-rev-k="'+k+'" aria-label="Kirim ke AI"'+mati+'>'+(sb?IKON.putar:IKON.kirim)+'</button></div>'
       +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert">'+esc(galatAdg[k]||'')+'</div>'
       +(lanjut?'<button type="button" class="pb-fp-emas pb-fp-ob-lanjut" data-aksi="ob-lanjut"'+mati+'>'+(sibukRevisi==='baru'?IKON.putar+'<span>AI menulis...</span>':'<span>Lanjut adegan '+(semua.length+1)+'</span>')+'</button>':'')
-      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Prompt</span></button>'
+      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt video</span></button>'
       +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
       +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
       +'</div></div>';
@@ -988,9 +990,9 @@
 
   function htmlIsi(){
     return htmlAtas('Bikin Film Pendek','Kembali',true)
-      +htmlBagianPemain()
-      +'<div class="pb-fp-label">Lokasi</div>'+htmlLokasi()
-      +'<div class="pb-fp-label">Dialog</div>'
+      +htmlLangkah(1,'Siapa pemainnya?')+htmlBagianPemain()
+      +htmlLangkah(2,'Di mana tempatnya?')+htmlLokasi()
+      +htmlLangkah(3,'Apa ceritanya?')
       +htmlAdegan(1,S.dialog,'',null)
       +S.lanjut.map(function(a,i){return htmlAdegan(i+2,a.baris,'l-',a);}).join('')
       +htmlAksiBawah();
@@ -1089,6 +1091,7 @@
         var pr=kartu.querySelector('[data-pra]');if(pr)pr.innerHTML=htmlPratinjau(ad.baris);
       }
     });
+    [S.pemain.some(function(p){return p.nama.trim();}),!!fotoLokasi,semua.some(function(a){return terisi(a.baris).length;})].forEach(function(ok,i){var el=cariEl('[data-step="'+(i+1)+'"]');if(el)el.classList.toggle('beres',!!ok);});
   }
   function gambar(){
     if(S.buka!=null&&S.buka!==0&&!cari(S.lanjut,S.buka))S.buka=0; // adegan yang terbuka harus masih ada
@@ -1177,6 +1180,7 @@
     segarPrompt(); // nama, deskripsi, suara, atau dialog berubah: panel prompt yang sudah usang ditutup
   }
   function pasangFoto(input,url){
+    setTimeout(hitung,0);
     var ub=input.parentNode.querySelector('.pb-fp-foto');if(!ub)return;
     var im=ub.querySelector('img');
     if(!im){
@@ -1938,7 +1942,7 @@
       simpanPemain();
     }else if(a==='tambah-pemain'){
       if(S.pemain.length>=MAKS_PEMAIN)return;
-      var pm={id:idBaru(),nama:''};S.pemain.push(pm);ubah();gambar();
+      var pm={id:idBaru(),nama:''};S.pemain.push(pm);pemainBuka=true;ubah();gambar();
       var kn=cariEl('[data-nama="'+pm.id+'"]');if(kn)kn.focus();
     }else if(a==='adegan-buka'){
       bukaAdegan(+t.getAttribute('data-ad-k'));
@@ -2284,6 +2288,27 @@
 @@ .pb-fp-pr .pb-fp-aksi{flex-wrap:wrap;}
 @@ .pb-fp-pr .pb-fp-aksi .pb-fp-emas[data-salin]{flex:1 1 100%;}
 @@ .pb-fp-ai-atas+.pb-fp-ai{margin-top:8px;}
+/* v24.4: tampilan 3 langkah */
+@@ .pb-fp-judul{font-size:26px;letter-spacing:-.6px;margin-bottom:4px;}
+@@ .pb-fp-step{display:flex;align-items:center;gap:12px;margin:30px 0 14px;}
+@@ .pb-fp-step i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;border:1px solid var(--accent);color:var(--accent-2);font-style:normal;font-size:14px;font-weight:700;}
+@@ .pb-fp-step b{font-size:18px;font-weight:600;letter-spacing:-.2px;}
+@@ .pb-fp-step.beres i{border-color:transparent;color:#17130a;background:linear-gradient(135deg,var(--accent),var(--accent-2));}
+@@ .pb-fp-baris-av{display:flex;flex-wrap:wrap;gap:14px;padding:3px;}
+@@ .pb-fp-org{display:flex;flex-direction:column;align-items:center;gap:8px;width:66px;padding:0;border:0;background:none;color:var(--text);font-size:12px;cursor:pointer;}
+@@ .pb-fp-org>span:last-child{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+@@ .pb-fp-org .pb-fp-av{display:grid;place-items:center;width:60px;height:60px;font-size:21px;box-shadow:0 0 0 1px var(--accent);}
+@@ .pb-fp-org.baru{color:var(--muted);}
+@@ .pb-fp-org.baru .pb-fp-av{background:none;box-shadow:none;border:1.5px dashed var(--border-hi);color:var(--accent-2);}
+@@ .pb-fp-org.baru svg{width:22px;height:22px;}
+@@ .pb-fp-kartu{border-color:var(--border);border-radius:22px;box-shadow:0 14px 32px -22px rgba(0,0,0,.6);}
+@@ .pb-fp-adegan.buka{border-color:rgba(var(--pulse-rgb),.45);}
+@@ .pb-fp-lokasi{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:128px;margin-top:0;border:1.5px dashed var(--border-hi);cursor:pointer;}
+@@ .pb-fp-lokasi:has(.ada){border:1px solid var(--accent);}
+@@ .pb-fp-lokasi .pb-fp-foto.ada{width:100%;height:164px;border:0;border-radius:14px;}
+@@ .pb-fp-lokasi .pb-fp-foto.ada img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
+@@ .pb-fp-rev-baris{flex-wrap:wrap;}
+@@ .pb-fp-rev-baris .pb-fp-pr-btn:not([hidden]){order:-1;flex:1 0 100%;justify-content:center;min-height:52px;border:0;border-radius:16px;font-size:15px;font-weight:700;color:#17130a;background:linear-gradient(135deg,var(--accent),var(--accent-2));}
 `.replace(/@@/g,'#pb-fp-page');
     (document.head||document.documentElement).appendChild(st);
   }
