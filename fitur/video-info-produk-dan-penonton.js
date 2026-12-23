@@ -21,6 +21,8 @@ function vbInfoSyncBtns(){
   var showNext=(sel==='produk')&&!special;
   nx.classList.toggle('hidden',!showNext);
   gen.classList.toggle('hidden',showNext);
+  var adsNote=document.getElementById('vb-bulk-ads-note');
+  if(adsNote)adsNote.classList.toggle('hidden',showNext);
 }
 function vbInfoNext(){
   // PERMINTAAN USER (Okt 2026): nama produk wajib diisi dulu. Kalau ada yang kosong, kasih tahu user
