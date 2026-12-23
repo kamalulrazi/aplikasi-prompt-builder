@@ -345,6 +345,22 @@
   function hurufBesar(s){return s.charAt(0).toUpperCase()+s.slice(1);}
   function deskripsi(p){return String(p.deskripsi||'').trim().replace(/^deskripsi\s*:\s*/i,'');}
   function suaraPemain(p){return String(p.suara||'').trim().replace(/^suara\s*:\s*/i,'');}
+  // KATA SENSITIF (23 Des 2026, permintaan user): model video (Omni 1.2 Flash) bisa menolak prompt yang memuat kata bernada
+  // kasar/merendahkan. Kata itu diganti padanan yang lebih halus di SELURUH prompt video (deskripsi, suara, dialog, alur).
+  // Isian user di layar tidak diubah. Kalau ada kata lain yang ketahuan ditolak, tambahkan di KATA_HALUS (frasa ditaruh di atas).
+  var KATA_HALUS={'menatap tajam':'menatap serius','menggertakkan gigi':'menahan napas','keras kepala':'teguh pendirian','blak-blakan':'terus terang',
+    ketus:'tegas',meremehkan:'cuek',mengejek:'menggoda',ejekan:'godaan',menghina:'menggoda',menyebalkan:'usil',nyebelin:'usil',sombong:'percaya diri',angkuh:'percaya diri',
+    marah:'kesal',kemarahan:'kekesalan',amarah:'rasa kesal',geram:'kesal',membenci:'kurang suka',benci:'kurang suka',dibenci:'kurang disukai',
+    membelalak:'membesar',mencengkeram:'memegang',cengkeraman:'pegangan',membentak:'menegaskan',bentak:'tegur',berteriak:'berseru',
+    penakut:'pemalu',bodoh:'polos',goblok:'polos',tolol:'polos',sialan:'aduh'};
+  var RE_HALUS=new RegExp('\\b('+Object.keys(KATA_HALUS).join('|')+')\\b','gi');
+  var ATURAN_HALUS='Pakai kata yang halus dan netral, jangan memakai kata: '+Object.keys(KATA_HALUS).join(', ')+'. ';
+  function lunak(t){
+    return String(t||'').replace(RE_HALUS,function(m){
+      var g=KATA_HALUS[m.toLowerCase()];
+      return m.charAt(0)===m.charAt(0).toUpperCase()?g.charAt(0).toUpperCase()+g.slice(1):g;
+    });
+  }
   // denganSuara = true hanya untuk prompt video: baris "suara: ..." di bawah "deskripsi:" (kosong = tidak ditulis)
   function daftarFoto(mulai,denganSuara,daftarPemain){
     var list=daftarPemain||S.pemain;
@@ -489,13 +505,13 @@
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
     var pm=pemainDipakai(daftar), ref=subjekRef(a).map(function(x,n){return 'foto '+(pm.length+2+n)+' adalah foto referensi '+x.nama+'. bentuk, warna, bahan, ukuran, dan detail '+x.nama+' di video harus sama persis dengan foto ini.';}).join('\n');
-    return rakit('video',{pemain:daftarFoto(2,true,pm)+(ref?'\n\n'+ref:''),dialog:a?teksAlur(daftar,a):dialog(daftar)});
+    return lunak(rakit('video',{pemain:daftarFoto(2,true,pm)+(ref?'\n\n'+ref:''),dialog:a?teksAlur(daftar,a):dialog(daftar)}));
   }
   async function buatAlur(i,k){
     var sesi=S, sig=sidikAlur(i), adegan=semuaAdegan(), d=adegan[i], fotoAI=fotoUntukAI(fotoLokasiData), lalu=i?alurUntuk(i-1):null;
     var sistem='Kamu sutradara dan penata kamera film pendek berbahasa Indonesia. Tulis alur visual yang rinci dan sinematik sesuai pembagian detik yang diberikan. '
       +'DILARANG mengarang pemain, dialog, atau kejadian baru. Detail pendukung (cahaya, warna, suara sekitar, gerak kecil) boleh ditambah selama cocok dengan dialog dan foto lokasi. '
-      +'Jaga kesinambungan posisi pemain, arah pandang, cahaya, dan emosi antar bagian dan antar adegan. Variasikan jarak kamera dengan alasan yang jelas. Tanpa musik. '
+      +'Jaga kesinambungan posisi pemain, arah pandang, cahaya, dan emosi antar bagian dan antar adegan. Variasikan jarak kamera dengan alasan yang jelas. Tanpa musik. '+ATURAN_HALUS
       +'Tiap isian 1 kalimat padat dan konkret. "gaya" = tampilan film, warna, lensa. "tata" = posisi awal pemain dan benda. "kamera" = angle, jarak shot, gerak. "komposisi" = susunan bingkai, depan dan latar. "akting" = ekspresi, gestur, nada bicara. "cahaya" = arah dan warna cahaya. "suara" = suara sekitar dan efek, bukan musik. '
       +'"subjek" = benda, hewan, atau kendaraan penting bagi cerita yang DISEBUT di dialog atau gerakan (bukan pemain, bukan lokasi), maksimal 4, tiap "ciri" rinci (bentuk, warna, bahan, ukuran); kosongkan [] kalau tidak ada. '
       +(lalu?'Pakai "gaya" yang sama dengan adegan sebelumnya, dan ciri subjek yang sama. ':'')
@@ -728,7 +744,7 @@
       }).join('\n');
     }).filter(Boolean).join('\n\n');
     var daftarPemain='Pemain:\n'+S.pemain.map(function(p){return '- '+nama(p.id)+(deskripsi(p)?': '+deskripsi(p):'')+(suaraPemain(p)?' (suara: '+suaraPemain(p)+')':'');}).join('\n');
-    var sistem='Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. Tugasmu mengisi SATU baris dalam satu adegan, nyambung dengan baris sebelum dan sesudahnya '
+    var sistem=ATURAN_HALUS+'Kamu penulis dialog film pendek berbahasa Indonesia sehari-hari. Tugasmu mengisi SATU baris dalam satu adegan, nyambung dengan baris sebelum dan sesudahnya '
       +'serta adegan lain, tanpa mengulang dialog yang sudah ada. Pakai hanya pemain yang diberikan dan sesuaikan dengan sikap dan suara pemain itu. '
       +'Kalau isi cerita masih sedikit, tulis sesuatu yang wajar untuk membuka atau melanjutkan adegan. ';
     if(jenis==='dialog'){
@@ -869,7 +885,7 @@
   // satu permintaan ke AI = dialog SATU adegan + balasan + saran. o = {cast,no,total,tanda,arah,sebelum,cerita,draf,usul,minta}
   async function tulisAdegan(o){
     var daftarNama=function(a){return a.filter(function(x){return cari(S.pemain,x.siapa);}).map(function(x){return nama(x.siapa)+': '+x.teks.trim();}).join('\n');};
-    var sistem='Kamu penulis skenario film pendek berbahasa Indonesia sehari-hari, sedang berdiskusi santai dengan pembuat film. Ceritanya harus seperti film sungguhan: tokoh punya keinginan, ada konflik yang meningkat, titik balik, dan penutup yang bermakna; tiap adegan punya sebab-akibat dengan adegan lain. '
+    var sistem=ATURAN_HALUS+'Kamu penulis skenario film pendek berbahasa Indonesia sehari-hari, sedang berdiskusi santai dengan pembuat film. Ceritanya harus seperti film sungguhan: tokoh punya keinginan, ada konflik yang meningkat, titik balik, dan penutup yang bermakna; tiap adegan punya sebab-akibat dengan adegan lain. '
       +'Balas HANYA satu objek JSON: {"balasan":"","dialog":[{"siapa":"nama","teks":""}],"saran":[]}. "balasan" = 1-2 kalimat menanggapi user lalu menanyakan apakah sudah sesuai. "saran" = tepat 3 usulan perubahan yang berbeda, masing-masing maksimal 10 kata. '
       +'Film ini '+o.total+' adegan. Tulis HANYA adegan '+o.no+', nyambung dengan adegan sebelum dan sesudahnya tanpa mengulang dialognya. 2 sampai '+BARIS_ADEGAN+' baris. '+ATURAN_UCAPAN
       +(o.tanda==='sambung'?'Adegan ini sengaja menggantung (bersambung). ':(o.tanda==='tutup'?'Adegan ini menuntaskan cerita. ':''))
@@ -1394,7 +1410,7 @@
   function isiContoh(){
     var urut=S.urut||0;
     var p=[
-      ['aleena','umur 25 tahun, memiliki sikap yang blak-blakan dan keras kepala, selalu bertindak semaunya. kepribadiannya adalah seorang yang sangat nyebelin.','perempuan dewasa, nada ketus dan tegas'],
+      ['aleena','umur 25 tahun, memiliki sikap yang blak-blakan dan keras kepala, selalu bertindak semaunya. kepribadiannya adalah seorang yang sangat nyebelin.','perempuan dewasa, nada santai dan tegas'],
       ['rin','remaja yang berumur 15 tahun, adik kandungnya aleena, memiliki sikap yang manja, dan sangat membenci aleena karena sikapnya yang suka bertindak semaunya. kepribadiannya adalah sangat baik hati.','remaja perempuan, nada manja dan cempreng'],
       ['revan','pemuda berumur 22 tahun dan adik kandung aleena serta abang kandung rin, memiliki sikap penyabar dan selalu orang yang suka mengalah, suka memberi nasehat, kepribadian: kadang suka ceroboh.','laki-laki muda, nada tenang dan lembut']
     ].map(function(x){return {id:++urut,nama:x[0],deskripsi:x[1],suara:x[2]};});
@@ -1610,7 +1626,7 @@
       var ada=!!(lama||milik||arah); // ada data isian tentang pemain ini
       // 2) tidak ada isian dan tidak ada foto: berhenti
       if(!ada&&!fotoAI){galatPemain('Belum ada data. Isi dialog atau tambah foto dulu.');return;}
-      var sistem='Kamu penulis deskripsi karakter untuk film pendek berbahasa Indonesia sehari-hari. '
+      var sistem=ATURAN_HALUS+'Kamu penulis deskripsi karakter untuk film pendek berbahasa Indonesia sehari-hari. '
         +'Tulis SATU deskripsi untuk pemain bernama '+nm+': perkiraan umur, sikap, dan kepribadiannya, ditambah hubungannya dengan pemain lain kalau terlihat dari data. '
         +(ada?'Pakai data isian user lebih dulu (deskripsi yang sudah ditulis, dialog, arah cerita, pemain lain) dan jangan mengarang yang bertentangan dengan data itu. '
           :'Isian user belum ada, jadi foto adalah satu-satunya data: tulis perkiraan umur, penampilan, dan kesan yang terlihat di foto, jangan mengarang latar belakang. ')
@@ -1688,7 +1704,7 @@
       var ada=!!(desk||lama||milik||arah);
       if(!ada&&!fotoAI){galatPemain('Belum ada data. Isi deskripsi, dialog, atau tambah foto dulu.');return;}
       var sistem='Kamu penulis deskripsi suara karakter untuk film pendek berbahasa Indonesia sehari-hari. '
-        +'Tulis SATU deskripsi suara untuk pemain bernama '+nm+': jenis kelamin dan perkiraan usia suaranya, nada, dan cara bicaranya (misalnya cepat, pelan, ketus, lembut, cempreng, berat). '
+        +'Tulis SATU deskripsi suara untuk pemain bernama '+nm+': jenis kelamin dan perkiraan usia suaranya, nada, dan cara bicaranya (misalnya cepat, pelan, tegas, lembut, cempreng, berat). '+ATURAN_HALUS
         +'Suara harus cocok dengan umur, sikap, dan kepribadian pemain itu serta suasana dialognya, dan berbeda dari suara pemain lain supaya mudah dibedakan. '
         +(ada?'Pakai data isian user lebih dulu dan jangan mengarang yang bertentangan dengan data itu. '
           :'Isian user belum ada, jadi foto adalah satu-satunya data: tulis suara yang cocok dengan perkiraan jenis kelamin dan umur di foto. ')
