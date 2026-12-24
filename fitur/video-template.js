@@ -115,6 +115,8 @@ var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
 var VIDEO_A7='media/asset-p7-video.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
+/* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
+var VIDEO_A11='media/asset-p11-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk, foto 3-4 disarankan. */
 var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -328,7 +330,16 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), lalu Foto 3 (Produk) sesuai urutan itu, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:true,banyak:false}
+   suasana:false,pilihSkrip:true,banyak:false},
+  /* Asset p_11: teks lewat promptOutfitKarakter(); step Teks hook, Arahan, Lokasi */
+  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah',video:VIDEO_A11,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p11-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:'media/asset-p11-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false}
 ];
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
@@ -515,6 +526,7 @@ function promptP10(){
 function rapikanIsian(x){return String(x||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,'');}
 function promptVidOutfit(hook){
   var p7=T().key==='asset_p7',h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  if(T().key==='asset_p11')return promptOutfitKarakter(h);
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
     'TUGAS:\nBuat video outfit realistis dari foto referensi.',
@@ -532,6 +544,26 @@ function promptVidOutfit(hook){
   var out=p.join('\n\n');
   if(!pakaiFotoLok())return out;
   return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
+}
+/* Asset p_11: teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi.
+   Dengan foto lokasi: foto 2 = lokasi, outfit mundur jadi foto 3. */
+function promptOutfitKarakter(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?3:2;
+  var p=[
+    'TUGAS:\nBuat video outfit realistis dari '+o+' foto referensi.',
+    'KARAKTER:\nFoto 1 adalah karakternya. Wajah, dan bentuk tubuh harus sama persis. Jangan pakai outfit atau latar dari foto 1.'
+  ];
+  if(f)p.push('LOKASI:\nFoto 2 adalah lokasinya. Pakai lokasi pada foto 2.');
+  p.push(
+    'OUTFIT:\nFoto '+o+' adalah outfitnya. Pastikan 100% outfit yang dipakai oleh karakter foto 1 adalah dari outfit foto '+o+' yang. Jangan ambil wajah atau latar dari foto '+o+'.',
+    'KAMERA:\nkamera terlihat seperti diambil dari alas lokasi, maksudnya nyentuh alas lokasi. memperlihatkan kaki sampi kepala karakter yang sedang berjalan. Latar belakang buram total. ada goyangan halus pada kamera atau kurang stabil seolah.',
+    'GERAKAN:\nBerjalan anggun dan dengan langkah yang manja ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali melihat ke bawah, lalu satu tangan merapikan outfit. disini karakter tidak pernah melihat ke arah kamera.'
+  );
+  if(ar)p.push('arahan: '+ar+'.');
+  if(!f)p.push('LOKASI:\n'+lokasiVid()+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook atau watermark tambahan':'Teks atau watermark tambahan')+', wajah berubah, outfit berubah, tangan atau kaki cacat.');
+  return p.join('\n\n');
 }
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
@@ -1095,7 +1127,7 @@ var URUT_SEK=[1,2,4,3,5];
 var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tambahkan foto lokasi','Lokasi ikut fotomu']];
 /* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
 function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
-function noFotoLok(){var t=T();return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'?3:2);}
+function noFotoLok(){var t=T();if(t.key==='asset_p11')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'?3:2);}
 /* § = nomor foto lokasi (tidak ikut digeser). Naskah dalam tanda kutip dan baris arahan tidak diubah. */
 function geserFoto(teks){
   if(!pakaiFotoLok())return teks;
@@ -1148,7 +1180,7 @@ function kartuSatu(t,rumah){
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
     +'<div class="pb-tp-bahan">Siapkan '+bahanWajib(t).length+' foto</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+miniBahan(t)
-    +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.vidOutfit?'Dalam foto wajib menampilkan outfit yang kamu inginkan.':t.selfie&&!t.dua?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
+    +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.vidOutfit&&t.bahan.length<2?'Dalam foto wajib menampilkan outfit yang kamu inginkan.':(t.vidOutfit||t.selfie&&!t.dua)?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
     /* 11 Des 2026 (permintaan user): Frame menampilkan ketiga efek; yang ada di demoEfek dicentang, sisanya diberi palang (seperti Asset) */
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
@@ -1667,7 +1699,7 @@ function langkahVidOutfit(hook){
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>';
   var foto=pakaiFotoLok();
   var tombol='<button type="button" class="pb-tp-pil pb-tp-pil-sendiri" data-fotolok aria-pressed="'+foto+'">Tambahkan foto lokasi</button>';
-  var lokasi=foto?tombol+'<small class="pb-tp-lbl">Foto 1 lokasi, foto 2 outfit. Ketuk lagi untuk batal.</small>'
+  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p11'?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
     :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="200" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
   return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi);
