@@ -517,16 +517,28 @@
     return h+(a?'\n\nstandar kualitas:\n- sinematik dan realistis, gambar tajam, gerakan alami dengan tempo yang enak ditonton.\n- wajah, rambut, pakaian, dan proporsi pemain konsisten dari awal sampai akhir.\n- gerak bibir pas dengan dialog. DILARANG dua karakter berbicara bersamaan, mengulang atau menirukan dialog karakter lain, atau menukar suara antar karakter.\n- tangan dan anggota tubuh wajar, benda tidak tiba-tiba muncul atau hilang.\n- tanpa subtitle, teks, logo, atau watermark.\n\nikuti alur di atas sesuai detiknya. jangan menambah adegan, pemain, atau dialog di luar yang tertulis.':'');
   }
   var BIDANG=['kamera','komposisi','sorotan','akting','visual','cahaya','suara','pergantian'];
+  // ADEGAN SEBELUMNYA (permintaan user, 24 Des 2026): mulai adegan 2, prompt storyboard membawa rangkuman dialog semua adegan
+  // sebelumnya sebagai konteks, lalu menegaskan adegan mana yang digambar sekarang.
+  function rangkumanLalu(i){
+    if(!i)return '';
+    var lalu=semuaAdegan().slice(0,i).map(function(d,j){return d.length?'adegan '+(j+1)+':\n'+d.map(ucapan).join('\n'):'';}).filter(Boolean);
+    if(!lalu.length)return '';
+    return 'rangkuman cerita sebelumnya (hanya sebagai konteks, JANGAN digambar lagi di storyboard ini):\n\n'+lalu.join('\n\n')
+      +'\n\nSEKARANG buat storyboard HANYA untuk adegan '+(i+1)+', lanjutan langsung dari adegan '+i+'. '
+      +'jaga posisi pemain, pakaian, suasana, dan emosi tetap nyambung. karakter yang tidak ikut di adegan '+(i+1)+' jangan dimunculkan.\n\n'
+      +'=== STORYBOARD ADEGAN '+(i+1)+' ===\n\n';
+  }
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
     var hadir=pemainDipakai(daftar), objek=barisObjek(2+hadir.length,kunciKe(i));
-    return lunak(rakit('video',{pemain:daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''),dialog:a?teksAlur(daftar,a):dialog(daftar)}));
+    return lunak(rakit('video',{pemain:daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''),dialog:rangkumanLalu(i)+(a?teksAlur(daftar,a):dialog(daftar))}));
   }
-  // PROMPT VIDEO (permintaan user, 24 Des 2026): foto 1 = storyboard, lalu pemain, lalu (mulai adegan 2) adegan sebelumnya, lalu objek.
+  // PROMPT VIDEO (permintaan user, 24 Des 2026): foto 1 = storyboard, lalu pemain, lalu objek.
+  // Foto referensi adegan sebelumnya dibuang (permintaan user, 24 Des 2026).
   // Kalimatnya milik user, jangan ditambah.
   function promptFilm(i){
-    var hadir=pemainDipakai(semuaAdegan()[i]), lalu=i?2+hadir.length:0, objek=barisObjek(2+hadir.length+(i?1:0),kunciKe(i));
-    return lunak('kita akan buat film. foto 1 adalah story board'+(lalu?', dan foto '+lalu+' adalah adegan sebelumnya':'')+'.\n\n'
+    var hadir=pemainDipakai(semuaAdegan()[i]), objek=barisObjek(2+hadir.length,kunciKe(i));
+    return lunak('kita akan buat film. foto 1 adalah story board.\n\n'
       +daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''));
   }
   // Pengaman kalau AI tetap menyebut pemain yang tidak ada di adegan: isian yang menyebut namanya dibuang dari prompt.
@@ -1107,7 +1119,7 @@
     var pemain=hadir.map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join(''), sesudah=2+hadir.length;
     function slotObjek(mulai){return objek.map(function(o,n){return slot(mulai+n,'',IKON.gambar,namaObjek(o));}).join('');}
     return htmlHasil(sb,'Storyboard',slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemain+slotObjek(sesudah))
-      +htmlHasil(vd,'Video',slot(1,'',IKON.gambar,'Storyboard')+pemain+(i?slot(sesudah,'',IKON.gambar,'Adegan sebelumnya'):'')+slotObjek(sesudah+(i?1:0)));
+      +htmlHasil(vd,'Video',slot(1,'',IKON.gambar,'Storyboard')+pemain+slotObjek(sesudah));
   }
   function htmlHasil(idx,judul,kotak){
     var buka=!!promptBuka[idx];
