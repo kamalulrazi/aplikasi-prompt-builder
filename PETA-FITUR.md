@@ -37,6 +37,7 @@ Satu fitur sering menyentuh beberapa file: logika di `fitur/`, tampilan (tombol,
 | **Revisi skrip** Video | `video-revisi-skrip.js` | — |
 | **Kirim ke AI, streaming, cadangan model** | `video-streaming-ai.js` | `ai-model-dan-koneksi.js` |
 | **Layar tunggu saat Generate** | `generate-layar-tunggu.js` | `video-efek-ketik.js` |
+| **Foto objek tambahan** di Prompt Foto AI (bisa banyak sekaligus, nama wajib, nomor sesudah foto referensi utama, di prompt hanya "Foto N adalah …"; daftar di `FS.objekTambahan`, terpisah dari `FS.refs`; thumbnail hanya pratinjau; v25.8) | `foto-objek-tambahan.js` | — |
 | **Langkah/pilihan Prompt Foto AI** | `foto-wizard-langkah.js` + `foto-susun-prompt.js` | `index.html` bila ada chip/kartu baru |
 | **Pose Mirror Selfie Duduk / Berdiri Tutup Wajah** (teks prompt Inggris, ditambahkan ke semua daftar pose karakter; tidak di mode Faceless) | `foto-wizard-langkah.js` (blok sesudah `POSES_NO_PRODUK`) | — |
 | **Isi hasil prompt Foto (JSON)** | `foto-susun-prompt.js` | — |
