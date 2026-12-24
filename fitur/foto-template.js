@@ -87,7 +87,7 @@ var TEMPLATES=[{
   var b=TEMPLATES.filter(function(t){return t.key==='tas-travel';})[0];
   var AWAL={produk:'Tas',lokasi:'Teras rumah aesthetic',mood:'natural candid lifestyle'};
   TEMPLATES.push({
-    key:'karakter-produk-p2',ref:'karakter-produk',nama:'p_2',gambar:'media/template-karakter-produk-p2.jpg',
+    key:'karakter-produk-p2',ref:'karakter-produk',nama:'p_1',gambar:'media/template-karakter-produk-p2.jpg',
     foto:b.foto,
     isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
     susun:b.susun
@@ -102,7 +102,7 @@ var TEMPLATES=[{
   var dasar=TEMPLATES.filter(function(t){return t.key==='tas-travel';})[0];
   var AWAL={produk:'Tas travel',pose:'Duduk sambil menjelaskan produk ke kamera',mood:dasar.isian.filter(function(f){return f.k==='mood';})[0].awal};
   TEMPLATES.push({
-    key:'karakter-produk-p3',ref:'karakter-produk',nama:'p_3',gambar:'media/template-karakter-produk-p3.jpg',
+    key:'karakter-produk-p3',ref:'karakter-produk',nama:'p_2',gambar:'media/template-karakter-produk-p3.jpg',
     foto:b.foto,
     isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
     susun:b.susun
@@ -116,7 +116,7 @@ var TEMPLATES=[{
   var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p3';})[0];
   var AWAL={produk:'Gamis',tampil:'Di hanger dan dipegang'};
   TEMPLATES.push({
-    key:'karakter-produk-p4',ref:'karakter-produk',nama:'p_4',gambar:'media/template-karakter-produk-p4.jpg',
+    key:'karakter-produk-p4',ref:'karakter-produk',nama:'p_3',gambar:'media/template-karakter-produk-p4.jpg',
     foto:[b.foto[0],{foto:2,nama:'Produk',kecil:'media/template-karakter-produk-p4-foto2-kecil.jpg',besar:'media/template-karakter-produk-p4-foto2.jpg'}],
     isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
     susun:b.susun
@@ -129,12 +129,17 @@ var TEMPLATES=[{
 (function(){
   var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p4';})[0];
   TEMPLATES.push({
-    key:'karakter-produk-p5',ref:'karakter-produk',nama:'p_5',gambar:'media/template-karakter-produk-p5.jpg',
+    key:'karakter-produk-p5',ref:'karakter-produk',nama:'p_4',gambar:'media/template-karakter-produk-p5.jpg',
     foto:b.foto,
     isian:b.isian.map(function(f){return f.k==='pose'?{k:f.k,label:f.label,opsi:f.opsi,awal:'Berdiri sambil menjelaskan produk ke kamera'}:f;}),
     susun:b.susun
   });
 })();
+
+
+/* HAPUS p_1 LAMA (tas travel) dari galeri (24 Des 2026, permintaan user). Objeknya masih didefinisikan di atas karena jadi dasar susunan
+   template Karakter + Produk. Nama kartu digeser: key karakter-produk-p2..p5 tampil sebagai p_1..p_4. */
+TEMPLATES.splice(TEMPLATES.map(function(t){return t.key;}).indexOf('tas-travel'),1);
 
 
 /* TEMPLATE p_1 · kelompok Karakter+Outfit (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja, wajah diabaikan) */
