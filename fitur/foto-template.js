@@ -110,6 +110,20 @@ var TEMPLATES=[{
 })();
 
 
+/* TEMPLATE p_4 · kelompok Karakter + Produk (24 Des 2026, permintaan user): seperti p_3, tapi produk = Gamis (di hanger dan dipegang)
+   dengan foto produk sendiri. Semua bagian bisa diubah. Media: template-karakter-produk-p4*.jpg (foto 1 memakai file p_1). */
+(function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p3';})[0];
+  var AWAL={produk:'Gamis',tampil:'Di hanger dan dipegang'};
+  TEMPLATES.push({
+    key:'karakter-produk-p4',ref:'karakter-produk',nama:'p_4',gambar:'media/template-karakter-produk-p4.jpg',
+    foto:[b.foto[0],{foto:2,nama:'Produk',kecil:'media/template-karakter-produk-p4-foto2-kecil.jpg',besar:'media/template-karakter-produk-p4-foto2.jpg'}],
+    isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
+    susun:b.susun
+  });
+})();
+
+
 /* TEMPLATE p_1 · kelompok Karakter+Outfit (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja, wajah diabaikan) */
 TEMPLATES.push({
   key:'outfit-p1',ref:'karakter-outfit',nama:'p_1',gambar:'media/template-karakter-outfit-p1.jpg',
