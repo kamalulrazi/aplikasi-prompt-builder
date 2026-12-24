@@ -978,7 +978,7 @@ function segarKataKartu(a,k){
 }
 function ubahUcapan(n,v){
   var k=S.hasil[n];if(!k)return;
-  k.ucapan=v;k.edit=true;k.text=teksKartu(k,v);S.sudah[n]=false;
+  k.ucapan=v;k.edit=true;k.text=teksKartu(k,v);batalSalin(n);
   // editan disimpan ke sumber skripnya (skrip AI atau isian manual) supaya tidak hilang saat hasil digambar ulang
   var it=S.items[k.pi],sk=it&&(S.dariAI?it.ai&&it.ai.skrip:it);
   if(sk)sk[k.label==='Hook'?'hook':(k.label==='Cerita'?'story':'cta')]=v;
@@ -1533,7 +1533,7 @@ function terapkanUcapanBaru(i){
   if(idxMulai<0)return;
   kartuBaru.forEach(function(kb,off){
     var j=idxMulai+off,lama=S.hasil[j];if(!lama)return;
-    lama.text=kb.text;lama.ucapan=kb.ucapan;lama.edit=false;S.sudah[j]=false;
+    lama.text=kb.text;lama.ucapan=kb.ucapan;lama.edit=false;batalSalin(j);
     var art=$page('.pb-tp-out[data-i="'+j+'"]');
     if(art){
       var u=art.querySelector('.pb-tp-ucap');if(u){u.textContent=kb.ucapan;u.classList.add('pb-tp-penuh');}
@@ -2259,6 +2259,8 @@ function tandaiSalin(daftar){
   });
   segarHasil();
 }
+// isi kartu berubah: dianggap belum pernah disalin, jadi disorot lagi
+function batalSalin(n){S.sudah[n]=false;if(S.sudah.pernah)delete S.sudah.pernah[n];}
 function salinSemua(b){
   if(tolakOutfitKosong())return;
   if(skripKosong(S.hasil))return;
@@ -2840,7 +2842,7 @@ function segarCek(){
   if(!LEMBAR)return;
   halusSiap();
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){
-    LEMBAR.cek.innerHTML='<b>'+S.hasil.length+'</b> prompt siap';
+    LEMBAR.cek.innerHTML=T().selfie&&!S.lihat?'':'<b>'+S.hasil.length+'</b> prompt siap'; // belum "Bikin prompt" = belum ada prompt
     var baru=LEMBAR.el.querySelector('[data-lb="skrip-baru"]');if(baru)baru.hidden=!S.dariAI||!!T().selfie; // ikon bikin baru hanya untuk skrip dari AI
     if(T().selfie)[1,2,3,4].forEach(function(n){ // p_4–p_8: langkah lipat (p_8 ditambah Jenis outfit = langkah 3), tertutup sampai user membukanya
       var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
@@ -3557,6 +3559,7 @@ function css(){
     '#pb-tp-isi-lembar[data-selfie] .pbi-bawah-hasil{grid-template-columns:1fr;}',
     '#pb-tp-isi-lembar[data-selfie] [data-lb="ubah"]{display:none;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat] .pbi-bawah{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie][data-lihat] .pbi-badan{padding-bottom:calc(14px + var(--safe-b,0px));}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-out.pb-tp-wz[hidden]{display:none;}',
     '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbiFade{from{opacity:0;}}',
