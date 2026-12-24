@@ -461,3 +461,5 @@ Kalau user bilang "peta belum diperbarui", kerjakan langkah di atas lebih dulu s
 - **24 Des 2026** — v26.2 (permintaan user), `video-film-pendek.js`: tiap adegan Bikin Film Pendek punya **dua prompt**: storyboard dan video (`promptFilm`). Tombol jadi "Buat prompt".
 - **24 Des 2026** — v26.3, Bikin Film Pendek: perbaikan "Jawaban AI belum pas" saat membuat prompt (`bacaAlur`): 3 percobaan, jawaban yang kurang lengkap tetap dipakai.
 - **24 Des 2026** — v26.4, Bikin Film Pendek (`video-film-pendek.js`, `tulisAdegan`): perbaikan "Jawaban AI belum pas" di kolom "Tulis ide, AI buatkan": nama pembicara dicocokkan lebih longgar, AI diminta ulang dengan daftar nama yang boleh, pemain yang disebut di ide ikut boleh bicara, pesan galat lebih jelas.
+- **24 Des 2026** — v26.5 (permintaan user), `video-film-pendek.js`: mulai adegan 2, prompt storyboard membawa rangkuman dialog adegan sebelumnya dan menegaskan adegan yang digambar sekarang (`rangkumanLalu`).
+- **24 Des 2026** — v26.6 (permintaan user), `video-film-pendek.js`: foto referensi adegan sebelumnya dibuang dari prompt video dan kotak Upload foto.
