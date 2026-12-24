@@ -108,7 +108,7 @@
 // foto lokasi hanya pratinjau di layar dan tidak disimpan/dikirim ke mana pun.
 (function(){
   var KATA_PER_DETIK=3, MAKS_KATA=24, MAKS_BARIS=8, BARIS_ADEGAN=8, MAKS_ADEGAN=Infinity, MAKS_PEMAIN=6, MAKS_SUARA=120, MAKS_RIWAYAT=10, KUNCI='pb_film_draft_v1', KUNCI_PEMAIN='pb_film_pemain_v1', SISI_FOTO=360;
-  var halaman=null, S=null, foto={}, fotoLokasi='', fotoLokasiData='', fotoObjek={}, sibukPr=null, galatAdg={}, prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
+  var halaman=null, S=null, foto={}, fotoLokasi='', fotoLokasiData='', sibukPr=null, galatAdg={}, prompts=[], SIBUK=false, galatAI='', fotoProses=[]; // foto = {idPemain: data URL kecil}; fotoProses = foto yang sedang dikecilkan
   // keadaan tampilan saja (tidak disimpan di draf)
   var sibukPemain={}; // {idPemain:true} selama tombol "Dibantu AI" di kartu pemain itu sedang menulis deskripsi
   var revisiTeks={}, sibukRevisi=null; // revisiTeks = usulan per adegan; sibukRevisi = adegan yang sedang ditulis AI (0 = adegan 1, 'baru' = adegan berikutnya)
@@ -345,7 +345,7 @@
   function cari(daftar,id){for(var i=0;i<daftar.length;i++)if(daftar[i].id===id)return daftar[i];return null;}
   function idBaru(){S.urut=(S.urut||0)+1;return S.urut;}
   function nama(id){var p=cari(S.pemain,id);if(!p)return '';return p.nama.trim()||('pemain '+(S.pemain.indexOf(p)+1));}
-  function adaIsian(){return !!(daftarObjek().length||(!pemainSamaTersimpan()&&S.pemain.some(function(p){return p.nama.trim()||deskripsi(p)||suaraPemain(p);}))||S.dialog.some(function(d){return d.teks.trim();})||semuaLanjut().some(function(d){return d.teks.trim();}));}
+  function adaIsian(){return !!(semuaObjek().length||(!pemainSamaTersimpan()&&S.pemain.some(function(p){return p.nama.trim()||deskripsi(p)||suaraPemain(p);}))||S.dialog.some(function(d){return d.teks.trim();})||semuaLanjut().some(function(d){return d.teks.trim();}));}
   function semuaLanjut(){return S.lanjut.reduce(function(r,a){return r.concat(a.baris);},[]);}
   function terisi(b){return b.filter(function(d){return d.teks.trim();});}
   function adeganIsi(){return S.lanjut.filter(function(a){return terisi(a.baris).length;});}
@@ -514,7 +514,7 @@
   var BIDANG=['kamera','komposisi','sorotan','akting','visual','cahaya','suara','pergantian'];
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
-    var hadir=pemainDipakai(daftar), objek=barisObjek(2+hadir.length);
+    var hadir=pemainDipakai(daftar), objek=barisObjek(2+hadir.length,kunciKe(i));
     return lunak(rakit('video',{pemain:daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''),dialog:a?teksAlur(daftar,a):dialog(daftar)}));
   }
   // Pengaman kalau AI tetap menyebut pemain yang tidak ada di adegan: isian yang menyebut namanya dibuang dari prompt.
@@ -680,32 +680,19 @@
       +'<input type="file" accept="image/*" data-foto="lokasi"></label>';
   }
   // FOTO OBJEK (permintaan user, 24 Des 2026): nomornya sesudah foto pemain di adegan itu; di prompt cukup "foto N adalah mobil."
-  // Nama ikut draf (S.objek), fotonya hanya pratinjau (fotoObjek), sama seperti foto lokasi.
-  function daftarObjek(){return Array.isArray(S.objek)?S.objek:(S.objek=[]);}
+  function daftarObjek(k){var w=k?cari(S.lanjut,k):S;if(!w)return [];return Array.isArray(w.objek)?w.objek:(w.objek=[]);}
+  function semuaObjek(){return S.lanjut.reduce(function(r,a){return r.concat(daftarObjek(a.id));},daftarObjek(0));}
   function namaObjek(o){return String(o.nama||'').replace(/\s+/g,' ').trim().replace(/\.+$/,'');}
-  function barisObjek(mulai){
-    return daftarObjek().map(function(o,i){return namaObjek(o)?'foto '+(mulai+i)+' adalah '+namaObjek(o)+'.':'';}).filter(Boolean).join('\n');
+  function barisObjek(mulai,k){
+    return daftarObjek(k).map(function(o,i){return namaObjek(o)?'foto '+(mulai+i)+' adalah '+namaObjek(o)+'.':'';}).filter(Boolean).join('\n');
   }
-  function htmlObjek(){
-    return '<div class="pb-fp-obj">'+daftarObjek().map(function(o){
-      return '<div class="pb-fp-obj-item"><div class="pb-fp-obj-gb">'+(fotoObjek[o.id]?'<img src="'+esc(fotoObjek[o.id])+'" alt="">':IKON.gambar)
-        +'<button type="button" data-hapus-objek="'+o.id+'" aria-label="Hapus objek">'+IKON.silang+'</button></div>'
-        +'<input type="text" maxlength="60" data-nama-objek="'+o.id+'" value="'+esc(o.nama)+'" placeholder="Nama objek *" aria-label="Nama objek"></div>';
+  // OBJEK PER ADEGAN: cukup nama, tanpa upload; fotonya dilampirkan user di Google Flow
+  function htmlObjek(k){
+    return '<div class="pb-fp-obj">'+daftarObjek(k).map(function(o){
+      return '<div class="pb-fp-obj-item">'+IKON.gambar+'<input type="text" maxlength="60" data-nama-objek="'+o.id+'" value="'+esc(o.nama)+'" placeholder="Nama objek" aria-label="Nama objek">'
+        +'<button type="button" data-hapus-objek="'+o.id+'" aria-label="Hapus objek">'+IKON.silang+'</button></div>';
     }).join('')
-      +'<label class="pb-fp-obj-tambah">'+IKON.plus+'<span>Foto objek</span><input type="file" accept="image/*" multiple data-objek-file></label></div>';
-  }
-  function tambahObjek(files){
-    var sesi=S;
-    Array.prototype.forEach.call(files,function(f){
-      var id=idBaru();daftarObjek().push({id:id,nama:''});
-      kecilkanFoto(f).then(function(du){
-        if(S!==sesi||!du)return;
-        fotoObjek[id]=du;
-        var x=halaman&&cariEl('[data-hapus-objek="'+id+'"]');
-        if(x){var gb=x.parentNode;if(!gb.querySelector('img')){var ic=gb.querySelector('svg');if(ic)ic.remove();var im=document.createElement('img');im.alt='';im.src=du;gb.insertBefore(im,x);}}
-      },function(){});
-    });
-    promptPanel=null;edit=null;ubah();gambar();
+      +'<button type="button" class="pb-fp-obj-tambah" data-tambah-objek="'+k+'">'+IKON.plus+'<span>Objek di adegan ini</span></button></div>';
   }
 
   // SATU KOLOM DIALOG (permintaan user, 21 Des 2026): satu baris = foto pemain + nama + ucapan, tanpa kotak sendiri dan tanpa kolom "ke siapa";
@@ -892,9 +879,10 @@
       +'<span class="pb-fp-hitung" data-hitung></span>'+IKON.bawah
       +'<span class="pb-fp-garis"><u></u></span></button>'
       +'<div class="pb-fp-ad-isi" id="pb-fp-ad-'+key+'"><div class="pb-fp-ad-dalam"><div class="pb-fp-ad-pad">'
+      +(((S.obrol||{})[key]||{}).u||[]).slice(-1).map(function(t){return '<div class="pb-fp-psn saya">'+esc(t)+'</div>';}).join('')
       +'<div class="pb-fp-lembar" data-lembar="'+key+'">'+htmlLembar(daftar,aw,key)+'</div>'
+      +htmlObjek(key)
       +htmlObrol(key,no,a?a.id:0) // selalu ada: adegan yang baru diketik tidak digambar ulang, jadi kolomnya tidak boleh bergantung pada isi saat digambar
-      +'<div class="pb-fp-pr" data-pr="'+key+'" hidden></div>'
       +'</div></div></div></section>';
   }
   // ── DISKUSI LANGSUNG DI KARTU ADEGAN ────────────────────────────
@@ -918,15 +906,16 @@
     var lanjut=dk&&akhir.k===k&&terisi(akhir.baris).length&&semua.length<dk.awal+dk.jml;
     return '<div class="pb-fp-ob">'
       +(o&&o.a?'<div class="pb-fp-psn">'+esc(o.a)+'</div>':'')
+      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt video</span></button>'
+      +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
+      +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
+      +'</div><div class="pb-fp-pr" data-pr="'+k+'" hidden></div>'
+      +(lanjut?'<button type="button" class="pb-fp-emas pb-fp-ob-lanjut" data-aksi="ob-lanjut"'+mati+'>'+(sibukRevisi==='baru'?IKON.putar+'<span>AI menulis...</span>':'<span>Lanjut adegan '+(semua.length+1)+'</span>')+'</button>':'')
       +(o&&o.s&&o.s.length?'<div class="pb-fp-saran">'+o.s.map(function(t,i){return '<button type="button" data-aksi="ob-saran" data-rev-k="'+k+'" data-i="'+i+'"'+mati+'>'+esc(t)+'</button>';}).join('')+'</div>':'')
       +'<div class="pb-fp-ob-kirim"><textarea class="pb-fp-in" data-rev="'+k+'" rows="1" placeholder="Tulis ide, AI buatkan" aria-label="Usulan untuk adegan '+no+'" spellcheck="false"'+(sb?' disabled':'')+'>'+esc(revisiTeks[k]||'')+'</textarea>'
       +'<button type="button" class="pb-fp-btn pb-fp-ikon" data-aksi="ob-kirim" data-rev-k="'+k+'" aria-label="Kirim ke AI"'+mati+'>'+(sb?IKON.putar:IKON.kirim)+'</button></div>'
       +'<div class="pb-fp-err" data-err-rev="'+k+'" role="alert">'+esc(galatAdg[k]||'')+'</div>'
-      +(lanjut?'<button type="button" class="pb-fp-emas pb-fp-ob-lanjut" data-aksi="ob-lanjut"'+mati+'>'+(sibukRevisi==='baru'?IKON.putar+'<span>AI menulis...</span>':'<span>Lanjut adegan '+(semua.length+1)+'</span>')+'</button>':'')
-      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt video</span></button>'
-      +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
-      +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
-      +'</div></div>';
+      +'</div>';
   }
   // tombol di bawah semua adegan
   function htmlAksiBawah(){
@@ -951,7 +940,7 @@
       +(o.draf&&o.draf.length?'\n\nIsi adegan '+o.no+' sekarang:\n'+daftarNama(o.draf):'')
       +(o.usul&&o.usul.length?'\nUsulan user sebelumnya (tetap dihormati): '+o.usul.join(' | '):'')
       +(o.minta?'\nUsulan user sekarang, wajib diikuti: '+o.minta:'');
-    var out=null, cadangan=null, kurang=0, ulang='';
+    var out=null, cadangan=null, jarak=Infinity, ulang='';
     for(var c=0;c<4&&!out;c++){
       var r=await panggilAI([{text:isi+ulang}],sistem,4096,60000);
       if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
@@ -959,16 +948,24 @@
       ulang='\n\nPENTING: ikuti format JSON, pakai nama pemain yang diberikan, total ucapan harus tepat '+MAKS_KATA+' kata.';
       if(!j)continue;
       var d=(Array.isArray(j.dialog)?j.dialog:[]).filter(function(x){return x&&String(x.teks||'').trim();}).map(function(x){
-        var n=String(x.siapa||'').trim().toLowerCase();
-        return {siapa:o.cast.filter(function(id){return nama(id).toLowerCase()===n;})[0],teks:String(x.teks).trim()};});
-      if(!d.length||d.length>BARIS_ADEGAN||!d.every(function(x){return x.siapa;}))continue;
+        var rapat=function(t){return String(t||'').replace(/[\s*:]+/g,'').toLowerCase();}, n=rapat(x.siapa);
+        return {siapa:o.cast.filter(function(id){return rapat(nama(id))===n;})[0],teks:String(x.teks).trim()};});
+      if(!d.length||!d.every(function(x){return x.siapa;}))continue;
       var n=hitungBaris(d), saran=(Array.isArray(j.saran)?j.saran:[]).slice(0,3).map(String);
       var hasil={a:String(j.balasan||'Sudah sesuai?'),s:saran,d:d};
-      if(n===MAKS_KATA&&(saran.length===3||c>1)){out=hasil;break;}
-      if(n>=MIN_KATA_AI&&n<=MAKS_KATA&&n>kurang){cadangan=hasil;kurang=n;}
+      var pas=d.length<=BARIS_ADEGAN;
+      if(pas&&n===MAKS_KATA&&(saran.length===3||c>1)){out=hasil;break;}
+      // simpan hasil yang paling mendekati: di bawah batas lebih diutamakan daripada kelebihan
+      var nilai=(n<=MAKS_KATA?MAKS_KATA-n:100+n-MAKS_KATA)+(pas?0:50);
+      if(nilai<jarak){cadangan=hasil;cadangan.n=n;jarak=nilai;}
+      if(pas&&c>0&&n>=MIN_KATA_AI&&n<=MAKS_KATA)break;
       if(n!==MAKS_KATA)ulang+=' Jawabanmu tadi '+n+' kata ('+(n<MAKS_KATA?'kurang '+(MAKS_KATA-n):'kelebihan '+(n-MAKS_KATA))+'). Perbaiki dialog ini: '+JSON.stringify(j.dialog);
     }
-    out=out||cadangan;
+    if(!out&&cadangan){
+      out=cadangan;
+      if(out.n>MAKS_KATA)out.a='Dialognya '+out.n+' kata, kelebihan '+(out.n-MAKS_KATA)+'. Pendekkan dulu, atau kirim "persingkat dialognya".';
+      else if(out.n<MIN_KATA_AI)out.a='Dialognya baru '+out.n+' kata dari '+MAKS_KATA+'. Kamu bisa tambah sendiri atau minta AI memanjangkannya.';
+    }
     if(!out)throw new Error('Jawaban AI belum pas, coba lagi.');
     return out;
   }
@@ -1042,7 +1039,7 @@
   function htmlIsi(){
     return htmlAtas('Bikin Film Pendek','Kembali',true)
       +htmlLangkah(1,'Siapa pemainnya?')+htmlBagianPemain()
-      +htmlLangkah(2,'Di mana tempatnya?')+htmlLokasi()+htmlObjek()
+      +htmlLangkah(2,'Di mana tempatnya?')+htmlLokasi()
       +htmlLangkah(3,'Apa ceritanya?')
       +htmlAdegan(1,S.dialog,'',null)
       +S.lanjut.map(function(a,i){return htmlAdegan(i+2,a.baris,'l-',a);}).join('')
@@ -1063,7 +1060,7 @@
     // kotak "Upload foto" harus cocok dengan prompt: 1 = lokasi, 2 dst = pemain yang bicara di adegan itu
     return '<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'
       +slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemainDipakai(d).map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join('')
-      +daftarObjek().map(function(o,n){return slot(pemainDipakai(d).length+2+n,fotoObjek[o.id],IKON.gambar,namaObjek(o));}).join('')
+      +daftarObjek(k).map(function(o,n){return slot(pemainDipakai(d).length+2+n,'',IKON.gambar,namaObjek(o));}).join('')
       +'</div>'
       +((edit&&edit.idx===i)?htmlEditor(i)
         :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+i+'">'
@@ -1098,7 +1095,7 @@
     var n=hitungBaris(d);
     if(n>MAKS_KATA){galatKartu(k,'Dialog '+n+' kata. Maksimal '+MAKS_KATA+' kata.');return;}
     if(pemainDipakai(d).some(function(p){return !p.nama.trim();})){pemainBuka=true;gambar();galatKartu(k,'Isi nama pemain dulu.');return;}
-    if(daftarObjek().some(function(o){return !namaObjek(o);})){galatKartu(k,'Isi nama objek dulu.');return;}
+    if(daftarObjek(k).some(function(o){return !namaObjek(o);})){galatKartu(k,'Isi nama objek dulu.');return;}
     var sesi=S;
     promptPanel=k;edit=null;bersihGalat(k);
     if(alurUntuk(idxAdegan(k))){segarPrompt();geserPanel(k);return;}
@@ -1205,7 +1202,7 @@
     var rsalah=t.closest&&t.closest('.pb-fp-dl.salah');if(rsalah)rsalah.classList.remove('salah');
     if(t.hasAttribute('data-gk')){gkKetik=t.value;gkPesan='';return;}
     if(t.hasAttribute('data-nama-objek')){
-      var ob=cari(daftarObjek(),+t.getAttribute('data-nama-objek'));if(ob){ob.nama=t.value;ubah();segarPrompt();}
+      var ob=cari(semuaObjek(),+t.getAttribute('data-nama-objek'));if(ob){ob.nama=t.value;ubah();segarPrompt();}
       return;
     }
     if(t.hasAttribute('data-arah')){
@@ -1249,7 +1246,6 @@
   }
   function ganti(e){
     var t=e.target;
-    if(t.hasAttribute('data-objek-file')){if(t.files&&t.files.length)tambahObjek(t.files);t.value='';return;}
     if(t.hasAttribute('data-foto')&&t.files&&t.files[0]){
       var k=t.getAttribute('data-foto'),berkas=t.files[0];
       if(k==='lokasi'){
@@ -1503,7 +1499,7 @@
     if(fotoLokasi){URL.revokeObjectURL(fotoLokasi);fotoLokasi='';fotoLokasiData='';}
     galatAI='';sibukPemain={};revisiTeks={};sibukRevisi=null;sibukPr=null;SIBUK=false;galatAdg={};promptPanel=null;menuBuka=false;gkBuka=false;gkKetik='';gkPesan='';aiBuka=false;pemainBuka=false;pilihBuka=null;aiBarisBuka=null;sibukBaris=null;promptBuka={};tabAdegan={};edit=null;ubahan={};simpanUbahan();
     if(jenis==='contoh')isiContoh();else{S=kosong();pasangFotoTersimpan();}
-    S.objek=[];fotoObjek={};
+    S.objek=[];S.lanjut.forEach(function(a){delete a.objek;});
     delete S.dk;S.pilih=[]; // diskusi lama memakai pemain lama, jadi ikut dibersihkan
     aiBuka=jenis==='baru';
     simpan();gambar();
@@ -1595,7 +1591,8 @@
   function ceritaIsi(c){return barisIsi(c.d)||c.l.some(function(a){return barisIsi(a.b);});}
   function terapCerita(c){
     S.dialog=terapBaris(c.d);S.tutup1=!!c.t1;S.sambung1=!!c.s1;
-    S.lanjut=c.l.map(function(a){return {id:idBaru(),tutup:!!a.t,sambung:!!a.s,baris:terapBaris(a.b)};});
+    var obL=S.lanjut.map(function(x){return x.objek;});
+    S.lanjut=c.l.map(function(a,i){return {objek:obL[i],id:idBaru(),tutup:!!a.t,sambung:!!a.s,baris:terapBaris(a.b)};});
     S.rwAdegan={};S.jadi=false;S.obrol={};delete S.dk;galatAdg={};promptPanel=null;tabAdegan={};revisiTeks={};S.buka=0;simpan();
   }
   function geserAdegan(k,arah){
@@ -1947,10 +1944,15 @@
     var hb=e.target.closest&&e.target.closest('[data-hapus-objek]');
     if(hb){
       var hid=+hb.getAttribute('data-hapus-objek');
-      S.objek=daftarObjek().filter(function(o){return o.id!==hid;});delete fotoObjek[hid];
+      [S].concat(S.lanjut).forEach(function(w){if(w.objek)w.objek=w.objek.filter(function(o){return o.id!==hid;});});
       promptPanel=null;edit=null;ubah();gambar();return;
     }
     var t=e.target.closest('button');if(!t||!halaman.contains(t))return;
+    if(t.hasAttribute('data-tambah-objek')){
+      var idO=idBaru();daftarObjek(+t.getAttribute('data-tambah-objek')).push({id:idO,nama:''});
+      promptPanel=null;edit=null;ubah();gambar();
+      var inO=cariEl('[data-nama-objek="'+idO+'"]');if(inO)inO.focus();return;
+    }
     var a=t.getAttribute('data-aksi'),id;
     if(klikDiskusi(t))return;
     if(t.hasAttribute('data-pr-buka')){bukaPrompt(+t.getAttribute('data-pr-buka'));return;}
@@ -2377,16 +2379,32 @@
 @@ .pb-fp-lokasi .pb-fp-foto.ada img{width:100%;height:100%;object-fit:cover;border-radius:14px;}
 @@ .pb-fp-rev-baris{flex-wrap:wrap;}
 @@ .pb-fp-rev-baris .pb-fp-pr-btn:not([hidden]){order:-1;flex:1 0 100%;justify-content:center;min-height:52px;border:0;border-radius:16px;font-size:15px;font-weight:700;color:#17130a;background:linear-gradient(135deg,var(--accent),var(--accent-2));}
-@@ .pb-fp-obj{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px;align-items:start;}
-@@ .pb-fp-obj-gb{position:relative;display:grid;place-items:center;aspect-ratio:1;border-radius:14px;overflow:hidden;background:var(--surface3);color:var(--muted);}
-@@ .pb-fp-obj-gb>svg{width:26px;height:26px;}
-@@ .pb-fp-obj-gb img{width:100%;height:100%;object-fit:cover;}
-@@ .pb-fp-obj-gb button{position:absolute;top:4px;right:4px;width:30px;height:30px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(0,0,0,.7);color:#fff;cursor:pointer;}
-@@ .pb-fp-obj-gb button svg{width:16px;height:16px;}
-@@ .pb-fp-obj-item input{width:100%;margin-top:6px;padding:8px;font-size:16px;border-radius:10px;border:1px solid var(--border-hi);background:var(--surface);color:var(--text);}
-@@ .pb-fp-obj-tambah{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;aspect-ratio:1;border:1.5px dashed var(--border-hi);border-radius:14px;color:var(--muted);font-size:13px;cursor:pointer;}
-@@ .pb-fp-obj-tambah svg{width:22px;height:22px;}
-@@ .pb-fp-obj-tambah input{display:none;}
+@@ .pb-fp-lembar{padding:0;background:none;border:0;}
+@@ .pb-fp-dl{align-items:flex-end;gap:8px;padding:5px 0;}
+@@ .pb-fp-dl:focus-within{background:none;}
+@@ .pb-fp-dl-av{width:34px;height:34px;}
+@@ .pb-fp-dl-av .pb-fp-av{width:34px;height:34px;font-size:14px;}
+@@ .pb-fp-dl-isi{flex:0 1 86%;padding:8px 13px;border-radius:18px 18px 18px 4px;background:var(--surface2);}
+@@ .pb-fp-dl.kanan .pb-fp-dl-isi{border-radius:18px 18px 4px 18px;background:rgba(var(--pcr),.16);}
+@@ .pb-fp-dl.kanan .pb-fp-dl-ta{text-align:left;}
+@@ .pb-fp-psn.saya{width:fit-content;max-width:82%;margin:0 0 8px auto;border-radius:18px 18px 4px 18px;overflow-wrap:anywhere;}
+@@ .pb-fp-ob>.pb-fp-psn{align-self:center;max-width:92%;background:none;padding:0 8px;text-align:center;font-size:13px;color:var(--muted);}
+@@ .pb-fp-ob>.pb-fp-psn::before{content:'✦ ';color:var(--accent);}
+@@ .pb-fp-ob .pb-fp-rev-baris{flex-wrap:wrap;}
+@@ .pb-fp-ob .pb-fp-pr-btn:not([hidden]){flex:1 0 100%;justify-content:center;min-height:48px;background:var(--accent);color:#17130a;font-weight:700;}
+@@ .pb-fp-ob .pb-fp-pr-btn .pb-fp-i{color:#17130a;}
+@@ .pb-fp-ob .pb-fp-saran{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;}
+@@ .pb-fp-ob .pb-fp-saran button{flex:none;border-radius:999px;font-size:13px;white-space:nowrap;}
+@@ .pb-fp-ob-kirim .pb-fp-in{border-radius:24px;}
+@@ .pb-fp-ob-kirim .pb-fp-btn{border-radius:50%;background:var(--accent);color:#17130a;}
+@@ .pb-fp-obj{display:flex;flex-direction:column;gap:8px;margin-top:10px;}
+@@ .pb-fp-obj-item{display:flex;align-items:center;gap:8px;}
+@@ .pb-fp-obj-item>.pb-fp-i{flex:none;width:20px;height:20px;color:var(--accent);}
+@@ .pb-fp-obj-item input{flex:1;min-width:0;padding:8px 12px;font-size:16px;border-radius:999px;border:1px solid var(--border-hi);background:var(--surface);color:var(--text);}
+@@ .pb-fp-obj-item button{flex:none;display:grid;place-items:center;width:40px;height:40px;border:0;background:none;color:var(--muted);}
+@@ .pb-fp-obj-item button .pb-fp-i{width:16px;height:16px;}
+@@ .pb-fp-obj-tambah{align-self:center;display:flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border:1px dashed var(--border-hi);border-radius:999px;background:none;color:var(--muted);font-size:13px;}
+@@ .pb-fp-obj-tambah .pb-fp-i{width:16px;height:16px;}
 `.replace(/@@/g,'#pb-fp-page');
     (document.head||document.documentElement).appendChild(st);
   }
