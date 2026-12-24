@@ -80,6 +80,21 @@ var TEMPLATES=[{
 }];
 
 
+/* TEMPLATE p_2 · kelompok Karakter + Produk (24 Des 2026, permintaan user): susunan prompt sama seperti p_1 (tas travel), foto kecil memakai
+   file yang sama. Bedanya nilai awal: nama produk Tas, lokasi teras rumah aesthetic, mood "natural candid lifestyle". Semua bagian bisa diubah.
+   Gambar template: media/template-karakter-produk-p2.jpg */
+(function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='tas-travel';})[0];
+  var AWAL={produk:'Tas',lokasi:'Teras rumah aesthetic',mood:'natural candid lifestyle'};
+  TEMPLATES.push({
+    key:'karakter-produk-p2',ref:'karakter-produk',nama:'p_2',gambar:'media/template-karakter-produk-p2.jpg',
+    foto:b.foto,
+    isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
+    susun:b.susun
+  });
+})();
+
+
 /* TEMPLATE p_1 · kelompok Karakter+Outfit (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja, wajah diabaikan) */
 TEMPLATES.push({
   key:'outfit-p1',ref:'karakter-outfit',nama:'p_1',gambar:'media/template-karakter-outfit-p1.jpg',
