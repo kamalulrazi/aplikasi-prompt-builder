@@ -1607,8 +1607,12 @@ function ringkasHook(){
 function ringkasOutfit(){var o=String(S.outfit||'').replace(/\s+/g,' ').trim();return o||'Wajib diisi';}
 function ketHookDur(){return 'Tampil dari detik 0 sampai detik '+durHook()+' (angka 1–'+(+S.dur||10)+').';}
 function langkahSelfie(no,judul,ringkas,isi){
+  // p_10 (dua) punya step Dialog = skrip, jadi tanpa centang. Jenis outfit tetap wajib sampai terisi
+  var cek=!T().dua,perlu=!!(no===3&&T().outfit&&outfitKosong());
   return '<section class="pb-tp-sek pb-tp-sf" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala aria-expanded="false">'
-    +'<span class="pbi-nm">'+esc(judul)+'<small class="pbi-sub'+(no===3&&T().outfit&&outfitKosong()?' pb-tp-wajib':'')+'">'+esc(ringkas)+'</small></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'
+    +(cek?'<span class="pbi-dot'+(perlu?'':' ok')+'" aria-hidden="true">'+(perlu?'':'\u2713')+'</span>':'')
+    +'<span class="pbi-nm">'+esc(judul)+'<small class="pbi-sub'+(perlu?' pb-tp-wajib':'')+'">'+esc(ringkas)+'</small></span>'
+    +(cek?'<span class="pbi-nilai '+(perlu?'need':'ok')+'">'+(perlu?'Perlu diisi':'Boleh diedit')+'</span>':'')+'<span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'
     +'<div class="pb-tp-sf-isi">'+isi+'</div></section>';
 }
 /* p_10: dua langkah lipat (tertutup sampai dibuka user), isinya mengikuti fitur Percakapan 2 Suara. Langkah 1 = Dialog (4 baris berlabel),
@@ -1793,7 +1797,7 @@ function tampilSelfie(){
     '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Arahan tambahan</span>'
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>');
   return outfit+langkah
-    +'<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="0">'
+    +'<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="0"'+(S.lihat?'':' hidden')+'>'
     +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · '+(T().vidOutfit?'video outfit':T().dua?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
     +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="0" aria-label="Salin">'+IKON_SALIN+'</button></div>'
     +'<pre class="pb-tp-pre pb-tp-wz-json"></pre></article>';
@@ -1817,6 +1821,12 @@ function segarRingkasSelfie(){
   var sh=pg.querySelector('[data-sek="2"] .pbi-sub');if(sh)sh.textContent=ringkasHook();
   var kt=pg.querySelector('[data-hd-ket]');if(kt)kt.textContent=ketHookDur();
   var so=pg.querySelector('[data-sek="3"] .pbi-sub');if(so){so.textContent=ringkasOutfit();so.classList.toggle('pb-tp-wajib',outfitKosong());}
+  var kp=T().outfit&&pg.querySelector('[data-sek="3"]');
+  if(kp){
+    var k0=outfitKosong(),d=kp.querySelector('.pbi-dot'),v=kp.querySelector('.pbi-nilai');
+    d.className='pbi-dot'+(k0?'':' ok');d.textContent=k0?'':'\u2713';
+    v.className='pbi-nilai '+(k0?'need':'ok');v.textContent=k0?'Perlu diisi':'Boleh diedit';
+  }
 }
 // angka Durasi tampil diubah: akhir=false saat mengetik (hanya angka sah yang dipakai), akhir=true saat kolom ditinggalkan (isi kolom dirapikan)
 function ubahDurHook(el,akhir){
@@ -1993,12 +2003,12 @@ function segarIsian(){
 }
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
-  var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]){berikut=i;break;}}
+  var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]&&!(S.sudah.pernah||{})[i]){berikut=i;break;}}
   [].forEach.call(pg.querySelectorAll('.pb-tp-out'),function(a){
     var n=+a.getAttribute('data-i'),b=a.querySelector('.pb-tp-salin'),ok=!!S.sudah[n];
     a.classList.toggle('pb-tp-sudah',ok);
     var no=a.querySelector('.pb-tp-no');if(no)no.classList.toggle('pb-tp-beres',ok);
-    if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',n===berikut);b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
+    if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
     b.textContent=ok?'Tersalin, salin lagi':'Salin prompt '+(n+1);
   });
@@ -2240,6 +2250,15 @@ function skripKosong(daftar){
   toast('Skripnya masih kosong, isi dulu ya','error');return true;
 }
 // salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
+// centang hanya 2 detik, lalu ikon salin muncul lagi
+function tandaiSalin(daftar){
+  var s=S.sudah,jam=s.jam||(s.jam={}),pernah=s.pernah||(s.pernah={});
+  daftar.forEach(function(n){
+    s[n]=true;pernah[n]=true;clearTimeout(jam[n]);
+    jam[n]=setTimeout(function(){s[n]=false;segarHasil();},2000);
+  });
+  segarHasil();
+}
 function salinSemua(b){
   if(tolakOutfitKosong())return;
   if(skripKosong(S.hasil))return;
@@ -2247,7 +2266,7 @@ function salinSemua(b){
   // p_4–p_7: satu prompt, disalin apa adanya (tanpa baris penomoran "1. Hook")
   var teks=T().selfie?S.hasil[0].text:S.hasil.map(function(k,i){return (banyak?'Produk '+(k.pi+1)+' · '+k.produk+'\n':'')+(i+1)+'. '+k.label+'\n'+k.text;}).join('\n\n');
   salin(teks,function(){
-    S.hasil.forEach(function(k,i){S.sudah[i]=true;});segarHasil();
+    tandaiSalin(S.hasil.map(function(k,i){return i;}));
     b.textContent=selesai;setTimeout(function(){b.textContent=awal;},1600);
   });
 }
@@ -2556,7 +2575,7 @@ function pasangEvent(pg){
       var pr=b.parentNode.querySelector('.pb-tp-pre'),buka=pr.hidden;pr.hidden=!buka;b.setAttribute('aria-expanded',String(buka));
       b.querySelector('span').textContent=buka?'Sembunyikan prompt':'Lihat prompt';
     }
-    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');if(tolakOutfitKosong())return;if(!skripKosong([S.hasil[n]]))salin(S.hasil[n].text,function(){S.sudah[n]=true;segarHasil();});}
+    else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');if(tolakOutfitKosong())return;if(!skripKosong([S.hasil[n]]))salin(S.hasil[n].text,function(){tandaiSalin([n]);});}
   });
   pg.addEventListener('keydown',function(e){
     /* Enter di kolom isian cuma menutup keyboard. Tanpa ini pintasan global (umum-alat-bantu.js) ikut mengklik "Buat prompt" dan jatah generate terpakai */
@@ -2910,6 +2929,7 @@ function bukaLembar(){
       var al=lb.getAttribute('data-lb');
       if(al==='ubah'){ke('form');bukaKartu(3);}
       else if(al==='salin-semua')salinSemua(lb);
+      else if(al==='bikin')bikinPrompt();
       else if(al==='skrip-baru')buatSkripAI(lb,true);
       return;
     }
@@ -2941,7 +2961,8 @@ function bukaLembar(){
   if(t.selfie){ // p_4–p_7: tidak ada isian wajib, langsung layar tunggal (langkah tertutup + prompt terlihat)
     el.setAttribute('data-selfie','1');
     if(t.outfit&&!String(S.outfit||'').trim())LEMBAR.buka=3; // p_8: Jenis outfit wajib, langkahnya langsung terbuka
-    el.querySelector('[data-lb="salin-semua"]').textContent='Salin prompt';
+    S.lihat=false; // prompt baru tampil setelah "Bikin prompt"
+    var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent='Bikin prompt';
     try{tampilkanHasil(false);}
     catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
   }else{
@@ -2951,6 +2972,14 @@ function bukaLembar(){
   }
   LEMBAR.sec.scrollTop=0;
   LEMBAR.siap=true; // gambar pertama tidak dianimasikan (lembarnya sendiri sudah naik pelan); perubahan sesudahnya baru
+}
+function bikinPrompt(){
+  if(tolakOutfitKosong())return; // jenis outfit / dialog p_10 wajib dulu
+  var a=LEMBAR.pg.querySelector('.pb-tp-sf-pr');if(!a)return;
+  S.lihat=true;LEMBAR.buka=null;segarCek();
+  a.hidden=false;LEMBAR.el.setAttribute('data-lihat','1');
+  var sl=LEMBAR.el.querySelector('.pbi-badan');
+  if(sl)halusGulir(sl,sl.scrollTop+a.getBoundingClientRect().top-sl.getBoundingClientRect().top-12);
 }
 function tutupLembar(){
   if(!LEMBAR)return null;
@@ -3527,6 +3556,8 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sf-pr pre.pb-tp-wz-json{max-height:min(46vh,380px);}',
     '#pb-tp-isi-lembar[data-selfie] .pbi-bawah-hasil{grid-template-columns:1fr;}',
     '#pb-tp-isi-lembar[data-selfie] [data-lb="ubah"]{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie][data-lihat] .pbi-bawah{display:none;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-out.pb-tp-wz[hidden]{display:none;}',
     '@keyframes pbiUp{from{transform:translateY(48px);opacity:0;}}',
     '@keyframes pbiFade{from{opacity:0;}}',
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pbi-sec,#pb-tp-isi-lembar .pbi-scrim{animation:none;}}',
