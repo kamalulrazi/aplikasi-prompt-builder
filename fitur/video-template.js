@@ -1240,7 +1240,7 @@ function kartuSatu(t,rumah){
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
       +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
         .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
-    +'<button type="button" class="btn pb-tp-pakai" data-pakai="'+esc(t.key)+'">Pakai prompt ini</button></div>'
+    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Generate prompt</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
 function kartuTemplate(rumah){
@@ -1439,7 +1439,7 @@ function tampilForm(){
   h+=KOTAK_GALAT;
   h+='<div class="pb-tp-bar"><div class="pb-tp-prog" aria-hidden="true"><i></i></div><div class="pb-tp-bar-isi">'
     +'<button type="button" class="pb-tp-sisa" data-aksi="lompat"><b></b><small></small></button>'
-    +'<button type="button" class="btn pb-tp-buat" data-aksi="buat">Buat prompt</button></div>'
+    +'<button type="button" class="btn pb-tp-buat pb-gen" data-aksi="buat">Generate prompt</button></div>'
     +'<div class="pb-tp-adsnote" style="text-align:center;padding:0 0 2px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div></div>';
   return h;
 }
@@ -1998,7 +1998,7 @@ function segarIsian(){
   var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
   s.querySelector('small').textContent=sisa.length?'Berikutnya: '+namaWajib(sisa[0]):(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Siap dibuat'));
-  if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Buat prompt';
+  if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Generate prompt';
   var rk2=pg.querySelector('[data-ringkas]');if(rk2)rk2.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
 function segarHasil(){
@@ -2911,7 +2911,7 @@ function bukaLembar(){
     +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
     +(t.selfie?'<p class="pbi-info">'+esc(S.dur+' detik')+'</p>':'<p class="pbi-info pbi-info-isi">Cukup isi bagian yang diperlukan untuk pakai prompt</p>')
     +'<div class="pbi-badan"></div>'
-    +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go" data-go>Pakai Prompt</button>'
+    +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
     +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat skrip baru" title="Buat skrip baru" hidden>'+IKON_BARU+'</button>'
@@ -2964,7 +2964,7 @@ function bukaLembar(){
     el.setAttribute('data-selfie','1');
     if(t.outfit&&!String(S.outfit||'').trim())LEMBAR.buka=3; // p_8: Jenis outfit wajib, langkahnya langsung terbuka
     S.lihat=false; // prompt baru tampil setelah "Bikin prompt"
-    var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent='Bikin prompt';
+    var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent='Generate prompt';bk.classList.add('pb-gen');
     try{tampilkanHasil(false);}
     catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
   }else{

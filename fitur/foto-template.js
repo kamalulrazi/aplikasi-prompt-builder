@@ -762,7 +762,7 @@ function isiUtama(){
 }
 function aksiUtama(){
   return (adaUbah()?'<button type="button" class="btn ghost pb-ft-go pb-ft-rsa" data-resetsemua>Reset</button>':'')
-    +'<button type="button" class="btn pb-ft-go" data-buat'+(namaOk()?'':' disabled')+'>Buat prompt</button>';
+    +'<button type="button" class="btn pb-ft-go pb-gen" data-buat'+(namaOk()?'':' disabled')+'>Generate prompt</button>';
 }
 function kepala(judul,sub){
   LS.querySelector('h2').textContent=judul;
@@ -926,7 +926,7 @@ function bukaPop(t,tile){
     +(fs.length?'<div class="pb-ftp-bahan">Siapkan '+fs.length+' foto</div><div class="pb-ftp-minis">'+mini+'</div>'
       +'<div class="pb-ftp-urut"><p class="pb-ftp-urut-j">Urutan foto wajib</p><p class="pb-ftp-urut-i">'+esc(urut)+'</p></div>':'')
     +'</div>'
-    +'<button type="button" class="btn pb-ftp-pakai" data-pakai-pop>Pakai prompt ini</button></div></div></div>';
+    +'<button type="button" class="btn pb-ftp-pakai pb-gen" data-pakai-pop>Generate prompt</button></div></div></div>';
   var el=ZM,waktuBuka=Date.now();
   el.addEventListener('click',function(e){
     var xp=e.target.closest('[data-x-pop]');
