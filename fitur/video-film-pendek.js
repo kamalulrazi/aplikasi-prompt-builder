@@ -964,17 +964,28 @@
       +(o.draf&&o.draf.length?'\n\nIsi adegan '+o.no+' sekarang:\n'+daftarNama(o.draf):'')
       +(o.usul&&o.usul.length?'\nUsulan user sebelumnya (tetap dihormati): '+o.usul.join(' | '):'')
       +(o.minta?'\nUsulan user sekarang, wajib diikuti: '+o.minta:'');
-    var out=null, cadangan=null, jarak=Infinity, ulang='';
+    var out=null, cadangan=null, sebagian=null, jarak=Infinity, ulang='', asing=[], terbaca=false;
+    var bolehNama=o.cast.map(nama).join(', ');
+    var rapat=function(t){return String(t||'').replace(/\([^)]*\)?/g,'').replace(/[^\p{L}\p{N}]+/gu,'').toLowerCase();};
     for(var c=0;c<4&&!out;c++){
-      var r=await panggilAI([{text:isi+ulang}],sistem,4096,60000);
-      if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
+      var r=await panggilAI([{text:isi+ulang}],sistem,8192,90000);
+      if(!r||!r.resp||!r.resp.ok){if(cadangan||sebagian)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
       var j=null;try{j=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);}catch(e){}
       ulang='\n\nPENTING: ikuti format JSON, pakai nama pemain yang diberikan, total ucapan harus tepat '+MAKS_KATA+' kata.';
       if(!j)continue;
+      terbaca=true;
       var d=(Array.isArray(j.dialog)?j.dialog:[]).filter(function(x){return x&&String(x.teks||'').trim();}).map(function(x){
-        var rapat=function(t){return String(t||'').replace(/[\s*:]+/g,'').toLowerCase();}, n=rapat(x.siapa);
+        var n=rapat(x.siapa);
+        if(!o.cast.some(function(id){return rapat(nama(id))===n;})&&asing.indexOf(String(x.siapa))<0)asing.push(String(x.siapa));
         return {siapa:o.cast.filter(function(id){return rapat(nama(id))===n;})[0],teks:String(x.teks).trim()};});
-      if(!d.length||!d.every(function(x){return x.siapa;}))continue;
+      if(!d.length)continue;
+      if(!d.every(function(x){return x.siapa;})){
+        // ada pembicara di luar daftar: minta AI mengulang, simpan baris yang sah sebagai cadangan terakhir
+        var sah=d.filter(function(x){return x.siapa;});
+        if(sah.length&&(!sebagian||sah.length>sebagian.d.length))sebagian={a:'Sebagian baris dibuang karena pembicaranya belum ada di daftar pemain.',s:(Array.isArray(j.saran)?j.saran:[]).slice(0,3).map(String),d:sah};
+        ulang+=' Jawabanmu tadi memakai pembicara yang tidak ada. \"siapa\" HANYA boleh: '+bolehNama+'. Tokoh lain tidak boleh bicara.';
+        continue;
+      }
       var n=hitungBaris(d), saran=(Array.isArray(j.saran)?j.saran:[]).slice(0,3).map(String);
       var hasil={a:String(j.balasan||'Sudah sesuai?'),s:saran,d:d};
       var pas=d.length<=BARIS_ADEGAN;
@@ -990,7 +1001,9 @@
       if(out.n>MAKS_KATA)out.a='Dialognya '+out.n+' kata, kelebihan '+(out.n-MAKS_KATA)+'. Pendekkan dulu, atau kirim "persingkat dialognya".';
       else if(out.n<MIN_KATA_AI)out.a='Dialognya baru '+out.n+' kata dari '+MAKS_KATA+'. Kamu bisa tambah sendiri atau minta AI memanjangkannya.';
     }
-    if(!out)throw new Error('Jawaban AI belum pas, coba lagi.');
+    if(!out)out=sebagian;
+    if(!out)throw new Error(asing.length?'AI memakai tokoh yang belum ada di adegan: '+asing.join(', ')+'. Tambahkan dulu sebagai pemain.'
+      :(terbaca?'AI tidak menulis dialog, coba tulis idemu lebih jelas.':'Jawaban AI terpotong atau tidak terbaca, coba lagi.'));
     return out;
   }
   function barisBaru(d){return d.map(function(x){return {id:idBaru(),siapa:x.siapa,teks:x.teks};});}
@@ -1016,6 +1029,12 @@
     var draf=terisi(semua[pos].baris);
     minta=String(minta||'').trim();
     var cast=castAI(draf);
+    // pemain yang disebut di usulan ikut boleh bicara
+    S.pemain.forEach(function(p){
+      var n=p.nama.trim();if(!n||cast.indexOf(p.id)>=0)return;
+      var re=new RegExp('(^|[^\\p{L}\\p{N}])'+n.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(?![\\p{L}\\p{N}])','iu');
+      if(re.test(minta))cast.push(p.id);
+    });
     galatAdg[k]=draf.length&&!minta?'Tulis usulanmu dulu.':(!cast.length?'Isi nama pemain dulu.':'');
     if(galatAdg[k]){gambar();return;}
     var sesi=S, dk=S.dk, o=(S.obrol||{})[k]||{}, total=Math.max(semua.length,dk?dk.awal+dk.jml:0);
