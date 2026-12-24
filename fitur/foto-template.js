@@ -95,6 +95,21 @@ var TEMPLATES=[{
 })();
 
 
+/* TEMPLATE p_3 · kelompok Karakter + Produk (24 Des 2026, permintaan user): seperti p_2, tapi nilai awal pose = duduk menjelaskan produk,
+   nama produk Tas travel, mood preset Natural Candid. Semua bagian bisa diubah. Gambar template: media/template-karakter-produk-p3.jpg */
+(function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p2';})[0];
+  var dasar=TEMPLATES.filter(function(t){return t.key==='tas-travel';})[0];
+  var AWAL={produk:'Tas travel',pose:'Duduk sambil menjelaskan produk ke kamera',mood:dasar.isian.filter(function(f){return f.k==='mood';})[0].awal};
+  TEMPLATES.push({
+    key:'karakter-produk-p3',ref:'karakter-produk',nama:'p_3',gambar:'media/template-karakter-produk-p3.jpg',
+    foto:b.foto,
+    isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
+    susun:b.susun
+  });
+})();
+
+
 /* TEMPLATE p_1 · kelompok Karakter+Outfit (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja, wajah diabaikan) */
 TEMPLATES.push({
   key:'outfit-p1',ref:'karakter-outfit',nama:'p_1',gambar:'media/template-karakter-outfit-p1.jpg',
