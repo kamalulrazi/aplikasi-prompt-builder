@@ -2003,11 +2003,12 @@ function segarIsian(){
 }
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
-  var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]&&!(S.sudah.pernah||{})[i]){berikut=i;break;}}
+  var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]&&!pernahSalin(i)){berikut=i;break;}}
   [].forEach.call(pg.querySelectorAll('.pb-tp-out'),function(a){
     var n=+a.getAttribute('data-i'),b=a.querySelector('.pb-tp-salin'),ok=!!S.sudah[n];
     a.classList.toggle('pb-tp-sudah',ok);
-    var no=a.querySelector('.pb-tp-no');if(no)no.classList.toggle('pb-tp-beres',ok);
+    var no=a.querySelector('.pb-tp-no,.pb-tp-rk-no');
+    if(no){var dulu=pernahSalin(n);no.classList.toggle('pb-tp-beres',dulu);no.title=dulu?'Sudah pernah disalin':'';}
     if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
     b.textContent=ok?'Tersalin, salin lagi':'Salin prompt '+(n+1);
@@ -2252,15 +2253,18 @@ function skripKosong(daftar){
 // salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
 // centang hanya 2 detik, lalu ikon salin muncul lagi
 function tandaiSalin(daftar){
-  var s=S.sudah,jam=s.jam||(s.jam={}),pernah=s.pernah||(s.pernah={});
+  var s=S.sudah,jam=s.jam||(s.jam={}),salinan=S.tersalin||(S.tersalin={});
   daftar.forEach(function(n){
-    s[n]=true;pernah[n]=true;clearTimeout(jam[n]);
+    s[n]=true;salinan[kunciSalin(n)]=true;clearTimeout(jam[n]);
     jam[n]=setTimeout(function(){s[n]=false;segarHasil();},2000);
   });
   segarHasil();
 }
 // isi kartu berubah: dianggap belum pernah disalin, jadi disorot lagi
-function batalSalin(n){S.sudah[n]=false;if(S.sudah.pernah)delete S.sudah.pernah[n];}
+function batalSalin(n){S.sudah[n]=false;segarHasil();}
+// tanda "pernah disalin" menempel ke isi prompt: isinya diubah = dianggap belum disalin
+function kunciSalin(n){return n+'|'+(S.hasil[n]||{}).text;}
+function pernahSalin(n){return !!(S.tersalin&&S.tersalin[kunciSalin(n)]);}
 function salinSemua(b){
   if(tolakOutfitKosong())return;
   if(skripKosong(S.hasil))return;
@@ -3359,6 +3363,8 @@ function css(){
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-out.pb-tp-wz.pb-tp-sudah{border-color:rgba(52,211,153,.45);}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-head{display:flex;align-items:center;gap:10px;}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-no{flex:none;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;border:1px solid rgba(255,255,255,.18);font-size:13px;color:#f2f4f7;}',
+    // nomor kartu yang prompt-nya pernah disalin: lingkaran hijau (tetap, walau ikon salin sudah kembali)
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-no.pb-tp-beres{background:var(--green,#34D399);border-color:var(--green,#34D399);color:#06130D;font-weight:700;}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-judul{flex:1 0 auto;text-align:left;}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-judul b{display:block;font-size:15px;font-weight:600;color:#f2f4f7;}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-rk-judul small{display:block;font-size:12px;color:#8b93a3;}',
