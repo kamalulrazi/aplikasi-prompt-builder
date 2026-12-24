@@ -116,7 +116,7 @@ var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
 var VIDEO_A7='media/asset-p7-video.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video.mp4';
+var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk, foto 3-4 disarankan. */
 var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -350,7 +350,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_13 (24 Des 2026): teks lewat promptOutfitFlash(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'p_13',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan dinding krem, tirai abu-abu mengilap di sisi kanan, lantai kayu terang',video:VIDEO_A13,lencana:['Khusus fashion'],
+  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'p_13',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan kamar estetik yang lampunya sedikit redup, dan terlihat bayangan karakter dibelakangnya',video:VIDEO_A13,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
    bahan:[{src:'media/asset-p13-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
