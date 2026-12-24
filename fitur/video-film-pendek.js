@@ -17,6 +17,8 @@
 // oleh AI: tiap adegan buatan AI dibuat pas segitu (lihat mintaDiskusi()). AI sekarang menulis SATU CERITA UTUH: user cukup memilih
 // jumlah adegan (stepper "Adegan" di panel AI, tanpa batas sejak 22 Des 2026) dan semua adegan dibuat bersambung.
 //
+// DUA PROMPT PER ADEGAN (permintaan user, 24 Des 2026): kartu menampilkan prompt storyboard (promptVideo) lalu prompt video (promptFilm).
+//
 // PROMPT STORYBOARD (permintaan user, 24 Des 2026): prompt per adegan yang dulu untuk video sekarang meminta STORYBOARD: kalimat pembuka
 // "bikin story board ..." ditambahkan di TEMPLAT_BAWAAN.video, isi lainnya (termasuk suara, alur per detik, musik) tetap. Nama promptVideo dipertahankan.
 //
@@ -520,6 +522,13 @@
     var hadir=pemainDipakai(daftar), objek=barisObjek(2+hadir.length,kunciKe(i));
     return lunak(rakit('video',{pemain:daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''),dialog:a?teksAlur(daftar,a):dialog(daftar)}));
   }
+  // PROMPT VIDEO (permintaan user, 24 Des 2026): foto 1 = storyboard, lalu pemain, lalu (mulai adegan 2) adegan sebelumnya, lalu objek.
+  // Kalimatnya milik user, jangan ditambah.
+  function promptFilm(i){
+    var hadir=pemainDipakai(semuaAdegan()[i]), lalu=i?2+hadir.length:0, objek=barisObjek(2+hadir.length+(i?1:0),kunciKe(i));
+    return lunak('kita akan buat film. foto 1 adalah story board'+(lalu?', dan foto '+lalu+' adalah adegan sebelumnya':'')+'.\n\n'
+      +daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''));
+  }
   // Pengaman kalau AI tetap menyebut pemain yang tidak ada di adegan: isian yang menyebut namanya dibuang dari prompt.
   function buangPemainAbsen(a,daftar){
     var ada=pemainDipakai(daftar).map(function(p){return namaTulis(p.id).toLowerCase();});
@@ -909,7 +918,7 @@
     var lanjut=dk&&akhir.k===k&&terisi(akhir.baris).length&&semua.length<dk.awal+dk.jml;
     return '<div class="pb-fp-ob">'
       +(o&&o.a?'<div class="pb-fp-psn">'+esc(o.a)+'</div>':'')
-      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt storyboard</span></button>'
+      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt</span></button>'
       +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
       +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
       +'</div><div class="pb-fp-pr" data-pr="'+k+'" hidden></div>'
@@ -1058,18 +1067,25 @@
   function idxAdegan(k){return k?adeganIsi().indexOf(cari(S.lanjut,k))+1:0;}
   function htmlPanelPrompt(k){
     if(sibukPr===k)return '<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" disabled>'+IKON.putar+'<span>AI mengisi prompt...</span></button></div>';
-    var i=idxAdegan(k), d=dialogAdegan(k), buka=!!promptBuka[i];
-    prompts[i]=promptVideo(i);terapkanUbahan(i);
-    // kotak "Upload foto" harus cocok dengan prompt: 1 = lokasi, 2 dst = pemain yang bicara di adegan itu
-    return '<div class="pb-fp-up-label">Upload foto</div><div class="pb-fp-up">'
-      +slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemainDipakai(d).map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join('')
-      +daftarObjek(k).map(function(o,n){return slot(pemainDipakai(d).length+2+n,'',IKON.gambar,namaObjek(o));}).join('')
-      +'</div>'
-      +((edit&&edit.idx===i)?htmlEditor(i)
-        :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+i+'">'
-        +'<button type="button" class="pb-fp-lihat" data-lihat="'+i+'" aria-expanded="'+buka+'"><span>Lihat prompt</span>'+IKON.maju+'</button>'
-        +'<div class="pb-fp-pre-isi"><pre>'+esc(prompts[i])+'</pre></div></div>'
-        +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+i+'">'+IKON.salin+'<span>Salin prompt</span></button>'+TOMBOL_FLOW+tombolPensil(i)+'</div>');
+    var i=idxAdegan(k), hadir=pemainDipakai(dialogAdegan(k)), objek=daftarObjek(k);
+    // prompts[]: genap = storyboard, ganjil = video
+    var sb=i*2, vd=sb+1;
+    prompts[sb]=promptVideo(i);terapkanUbahan(sb);
+    prompts[vd]=promptFilm(i);terapkanUbahan(vd);
+    // kotak "Upload foto" harus cocok dengan promptnya
+    var pemain=hadir.map(function(p,n){return slot(n+2,foto[p.id],IKON.orang,nama(p.id));}).join(''), sesudah=2+hadir.length;
+    function slotObjek(mulai){return objek.map(function(o,n){return slot(mulai+n,'',IKON.gambar,namaObjek(o));}).join('');}
+    return htmlHasil(sb,'Storyboard',slot(1,fotoLokasi,IKON.pin,'Lokasi')+pemain+slotObjek(sesudah))
+      +htmlHasil(vd,'Video',slot(1,'',IKON.gambar,'Storyboard')+pemain+(i?slot(sesudah,'',IKON.gambar,'Adegan sebelumnya'):'')+slotObjek(sesudah+(i?1:0)));
+  }
+  function htmlHasil(idx,judul,kotak){
+    var buka=!!promptBuka[idx];
+    return '<div class="pb-fp-up-label">Prompt '+judul+'</div><div class="pb-fp-up">'+kotak+'</div>'
+      +((edit&&edit.idx===idx)?htmlEditor(idx)
+        :'<div class="pb-fp-pre-bungkus'+(buka?' buka':'')+'" data-pre="'+idx+'">'
+        +'<button type="button" class="pb-fp-lihat" data-lihat="'+idx+'" aria-expanded="'+buka+'"><span>Lihat prompt</span>'+IKON.maju+'</button>'
+        +'<div class="pb-fp-pre-isi"><pre>'+esc(prompts[idx])+'</pre></div></div>'
+        +'<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" data-salin="'+idx+'">'+IKON.salin+'<span>Salin prompt '+judul.toLowerCase()+'</span></button>'+TOMBOL_FLOW+tombolPensil(idx)+'</div>');
   }
   // panel hanya tampil selama alurnya masih cocok dengan isian; isian berubah = tertutup, ketuk Prompt lagi
   function segarPrompt(){
@@ -1116,7 +1132,7 @@
       await buatAlur(idxAdegan(k),k);
       if(S!==sesi)return;
       sibukPr=null;segarPrompt();geserPanel(k);
-      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt storyboard lagi.');
+      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt lagi.');
     }catch(e){if(S===sesi){promptPanel=null;galatKartu(k,(e&&e.message)||'AI gagal, coba lagi.');}}
     finally{if(S===sesi&&sibukPr===k){sibukPr=null;if(terbuka())segarPrompt();}}
   }
@@ -1892,14 +1908,16 @@
     }catch(e){return false;}
   }
   // prompts[] = hasil rakitan aplikasi; editan user menggantikannya hanya kalau prompt dasarnya masih sama persis
+  // kunci editan: storyboard memakai kunci adegan (seperti dulu), video ditambah 'v'
+  function kunciUbah(idx){return kunciKe(idx>>1)+(idx%2?'v':'');}
   function terapkanUbahan(i){
     dasar[i]=prompts[i];
-    var k=kunciKe(i), u=ubahan[k];if(!u)return;
+    var k=kunciUbah(i), u=ubahan[k];if(!u)return;
     if(typeof u.teks==='string'&&u.dasar===dasar[i]&&u.teks!==dasar[i])prompts[i]=u.teks;
     else{delete ubahan[k];simpanUbahan();}
   }
   function tombolPensil(idx){
-    var ada=!!ubahan[kunciKe(idx)];
+    var ada=!!ubahan[kunciUbah(idx)];
     return '<button type="button" class="pb-fp-btn pb-fp-ikon'+(ada?' ada':'')+'" data-edit-buka="'+idx+'" aria-label="Edit prompt" title="Edit prompt">'+IKON.pensil+'</button>';
   }
   function htmlEditor(idx){
@@ -1929,7 +1947,7 @@
     var t=edit.teks.replace(/\r\n?/g,'\n').trim(), idx=edit.idx;
     if(!t){galatEdit('Prompt tidak boleh kosong');return;}
     if(t.length>batasUbahan(idx)){galatEdit('Terlalu panjang');return;}
-    if(t===dasar[idx])delete ubahan[kunciKe(idx)];else ubahan[kunciKe(idx)]={dasar:dasar[idx],teks:t};
+    if(t===dasar[idx])delete ubahan[kunciUbah(idx)];else ubahan[kunciUbah(idx)]={dasar:dasar[idx],teks:t};
     if(!simpanUbahan()){galatEdit('Gagal menyimpan');return;}
     edit=null;gambar();
     if(typeof showToast==='function')showToast('Prompt tersimpan');
