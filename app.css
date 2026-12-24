@@ -4641,3 +4641,8 @@ html body #foto#foto :is(#f4,#f8,#f9) .chip.pfa-lic.sel::after{content:"";displa
 .btn.pb-gen:not(.btn-loading):disabled::after{display:none;}
 @keyframes pbGenKilau{0%,62%{transform:translateX(-120%);}92%,100%{transform:translateX(320%);}}
 @media (prefers-reduced-motion:reduce){.btn.pb-gen:not(.btn-loading)::after{display:none;}}
+/* tombol Generate prompt saat proses: tidak ikut redup dan logo diganti pemutar; adegan penutup tetap tanpa latar emas */
+.btn.pb-gen[aria-busy="true"]:not(.btn-loading){filter:none;}
+.btn.pb-gen[aria-busy="true"]:not(.btn-loading)::before{display:none;}
+.btn.pb-gen:has(.gen-logo-wrap){background:transparent!important;color:inherit!important;border-color:transparent!important;box-shadow:none!important;filter:none!important;}
+.btn.pb-gen:has(.gen-logo-wrap)::before,.btn.pb-gen:has(.gen-logo-wrap)::after{display:none;}
