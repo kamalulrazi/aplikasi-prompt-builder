@@ -37,7 +37,6 @@ Satu fitur sering menyentuh beberapa file: logika di `fitur/`, tampilan (tombol,
 | **Revisi skrip** Video | `video-revisi-skrip.js` | — |
 | **Kirim ke AI, streaming, cadangan model** | `video-streaming-ai.js` | `ai-model-dan-koneksi.js` |
 | **Layar tunggu saat Generate** | `generate-layar-tunggu.js` | `video-efek-ketik.js` |
-| **Foto objek tambahan** di Prompt Foto AI (bisa banyak sekaligus, nama wajib, nomor sesudah foto referensi utama, di prompt hanya "Foto N adalah …"; daftar di `FS.objekTambahan`, terpisah dari `FS.refs`; thumbnail hanya pratinjau; v25.8) | `foto-objek-tambahan.js` | — |
 | **Langkah/pilihan Prompt Foto AI** | `foto-wizard-langkah.js` + `foto-susun-prompt.js` | `index.html` bila ada chip/kartu baru |
 | **Pose Mirror Selfie Duduk / Berdiri Tutup Wajah** (teks prompt Inggris, ditambahkan ke semua daftar pose karakter; tidak di mode Faceless) | `foto-wizard-langkah.js` (blok sesudah `POSES_NO_PRODUK`) | — |
 | **Isi hasil prompt Foto (JSON)** | `foto-susun-prompt.js` | — |
@@ -456,3 +455,5 @@ Kalau user bilang "peta belum diperbarui", kerjakan langkah di atas lebih dulu s
 - **24 Des 2026 (11)** — v25.5: **step Arahan (opsional) di semua template Frame** (permintaan user), `video-template.js`: p_1–p_3 lewat `arahan:true` di form, p_4–p_10 langkah lipat `data-sek` 4. Teks masuk lewat `barisArahan()`; p_10 sebagai kunci `arahan` di JSON.
 - **24 Des 2026 (12)** — v25.6: **template video Asset p_10** (permintaan user), `video-template.js`, key `asset_p10` (`duo:true`): vlog 2 karakter yang sama-sama bicara, 2 prompt, teks `promptAssetDuo()`, skrip 3 baris per prompt (`isianDuo()`). Media `media/asset-p10-*`.
 - **24 Des 2026 (13)** — v25.7: **Asset p_10 punya skrip Dibantu AI** (`mintaSkripDuo()`), jenis kelamin dan usia karakter 2 memakai tampilan yang sama dengan karakter 1 (permintaan user), `video-template.js`.
+- **24 Des 2026** — v25.9, Bikin Film Pendek (permintaan user), `video-film-pendek.js`: AI cerita dan AI revisi adegan WAJIB mengisi 8 detik = tepat 24 kata (`ATURAN_UCAPAN`, `tulisAdegan`, sampai 4 percobaan; cadangan 22–23 kata = `MIN_KATA_AI`). Menggantikan aturan lama "boleh kurang dari 24 kata". Ketikan manual tidak berubah.
+- **24 Des 2026** — v26.0 (permintaan user): foto objek dipindah dari Prompt Foto AI ke **Bikin Film Pendek** (`video-film-pendek.js`: `S.objek`, `htmlObjek`, `barisObjek`). Di bawah foto lokasi, bisa pilih banyak sekaligus, nama wajib; di prompt "foto N adalah …" sesudah foto pemain adegan itu. `foto-objek-tambahan.js` dihapus.
