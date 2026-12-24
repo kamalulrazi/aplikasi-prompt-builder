@@ -156,6 +156,20 @@ var TEMPLATES=[{
 })();
 
 
+/* TEMPLATE p_6 (nama kartu) · kelompok Karakter + Produk (24 Des 2026, permintaan user): duduk di karpet Aladin di atas awan. Foto referensi
+   sama dengan p_2. Gambar template: media/template-karakter-produk-p7.jpg */
+(function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p3';})[0];
+  var AWAL={lokasi:'Di atas awan',pose:'Duduk di karpet Aladin sambil menjelaskan produk ke kamera'};
+  TEMPLATES.push({
+    key:'karakter-produk-p7',ref:'karakter-produk',nama:'p_6',gambar:'media/template-karakter-produk-p7.jpg',
+    foto:b.foto,
+    isian:b.isian.map(function(f){return AWAL[f.k]?{k:f.k,label:f.label,opsi:f.opsi,awal:AWAL[f.k]}:f;}),
+    susun:b.susun
+  });
+})();
+
+
 /* HAPUS p_1 LAMA (tas travel) dari galeri (24 Des 2026, permintaan user). Objeknya masih didefinisikan di atas karena jadi dasar susunan
    template Karakter + Produk. Nama kartu digeser: key karakter-produk-p2..p5 tampil sebagai p_1..p_4. */
 TEMPLATES.splice(TEMPLATES.map(function(t){return t.key;}).indexOf('tas-travel'),1);
