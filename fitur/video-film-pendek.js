@@ -542,6 +542,18 @@
     var bersih=function(o){Object.keys(o).forEach(function(n){if(typeof o[n]==='string'&&re.test(o[n]))o[n]='';});};
     bersih(a);a.bagian.forEach(bersih);
   }
+  // Baca jawaban alur dari AI. null = tidak terbaca sama sekali. lengkap = semua isian ada dan jumlah bagian pas.
+  function bacaAlur(mentah,jumlah){
+    try{
+      var j=JSON.parse(JSON.parse(mentah).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);
+      var x=Array.isArray(j.adegan)?j.adegan[0]:(j.adegan||j), isi=0, kurang=0;
+      if(!x||!Array.isArray(x.bagian))return null;
+      var rapikan=function(o,f){f.forEach(function(n){var v=o[n];o[n]=String(Array.isArray(v)?v.join(', '):(typeof v==='string'?v:'')).replace(/\s+/g,' ').trim();if(o[n])isi++;else kurang++;});};
+      rapikan(x,['gaya','suasana','tata']);
+      x.bagian=x.bagian.slice(0,jumlah).map(function(b){b=b&&typeof b==='object'?b:{};rapikan(b,BIDANG);return b;});
+      return isi?{a:x,isi:isi,lengkap:!kurang&&x.bagian.length===jumlah}:null;
+    }catch(e){return null;}
+  }
   async function buatAlur(i,k){
     var sesi=S, sig=sidikAlur(i), adegan=semuaAdegan(), d=adegan[i], fotoAI=fotoUntukAI(fotoLokasiData), lalu=i?alurUntuk(i-1):null;
     var sistem='Kamu sutradara dan penata kamera film pendek berbahasa Indonesia. Tulis alur visual yang rinci dan sinematik sesuai pembagian detik yang diberikan. '
@@ -559,17 +571,17 @@
       +'\n\nAdegan '+(i+1)+(i===adegan.length-1?' (terakhir)':'')+':\n'
       +segmen(d).map(function(g,j){return 'bagian '+(j+1)+' ['+g.waktu+'] '+g.baris.map(ucapan).join(' / ');}).join('\n');
     var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
-    var out=null;
-    for(var c=0;c<2&&!out;c++){
+    var out=null, cadangan=null;
+    for(var c=0;c<3&&!out;c++){
       var r=await panggilAI(bagian,sistem,8192,90000);
-      if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
-      try{
-        var x=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]).adegan[0];
-        var isiSah=function(o,f){return o&&f.every(function(n){o[n]=String(o[n]||'').replace(/\s+/g,' ').trim();return !!o[n];});};
-        if(isiSah(x,['gaya','suasana','tata'])&&Array.isArray(x.bagian)&&x.bagian.length===segmen(d).length
-          &&x.bagian.every(function(b){return isiSah(b,BIDANG);}))out=x;
-      }catch(e){}
+      if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
+      var h=bacaAlur(r.rawText,segmen(d).length);
+      if(!h)continue;
+      if(h.lengkap)out=h.a;
+      else if(!cadangan||h.isi>cadangan.isi)cadangan=h;
     }
+    // tidak pernah lengkap: pakai jawaban paling terisi (isian kosong tidak ditulis di prompt, lihat teksAlur)
+    if(!out&&cadangan)out=cadangan.a;
     if(!out)throw new Error('Jawaban AI belum pas, coba lagi.');
     buangPemainAbsen(out,d);
     if(S!==sesi)return;
