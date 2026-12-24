@@ -529,7 +529,9 @@ function promptVidOutfit(hook){
   p.push('LOKASI:\n'+lok+'.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
-  return p.join('\n\n');
+  var out=p.join('\n\n');
+  if(!pakaiFotoLok())return out;
+  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
 }
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
@@ -644,7 +646,7 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
   }
   var bagian=[
     'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).',
-    'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
+    pakaiFotoLok()?'lokasi: foto § adalah lokasi, pakai tempat itu.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\n'+suara(1,gender,umurDuo(age,'dewasa muda, sekitar 20\u201330 tahun')),
     suara(2,S.gender2,umurDuo(S.age2,'dewasa muda, sekitar 20 tahun')),
     '-naskah:\n'+naskah
@@ -657,6 +659,9 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
   return bagian.join('\n\n');
 }
 function promptAsset(produk,ucapan,label,gender,age,accent){
+  return geserFoto(promptAssetDasar(produk,ucapan,label,gender,age,accent));
+}
+function promptAssetDasar(produk,ucapan,label,gender,age,accent){
   if(T().key==='asset_p10')return promptAssetDuo(produk,ucapan,gender,age,accent);
   if(T().key==='asset_p3')return promptAssetP3(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
@@ -671,7 +676,7 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')efek.push(VB_VISUAL_TEXT);
-  return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. '+(T().tanpaLokasi?'foto 3 adalah lokasinya.':kalimatLokasiAsset())+' Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
+  return ['aku ingin kamu membuat konten promosi yang sangat berkualitas, foto 1 adalah karakter utama, '+(pakaiFotoLok()?'foto § adalah lokasinya, ':'')+'dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+String(produk||'').trim()+'. '+(T().tanpaLokasi?'foto 3 adalah lokasinya.':(pakaiFotoLok()?'':kalimatLokasiAsset()+' '))+'Pencahayaan: natural tanpa efek apa pun. jangan kamu merusak produk ketika membuat vidio.\n'
     +'aku ingin vidionya punya 4 pergantian scane yang sangat menarik dan sangat sesuai dengan konteks utama vidionya\n' // 12 Des 2026 (permintaan user): Asset p_1 & p_2
     +'Dialog:\n'
     +'Suara karakter:\n'
@@ -719,13 +724,14 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
   var um='dewasa muda, sekitar 20\u201330 tahun';
   for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
   var lok='';
-  if(!p4){
+  if(pakaiFotoLok())lok='\n-lokasi: pakai lokasi pada foto §.';
+  else if(!p4){
     var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,''):'';
     lok='\n-lokasi: '+(l||'kamu aja yang sesuakan, pokoknya lokasinya wajib lokasi yang menarik dan bukan lokasi yang tempate')+'.';
   }
   var bagian=[
     'aku ingin kamu bikin satu vidio promosi yang dimana karakter didalam foto satu bakalan terus berbisik kekamera ketika berbicara, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto '+no+' dan seterusnya(kalo memang ada).',
-    'foto 1 adalah karakter.\n'+(p4?'foto 2 adalah lokasi.\n':'')+'foto '+no+' dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'foto 1 adalah karakter.\n'+(p4?'foto 2 adalah lokasi.\n':(pakaiFotoLok()?'foto § adalah lokasi.\n':''))+'foto '+no+' dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara karakter:\n-suara: wajib berbisik kekamera secara dekat.\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
     +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
@@ -758,8 +764,8 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
     :'Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).';
   var bagian=[
     'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. '+adegan,
-    'foto 1 adalah karakter 1.\nfoto 2 adalah karakter 2.\nfoto 3 dan seterusnya(kalo ada) adalah produknya yaitu '+p+'. Bentuk dan warna produk wajib sama dengan foto 3.',
-    'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
+    'foto 1 adalah karakter 1.\nfoto 2 adalah karakter 2.\n'+(pakaiFotoLok()?'foto § adalah lokasi.\n':'')+'foto 3 dan seterusnya(kalo ada) adalah produknya yaitu '+p+'. Bentuk dan warna produk wajib sama dengan foto 3.',
+    pakaiFotoLok()?'lokasi: pakai lokasi pada foto §.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\nSuara karakter dalam foto 1:\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
     +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
@@ -1086,7 +1092,18 @@ var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip',4:'Lokasi',5:'Arahan'};
 // urutan kartu di lembar: Lokasi (4, hanya Asset) ada di antara Karakter dan Skrip
 var URUT_SEK=[1,2,4,3,5];
 // Asset p_1: pilihan Lokasi. Bawaan 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."; "Tulis sendiri" (11 Des 2026) = "Lokasi: <tulisan user>."
-var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok']];
+var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tambahkan foto lokasi','Lokasi ikut fotomu']];
+/* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
+function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
+function noFotoLok(){var t=T();return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'?3:2);}
+/* § = nomor foto lokasi (tidak ikut digeser). Naskah dalam tanda kutip dan baris arahan tidak diubah. */
+function geserFoto(teks){
+  if(!pakaiFotoLok())return teks;
+  var no=noFotoLok();
+  return teks.split(/("[^"\n]*"|^arahan: .*$)/m).map(function(x,i){
+    return i%2?x:x.replace(/(foto )(\d|satu\b)/gi,function(m,f,n){var a=n==='satu'?1:+n;return a>=no?f+(a+1):m;});
+  }).join('').replace(/§/g,no);
+}
 function bagian(no,judul,isi,polos){
   if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'<small class="pbi-sub"></small></span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'+isi+'</section>';
   return '<section class="pb-tp-sek" data-sek="'+no+'"><h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>'+isi+'</section>';
@@ -1644,11 +1661,14 @@ function ubahOffP10(g){
 function ringkasArahan(){var a=rapikanIsian(S.arahan);return a||'Kosong';}
 // kolom dikosongkan = kembali ke lokasi bawaan template
 function lokasiVid(){return rapikanIsian(S.lokTeks)||T().lokasiAwal;}
-function ringkasLokasiVid(){return lokasiVid();}
+function ringkasLokasiVid(){return pakaiFotoLok()?'Dari foto lokasi':lokasiVid();}
 function langkahVidOutfit(hook){
   var arahan='<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Arahan tambahan</span>'
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>';
-  var lokasi='<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Lokasinya di mana?</span>'
+  var foto=pakaiFotoLok();
+  var tombol='<button type="button" class="pb-tp-pil pb-tp-pil-sendiri" data-fotolok aria-pressed="'+foto+'">Tambahkan foto lokasi</button>';
+  var lokasi=foto?tombol+'<small class="pb-tp-lbl">Foto 1 lokasi, foto 2 outfit. Ketuk lagi untuk batal.</small>'
+    :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="200" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
   return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi);
 }
@@ -1777,6 +1797,7 @@ function tampilHasil(){
      Label kuning kanan atas = durasi per prompt (8 detik; Mirror Selfie yang dipilih 10 detik tertulis 10).
      Dari foto opsional hanya yang pertama ditampilkan, ditandai "opsional". */
   var refs=bahanWajib(t).concat((t.bahan||[]).filter(function(b){return b.opsional;}).slice(0,1));
+  if(pakaiFotoLok())refs.splice(noFotoLok()-1,0,{ket:'Lokasi'});
   var h='<div class="pb-tp-petunjuk pb-tp-ref">'
     +'<span class="pb-tp-ref-durasi">Tiap prompt durasinya adalah '+(t.selfie?(+S.dur||10):8)+' detik</span>'
     +'<p>Foto referensi sesuaikan dengan urutan di bawah</p>'
@@ -2457,6 +2478,11 @@ function pasangEvent(pg){
     if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('pb-tp-vid')){e.preventDefault();bunyikan(e.target);}
   });
   pg.addEventListener('click',function(e){ // Asset p_7 & p_8: pilihan Lokasi
+    if(!e.target.closest('[data-fotolok]'))return;
+    S.lokasiAset=S.lokasiAset==='foto'?'ai':'foto';
+    var k=S.hasil[0];
+    if(k){k.text=promptSelfie(String(k.ucapan||'').trim());S.sudah[0]=false;}
+    gambar();
   });
   pg.addEventListener('input',function(e){
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
