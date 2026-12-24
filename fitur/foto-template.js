@@ -124,6 +124,19 @@ var TEMPLATES=[{
 })();
 
 
+/* TEMPLATE p_5 · kelompok Karakter + Produk (24 Des 2026, permintaan user): seperti p_4 (foto referensi sama), pose = berdiri menjelaskan produk.
+   Gambar template: media/template-karakter-produk-p5.jpg */
+(function(){
+  var b=TEMPLATES.filter(function(t){return t.key==='karakter-produk-p4';})[0];
+  TEMPLATES.push({
+    key:'karakter-produk-p5',ref:'karakter-produk',nama:'p_5',gambar:'media/template-karakter-produk-p5.jpg',
+    foto:b.foto,
+    isian:b.isian.map(function(f){return f.k==='pose'?{k:f.k,label:f.label,opsi:f.opsi,awal:'Berdiri sambil menjelaskan produk ke kamera'}:f;}),
+    susun:b.susun
+  });
+})();
+
+
 /* TEMPLATE p_1 · kelompok Karakter+Outfit (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja, wajah diabaikan) */
 TEMPLATES.push({
   key:'outfit-p1',ref:'karakter-outfit',nama:'p_1',gambar:'media/template-karakter-outfit-p1.jpg',
