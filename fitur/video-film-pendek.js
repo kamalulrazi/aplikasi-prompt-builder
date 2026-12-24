@@ -17,6 +17,9 @@
 // oleh AI: tiap adegan buatan AI dibuat pas segitu (lihat mintaDiskusi()). AI sekarang menulis SATU CERITA UTUH: user cukup memilih
 // jumlah adegan (stepper "Adegan" di panel AI, tanpa batas sejak 22 Des 2026) dan semua adegan dibuat bersambung.
 //
+// PROMPT STORYBOARD (permintaan user, 24 Des 2026): prompt per adegan yang dulu untuk video sekarang meminta STORYBOARD: kalimat pembuka
+// "bikin story board ..." ditambahkan di TEMPLAT_BAWAAN.video, isi lainnya (termasuk suara, alur per detik, musik) tetap. Nama promptVideo dipertahankan.
+//
 // ATURAN DARI USER (jangan diubah tanpa diminta):
 //  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
 //    instruksi apa pun. Yang boleh berubah hanya nomor foto, nama, deskripsi, suara (hanya prompt video), dan dialog.
@@ -420,7 +423,7 @@
   //   [pemain] daftar "foto N namanya ..., deskripsi: ..." · [dialog] dialog (isinya TIDAK bisa diedit, wajib ada tepat satu)
   var KUNCI_TPL='pb_film_templat_v1', MAKS_TPL=3000;
   var TEMPLAT_BAWAAN={
-    video:'kita akan buat film dengan durasi pendek. lokasinya ada di foto 1.\n\n[pemain]\n\n[dialog]\n\nmusik: jangan berikan musik apapun.'
+    video:'bikin story board yang sangat lengkap dan mendetail untuk cerita dibawah:\n\n\nkita akan buat film dengan durasi pendek. lokasinya ada di foto 1.\n\n[pemain]\n\n[dialog]\n\nmusik: jangan berikan musik apapun.'
   };
   var TOKEN_TPL={video:['pemain','dialog']};
   var RE_TOKEN=/\[(karakter|lokasi|storyboard|pemain|dialog)\]/g;
@@ -906,7 +909,7 @@
     var lanjut=dk&&akhir.k===k&&terisi(akhir.baris).length&&semua.length<dk.awal+dk.jml;
     return '<div class="pb-fp-ob">'
       +(o&&o.a?'<div class="pb-fp-psn">'+esc(o.a)+'</div>':'')
-      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt video</span></button>'
+      +'<div class="pb-fp-ai-baris pb-fp-rev-baris"><button type="button" class="pb-fp-ai-pemain pb-fp-pr-btn'+(promptPanel===k?' on':'')+'" data-pr-buka="'+k+'" aria-expanded="'+(promptPanel===k)+'" hidden>'+IKON.prompt+'<span>Buat prompt storyboard</span></button>'
       +'<span class="pb-fp-rw-w" data-rw-w="a:'+k+'">'+htmlNav('a:'+k,rwAdegan(k))+'</span>'
       +(hapusId?'<button type="button" class="pb-fp-x pb-fp-hapus-ad" data-hapus-adegan="'+hapusId+'" aria-label="Hapus adegan '+no+'">'+IKON.sampah+'</button>':'')
       +'</div><div class="pb-fp-pr" data-pr="'+k+'" hidden></div>'
@@ -1113,7 +1116,7 @@
       await buatAlur(idxAdegan(k),k);
       if(S!==sesi)return;
       sibukPr=null;segarPrompt();geserPanel(k);
-      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt video lagi.');
+      if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt storyboard lagi.');
     }catch(e){if(S===sesi){promptPanel=null;galatKartu(k,(e&&e.message)||'AI gagal, coba lagi.');}}
     finally{if(S===sesi&&sibukPr===k){sibukPr=null;if(terbuka())segarPrompt();}}
   }
