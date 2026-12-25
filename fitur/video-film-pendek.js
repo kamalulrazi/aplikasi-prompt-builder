@@ -1450,6 +1450,9 @@
     if(!info)return true;
     var m=t.selectionStart, n=t.selectionEnd;
     if(lima){
+      // kursor sudah di dalam kurung, atau blok teksnya berisi kurung = jangan tambah kurung lagi (tidak boleh dobel)
+      var depan=t.value.slice(0,m);
+      if(depan.lastIndexOf('(')>depan.lastIndexOf(')')||/[()]/.test(t.value.slice(m,n)))return true;
       t.setRangeText('('+t.value.slice(m,n)+')',m,n,'end');
       var pos=n+1;t.setSelectionRange(pos,pos);
       t.dispatchEvent(new Event('input',{bubbles:true})); // simpan, hitung kata, dan tinggi kolom ikut diperbarui
