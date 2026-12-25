@@ -3167,7 +3167,6 @@ var VB_LOGAT_SCRIPT_GUIDE={
 // Bahasa skrip: aksen Malaysia ditulis dalam bahasa Melayu Malaysia, aksen lain bahasa Indonesia.
 function _vbLangName(a){return String(a||'').trim()==='light Malaysian accent'?'Malaysian Malay':'Indonesian';}
 // 12 Des 2026 (permintaan user): isi skrip disesuaikan dengan target audiens (baris Audience di DATA).
-var VB_ATURAN_AUDIENS='AUDIENCE: fit the script to the Audience in DATA. Use a problem and situation from their daily life, with words they understand.';
 // 12 Des 2026 (permintaan user): dari foto, AI hanya mencari tahu itu produk apa dan biasanya disebut apa.
 // Nama produk dari user yang lebih dari 2 kata tidak diucapkan di skrip (kebanyakan makan jatah kata). Nama tetap dikirim supaya AI tahu barangnya.
 function _vbNamaPanjang(nama){return String(nama||'').split(/\s+/).filter(function(w){return /[\p{L}\p{N}]/u.test(w);}).length>2;}

@@ -331,7 +331,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
         let _saveMode=_vbCurrentCallMode,_savePC=_vbCurrentCallProdukCount,_saveFC=_vbCurrentCallFotoCount;
         let _pulih=window.vbAjariSimpan?window.vbAjariSimpan():null;
         try{
-          let _rr=await _vbCallBulkBatch(_offProd,targetAudience,'OFF-TOPIC RETRY: the previous draft talked about another product. Write ONLY about the product on each line of the list, with its own daily problem.'+(extraNote?' '+String(extraNote):''),onWait,undefined,usedHooks,cacheSystem,totalProdukInSesi);
+          let _rr=await _vbCallBulkBatch(_offProd,targetAudience,'OFF-TOPIC RETRY: the previous draft talked about another product. Write ONLY about the product on each line of the list, following the CONTENT STRUCTURE.'+(extraNote?' '+String(extraNote):''),onWait,undefined,usedHooks,cacheSystem,totalProdukInSesi);
           (_rr||[]).forEach(function(o,j){
             if(!o||!o.hook||(!_vb16()&&!o.story)||!o.cta)return;
             let k=(o._bi!=null?o._bi:j),t=arr[_offIdx[k]];
