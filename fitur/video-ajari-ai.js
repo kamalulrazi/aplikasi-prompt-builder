@@ -9,7 +9,7 @@
   var BAWAAN=[
     {a:'gua suka banget sama tas simpel, soalnya bikin tampilan kita itu kayak cool elegan gitu, ngerti gak sih. kayak seleb loh maksudnya',
      b:'dan yang paling gua suka itu jahitannya rapi bener dah, kalo lu bawa, nggak bakalan dikatain norak. mana harganya murah banget lagi, kalo mau, belinya dibawah guys.'},
-    {a:'gila banget guys, tas semewah ini dikasih harga malah segini loh guys , wah beneran gila sih. coba deh lu cek harga terbarunya di keranjang bawah',
+    {a:'gila banget guys, tas semewah ini dikasih harga malah segini loh guys , wah beneran gila sih. coba kasih tau gua, lu dapat harga berapa sekarang?',
      b:'mana jahitannya rapi bener lagi, gak bakalan ada yang nyangka kalo lu bawa tas murah kalo lu lagi liburan, coba cek, kalo dapat murah, langsung beli'},
     {a:'wah ini siseller lagi gila sh guys, gak sampai seporsi seblak loh, lu bisa dapat tas se elegan ini, kalo lu pakek. lu langsung dikira tante estetik nih',
      b:'lu bawa tas ini pas liburan juga nggak bakalan ada yang nyangka, kalo lu pakai tas murah, kalo lu mau, belinya harus sekarang guys, soalnya lagi murah'}
