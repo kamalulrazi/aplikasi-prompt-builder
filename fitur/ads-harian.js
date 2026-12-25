@@ -25,6 +25,9 @@
       if (localStorage.getItem(PB_ADS_KEY) === today) return;
       localStorage.setItem(PB_ADS_KEY, today);
       var link = PB_ADS_LINKS[Math.floor(Math.random() * PB_ADS_LINKS.length)];
+      // matikan dialog "keluar dari laman" sebentar, supaya link langsung terbuka
+      window._pbSkipUnloadWarn = true;
+      setTimeout(function () { window._pbSkipUnloadWarn = false; }, 1500);
       window.open(link, "_blank", "noopener");
     } catch (e) {
       /* localStorage tidak tersedia (mis. mode privat) — lewati ads, jangan ganggu aksi utama */
