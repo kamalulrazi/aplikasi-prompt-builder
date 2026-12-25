@@ -1,9 +1,9 @@
-// KUNCI SEMENTARA p_10 Frame & Asset (25 Des 2026): semua pengguna kecuali admin.
+// KUNCI SEMENTARA p_10 Frame & Asset dan p_8 Asset (25 Des 2026): semua pengguna kecuali admin.
 // Tombol "Generate prompt" berisi hitung mundur; diketuk tidak terjadi apa-apa. Terbuka sendiri setelah waktunya lewat.
 // Ubah BUKA untuk memperpanjang / mempercepat (waktu WIB).
 (function(){
   var BUKA=new Date('2026-12-26T18:00:00+07:00').getTime();
-  var PILIH='[data-pakai="frame_p10"],[data-pakai="asset_p10"]';
+  var PILIH='[data-pakai="frame_p10"],[data-pakai="asset_p10"],[data-pakai="asset_p8"]';
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
   function terkunci(){return Date.now()<BUKA&&!admin();}
   function dua(n){return (n<10?'0':'')+n;}
