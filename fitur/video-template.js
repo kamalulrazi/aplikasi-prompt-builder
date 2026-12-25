@@ -118,7 +118,7 @@ var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video.mp4',F
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4';
+var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -360,6 +360,16 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_15 (25 Des 2026): foto 1 karakter, 2 outfit, 3 lokasi (tanpa langkah Lokasi), teks lewat promptOutfitAdegan() */
+  {key:'asset_p15',atas:'Video fashion 8 adegan, ganti pose tiap detik. Lokasinya dari foto 3.',nama:'p_15',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,tanpaLokasi:true,lokasiAwal:'',video:VIDEO_A15,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter, foto 2 outfit, dan foto 3 lokasi.',
+   bahan:[{src:'media/asset-p15-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:'media/asset-p15-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''},
+          {src:'media/asset-p15-foto3.jpg',mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter), Foto 2 (Outfit), lalu Foto 3 (Lokasi), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false}
 ];
 
@@ -552,6 +562,7 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p12')return promptOutfitLempar(h);
   if(T().key==='asset_p13')return promptOutfitFlash(h);
   if(T().key==='asset_p14')return promptOutfitBawahan(h);
+  if(T().key==='asset_p15')return promptOutfitAdegan(h);
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
     'TUGAS:\nBuat video outfit realistis dari foto referensi.',
@@ -650,6 +661,22 @@ function promptOutfitBawahan(h){
   if(!f)p.push('LOKASI:\n'+lokasiVid()+'.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, outfit berubah, tangan atau kaki cacat.');
+  return p.join('\n\n');
+}
+/* Asset p_15: teks dari user apa adanya (hanya "outfit dari foto 1" di adegan hanger dibetulkan jadi foto 2). */
+function promptOutfitAdegan(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[
+    'TUGAS:\nBuat video fashion realistis dari 3 foto referensi, seperti direkam dengan HP.',
+    'KARAKTER (Foto 1):\nWajah, warna kulit, dan bentuk tubuh sama persis di semua adegan. Jangan ambil baju, pose,outfitnya atau latar dari Foto 1.',
+    'OUTFIT (Foto 2):\nPakai outfit persis seperti di Foto 2, termasuk semua detail yang terlihat. Jangan menambah, mengurangi, atau mengubah apa pun. Jangan ambil wajah atau latar dari Foto 2.',
+    'KAMERA:\nkamera diam setinggi pinggang, karakter di tengah, kepala sampai kaki terlihat.',
+    'ADEGAN:\ndetik 0-1: dimulai dari karakter dari sisi agak miring kesamping dan langsung balik hadap kamera dengan gerakan yang gak kaku(dan kemudian langsung transisi cut).\ndetik 1-2: langsung dimulai dari pose karakter yang tangannya ada dibawah dagu dan satu kakinya didepan(dan kemudian langsung transisi cut).\ndetik 2-3: langsung dimulai dimana karakter tidak lagi terlihat didalam frame, jadi lokasinya kosong, dan langsung masuk satu tangan yang memegang hanger, dimana hanger tersebut sudah terpasang outfit dari foto 2.(dan kemudian langsung transisi cut).\ndetik 3-4: vidio langsung dimulai dengan pose karakter adalah miror selfie, dimana satu tangannya melentikkan jarinya didagu.(dan kemudian langsung transisi cut).\ndetik 4-5: vidio langsung dimulai dimana pose karakter agak miring kesamping dan mengibaskan halus outfitnya dengan hadap kekamera.(dan kemudian langsung transisi cut).\ndetik 5-6: vidio langsung dimulai dengan karakter melipat tangannya didada.(dan kemudian langsung transisi cut).\ndetik 6-7: vidio langsung dimulai dengan pose karakter miror selfie yang sangat dekat dengan kamera, kemudian mundur dua langkah kebelakang dengan gerakan yang manja.(dan kemudian langsung transisi cut).\ndetik 7-8: vidio langsung dimulai dengan karakter berpose 2 jari yang sangat dekat dengan kamera.'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\nlokasinya ada di foto 3.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, wajah atau outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
 function promptSelfie(hook){
@@ -1794,7 +1821,7 @@ function langkahVidOutfit(hook){
   var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
     :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="200" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
-  return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi);
+  return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
 }
 // isian arahan / lokasi berubah: tulis ulang prompt tanpa menggambar ulang layar
 function tulisUlangVid(){
