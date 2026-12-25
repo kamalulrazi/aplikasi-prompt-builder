@@ -1405,6 +1405,7 @@
   }
   // Enter: nama -> deskripsi -> suara -> nama pemain berikutnya; dialog -> baris berikutnya (baris baru kalau sudah di ujung)
   function tekan(e){
+    if(pintasanDialog(e))return;
     // Pintasan global "C = salin hasil Prompt Foto" (umum-alat-bantu.js) tidak mengecek apakah user sedang mengetik:
     // tanpa ini huruf c dan Ctrl+C di kolom halaman ini bisa terblokir saat hasil Prompt Foto sedang tampil.
     if(e.key==='c'||e.key==='C'){e.stopPropagation();return;}
@@ -1436,6 +1437,30 @@
     }else if(t.hasAttribute('data-teks')||t.hasAttribute('data-l-teks')){
       e.preventDefault();enterBaris(t);
     }
+  }
+  // PINTASAN DI KOLOM DIALOG (permintaan user, 25 Des 2026): Ctrl+1 = ganti pembicara baris itu ke pemain berikutnya (berputar),
+  // Ctrl+5 = sisipkan "()" dengan kursor di dalamnya (teks yang sedang diblok ikut masuk kurung).
+  function pintasanDialog(e){
+    var t=e.target;
+    if(!(e.ctrlKey||e.metaKey)||e.altKey||e.shiftKey||!t.hasAttribute||!(t.hasAttribute('data-teks')||t.hasAttribute('data-l-teks')))return false;
+    var satu=e.code==='Digit1'||e.code==='Numpad1'||e.key==='1', lima=e.code==='Digit5'||e.code==='Numpad5'||e.key==='5';
+    if(!satu&&!lima)return false;
+    e.preventDefault();e.stopPropagation(); // supaya browser tidak pindah tab
+    var aw=t.hasAttribute('data-l-teks')?'l-':'', info=cariBaris(+t.getAttribute('data-'+aw+'teks'));
+    if(!info)return true;
+    var m=t.selectionStart, n=t.selectionEnd;
+    if(lima){
+      t.setRangeText('('+t.value.slice(m,n)+')',m,n,'end');
+      var pos=n+1;t.setSelectionRange(pos,pos);
+      t.dispatchEvent(new Event('input',{bubbles:true})); // simpan, hitung kata, dan tinggi kolom ikut diperbarui
+    }else if(!e.repeat&&S.pemain.length>1){
+      info.baris.siapa=berikut(info.baris.siapa);
+      if(info.key)simpan();else ubah();
+      segarLembar(info.key,info.baris.id);
+      var baru=cariEl('[data-'+aw+'teks="'+info.baris.id+'"]');
+      if(baru)baru.setSelectionRange(m,n);
+    }
+    return true;
   }
   // Enter di kolom dialog: ke baris berikutnya; di baris terakhir yang sudah terisi = baris baru (pembicara berikutnya otomatis)
   function enterBaris(t){
