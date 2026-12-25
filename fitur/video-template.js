@@ -118,7 +118,7 @@ var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video.mp4',F
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4';
+var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -352,6 +352,14 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_14 (25 Des 2026): video outfit fokus bawahan, teks lewat promptOutfitBawahan(); step Teks hook, Arahan, Lokasi (bisa foto) */
+  {key:'asset_p14',atas:'Fokus bawahan dari sudut rendah, ganti pose tiap 2 detik.',nama:'p_14',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Halaman luar dengan paving abu-abu pola zig-zag, garis kerikil putih, tembok abu-abu, jendela kayu gelap, dan kursi hitam di belakang',video:VIDEO_A14,lencana:['Khusus fashion'],
+   desk:'Video outfit bawahan 8 detik dari 1 foto outfit.',
+   bahan:[{src:'media/asset-p14-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false}
 ];
 
@@ -543,6 +551,7 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p11')return promptOutfitKarakter(h);
   if(T().key==='asset_p12')return promptOutfitLempar(h);
   if(T().key==='asset_p13')return promptOutfitFlash(h);
+  if(T().key==='asset_p14')return promptOutfitBawahan(h);
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
     'TUGAS:\nBuat video outfit realistis dari foto referensi.',
@@ -625,6 +634,22 @@ function promptOutfitFlash(h){
   if(!f)p.push('LOKASI:\n'+lokasiVid()+'.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
   p.push('HINDARI:\n'+(h?'Teks selain teks hook atau watermark tambahan':'Teks atau watermark tambahan')+', outfit berubah, tangan atau kaki cacat. wajah tidak terlihat dalam vidio ini.');
+  return p.join('\n\n');
+}
+/* Asset p_14: teks dari user apa adanya. Dengan foto lokasi: foto 1 = lokasi, outfit jadi foto 2. */
+function promptOutfitBawahan(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
+  var p=['TUGAS:\nBuat video outfit bagian bawahan realistis dari foto referensi, fokus pada bawahan.'];
+  if(f)p.push('LOKASI:\nFoto 1 adalah lokasinya. Pakai lokasi pada foto 1.');
+  p.push(
+    'OUTFIT:\nFoto '+o+' adalah outfitnya, fokus pada bawahannya. Pastikan benar-benar 100% outfit dari foto '+o+' yang ditampilkan. Jangan pakai pose atau latar foto '+o+'.',
+    'KAMERA:\nkamera diam, low angel menyentuh alas. Frame dari dada ke bawah.',
+    'GERAKAN:\nlalukan beberapa pergantian transisi yang berfokus pada bawahnnya, pokoknya setiap 2 detik bakalan ada transisi cut dengan pose gerakan menarik halus bawahan, memperlihatkan bagian samping, mengangkat satu kakinya dan pose terakhir adalah mengelus-elus bawahannya. pokoknya vidionya langsung dimulai dari karakter menarik halus bawahannya, jangan berdiri kaku pas vidio dimulai. gerakannya jangan kaku ya'
+  );
+  if(ar)p.push('arahan: '+ar+'.');
+  if(!f)p.push('LOKASI:\n'+lokasiVid()+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
 function promptSelfie(hook){
