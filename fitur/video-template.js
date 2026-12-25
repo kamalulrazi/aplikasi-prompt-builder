@@ -111,13 +111,13 @@ var VIDEO_A4='media/asset-p4-video.mp4',FOTO_P4L='media/asset-p4-foto2.jpg',FOTO
 var VIDEO_A5='media/asset-p5-video.mp4',FOTO_P5P='media/asset-p5-foto2.jpg';
 /* 18 Des 2026 (permintaan user): p_10 (Frame). Satu foto AI + video pratinjau dari user. */
 var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
-/* 23 Des 2026 (permintaan user): Asset p_6 = vlog 2 karakter + holder HP. Foto 3 wajib, foto 4-7 (bawaan opsional:true) disarankan saja. */
+/* 23 Des 2026 (permintaan user): Asset p_6 = vlog 2 karakter + holder HP. 25 Des 2026: foto produk cukup satu (foto 3). */
 var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
 var VIDEO_A7='media/asset-p7-video.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
 var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4';
-/* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk, foto 3-4 disarankan. */
+/* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
@@ -283,16 +283,12 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_6, teks lewat promptAssetVlog() */
   {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'p_6',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk'],
-   desk:'Siapkan foto 1 karakter yang bicara, foto 2 karakter yang memakai produk, dan foto 3 produk. Foto produk tambahan disarankan, tapi tidak wajib.',
+   desk:'Siapkan foto 1 karakter yang bicara, foto 2 karakter yang memakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p6-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter yang bicara',kelas:''},
           {src:'media/asset-p6-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter pemakai produk',kelas:''},
-          {src:'media/asset-p6-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:'',wajibPanah:true},
-          {src:'media/asset-p6-foto4.jpg',mini:'Produk',judul:'Foto 4',ket:'Produk',kelas:'',opsional:true},
-          {src:'media/asset-p6-foto5.jpg',mini:'Produk',judul:'Foto 5',ket:'Produk',kelas:'',opsional:true},
-          {src:'media/asset-p6-foto6.jpg',mini:'Produk',judul:'Foto 6',ket:'Produk',kelas:'',opsional:true},
-          {src:'media/asset-p6-foto7.jpg',mini:'Produk',judul:'Foto 7',ket:'Produk',kelas:'',opsional:true}],
+          {src:'media/asset-p6-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:''}],
    catatan:'',
-   unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), lalu Foto 3 (Produk). Foto produk lain boleh menyusul setelahnya.',
+   unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), lalu Foto 3 (Produk).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_7 & p_8, teks lewat promptVidOutfit(); step Teks hook, Arahan, Lokasi */
@@ -312,13 +308,11 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:false,banyak:false},
   /* 23 Des 2026 (permintaan user): Asset p_9, teks lewat promptAssetP9(); ada langkah Arahan */
   {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'p_9',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk'],
-   desk:'Siapkan foto 1 lokasi dan foto 2 produk. Foto produk tambahan disarankan, tapi tidak wajib.',
+   desk:'Siapkan foto 1 lokasi dan foto 2 produk.',
    bahan:[{src:'media/asset-p9-foto1.jpg',mini:'Lokasi',judul:'Foto 1',ket:'Lokasi',kelas:''},
-          {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:'',wajibPanah:true},
-          {src:'media/asset-p9-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:'',opsional:true},
-          {src:'media/asset-p9-foto4.jpg',mini:'Produk',judul:'Foto 4',ket:'Produk',kelas:'',opsional:true}],
+          {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
    catatan:'',
-   unggah:'Upload Foto 1 (Lokasi), lalu Foto 2 (Produk). Foto produk lain boleh menyusul setelahnya.',
+   unggah:'Upload Foto 1 (Lokasi), lalu Foto 2 (Produk).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 24 Des 2026 (permintaan user): Asset p_10 = vlog 2 karakter yang sama-sama bicara, teks lewat promptAssetDuo() */
@@ -378,8 +372,8 @@ var HOOK_GAYA=[['psikologis','Hook Psikologis'],['murah','Hook Harga Murah'],['h
 
 /* ── isian wajib: nama pendek (di bar bawah), pesan kalau kosong, dan pembagian per bagian ──
    Kunci isian per produk ditulis 'nama.indeks' (mis. 'produk.0', 'hook.1'); kunci bersama tanpa titik. */
-var NAMA={produk:'Nama produk',lokasiAset:'Lokasi',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi skrip',target:'Target penonton',hook:'Skrip hook',story:'Skrip cerita',cta:'Skrip CTA',narasi:'Narasi'};
-var PESAN={produk:'Isi nama produknya dulu ya',lokasiAset:'Tulis lokasinya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih target penonton, atau tulis sendiri',hook:'Skrip hook belum diisi',story:'Skrip cerita belum diisi',cta:'Skrip CTA belum diisi',narasi:'Narasi belum diisi'};
+var NAMA={produk:'Nama produk',lokasiAset:'Lokasi',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi dialog',target:'Target penonton',hook:'Dialog hook',story:'Dialog cerita',cta:'Dialog CTA',narasi:'Narasi'};
+var PESAN={produk:'Isi nama produknya dulu ya',lokasiAset:'Tulis lokasinya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih target penonton, atau tulis sendiri',hook:'Dialog hook belum diisi',story:'Dialog cerita belum diisi',cta:'Dialog CTA belum diisi',narasi:'Narasi belum diisi'};
 var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta','narasi']};
 var KOLOM_ITEM=['produk','hook','story','cta','narasi','keunggulan','topik','hookCustom']; // isian yang disimpan per produk
 
@@ -1174,7 +1168,7 @@ function ubahEfek(k){
   segarIsian();
 }
 // polos = tanpa judul bernomor (template rumah)
-var NAMA_KARTU={1:'Nama produk',2:'Karakter',3:'Skrip',4:'Lokasi',5:'Arahan'};
+var NAMA_KARTU={1:'Nama produk',2:'Suara karakter',3:'Dialog',4:'Lokasi',5:'Arahan'};
 // urutan kartu di lembar: Lokasi (4, hanya Asset) ada di antara Karakter dan Skrip
 var URUT_SEK=[1,2,4,3,5];
 // Asset p_1: pilihan Lokasi. Bawaan 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."; "Tulis sendiri" (11 Des 2026) = "Lokasi: <tulisan user>."
@@ -1198,7 +1192,7 @@ function bagian(no,judul,isi,polos){
 var MODE=[
   ['satu','Start Frame','PB_IMG_VBREF_VIDEO','Satu Foto AI jadi frame awal. Wizard lengkap, bisa banyak produk.'],
   ['kp','Raw Asset','PB_IMG_VBKP_VIDEO','Karakter Sheet dan foto produk, tanpa perlu bikin Foto AI.'],
-  ['uiui','POV Produk','PB_IMG_VBUI_PAKAI','Video unboxing gaya rekaman HP, dengan atau tanpa skrip.'],
+  ['uiui','POV Produk','PB_IMG_VBUI_PAKAI','Video unboxing gaya rekaman HP, dengan atau tanpa dialog.'],
   ['dua','Percakapan 2 Suara','PB_IMG_VBDUA_VIDEO','Satu karakter di layar, satu suara lagi dari luar layar.'],
   ['fashion','Fashion Editorial','PB_IMG_VBFASHION_VIDEO','Video fashion 8 detik, tanpa bicara dan tanpa musik.'],
   ['ikuti','Motion Control','PB_IMG_VBIKUTI_VIDEO','Foto AI mengikuti gerakan dari video referensi.'],
@@ -1299,7 +1293,7 @@ function fotoMini(it){
 function judulProduk(i){var n=S.items[i].produk.trim();return 'Produk '+(i+1)+(n?' \u00b7 '+n:'');}
 function bidangProduk(){
   var t=T(),n=S.items.length,h='<div class="pb-tp-bid"><div class="pb-tp-lbl">Nama produk</div>';
-  if(t.banyak)h+='<p class="pb-tp-ket pb-tp-ket-foto">Boleh lebih dari satu produk. Tiap produk dapat skrip dan prompt sendiri.</p>';
+  if(t.banyak)h+='<p class="pb-tp-ket pb-tp-ket-foto">Boleh lebih dari satu produk. Tiap produk dapat dialog dan prompt sendiri.</p>';
   S.items.forEach(function(it,i){
     h+='<div class="pb-tp-bid pb-tp-prow-w" data-bid="produk.'+i+'">'+(t.pilihSkrip?'<p class="pb-tp-fp-ket">Isi foto produk</p>':'')+'<div class="pb-tp-prow">'
       +(t.pilihSkrip?fotoProduk(i):'')
@@ -1416,7 +1410,7 @@ function tampilForm(){
      bidangProduk()
     +bidang('dur','Panjang video',t.rumah?pilihan('dur',DURASI.slice(0,1),1):pilihan('dur',DURASI,2)),t.rumah);
   {
-    h+=bagian(2,t.suasana?'Karakter dan suasana':'Karakter',
+    h+=bagian(2,t.suasana?'Suara karakter dan suasana':'Suara karakter',
        (t.suasana||t.rumah?'':'<p class="pb-tp-ket">Tempat, baju, dan cahaya mengikuti Foto AI kamu.</p>')
       +(t.rumah
         ?bidang('gender',t.duo?'Jenis Kelamin Karakter 1':'Jenis Kelamin',pilihanBulat())+bidang('age',t.duo?'Usia Karakter 1':'Usia Karakter',skalaUsia())
@@ -1431,8 +1425,8 @@ function tampilForm(){
          +bidang('accent','Aksen',pilihan('accent',AKSEN,3))+'</details>'),t.rumah);
   }
   if(t.asset&&!t.tanpaLokasi)h+=bagian(4,'Lokasi',bidang('lokasiAset','Lokasi',pilihanSendiri('lokasiAset',LOKASI_ASET,'Contoh: kamar kos estetik, siang hari','Kamu tentukan tempatnya')),t.rumah);
-  h+=bagian(3,'Skrip',t.pilihSkrip
-    ?bidang('cara','Cara isi skrip',pilihan('cara',CARA,2))+'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
+  h+=bagian(3,'Dialog',t.pilihSkrip
+    ?bidang('cara','Cara isi dialog',pilihan('cara',CARA,2))+'<div data-area="manual">'+isianSkripSendiri()+'</div><div data-area="ai">'+isianBantuIsi()+'</div>'
     :isianSkripSendiri(),t.rumah);
   if(t.arahan)h+=bagian(5,'Arahan','<div class="pb-tp-bid"><input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" aria-label="Arahan" placeholder="Contoh: jangan buka isi tas"></div>',t.rumah);
   if(t.rumah)h+=isianEfek();
@@ -1546,9 +1540,9 @@ function terapkanUcapanBaru(i){
 // Revisi 1 produk lewat AI — isolasi total dari wizard (vbRevisiProdukAI dkk tidak disentuh). Maks 1x sebelum di-undo.
 async function revisiKirim(i,tombol){
   if(SIBUK)return;
-  var it=S.items[i];if(!it||!it.ai){toast('Belum ada skrip AI untuk produk ini','error');return;}
+  var it=S.items[i];if(!it||!it.ai){toast('Belum ada dialog AI untuk produk ini','error');return;}
   if(it.revisiBackup){toast('Produk ini sudah direvisi, undo dulu untuk revisi lagi','error');return;}
-  if(!mesinSkripSiap()){toast('Mesin skrip belum siap, muat ulang halaman','error');return;}
+  if(!mesinSkripSiap()){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
   var jatah=dlCheckBeforeCall(1);
   if(!jatah.ok){toast(jatah.message,'error');return;}
@@ -1647,14 +1641,14 @@ async function buatSkripP10(tombol){
   var produk=P10AI.produk.trim(),target=P10AI.target.trim();
   if(!produk){toast('Isi nama produknya dulu ya','error');return;}
   if(!target){toast('Pilih target penonton, atau tulis sendiri','error');return;}
-  if(typeof _vbGenerateWithFallback!=='function'||typeof dlCheckBeforeCall!=='function'||typeof dlIncrement!=='function'||typeof startGenLogoBtn!=='function'){toast('Mesin skrip belum siap, muat ulang halaman','error');return;}
+  if(typeof _vbGenerateWithFallback!=='function'||typeof dlCheckBeforeCall!=='function'||typeof dlIncrement!=='function'||typeof startGenLogoBtn!=='function'){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
   var jatah=dlCheckBeforeCall(1);
   if(!jatah.ok){toast(jatah.message,'error');return;}
   var layar=null,ok=false;
   P10AI.sibuk=true;VAI._isGenerating=true;VAI._lastGenTime=Date.now();
   try{
-    layar=startGenLogoBtn(tombol,'Menulis skrip...');
+    layar=startGenLogoBtn(tombol,'Menulis dialog...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template p_10 — 1 produk',1);
     var suara=function(r){return r==='off'?'orang di balik kamera (remaja)':'karakter di foto (memegang tas)';};
     if(window.vbAjariAcak)window.vbAjariAcak(1);
@@ -1667,11 +1661,11 @@ async function buatSkripP10(tombol){
     var data=JSON.parse(out.rawText),t=data.candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
     var L=(j.baris||[]).slice(0,4).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
-    if(L.length<4||L.some(function(x){return !x;}))throw new Error('Skripnya belum lengkap, coba lagi.');
+    if(L.length<4||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
     P10.baris=L;P10.ai=L.slice();ok=true;dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
-    console.error('[template] skrip p_10 gagal:',e);
-    toast('Gagal membuat skrip: '+((e&&(e.toastMsg||e.message))||'coba lagi'),'error');
+    console.error('[template] dialog p_10 gagal:',e);
+    toast('Gagal membuat dialog: '+((e&&(e.toastMsg||e.message))||'coba lagi'),'error');
   }finally{
     stopGenLogoBtn(tombol,layar,ok?'ok':'err');
     P10AI.sibuk=false;VAI._isGenerating=false;
@@ -1680,7 +1674,7 @@ async function buatSkripP10(tombol){
 }
 function isiSkripP10(){
   var ai=P10AI.cara==='ai';
-  var h='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Cara isi skrip</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Cara isi skrip">'
+  var h='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Cara isi dialog</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Cara isi dialog">'
     +CARA.map(function(o){return '<button type="button" class="pb-tp-pil" data-p10c="'+o[0]+'" aria-pressed="'+(P10AI.cara===o[0]?'true':'false')+'"><span>'+o[1]+'</span><small>'+o[2]+'</small></button>';}).join('')
     +'</div></div>';
   h+='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Bicara duluan</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Siapa bicara duluan">'
@@ -1692,7 +1686,7 @@ function isiSkripP10(){
       +f('target','Target penonton','Contoh: ibu muda yang suka belanja online',120)
       +'<div class="pb-tp-grid pb-tp-g2">'+TARGET.map(function(o){return '<button type="button" class="pb-tp-pil" data-p10t="'+o[0]+'" aria-pressed="'+(P10AI.target===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')+'</div>'
       +f('unggul','Keunggulan produk <small>· boleh dikosongkan</small>','Contoh: muat banyak, talinya bisa diatur',300)
-      +'<div class="pb-tp-sf-f"><button type="button" class="btn" data-p10buat style="width:100%">'+(p10Kosong()?'Buat skrip':'Buat skrip baru')+'</button></div>';
+      +'<div class="pb-tp-sf-f"><button type="button" class="btn" data-p10buat style="width:100%">'+(p10Kosong()?'Buat dialog':'Buat dialog baru')+'</button></div>';
     if(p10Kosong()&&!P10.baris.some(function(x){return x.trim();}))return h;
   }
   h+=P10_HINT.map(function(hint,i){
@@ -1706,7 +1700,7 @@ function langkahP10(){
   var suara='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter di foto</span>'+pilSuaraP10('data-p10g',P10.gender,'Suara karakter di foto')+'</div>'
     +'<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Suara luar layar <small>· remaja usia 15 tahun</small></span>'+pilSuaraP10('data-p10o',P10.off,'Suara luar layar')+'</div>'
     +'<p class="pb-tp-sf-ket" data-p10-ketsuara>'+esc(ketSuaraP10())+'</p>';
-  return langkahSelfie(1,'Skrip',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
+  return langkahSelfie(1,'Dialog',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
 }
 // dialog p_10 diubah: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
 function tulisUlangP10(){
@@ -1852,7 +1846,7 @@ function ubahOutfit(v){
 // prompt p_8 belum boleh disalin sebelum Jenis outfit terisi: buka langkahnya dan arahkan ke kolomnya
 function tolakOutfitKosong(){
   if(T()&&T().dua&&p10Kosong()){ // p_10: keempat dialog wajib terisi
-    toast(P10AI.cara==='ai'?'Buat skripnya dulu ya':'Isi keempat dialog dulu ya','error');
+    toast(P10AI.cara==='ai'?'Buat dialognya dulu ya':'Isi keempat dialog dulu ya','error');
     if(LEMBAR){LEMBAR.buka=1;segarCek();}
     var di=$page('[data-p10]')||$page('[data-p10in]');if(di)try{di.focus();}catch(e){}
     return true;
@@ -1914,7 +1908,7 @@ function tampilHasil(){
         +'<div class="pb-tp-rk-head"><span class="pb-tp-rk-no">'+no+'</span><div class="pb-tp-rk-judul"><b>'+jd[0]+'</b><small>'+jd[1]+'</small></div>'
         +'<span class="pb-tp-wz-wc"></span>'
         +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+i+'" aria-label="Salin">'+IKON_SALIN+'</button></div>'
-        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Skrip '+jd[0]+'"></textarea>'
+        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog '+jd[0]+'"></textarea>'
         +'<button type="button" class="pb-tp-rk-lihat" data-lihat aria-expanded="false">'+IKON_PANAH+'<span>Lihat prompt</span></button>'
         +'<pre class="pb-tp-pre pb-tp-wz-json" hidden></pre></article>';
     }
@@ -1929,7 +1923,7 @@ function tampilHasil(){
   var aksi='';
   if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
   /* 23 Des 2026 (permintaan user): "Edit skrip" dibuang (skrip diedit langsung di kolomnya), "Buat skrip baru" jadi ikon di sebelah "Ubah isian". */
-  if(!LEMBAR&&S.dariAI)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="skrip-baru" aria-label="Buat skrip baru" title="Buat skrip baru">'+IKON_BARU+'</button>';
+  if(!LEMBAR&&S.dariAI)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru">'+IKON_BARU+'</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   return h;
 }
@@ -1998,7 +1992,7 @@ function segarIsian(){
   pg.querySelector('.pb-tp-prog i').style.width=(wajib.length?Math.round(terisi/wajib.length*100):100)+'%';
   var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
-  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+namaWajib(sisa[0]):(!skripAI()?'Siap dibuat':(sudahJadi?'Skripnya sudah jadi':'Siap dibuat'));
+  s.querySelector('small').textContent=sisa.length?'Berikutnya: '+namaWajib(sisa[0]):(!skripAI()?'Siap dibuat':(sudahJadi?'Dialognya sudah jadi':'Siap dibuat'));
   if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Generate prompt';
   var rk2=pg.querySelector('[data-ringkas]');if(rk2)rk2.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
@@ -2249,7 +2243,7 @@ function salin(teks,ok){
 function skripKosong(daftar){
   if(T().selfie)return false; // p_4: Teks hook opsional, kosong boleh disalin
   if(!daftar.some(function(k){return !String(k.ucapan||'').trim();}))return false;
-  toast('Skripnya masih kosong, isi dulu ya','error');return true;
+  toast('Dialognya masih kosong, isi dulu ya','error');return true;
 }
 // salin semua prompt sekaligus (tombol di halaman biasa maupun di bar bawah lembar)
 // centang hanya 2 detik, lalu ikon salin muncul lagi
@@ -2325,7 +2319,7 @@ function mesinSkripSiap(){
 // semua = true: tulis ulang skrip SEMUA produk ("Buat skrip baru"); false: hanya produk yang skripnya belum jadi
 async function buatSkripAI(tombol,semua){
   if(SIBUK)return;
-  if(!mesinSkripSiap()){toast('Mesin skrip belum siap, muat ulang halaman','error');return;}
+  if(!mesinSkripSiap()){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   var antre='Tunggu proses sebelumnya selesai dulu ya';
   if(_vbGuardGenerating()){toast(antre,'error');return;}
   SIBUK=true;tampilGalat('');
@@ -2345,10 +2339,10 @@ async function buatSkripAI(tombol,semua){
 // Asset p_10: satu panggilan AI menulis percakapan 2 karakter untuk kedua prompt (1 jatah)
 async function mintaSkripDuo(tombol){
   var it=S.items[0],tanda=tandaItem(it),layar=null,gagal='';
-  if(typeof _vbGenerateWithFallback!=='function'){tampilGalat('Mesin skrip belum siap, muat ulang halaman');return;}
+  if(typeof _vbGenerateWithFallback!=='function'){tampilGalat('Mesin dialog belum siap, muat ulang halaman');return;}
   VAI._isGenerating=true;VAI._lastGenTime=Date.now();
   try{
-    layar=startGenLogoBtn(tombol,'Menulis skrip...');
+    layar=startGenLogoBtn(tombol,'Menulis dialog...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
     if(window.vbAjariAcak)window.vbAjariAcak(1);
     var sistem='Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
@@ -2366,14 +2360,14 @@ async function mintaSkripDuo(tombol){
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
     function klip(a){
       var L=(a||[]).slice(0,3).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
-      if(L.length<3||L.some(function(x){return !x;}))throw new Error('Skripnya belum lengkap, coba lagi.');
+      if(L.length<3||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
       return L.join('\n');
     }
     it.ai={tanda:tanda,skrip:{hook:klip(j.klip1),story:'',cta:klip(j.klip2)}};it.revisiBackup=null;
     dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
-    console.error('[template] skrip p_10 asset gagal:',e);
-    gagal='Gagal membuat skrip: '+((e&&(e.toastMsg||e.message))||'coba lagi');
+    console.error('[template] dialog p_10 asset gagal:',e);
+    gagal='Gagal membuat dialog: '+((e&&(e.toastMsg||e.message))||'coba lagi');
   }finally{
     stopGenLogoBtn(tombol,layar,gagal?'err':'ok');
     VAI._isGenerating=false;
@@ -2391,7 +2385,7 @@ async function mintaSkrip(tombol,semua){
   VAI._isGenerating=true;VAI._lastGenTime=Date.now();
   try{
     if(typeof _vbAcquireWakeLock==='function')_vbAcquireWakeLock();
-    layar=startGenLogoBtn(tombol,'Menulis skrip...');
+    layar=startGenLogoBtn(tombol,'Menulis dialog...');
     await isolasiAI(target,async function(){
       if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — '+antri.length+' produk',antri.length);
       /* 8 Des 2026 (permintaan user): SEMUA produk dikirim dalam SATU panggilan AI, sama seperti wizard (bukan satu-satu lagi). */
@@ -2433,7 +2427,7 @@ async function mintaSkrip(tombol,semua){
         if(jadi)dlIncrement(jadi); // jatah dipotong hanya untuk skrip yang benar-benar jadi dan terpakai
       }
       function sisa(){return daftar.filter(function(x){return !itemAIAda(x.it);});}
-      updateGenLogoLabel(layar,antri.length>1?'Menulis '+antri.length+' skrip sekaligus...':'Menulis skrip...');
+      updateGenLogoLabel(layar,antri.length>1?'Menulis '+antri.length+' dialog sekaligus...':'Menulis dialog...');
       try{
         await minta(daftar);
         // produk yang dilewatkan AI diulang otomatis 1x (hanya yang belum jadi), sama seperti wizard
@@ -2443,18 +2437,18 @@ async function mintaSkrip(tombol,semua){
           await minta(kurang);
         }
       }catch(e){
-        console.error('[template] gagal membuat skrip:',e);
+        console.error('[template] gagal membuat dialog:',e);
         if(sisa().length)gagalMsg=(e&&(e.toastMsg||e.message))||'coba lagi';
       }
       var belum=sisa();
       if(belum.length){
         var siapa=belum.map(function(x){return x.it.produk.trim()||'produk '+(x.idx+1);}).join(', ');
-        gagalMsg='Skrip untuk '+siapa+' gagal: '+(gagalMsg||'belum berhasil dibuat, coba lagi.');
+        gagalMsg='Dialog untuk '+siapa+' gagal: '+(gagalMsg||'belum berhasil dibuat, coba lagi.');
       }
     });
   }catch(e){
-    console.error('[template] gagal membuat skrip:',e);
-    gagalMsg='Gagal membuat skrip: '+((e&&(e.toastMsg||e.message))||'coba lagi');
+    console.error('[template] gagal membuat dialog:',e);
+    gagalMsg='Gagal membuat dialog: '+((e&&(e.toastMsg||e.message))||'coba lagi');
   }finally{
     stopGenLogoBtn(tombol,layar,gagalMsg?'err':'ok');
     VAI._isGenerating=false;
@@ -2466,7 +2460,7 @@ async function mintaSkrip(tombol,semua){
     tampilkanHasil(true);
   }else{
     var jadi=S.items.filter(itemAIAda).length;
-    var m=gagalMsg||'Skripnya belum lengkap, coba lagi.';
+    var m=gagalMsg||'Dialognya belum lengkap, coba lagi.';
     if(jadi&&S.items.length>1)m+=' ('+jadi+' dari '+S.items.length+' produk sudah jadi, ketuk lagi untuk melanjutkan sisanya.)';
     tampilGalat(m);toast(gagalMsg||m,'error');
   }
@@ -2920,7 +2914,7 @@ function bukaLembar(){
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
-    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat skrip baru" title="Buat skrip baru" hidden>'+IKON_BARU+'</button>'
+    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru" hidden>'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'</section>';
   document.body.appendChild(el);
