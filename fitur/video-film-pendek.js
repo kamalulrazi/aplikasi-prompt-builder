@@ -23,7 +23,7 @@
 // "bikin story board ..." ditambahkan di TEMPLAT_BAWAAN.video, isi lainnya (termasuk suara, alur per detik, musik) tetap. Nama promptVideo dipertahankan.
 //
 // ATURAN DARI USER (jangan diubah tanpa diminta):
-//  - Kalimat di promptFoto()/promptVideo() adalah kalimat milik user. JANGAN tambah
+//  - Kalimat storyboard (promptVideo) boleh direvisi sejak 24 Des 2026 (izin user). Kalimat promptFilm() milik user: JANGAN tambah
 //    instruksi apa pun. Yang boleh berubah hanya nomor foto, nama, deskripsi, suara (hanya prompt video), dan dialog.
 //    Format "deskripsi:", "suara:" (hanya di prompt video), "dialog:", dan "musik:" (musik hanya di prompt video) dari contoh user.
 //  - SUARA PEMAIN (permintaan user, 20 Des 2026): tiap kartu pemain punya kolom "Suara" (teks bebas, ikon mikrofon) di bawah Deskripsi.
@@ -425,7 +425,7 @@
   //   [pemain] daftar "foto N namanya ..., deskripsi: ..." · [dialog] dialog (isinya TIDAK bisa diedit, wajib ada tepat satu)
   var KUNCI_TPL='pb_film_templat_v1', MAKS_TPL=3000;
   var TEMPLAT_BAWAAN={
-    video:'bikin story board yang sangat lengkap dan mendetail untuk cerita dibawah:\n\n\nkita akan buat film dengan durasi pendek. lokasinya ada di foto 1.\n\n[pemain]\n\n[dialog]\n\nmusik: jangan berikan musik apapun.'
+    video:'bikin story board yang sangat lengkap dan mendetail untuk cerita dibawah:\n\n\nkita akan buat film dengan durasi pendek. lokasinya ada di foto 1.\n\n[pemain]\n\n[dialog]'
   };
   var TOKEN_TPL={video:['pemain','dialog']};
   var RE_TOKEN=/\[(karakter|lokasi|storyboard|pemain|dialog)\]/g;
@@ -464,7 +464,7 @@
   // ── ALUR CERITA (permintaan user, 22 Des 2026) ──────────────────
   // Detik tiap bagian dihitung aplikasi (selalu pas 0-8), dialog disalin dari isian. AI hanya mengisi suasana, sambungan,
   // kamera, sorotan, visual, dan pergantian, jadi struktur dan detiknya tidak bisa melenceng.
-  var DURASI=8;
+  var DURASI=8, MIN_PANEL=4, prKe=0;
   function semuaAdegan(){return [barisTerisi()].concat(adeganIsi().map(function(a){return terisi(a.baris);}));}
   function segmen(daftar){
     var n=Math.min(daftar.length,DURASI), grup=[], i;
@@ -473,21 +473,47 @@
     return grup.map(function(g,i){
       var mulai=akhir;w+=bobot[i];
       akhir=i===n-1?DURASI:Math.max(mulai+1,Math.min(Math.round(w/total*DURASI),DURASI-(n-1-i)));
-      return {waktu:'00:'+dd(mulai)+'\u201300:'+dd(akhir),baris:g};
+      return {waktu:'00:'+dd(mulai)+'\u201300:'+dd(akhir),mulai:mulai,selesai:akhir,baris:g};
     });
   }
   function ucapan(d){return hurufBesar(nama(d.siapa).replace(/\s+/g,''))+': '+d.teks.trim();}
-  // sidik per adegan: mengubah adegan lain tidak membatalkan prompt adegan ini
-  function sidikAlur(i){
-    var d=semuaAdegan()[i]||[];
-    return JSON.stringify([3,pemainDipakai(d).map(function(p){return [p.id,nama(p.id),deskripsi(p),suaraPemain(p)];}),d.map(function(x){return [x.siapa,x.teks.trim()];})]);
+  // PANEL STORYBOARD: minimal MIN_PANEL per adegan, bagian terpanjang dibelah dua. Dialog hanya ditulis di panel pertamanya.
+  function panel(daftar){
+    var p=segmen(daftar).map(function(g){return {m:g.mulai,s:g.selesai,awal:g.mulai,baris:g.baris,lanjut:false};});
+    while(p.length<MIN_PANEL){
+      var j=0;p.forEach(function(x,n){if(x.s-x.m>p[j].s-p[j].m)j=n;});
+      var x=p[j];if(!x||x.s-x.m<2)break;
+      var t=x.m+Math.ceil((x.s-x.m)/2);
+      p.splice(j,1,{m:x.m,s:t,awal:x.awal,baris:x.baris,lanjut:x.lanjut},{m:t,s:x.s,awal:x.awal,baris:x.baris,lanjut:true});
+    }
+    return p;
+  }
+  function waktuPanel(x){return '00:'+dd(x.m)+'\u201300:'+dd(x.s);}
+  function masihBicara(x){return !x.lanjut||hitungBaris(x.baris)>(x.m-x.awal)*KATA_PER_DETIK;}
+  // sidik per adegan: isi adegan itu + apa yang diwarisi dari adegan sebelumnya
+  function sidikAlur(d,st){
+    var pm=pemainDipakai(d);
+    return JSON.stringify([5,pm.map(function(p){return [p.id,nama(p.id),deskripsi(p),suaraPemain(p)];}),d.map(function(x){return [x.siapa,x.teks.trim()];}),
+      [st.gaya,st.lokasi,st.cahaya,st.akhir,pm.map(function(p){return st.pakaian[p.id]||'';})]]);
   }
   function kunciKe(i){var a=i?adeganIsi()[i-1]:null;return a?a.id:0;}
-  function alurUntuk(i){
-    var a=S.alur&&S.alur[kunciKe(i)];
-    if(!a||a.sig!==sidikAlur(i)||(fotoLokasiData&&a.foto!==fotoLokasiData.length))return null;
-    return a.a;
+  // KESINAMBUNGAN TANPA FOTO ADEGAN SEBELUMNYA (permintaan user, 24 Des 2026): adegan disambung lewat TULISAN yang sama
+  // persis: gaya, lokasi, cahaya, pakaian (dikunci sejak pertama muncul) dan keadaan akhir adegan sebelumnya. Dihitung
+  // berurutan dari adegan 1, jadi kalau adegan awal berubah, prompt adegan sesudahnya ikut dianggap usang.
+  function rantai(i){
+    var semua=semuaAdegan(), st={gaya:'',lokasi:'',cahaya:'',pakaian:{},akhir:'',dari:0}, r;
+    for(var j=0;j<=i;j++){
+      var d=semua[j]||[], sig=sidikAlur(d,st), x=S.alur&&S.alur[kunciKe(j)];
+      var a=d.length&&x&&x.sig===sig&&!(fotoLokasiData&&x.foto!==fotoLokasiData.length)?x.a:null;
+      r={a:a,sig:sig,st:st};
+      if(a){
+        var baju=Object.assign({},a.pakaian,st.pakaian);
+        st={gaya:st.gaya||a.gaya,lokasi:st.lokasi||a.lokasi,cahaya:st.cahaya||a.cahaya,pakaian:baju,akhir:a.akhir,dari:j+1};
+      }
+    }
+    return r;
   }
+  function alurUntuk(i){return rantai(i).a;}
   function namaTulis(id){return hurufBesar(nama(id).replace(/\s+/g,''));}
   function gabungNama(l){return l.length>1?l.slice(0,-1).join(', ')+' dan '+l[l.length-1]:l[0];}
   // PEMAIN YANG TIDAK ADA DI ADEGAN (permintaan user, 23 Des 2026): tidak boleh muncul sama sekali
@@ -503,35 +529,48 @@
     if(diam.length)h+=' '+gabungNama(diam)+' diam dengan mulut tertutup, tidak menggerakkan bibir.';
     return h;
   }
-  function teksAlur(daftar,a){
-    var h='', hadir=pemainDipakai(daftar);
-    if(a)[['gaya visual','gaya'],['suasana','suasana'],['tata letak adegan','tata']].forEach(function(f){if(a[f[1]])h+=f[0]+': '+a[f[1]]+'\n';});
-    h+=aturanHadir(daftar)+'\n\n';
-    h+='alur cerita ('+DURASI+' detik):';
-    segmen(daftar).forEach(function(g,i){
-      h+='\n\n['+g.waktu+']\ndialog:\n'+g.baris.map(ucapan).join('\n');
-      h+='\n'+aturanBicara(g.baris,hadir);
-      var x=a&&a.bagian[i];
-      if(x)BIDANG.forEach(function(n){if(x[n])h+='\n'+n+': '+x[n];});
+  function akhirUntuk(t,daftar){
+    var re=reAbsen(daftar);
+    return String(t||'').split(/\s*;\s*|\.\s+/).filter(function(x){return x&&!(re&&re.test(x));}).join('; ');
+  }
+  // pakaian terkunci hanya dipakai selama foto pemainnya masih sama (foto ditambah/diganti = ikuti foto)
+  function tandaFoto(id){return fotoUntukAI(foto[id])?foto[id].length:0;}
+  function bajuKunci(q,id){var f=tandaFoto(id);return q&&(!f||f===q.f)?q.b:'';}
+  function nomorAdegan(j){return j?S.lanjut.indexOf(adeganIsi()[j-1])+2:1;}
+  function teksAlur(daftar,a,i){
+    var st=rantai(i).st, hadir=pemainDipakai(daftar), p=panel(daftar), no=nomorAdegan(i), baju=a.pakaian||{};
+    var tulis=function(label,v){return v?label+': '+v+'\n':'';};
+    var h='BENTUK LEMBAR\n'
+      +'- satu gambar lembar storyboard profesional, posisi potret. judul di atas: "ADEGAN '+no+' | '+DURASI+' DETIK | TANPA MUSIK".\n'
+      +'- '+p.length+' panel disusun 2 kolom, dibaca kiri ke kanan lalu atas ke bawah. tiap panel bingkai vertikal 9:16.\n'
+      +'- tiap panel berupa foto realistis sinematik seperti cuplikan film, bukan sketsa atau coretan, mengikuti gaya foto pemain.\n'
+      +'- di bawah tiap panel ada kotak keterangan. tulis dialog persis huruf demi huruf, jangan diubah, diterjemahkan, atau ditambah. tidak ada tulisan di dalam gambar.\n'
+      +'\nKUNCI TAMPILAN (sama persis di semua panel dan semua adegan)\n'
+      +tulis('gaya visual',st.gaya||a.gaya)+tulis('lokasi (foto 1)',st.lokasi||a.lokasi)+tulis('cahaya dan waktu',st.cahaya||a.cahaya)
+      +hadir.map(function(q,n){var b=bajuKunci(st.pakaian[q.id]||baju[q.id],q.id);return namaTulis(q.id)+': wajah, rambut, dan bentuk badan persis foto '+(n+2)+(b?'. pakaian: '+b:(tandaFoto(q.id)?'. pakaian persis foto '+(n+2):''))+'\n';}).join('');
+    var lalu=semuaAdegan().slice(0,i).map(function(d,j){return d.length?'adegan '+nomorAdegan(j)+':\n'+d.map(ucapan).join('\n'):'';}).filter(Boolean);
+    if(lalu.length){
+      h+='\nSAMBUNGAN CERITA (tidak ada foto adegan sebelumnya, ikuti tulisan ini)\nsudah terjadi, hanya konteks, JANGAN digambar lagi:\n'+lalu.join('\n')+'\n';
+      var akhirLalu=akhirUntuk(st.akhir,daftar);
+      if(akhirLalu)h+='keadaan di akhir adegan '+nomorAdegan(st.dari-1)+': '+akhirLalu+'\n(hanya pemain di adegan ini yang digambar)\npanel 1 dimulai persis dari keadaan itu: posisi kiri-kanan, arah hadap, ekspresi, dan benda yang dipegang sama.\n';
+    }
+    h+='\nADEGAN '+no+' (yang digambar sekarang)\n'+tulis('suasana',a.suasana)+tulis('tata letak',a.tata)+aturanHadir(daftar);
+    p.forEach(function(x,n){
+      var b=a.bagian[n]||{};
+      h+='\n\nPANEL '+(n+1)+'\ntulis di kotak keterangan:\nPANEL '+(n+1)+' | '+waktuPanel(x)+'\n'
+        +tulis('shot',b.kamera)+tulis('aksi',b.akting)+'dialog: '+(x.lanjut?(masihBicara(x)?'(lanjutan kalimat sebelumnya)':'-'):x.baris.map(ucapan).join(' / '))+'\n'
+        +tulis('efek suara',b.suara)+tulis('transisi',b.pergantian)
+        +'isi gambar (jangan ditulis):\n'+tulis('komposisi',b.komposisi)+tulis('visual',b.visual)+tulis('sorotan',b.sorotan)
+        +aturanBicara(masihBicara(x)?x.baris:[],hadir);
     });
-    return h+(a?'\n\nstandar kualitas:\n- sinematik dan realistis, gambar tajam, gerakan alami dengan tempo yang enak ditonton.\n- wajah, rambut, pakaian, dan proporsi pemain konsisten dari awal sampai akhir.\n- gerak bibir pas dengan dialog. DILARANG dua karakter berbicara bersamaan, mengulang atau menirukan dialog karakter lain, atau menukar suara antar karakter.\n- tangan dan anggota tubuh wajar, benda tidak tiba-tiba muncul atau hilang.\n- tanpa subtitle, teks, logo, atau watermark.\n\nikuti alur di atas sesuai detiknya. jangan menambah adegan, pemain, atau dialog di luar yang tertulis.':'');
+    if(a.akhir)h+='\n\npanel '+p.length+' berakhir dengan keadaan: '+a.akhir;
+    return h+'\n\nPERIKSA SEBELUM SELESAI\n- wajah, rambut, pakaian, tinggi badan, dan proporsi pemain sama di semua panel.\n- posisi kiri-kanan pemain tidak tertukar kecuali diceritakan berpindah.\n- perabot dan benda di lokasi tidak berubah atau berpindah sendiri.\n- tangan dan anggota tubuh wajar.\n- tidak ada pemain tambahan, subtitle di dalam gambar, logo, atau watermark.';
   }
-  var BIDANG=['kamera','komposisi','sorotan','akting','visual','cahaya','suara','pergantian'];
-  // ADEGAN SEBELUMNYA (permintaan user, 24 Des 2026): mulai adegan 2, prompt storyboard membawa rangkuman dialog semua adegan
-  // sebelumnya sebagai konteks, lalu menegaskan adegan mana yang digambar sekarang.
-  function rangkumanLalu(i){
-    if(!i)return '';
-    var lalu=semuaAdegan().slice(0,i).map(function(d,j){return d.length?'adegan '+(j+1)+':\n'+d.map(ucapan).join('\n'):'';}).filter(Boolean);
-    if(!lalu.length)return '';
-    return 'rangkuman cerita sebelumnya (hanya sebagai konteks, JANGAN digambar lagi di storyboard ini):\n\n'+lalu.join('\n\n')
-      +'\n\nSEKARANG buat storyboard HANYA untuk adegan '+(i+1)+', lanjutan langsung dari adegan '+i+'. '
-      +'jaga posisi pemain, pakaian, suasana, dan emosi tetap nyambung. karakter yang tidak ikut di adegan '+(i+1)+' jangan dimunculkan.\n\n'
-      +'=== STORYBOARD ADEGAN '+(i+1)+' ===\n\n';
-  }
+  var BIDANG=['kamera','komposisi','sorotan','akting','visual','suara','pergantian'];
   function promptVideo(i){
     var daftar=semuaAdegan()[i], a=alurUntuk(i);
     var hadir=pemainDipakai(daftar), objek=barisObjek(2+hadir.length,kunciKe(i));
-    return lunak(rakit('video',{pemain:daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''),dialog:rangkumanLalu(i)+(a?teksAlur(daftar,a):dialog(daftar))}));
+    return lunak(rakit('video',{pemain:daftarFoto(2,false,hadir)+(objek?'\n\n'+objek:''),dialog:a?teksAlur(daftar,a,i):dialog(daftar)}));
   }
   // PROMPT VIDEO (permintaan user, 24 Des 2026): foto 1 = storyboard, lalu pemain, lalu objek.
   // Foto referensi adegan sebelumnya dibuang (permintaan user, 24 Des 2026).
@@ -542,16 +581,19 @@
       +daftarFoto(2,true,hadir)+(objek?'\n\n'+objek:''));
   }
   // Pengaman kalau AI tetap menyebut pemain yang tidak ada di adegan: isian yang menyebut namanya dibuang dari prompt.
-  function buangPemainAbsen(a,daftar){
+  function reAbsen(daftar){
     var ada=pemainDipakai(daftar).map(function(p){return namaTulis(p.id).toLowerCase();});
     var absen=[];
     S.pemain.forEach(function(p){
       var n=p.nama.trim();if(!n||ada.indexOf(namaTulis(p.id).toLowerCase())>=0)return;
       absen.push(n.split(/\s+/).map(function(w){return w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');}).join('\\s*'));
     });
-    if(!absen.length)return;
-    var re=new RegExp('(^|[^\\p{L}\\p{N}])('+absen.join('|')+')(?![\\p{L}\\p{N}])','iu');
-    var bersih=function(o){Object.keys(o).forEach(function(n){if(typeof o[n]==='string'&&re.test(o[n]))o[n]='';});};
+    if(!absen.length)return null;
+    return new RegExp('(^|[^\\p{L}\\p{N}])('+absen.join('|')+')(?![\\p{L}\\p{N}])','iu');
+  }
+  function buangPemainAbsen(a,daftar){
+    var re=reAbsen(daftar);if(!re)return;
+    var bersih=function(o){Object.keys(o).forEach(function(n){if(n!=='akhir'&&n!=='gaya'&&n!=='lokasi'&&n!=='cahaya'&&typeof o[n]==='string'&&re.test(o[n]))o[n]='';});}; // tempat boleh bernama "rumah nenek"
     bersih(a);a.bagian.forEach(bersih);
   }
   // Baca jawaban alur dari AI. null = tidak terbaca sama sekali. lengkap = semua isian ada dan jumlah bagian pas.
@@ -560,34 +602,40 @@
       var j=JSON.parse(JSON.parse(mentah).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);
       var x=Array.isArray(j.adegan)?j.adegan[0]:(j.adegan||j), isi=0, kurang=0;
       if(!x||!Array.isArray(x.bagian))return null;
-      var rapikan=function(o,f){f.forEach(function(n){var v=o[n];o[n]=String(Array.isArray(v)?v.join(', '):(typeof v==='string'?v:'')).replace(/\s+/g,' ').trim();if(o[n])isi++;else kurang++;});};
-      rapikan(x,['gaya','suasana','tata']);
+      var rapikan=function(o,f){f.forEach(function(n){var v=o[n];
+        if(n==='akhir'&&v&&typeof v==='object')v=Object.keys(v).map(function(q){var x=v[q];return x&&typeof x==='object'?Object.keys(x).map(function(y){return x[y];}).join(' '):(Array.isArray(v)?'':q+' ')+x;}).join('; ');
+        o[n]=String(Array.isArray(v)?v.join(', '):(typeof v==='string'?v:'')).replace(/\s+/g,' ').trim();if(o[n])isi++;else kurang++;});};
+      rapikan(x,['gaya','cahaya','suasana','tata','akhir']);
+      x.lokasi=typeof x.lokasi==='string'?x.lokasi.replace(/\s+/g,' ').trim():''; // kosong kalau tanpa foto lokasi
       x.bagian=x.bagian.slice(0,jumlah).map(function(b){b=b&&typeof b==='object'?b:{};rapikan(b,BIDANG);return b;});
       return isi?{a:x,isi:isi,lengkap:!kurang&&x.bagian.length===jumlah}:null;
     }catch(e){return null;}
   }
   async function buatAlur(i,k){
-    var sesi=S, sig=sidikAlur(i), adegan=semuaAdegan(), d=adegan[i], fotoAI=fotoUntukAI(fotoLokasiData), lalu=i?alurUntuk(i-1):null;
-    var sistem='Kamu sutradara dan penata kamera film pendek berbahasa Indonesia. Tulis alur visual yang rinci dan sinematik sesuai pembagian detik yang diberikan. '
+    var sesi=S, adegan=semuaAdegan(), d=adegan[i], ru=rantai(i), sig=ru.sig, st=ru.st, fotoAI=fotoUntukAI(fotoLokasiData), pm=pemainDipakai(d), pn=panel(d);
+    var sistem='Kamu sutradara, penata kamera, dan pencatat kesinambungan film pendek berbahasa Indonesia. Tulis rincian storyboard yang lengkap sesuai pembagian panel yang diberikan. '
       +'DILARANG mengarang pemain, dialog, atau kejadian baru. Detail pendukung (cahaya, warna, suara sekitar, gerak kecil) boleh ditambah selama cocok dengan dialog dan foto lokasi. '
-      +'HANYA pemain di daftar "Pemain" yang ada di adegan itu. Pemain lain tidak ada di lokasi: DILARANG menampilkan atau menyebut mereka di isian mana pun, walaupun namanya disebut di dialog atau muncul di alur adegan sebelumnya. '
-      +'Jaga kesinambungan posisi pemain, arah pandang, cahaya, dan emosi antar bagian dan antar adegan. Variasikan jarak kamera dengan alasan yang jelas. Tanpa musik. '+ATURAN_HALUS
-      +'Tiap isian 1 kalimat padat dan konkret. "gaya" = tampilan film, warna, lensa. "tata" = posisi awal pemain dan benda. "kamera" = angle, jarak shot, gerak. "komposisi" = susunan bingkai, depan dan latar. "akting" = ekspresi, gestur, nada bicara. "cahaya" = arah dan warna cahaya. "suara" = suara sekitar dan efek, bukan musik. '
-      +(lalu?'Pakai "gaya" yang sama dengan adegan sebelumnya. ':'')
-      +'Balas HANYA JSON: {"adegan":[{"gaya":"","suasana":"","tata":"","bagian":[{"kamera":"","komposisi":"","sorotan":"","akting":"","visual":"","cahaya":"","suara":"","pergantian":""}]}]}. '
-      +'Jumlah "adegan" dan jumlah "bagian" tiap adegan HARUS sama persis dengan data.';
-    var isi='Pemain:\n'+pemainDipakai(d).map(function(p){return '- '+nama(p.id)+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
-      +(fotoAI?'\nFoto terlampir adalah lokasi film.':'\nFoto lokasi tidak terlampir: jangan menyebut detail tempat.')
-      +(lalu?'\nAlur adegan sebelumnya (lanjutkan dengan konsisten): '+JSON.stringify(lalu)
-        :(i&&adegan[i-1].length?'\nDialog adegan sebelumnya: '+adegan[i-1].map(ucapan).join(' / '):''))
+      +'HANYA pemain di daftar "Pemain" yang ada di adegan itu. Pemain lain tidak ada di lokasi: DILARANG menampilkan atau menyebut mereka di isian mana pun, walaupun namanya disebut di dialog. '
+      +'Jaga kesinambungan posisi, arah pandang, cahaya, dan emosi antar panel. '+ATURAN_HALUS
+      +'Tiap isian 1 kalimat konkret. "gaya" = tampilan film, warna, lensa. "lokasi" = ciri tetap tempat: dinding, lantai, perabot dan letaknya. "cahaya" adegan = waktu, sumber, arah, warna cahaya. "pakaian" = pakaian tiap pemain persis seperti fotonya (warna, model, aksesori); tanpa foto, tentukan satu pakaian sederhana. "tata" = posisi awal pemain (kiri, tengah, kanan) dan benda. "akhir" = keadaan persis di akhir adegan: posisi, arah hadap, pose, ekspresi, dan benda yang dipegang; satu kalimat per pemain, diawali namanya, dipisah titik koma. '
+      +'Di tiap panel: "kamera" = jenis shot dan gerak, maksimal 8 kata. "akting" = aksi dan ekspresi, maksimal 12 kata. "suara" = efek atau suara sekitar, bukan musik, maksimal 5 kata. "pergantian" = transisi, maksimal 4 kata. "komposisi" = susunan bingkai, "visual" = detail latar dan benda, "sorotan" = titik fokus; masing-masing maksimal 15 kata. '
+      +(st.dari?'Adegan ini LANJUTAN LANGSUNG: "tata" dan panel 1 WAJIB berangkat dari keadaan akhir adegan sebelumnya; "gaya", "lokasi", "cahaya", "pakaian" di kunci dipakai tanpa diubah. ':'')
+      +'Balas HANYA JSON: {"adegan":[{"gaya":"","lokasi":"","cahaya":"","pakaian":[{"nama":"","baju":""}],"suasana":"","tata":"","akhir":"","bagian":[{"kamera":"","komposisi":"","sorotan":"","akting":"","visual":"","suara":"","pergantian":""}]}]}. Jumlah "bagian" HARUS sama dengan jumlah panel.';
+    var objek=daftarObjek(k).map(namaObjek).filter(Boolean), sebelum=adegan.slice(0,i).map(function(x,j){return x.length?'adegan '+(j+1)+': '+x.map(ucapan).join(' / '):'';}).filter(Boolean);
+    var isi='Pemain:\n'+pm.map(function(p){return '- '+nama(p.id)+(deskripsi(p)?': '+deskripsi(p):'');}).join('\n')
+      +(fotoAI?'':'\nFoto lokasi tidak terlampir: jangan menyebut detail tempat.')
+      +(objek.length?'\nBenda di adegan: '+objek.join(', '):'')
+      +(sebelum.length?'\nCerita sebelumnya:\n'+sebelum.join('\n'):'')
+      +(st.dari?'\nKunci: '+JSON.stringify({gaya:st.gaya,lokasi:st.lokasi,cahaya:st.cahaya,pakaian:pm.map(function(p){return {nama:nama(p.id),baju:bajuKunci(st.pakaian[p.id],p.id)};})})+'\nKeadaan akhir adegan '+st.dari+': '+akhirUntuk(st.akhir,d):'')
       +'\n\nAdegan '+(i+1)+(i===adegan.length-1?' (terakhir)':'')+':\n'
-      +segmen(d).map(function(g,j){return 'bagian '+(j+1)+' ['+g.waktu+'] '+g.baris.map(ucapan).join(' / ');}).join('\n');
-    var bagian=[{text:isi}];if(fotoAI)bagian.push(fotoAI);
+      +pn.map(function(x,j){return 'panel '+(j+1)+' ['+waktuPanel(x)+'] '+(x.lanjut?(masihBicara(x)?'(kalimat sebelumnya masih diucapkan)':'(tanpa dialog, reaksi)'):x.baris.map(ucapan).join(' / '));}).join('\n');
+    var bagian=[{text:isi}];if(fotoAI)bagian.push({text:'Foto lokasi film:'},fotoAI);
+    pm.forEach(function(p){var f=fotoUntukAI(foto[p.id]);if(f)bagian.push({text:'Foto pemain '+nama(p.id)+':'},f);});
     var out=null, cadangan=null;
     for(var c=0;c<3&&!out;c++){
-      var r=await panggilAI(bagian,sistem,8192,90000);
+      var r=await panggilAI(bagian,sistem,16384,120000);
       if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
-      var h=bacaAlur(r.rawText,segmen(d).length);
+      var h=bacaAlur(r.rawText,pn.length);
       if(!h)continue;
       if(h.lengkap)out=h.a;
       else if(!cadangan||h.isi>cadangan.isi)cadangan=h;
@@ -596,6 +644,15 @@
     if(!out&&cadangan)out=cadangan.a;
     if(!out)throw new Error('Jawaban AI belum pas, coba lagi.');
     buangPemainAbsen(out,d);
+    if(!fotoAI)out.lokasi=''; // tanpa foto lokasi, tempat karangan AI bisa bentrok dengan foto yang dipasang di Flow
+    var baju={}, pk=out.pakaian;
+    if(pk&&typeof pk==='object'&&!Array.isArray(pk))pk=Object.keys(pk).map(function(n){return {nama:n,baju:pk[n]};});
+    (Array.isArray(pk)?pk:[]).forEach(function(q){
+      pm.forEach(function(p){if(q&&typeof q.baju==='string'&&String(q.nama||'').replace(/\s+/g,'').toLowerCase()===namaTulis(p.id).toLowerCase())baju[p.id]={b:q.baju.trim(),f:tandaFoto(p.id)};});
+    });
+    out.pakaian=baju;
+    out.akhir=akhirUntuk(out.akhir,d);
+    var z=out.bagian[out.bagian.length-1]||{};if(!out.akhir)out.akhir=[z.akting,z.komposisi].filter(Boolean).join(' '); // dipakai adegan berikutnya
     if(S!==sesi)return;
     (S.alur&&!S.alur.l?S.alur:(S.alur={}))[k]={sig:sig,foto:fotoAI?fotoLokasiData.length:0,a:out};simpan();
   }
@@ -1109,7 +1166,7 @@
   function dialogAdegan(k){var a=k?cari(S.lanjut,k):null;return terisi(k?(a?a.baris:[]):S.dialog);}
   function idxAdegan(k){return k?adeganIsi().indexOf(cari(S.lanjut,k))+1:0;}
   function htmlPanelPrompt(k){
-    if(sibukPr===k)return '<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" disabled>'+IKON.putar+'<span>AI mengisi prompt...</span></button></div>';
+    if(sibukPr===k)return '<div class="pb-fp-aksi"><button type="button" class="pb-fp-emas" disabled>'+IKON.putar+'<span>'+(prKe?'AI menyiapkan adegan '+prKe+' dulu...':'AI mengisi prompt...')+'</span></button></div>';
     var i=idxAdegan(k), hadir=pemainDipakai(dialogAdegan(k)), objek=daftarObjek(k);
     // prompts[]: genap = storyboard, ganjil = video
     var sb=i*2, vd=sb+1;
@@ -1158,26 +1215,37 @@
     if(n>MAKS_KATA){galatKartu(k,'Dialog '+n+' kata. Maksimal '+MAKS_KATA+' kata.');return;}
     if(pemainDipakai(d).some(function(p){return !p.nama.trim();})){pemainBuka=true;gambar();galatKartu(k,'Isi nama pemain dulu.');return;}
     if(daftarObjek(k).some(function(o){return !namaObjek(o);})){galatKartu(k,'Isi nama objek dulu.');return;}
+    // adegan sebelumnya ikut disiapkan, karena adegan ini disambung dari sana
+    var semua=semuaAdegan(), urut=[], pm=[];
+    semua.slice(0,idxAdegan(k)+1).forEach(function(x,j){
+      if(!x.length)return;urut.push(j);
+      pemainDipakai(x).forEach(function(p){if(pm.indexOf(p)<0)pm.push(p);});
+    });
+    if(pm.some(function(p){return !p.nama.trim();})){pemainBuka=true;gambar();galatKartu(k,'Isi nama pemain dulu.');return;}
     var sesi=S;
     promptPanel=k;edit=null;bersihGalat(k);
     if(alurUntuk(idxAdegan(k))){segarPrompt();geserPanel(k);return;}
-    sibukPr=k;segarPrompt();
+    sibukPr=k;prKe=0;segarPrompt();
     try{
       if(fotoProses.length)await Promise.all(fotoProses);
-      var pm=pemainDipakai(d);
       for(var i=0;i<pm.length;i++){
         if(S!==sesi)return;
         if(!deskripsi(pm[i]))await bantuDeskripsi(pm[i].id);
         if(S!==sesi)return;
         if(cari(S.pemain,pm[i].id)&&!suaraPemain(pm[i]))await bantuSuara(pm[i].id);
       }
-      if(S!==sesi||(k&&!cari(S.lanjut,k))||!dialogAdegan(k).length)return;
-      await buatAlur(idxAdegan(k),k);
+      for(var u=0;u<urut.length;u++){
+        if(S!==sesi||(k&&!cari(S.lanjut,k))||!dialogAdegan(k).length)return;
+        var j=urut[u];
+        if(j>idxAdegan(k)||!(semuaAdegan()[j]||[]).length||alurUntuk(j))continue;
+        prKe=j===idxAdegan(k)?0:j+1;segarPrompt();
+        await buatAlur(j,kunciKe(j));
+      }
       if(S!==sesi)return;
-      sibukPr=null;segarPrompt();geserPanel(k);
+      sibukPr=null;prKe=0;segarPrompt();geserPanel(k);
       if(!alurUntuk(idxAdegan(k)))galatKartu(k,'Isian berubah, ketuk Buat prompt lagi.');
     }catch(e){if(S===sesi){promptPanel=null;galatKartu(k,(e&&e.message)||'AI gagal, coba lagi.');}}
-    finally{if(S===sesi&&sibukPr===k){sibukPr=null;if(terbuka())segarPrompt();}}
+    finally{if(S===sesi&&sibukPr===k){sibukPr=null;prKe=0;if(terbuka())segarPrompt();}}
   }
   function bersihGalat(k){delete galatAdg[k];var er=cariEl('[data-err-rev="'+k+'"]');if(er)er.textContent='';}
 
