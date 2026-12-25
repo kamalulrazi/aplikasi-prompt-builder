@@ -114,7 +114,9 @@ var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_6 = vlog 2 karakter + holder HP. 25 Des 2026: foto produk cukup satu (foto 3). */
 var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
-var VIDEO_A7='media/asset-p7-video.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
+var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
+/* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
+var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
 var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
@@ -294,7 +296,7 @@ var TEMPLATES=[
   /* 23 Des 2026 (permintaan user): Asset p_7 & p_8, teks lewat promptVidOutfit(); step Teks hook, Arahan, Lokasi */
   {key:'asset_p7',atas:'Mirror selfie di depan cermin, outfit terlihat sampai kaki.',nama:'p_7',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar pas sempit, dinding putih, pintu abu-abu di belakang, lantai kayu, keranjang hitam terpotong di kiri bawah',video:VIDEO_A7,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
-   bahan:[{src:FOTO_A7,mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
+   bahan:[{src:FOTO_A7V2,mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
@@ -536,27 +538,39 @@ function promptP10(){
    dari lokasiAwal template, bisa diedit user), dan teks hook (kalau diisi, HINDARI "Teks" jadi "Teks selain teks hook" supaya tidak bertabrakan). */
 function rapikanIsian(x){return String(x||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,'');}
 function promptVidOutfit(hook){
-  var p7=T().key==='asset_p7',h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  if(T().key==='asset_p7')return promptOutfitKamarPas(h);
   if(T().key==='asset_p11')return promptOutfitKarakter(h);
   if(T().key==='asset_p12')return promptOutfitLempar(h);
   if(T().key==='asset_p13')return promptOutfitFlash(h);
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
     'TUGAS:\nBuat video outfit realistis dari foto referensi.',
-    'OUTFIT:\n'+(p7?'Foto 1 adalah outfitnya. Pastikan benar-benar 100% outfit dari foto 1 yang ditampilkan.'
-      :'Foto 1 adalah outfitnya. Pastikan benar benar 100% outfit dari foto satu yang ditampilkan.'),
-    'KAMERA:\n'+(p7?'Gaya mirror selfie. Satu tangan memegang HP setinggi bahu, HP hampir terpotong di tepi atas. Wajah tidak terlihat, tapi seluruh outfit sampai kaki terlihat. Kamera hampir diam, hanya sedikit goyang alami.'
-      :'Gaya selfie dari sudut agak tinggi. Satu tangan terulur memegang kamera (HP tidak terlihat). Wajah tidak terlihat tapi Seluruh outfit sampai kaki terlihat.'),
-    'GERAKAN:\n'+(p7?'Berdiri santai menghadap cermin. Satu kaki maju sedikit, lalu tangan yang bebas merapikan ujung baju, pindah ke pinggang, dan turun lagi. Gerakan pelan dan alami.'
-      :'Berjalan santai ke arah depan, kamera ikut mundur. Kain bergoyang alami.')
+    'OUTFIT:\nFoto 1 adalah outfitnya. Pastikan benar benar 100% outfit dari foto satu yang ditampilkan.',
+    'KAMERA:\nGaya selfie dari sudut agak tinggi. Satu tangan terulur memegang kamera (HP tidak terlihat). Wajah tidak terlihat tapi Seluruh outfit sampai kaki terlihat.',
+    'GERAKAN:\nBerjalan santai ke arah depan, kamera ikut mundur. Kain bergoyang alami.'
   ];
+  return rakitOutfit(p,ar,lok,h);
+}
+/* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
+function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(ar)p.push('arahan: '+ar+'.');
   p.push('LOKASI:\n'+lok+'.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
-  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
+  if(!tanpaHindari)p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
   var out=p.join('\n\n');
   if(!pakaiFotoLok())return out;
   return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
+}
+/* Asset p_7 (25 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function promptOutfitKamarPas(h){
+  var p=[
+    'TUGAS:\nBuat ulang foto ini jadi mirror selfie baru. Jangan pakai pose, sudut, dan latar foto asli.',
+    'OUTFIT:\nFoto 1 adalah outfitnya. Pertahankan 100% model, warna, motif, aksesori, dan sepatunya.',
+    'KAMERA:\nJarak dekat, sudut agak dari atas. Atas gambar terpotong tepat di dagu. Tangan memegang HP di pojok kanan atas, HP hampir terpotong. Badan di tengah dan memenuhi layar, sepatu dekat tepi bawah.',
+    'POSE:\nBerdiri anggun ala selebgram.'
+  ];
+  return rakitOutfit(p,rapikanIsian(S.arahan),lokasiVid(),h,true);
 }
 /* Asset p_11: teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi.
    Dengan foto lokasi: foto 2 = lokasi, outfit mundur jadi foto 3. */
