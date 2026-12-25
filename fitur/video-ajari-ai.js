@@ -1,6 +1,6 @@
 // AJARI AI: 2 contoh skrip menentukan STRUKTUR KONTEN pada "Dibantu AI" untuk SEMUA pengguna (23 Des 2026).
 // Contoh bawaan = BAWAAN di bawah. Admin bisa menimpanya di HP sendiri lewat halaman Ajari AI.
-// p_10 (Frame) punya instruksi sendiri di video-template.js, jadi tidak terpengaruh.
+// Satu-satunya sumber struktur skrip, termasuk p_10 (video-template.js).
 (function(){
   var K='pb_ajari_ai_v1';
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
@@ -42,7 +42,6 @@
     if(c.length<2)return '<<<'+c[0][k]+'>>>';
     return c.map(function(p,i){return '['+(i+1)+'] <<<'+p[k]+'>>>';}).join(' ')+' (several SAMPLES: product 1 follows SAMPLE [1], product 2 SAMPLE [2], and so on, then start again from [1]; all parts of one product use the same number)';
   }
-  window.vbAjariAktif=function(){return true;};
   // Deteksi jiplakan: 4 kata berurutan yang sama dengan contoh (dipakai tim kreatif untuk menulis ulang bagian itu).
   function kata(t){return String(t||'').toLowerCase().replace(/\([^)]*\)/g,' ').replace(/[^a-z0-9\u00c0-\u024f]+/g,' ').trim().split(' ').filter(Boolean);}
   // Kata ajakan baku & nama produk memang wajar sama: jendela baru dihitung kalau punya minimal 2 kata di luar itu.

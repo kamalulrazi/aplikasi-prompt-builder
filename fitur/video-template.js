@@ -1657,8 +1657,9 @@ async function buatSkripP10(tombol){
     layar=startGenLogoBtn(tombol,'Menulis skrip...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template p_10 — 1 produk',1);
     var suara=function(r){return r==='off'?'orang di balik kamera (remaja)':'karakter di foto (memegang tas)';};
+    if(window.vbAjariAcak)window.vbAjariAcak(1);
     var sistem='Kamu penulis skrip video pendek TikTok Shop berbahasa Indonesia santai sehari-hari. Tulis percakapan 2 suara berdurasi 8 detik, tepat 4 baris bergantian, total '+P10_MIN+' sampai '+P10_MAK+' kata (hitung sendiri sebelum jawab). '
-      +'Urutan: pembuka yang bikin penasaran, balasan, tanggapan singkat, penutup berisi ajakan. Beri koma dan titik yang wajar. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Jawab HANYA JSON: {"baris":["","","",""]}';
+      +'Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. STRUKTUR (gabungkan keduanya dalam 4 baris itu; batas kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\nJawab HANYA JSON: {"baris":["","","",""]}';
     var pesan='Produk: '+produk+'\nTarget penonton: '+target+(P10AI.unggul.trim()?'\nKeunggulan: '+P10AI.unggul.trim():'')
       +'\n'+[0,1,2,3].map(function(i){return 'Baris '+(i+1)+' diucapkan '+suara(p10Role(i));}).join('\n');
     var out=await _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048);
@@ -2349,9 +2350,10 @@ async function mintaSkripDuo(tombol){
   try{
     layar=startGenLogoBtn(tombol,'Menulis skrip...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
+    if(window.vbAjariAcak)window.vbAjariAcak(1);
     var sistem='Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
       +'Tiap klip tepat 3 baris: karakter 1 (membuka), karakter 2 (memakai produk, menjawab), karakter 1 (menutup). Total 22 sampai 27 kata per klip. '
-      +'Klip 1 dibuka hook yang bikin penasaran; klip 2 lanjutan yang tidak mengulang klip 1 dan diakhiri ajakan cek harga di bawah. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. '
+      +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. STRUKTUR (batas baris dan kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\n'
       +'Jawab HANYA JSON: {"klip1":["","",""],"klip2":["","",""]}';
     function orang(g,u){return (g==='male'?'laki-laki':'perempuan')+', '+labelDari(USIA,u).toLowerCase();}
     var pesan=['Produk: '+it.produk.trim(),'Target penonton: '+S.target.trim(),
