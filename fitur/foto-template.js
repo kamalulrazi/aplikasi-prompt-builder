@@ -656,7 +656,7 @@ TEMPLATES.push((function(){
 
 /* 13 Des 2026 (permintaan user): kelompok referensi tampil sebagai ikon + ikon (mudah dipahami audiens), nama foto kecil jadi keterangan di bawah fotonya. Ikon dari key kelompok (karakter-outfit-lokasi -> 3 ikon). */
 var LENCANA='<span class="pb-ft-bj" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="9" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>Template</span>';
-var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,CUR=null,HPK=false,AKTIF=REF[0].key;
+var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,CUR=null,HPK=false,AKTIF='karakter-produk';
 function cari(k){return T.isian.filter(function(f){return f.k===k;})[0];}
 /* PANEL GESER (17 Des 2026, permintaan user, opsi A dari preview-A-panel-geser.html): lembar "Edit dan gunakan" = satu daftar baris
    (ikon, nama bagian, isi saat ini, tanda "Diubah", panah). Ketuk baris = pilihannya muncul satu layar penuh menggeser dari kanan,
