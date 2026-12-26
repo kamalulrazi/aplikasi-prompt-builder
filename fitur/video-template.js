@@ -114,7 +114,7 @@ var FOTO_P10='media/p10-foto.jpg',VIDEO_P10='media/p10-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_6 = vlog 2 karakter + holder HP. 25 Des 2026: foto produk cukup satu (foto 3). */
 var VIDEO_A6='media/asset-p6-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_7 & p_8 = video outfit dari 1 foto (dipakai bersama). */
-var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
+var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video-v2.mp4',FOTO_A7='media/asset-p7-foto1.jpg';
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
@@ -311,9 +311,9 @@ var TEMPLATES=[
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
-  {key:'asset_p8',atas:'Selfie sambil berjalan, outfit terlihat sampai kaki.',nama:'p_8',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
+  {key:'asset_p8',atas:'POV selfie vlog sambil berjalan, outfit terlihat sampai sepatu.',nama:'p_8',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya selfie sambil berjalan dari 1 foto outfit.',
-   bahan:[{src:FOTO_A7,mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
+   bahan:[{src:'media/asset-p8-foto1-v2.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
@@ -573,14 +573,15 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p13')return promptOutfitFlash(h);
   if(T().key==='asset_p14')return promptOutfitBawahan(h);
   if(T().key==='asset_p15')return promptOutfitAdegan(h);
+  /* Asset p_8 (26 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
-    'TUGAS:\nBuat video outfit realistis dari foto referensi.',
-    'OUTFIT:\nFoto 1 adalah outfitnya. Pastikan benar benar 100% outfit dari foto satu yang ditampilkan.',
-    'KAMERA:\nGaya selfie dari sudut agak tinggi. Satu tangan terulur memegang kamera (HP tidak terlihat). Wajah tidak terlihat tapi Seluruh outfit sampai kaki terlihat.',
-    'GERAKAN:\nBerjalan santai ke arah depan, kamera ikut mundur. Kain bergoyang alami.'
+    'TUGAS:\nBuat video outfit realistis, vertikal 9:16, dari foto referensi.',
+    'OUTFIT:\nFoto 1 adalah outfitnya. Tampilkan 100% sama: warna, motif, renda, potongan, dan panjang.',
+    'KAMERA:\nPOV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Lengan kanannya lurus terjulur ke depan-atas, MENUJU lensa. Lengan bawahnya tampak besar di tepi frame (efek perspektif), dan telapak tangannya berada di luar frame, tepat di belakang kamera. Lensa ultra-wide 0.5x, sudut tinggi setinggi atas kepala, miring ke bawah. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat.',
+    'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera. Jarak kamera dan badan selalu tetap karena kamera menempel di tangannya. Guncangan halus mengikuti langkah kaki. Lengan kanan tetap terjulur dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
   ];
-  return rakitOutfit(p,ar,lok,h);
+  return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, benda di tangan kiri, lengan kanan turun, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.';
 }
 /* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
 function rakitOutfit(p,ar,lok,h,tanpaHindari){
