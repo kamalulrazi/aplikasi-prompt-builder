@@ -121,6 +121,8 @@ var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
+/* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
+var FOTO_P11='media/p11-foto.jpg',VIDEO_P11='media/p11-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -229,6 +231,14 @@ var TEMPLATES=[
   {key:'frame_p10',atas:'Di sini akan ada dua suara yang dihasilkan: yang pertama suara karakter di dalam foto, dan yang kedua suara karakter di luar layar. Tanpa ada pergantian angle kamera.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
    desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
+   catatan:'',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 26 Des 2026 (permintaan user): p_11 = layar tunggal seperti p_9 (8 detik, Teks hook dan Arahan opsional), satu foto. Teks prompt dari user (promptP11). */
+  {key:'frame_p11',atas:'Prompt ini akan membuat video outfit: karakter berjalan anggun ke arah kamera dan berpose tanpa melihat kamera, dengan slow motion.',nama:'p_11',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p11',video:VIDEO_P11,lencana:['Khusus fashion'],
+   desk:'Video outfit 8 detik: karakter berjalan anggun ke arah kamera sambil berpose dan merapikan outfit, dengan slow motion.',
+   bahan:[{src:FOTO_P11,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
@@ -679,9 +689,25 @@ function promptOutfitAdegan(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, wajah atau outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+/* p_11 Frame (26 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi;
+   kalau ada teks hook, HINDARI "Teks" jadi "Teks selain teks hook" supaya tidak bertabrakan. */
+function promptP11(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[
+    'TUGAS:\nBuat video outfit realistis dari foto referensi.',
+    'KAMERA:\nada goyangan halus pada kamera atau kurang stabil seolah.',
+    'GERAKAN:\nBerjalan anggun dan dengan langkah yang manja ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali berpose dengan kepala menoleh anggun ke atas, lalu satu tangan merapikan outfit dengan gaya yang anggun. disini karakter tidak pernah melihat ke arah kamera.',
+    'efek: slow motion profesional.'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks tambahan')+' atau watermark, wajah berubah, outfit berubah, tangan atau kaki cacat.');
+  return p.join('\n\n');
+}
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  if(T()&&T().gerak==='p11')return promptP11(h);
   /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
   var p=(T()&&T().gerak==='p10')?promptP10():(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
