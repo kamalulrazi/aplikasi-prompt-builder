@@ -118,7 +118,7 @@ var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video.mp4',F
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4';
+var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 /* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
@@ -338,10 +338,10 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:false},
   /* Asset p_11: teks lewat promptOutfitKarakter(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah',video:VIDEO_A11,lencana:['Khusus fashion'],
+  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah. semuanya blur total dibelakang(bokeh)',video:VIDEO_A11,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
-   bahan:[{src:'media/asset-p11-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:'media/asset-p11-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   bahan:[{src:'media/asset-p11-foto1-v2.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p11-foto2-v2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
@@ -613,11 +613,12 @@ function promptOutfitKarakter(h){
   if(f)p.push('LOKASI:\nFoto 2 adalah lokasinya. Pakai lokasi pada foto 2.');
   p.push(
     'OUTFIT:\nFoto '+o+' adalah outfitnya. Pastikan 100% outfit yang dipakai oleh karakter foto 1 adalah dari outfit foto '+o+' yang. Jangan ambil wajah atau latar dari foto '+o+'.',
-    'KAMERA:\nkamera terlihat seperti diambil dari alas lokasi, maksudnya nyentuh alas lokasi. memperlihatkan kaki sampi kepala karakter yang sedang berjalan. Latar belakang buram total. ada goyangan halus pada kamera atau kurang stabil seolah.',
-    'GERAKAN:\nBerjalan anggun dan dengan langkah yang manja ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali melihat ke bawah, lalu satu tangan merapikan outfit. disini karakter tidak pernah melihat ke arah kamera.'
+    'sudut pandang:\nlow angle ekstrem. kamera berada sangat rendah sekali, tepat di atas permukaan alas, seolah-olah direkam langsung menyentuh tanah. mengarah sedikir ke atas untuk menangkap subjek. ada goyangan halus pada kamera atau kurang stabil seolah.',
+    'GERAKAN:\nBerjalan anggun dan dengan langkah yang manja ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali berpose dengan kepala menoleh anggun ke atas, lalu satu tangan merapikan outfit dengan gaya yang anggun. disini karakter tidak pernah melihat ke arah kamera'
   );
   if(ar)p.push('arahan: '+ar+'.');
   if(!f)p.push('LOKASI:\n'+lokasiVid()+'.');
+  p.push('efek: bokeh, latar belakang sangat blur sehingga tidak lagi kelihatan jelas detail latar belakang.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
   p.push('HINDARI:\n'+(h?'Teks selain teks hook atau watermark tambahan':'Teks atau watermark tambahan')+', wajah berubah, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
