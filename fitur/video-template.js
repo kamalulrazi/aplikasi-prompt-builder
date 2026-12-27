@@ -521,7 +521,7 @@ var P10_INSTRUKSI=[
 ].join('\n');
 function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
 function p10Nama(i){return p10Role(i)==='off'?'Luar layar':'Karakter utama';}
-function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;} // isi kurung tidak diucapkan
+function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(function(w){return /[a-z0-9]/i.test(w);}).length;} // isi kurung tidak diucapkan
 function p10Total(){return P10.baris.reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Kosong(){return P10.baris.some(function(t){return !String(t||'').trim();});}
 function p10Fmt(sec){var t=Math.round(Math.max(0,sec)*10)/10,m=Math.floor(t/60),d=Math.round((t-m*60)*10)/10;return '0'+m+':'+(d<10?'0':'')+d;}
@@ -1826,9 +1826,15 @@ function ubahBarisP10(i,v,el){
   if(!(i>=0&&i<8))return;
   var baru=String(v||'').replace(/\s+/g,' ').slice(0,200),d=Math.floor(i/4);
   var sisa=Math.max(0,P10_MAK-(p10Hitung(d)-p10Kata(P10.baris[i])));
-  if(p10Kata(baru)>sisa){ // batas 25 kata per prompt: kata kelebihan tidak diterima
-    var w=baru.trim().split(' ');while(w.length&&p10Kata(w.join(' '))>sisa)w.pop();
-    baru=w.join(' ');if(el)el.value=baru;
+  var lama=P10.baris[i];
+  if(p10Kata(baru)>sisa&&p10Kata(baru)>p10Kata(lama)){ // hanya tambahan kata yang ditolak; menghapus selalu boleh
+    if(lama.trim()){ // sudah ada isi: kembalikan seperti sebelumnya, kata lain tidak ikut terpotong
+      var pos=el?Math.max(0,el.selectionStart-(String(v).length-lama.length)):0;
+      baru=lama;if(el){el.value=lama;el.setSelectionRange(pos,pos);}
+    }else{ // tempel ke kolom kosong: ambil sebanyak sisa kata
+      var w=baru.trim().split(' ');while(w.length&&p10Kata(w.join(' '))>sisa)w.pop();
+      baru=w.join(' ');if(el)el.value=baru;
+    }
     toast('Prompt '+(d+1)+' sudah '+P10_MAK+' kata','error');
   }
   P10.baris[i]=baru;
