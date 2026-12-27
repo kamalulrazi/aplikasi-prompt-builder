@@ -1279,7 +1279,7 @@ function geserFoto(teks){
   }).join('').replace(/§/g,no);
 }
 function bagian(no,judul,isi,polos){
-  if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'<small class="pbi-sub"></small></span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button>'+isi+'</section>';
+  if(polos)return '<section class="pb-tp-sek" data-sek="'+no+'"><button type="button" class="pbi-kepala" data-kepala><span class="pbi-dot"></span><span class="pbi-nm">'+NAMA_KARTU[no]+'<small class="pbi-sub"></small></span><span class="pbi-nilai"></span><span class="pbi-chev" aria-hidden="true">&#8250;</span></button><div class="pbi-laci"><h2 class="pbi-laci-judul">'+NAMA_KARTU[no]+'</h2>'+isi+'<button type="button" class="pbi-simpan" data-laci-tutup>Simpan</button></div></section>';
   return '<section class="pb-tp-sek" data-sek="'+no+'"><h3 class="pb-tp-h"><span class="pb-tp-no" data-no="'+no+'">'+no+'</span>'+esc(judul)+'</h3>'+isi+'</section>';
 }
 /* mode wizard lama: kartunya mengikuti chip yang ada di wizard (chip disembunyikan = kartunya ikut tidak ada) */
@@ -1483,7 +1483,7 @@ function skalaUsia(k){
   k=k||'age';
   return '<div class="pb-tp-usia"><div class="pcs-rd" aria-live="polite"><div class="pcs-nm" data-usia-nama></div><div class="pcs-rg" data-usia-rentang></div></div>'
     +'<div class="pcs-sc" role="group" aria-label="'+esc(NAMA.age)+'"><u></u><s></s>'
-    +USIA.map(function(o){return '<button type="button" data-set="'+k+'" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false">'+(T().rumah?esc(o[2].split('\u2013')[0]):'')+'</button>';}).join('')+'</div>'
+    +USIA.map(function(o){return '<button type="button" data-set="'+k+'" data-v="'+esc(o[0])+'" aria-label="'+esc(o[1]+' '+o[2])+'" aria-pressed="false">'+(T().rumah?esc(o[1])+'<small>'+esc(o[2])+'</small>':'')+'</button>';}).join('')+'</div>'
     +'<div class="pcs-n" aria-hidden="true">'+USIA.map(function(o){return '<span>'+esc(o[2].split('\u2013')[0])+'</span>';}).join('')+'</div></div>';
 }
 function segarBulat(pg){
@@ -2818,6 +2818,7 @@ function halusTerapkan(){
   if(!p||p.lembar!==LEMBAR||!halusBisa())return;
   var pg=LEMBAR.pg,badan=wadahGulir();
   if(pg.getAttribute('data-view')!==p.view){halusGantiTampilan(p);return;}
+  if(p.view==='form')return; // isian tampil di laci, kartu tidak digeser
   // layar terpotong ke atas karena isi barunya lebih pendek: posisinya dikembalikan setelah tinggi lama terpasang lagi
   var kejepit=badan.scrollTop<p.gulir-1&&badan.scrollTop>=badan.scrollHeight-badan.clientHeight-1;
   // ukur dulu SEMUA keadaan akhir, baru digerakkan (gerakan yang satu tidak mengacaukan ukuran yang lain)
@@ -2935,6 +2936,8 @@ function nilaiKartu(n){
 function segarCek(){
   if(!LEMBAR)return;
   halusSiap();
+  LEMBAR.sec.classList.toggle('laci',LEMBAR.pg.getAttribute('data-view')==='form'&&!!LEMBAR.buka);
+  if(LEMBAR.buka!==LEMBAR.laciLama){LEMBAR.laciLama=LEMBAR.buka;[].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sek'),function(x){x.classList.toggle('masuk',+x.getAttribute('data-sek')===LEMBAR.buka);});}
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){
     LEMBAR.cek.innerHTML=T().selfie&&!S.lihat?'':'<b>'+S.hasil.length+'</b> prompt siap'; // belum "Bikin prompt" = belum ada prompt
     var baru=LEMBAR.el.querySelector('[data-lb="skrip-baru"]');if(baru)baru.hidden=!S.dariAI||!!T().selfie; // ikon bikin baru hanya untuk skrip dari AI
@@ -2966,14 +2969,7 @@ function segarCek(){
   if(LEMBAR.hint)LEMBAR.hint.textContent=ada<total?'Isi '+(total-ada)+' langkah lagi untuk lanjut':'Semua langkah sudah terisi';
 }
 // kartu yang sedang terbuka sudah lengkap -> tutup, lalu buka kartu berikutnya yang belum lengkap
-function cekFokusSelesai(){
-  if(!LEMBAR||!LEMBAR.buka)return;
-  if(LEMBAR.pg.getAttribute('data-view')!=='form')return; // sedang menampilkan hasil
-  if(!sekSelesai(LEMBAR.buka)||LEMBAR.buka===5)return; // Arahan opsional: tidak menutup sendiri saat diketik
-  if(LEMBAR.buka===3&&skripAI())return; // tombol "Lanjutan" ada di bawah target penonton, jangan tertutup duluan
-  LEMBAR.buka=sekBelumLengkap();
-  segarCek();
-}
+function cekFokusSelesai(){} // v28.3: laci tidak pindah otomatis, ditutup lewat "Simpan"
 // buka kartu n di lembar (dipakai "Ubah isian" supaya kartu Skrip langsung terbuka)
 function bukaKartu(n){
   if(!LEMBAR||!sekAda(n))return;
@@ -2985,13 +2981,15 @@ function modeLembar(){
   if(!LEMBAR)return;
   var hasil=LEMBAR.pg.getAttribute('data-view')==='hasil';
   LEMBAR.el.setAttribute('data-mode',hasil?'hasil':'form');
-  if(!hasil)LEMBAR.buka=sekBelumLengkap();
+  if(!hasil)LEMBAR.buka=null;
   segarCek();
   var badan=LEMBAR.el.querySelector('.pbi-badan');if(badan)badan.scrollTop=0;
 }
 function kunciLembar(e){
   if(!LEMBAR)return;
-  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();batalLembar();}
+  var laci=LEMBAR.buka&&LEMBAR.pg.getAttribute('data-view')==='form';
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(laci){LEMBAR.buka=null;segarCek();}else batalLembar();}
+  else if(laci&&e.key==='Enter'&&e.target.matches('input.pb-tp-in')){e.preventDefault();LEMBAR.buka=null;segarCek();}
 }
 function bukaLembar(){
   var pg=halaman();if(!pg||!pg.parentNode)return;
@@ -3003,14 +3001,14 @@ function bukaLembar(){
     +'<section class="pbi-sec" role="dialog" aria-modal="true" aria-label="'+esc(t.nama)+'">'
     +'<div class="pbi-grab"></div>'
     +'<div class="pbi-atas"><h2>'+esc(t.nama)+'</h2><span class="pbi-hitung"></span><button type="button" class="pbi-x" data-tutup aria-label="Tutup">\u2715</button></div>'
-    +(t.selfie?'<p class="pbi-info">'+esc(S.dur+' detik')+'</p>':'<p class="pbi-info pbi-info-isi">Cukup isi bagian yang diperlukan untuk pakai prompt</p>')
+    +(t.selfie?'<p class="pbi-info">'+esc(S.dur+' detik')+'</p>':'')
     +'<div class="pbi-badan"></div>'
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
     +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru" hidden>'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
-    +'</section>';
+    +'<div class="pbi-laci-scrim" data-laci-tutup></div></section>';
   document.body.appendChild(el);
   var latar=latarGaleri(pg);
   LEMBAR={el:el,pg:pg,asal:pg.parentNode,next:pg.nextSibling,latar:latar,sec:el.querySelector('.pbi-sec'),cek:el.querySelector('.pbi-hitung'),go:el.querySelector('[data-go]'),hint:el.querySelector('.pbi-hint'),buka:null};
@@ -3018,6 +3016,7 @@ function bukaLembar(){
   ['click','input','change'].forEach(function(jenis){el.addEventListener(jenis,halusSiap,true);}); // catat tampilan lama sebelum handler mana pun mengubahnya
   el.addEventListener('click',function(e){
     if(!LEMBAR)return;
+    if(e.target.closest('[data-laci-tutup]')){LEMBAR.buka=null;segarCek();return;}
     if(e.target.closest('[data-tutup]')){batalLembar();return;}
     var lb=e.target.closest('[data-lb]');
     if(lb){ // tombol bar bawah saat hasil tampil
@@ -3039,7 +3038,9 @@ function bukaLembar(){
     var kep=e.target.closest('.pbi-kepala');
     // buka kartu lain atau ubah jumlah produk: batalkan "tutup otomatis" yang masih tertunda dari kolom teks
     if(kep||e.target.closest('[data-aksi="jumlah-tambah"],[data-aksi="jumlah-kurang"],[data-aksi="hapus-produk"],[data-aksi="hapus-foto"],.pb-tp-up-pilih'))clearTimeout(LEMBAR.tunda);
-    if(kep){var n=+kep.parentNode.getAttribute('data-sek');LEMBAR.buka=LEMBAR.buka===n?null:n;segarCek();return;}
+    if(kep){var n=+kep.parentNode.getAttribute('data-sek');LEMBAR.buka=LEMBAR.buka===n?null:n;segarCek();
+      if((LEMBAR.buka===1||LEMBAR.buka===5)&&LEMBAR.pg.getAttribute('data-view')==='form'){var f=kep.parentNode.querySelector('input.pb-tp-in');if(f)f.focus({preventScroll:true});}
+      return;}
     var tb=e.target.closest('button');
     if(tb&&tb.hasAttribute('data-set')&&tb.closest('.pb-tp-sek'))setTimeout(cekFokusSelesai,0); // pilihan (jenis kelamin, usia, cara) selesai saat diketuk
     segarCek();
@@ -3573,8 +3574,8 @@ function css(){
     '#pb-tp-isi-lembar .inp::placeholder,#pb-tp-isi-lembar .pb-tp-ta::placeholder{color:#55525c;}',
     /* kartu Nama produk & Karakter: tanpa label/keterangan ganda, gaya sama dengan preview C */
     '#pb-tp-isi-lembar .pb-tp-ket{display:none!important;}',
-    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="1"]>.pb-tp-bid>.pb-tp-lbl{display:none;}',
-    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="4"]>.pb-tp-bid>.pb-tp-lbl{display:none;}', /* Lokasi Asset: judul sudah ada di kepala kartu */
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="1"] .pbi-laci>.pb-tp-bid>.pb-tp-lbl{display:none;}',
+    '#pb-tp-isi-lembar .pb-tp-sek[data-sek="4"] .pbi-laci>.pb-tp-bid>.pb-tp-lbl{display:none;}', /* Lokasi Asset: judul sudah ada di kepala kartu */
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rd,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-rg,#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pcs-n{display:none!important;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid>.pb-tp-lbl{text-align:left;}',
     '#pb-tp-isi-lembar .pb-tp-sek[data-sek="2"] .pb-tp-bid .pb-tp-err{text-align:left;}',
@@ -3596,6 +3597,19 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sek>.pbi-kepala{gap:12px;padding:15px 14px;}',
     '#pb-tp-isi-lembar .pb-tp-sek.open>:not(.pbi-kepala){padding-left:14px;padding-right:14px;}',
     '#pb-tp-isi-lembar .pb-tp-sek.open{padding-bottom:14px;}',
+    '#pb-tp-isi-lembar .pbi-laci-judul,#pb-tp-isi-lembar .pbi-simpan,#pb-tp-isi-lembar .pbi-laci-scrim{display:none;}',
+    '#pb-tp-isi-lembar .pbi-sec.laci .pbi-laci-scrim{display:block;position:absolute;inset:0;z-index:5;background:rgba(0,0,0,.65);}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-sec{min-height:600px;min-height:min(600px,90dvh);}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-badan,#pb-tp-isi-lembar[data-mode="form"] .pbi-badan :has(.pbi-laci){position:static!important;transform:none!important;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.open{padding-bottom:0;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.open>.pbi-laci{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px calc(16px + var(--safe-b,0px));background:#18181D;border-top:1px solid rgba(217,184,118,.5);border-radius:24px 24px 0 0;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.masuk>.pbi-laci{animation:pbiUp .25s ease-out;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-laci .pbi-laci-judul{display:block;margin:0 2px 14px;font-size:22px;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-laci .pbi-simpan{display:block;width:100%;min-height:52px;margin:16px 0 0;border-radius:16px;border:1px solid #A98A52;background:#1E1911;color:#F0D9A0;font:inherit;font-size:16px;font-weight:600;cursor:pointer;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek[data-sek="2"] .pbi-laci .pcs-sc{display:grid;grid-template-columns:repeat(3,1fr);}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek[data-sek="2"] .pbi-laci .pcs-sc button{border-radius:14px;padding:9px 2px;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-laci .pcs-sc small{display:block;font-size:11.5px;font-weight:400;opacity:.7;}',
+    '@media(prefers-reduced-motion:reduce){#pb-tp-isi-lembar[data-mode="form"] .pbi-laci{animation:none!important;}}',
     '#pb-tp-isi-lembar .pbi-nm{display:block;}',
     '#pb-tp-isi-lembar .pbi-sub{display:block;margin-top:1px;font-size:12.5px;font-weight:400;color:var(--muted,#8B8892);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
     '#pb-tp-isi-lembar .pbi-sub:empty{display:none;}',
