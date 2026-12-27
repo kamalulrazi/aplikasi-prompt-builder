@@ -569,7 +569,7 @@ function promptP10(d){
     "dialogue_timeline": [0,1,2,3].map(function(i){
       var off=(p10Role(i)==='off'),awal=(i===0),akhir=(i===3),aksi;
       if(off)aksi=awal?"Karakter 1 diam, mulut tertutup, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi), menoleh ke arah kamera dengan ekspresi senang.":(akhir?"Karakter 1 diam, mulut tertutup, tersenyum lebar dan mengangguk ke kamera.":"Karakter 1 diam, mulut tertutup, menyimak sambil tersenyum dan mengangguk.");
-      else aksi=awal?"Karakter 1 membuka percakapan dengan lip-sync, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi) ke arah kamera dengan ekspresi senang.":(akhir?"Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.":"Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.");
+      else aksi=awal?(d?"Karakter 1 melanjutkan percakapan":"Karakter 1 membuka percakapan")+" dengan lip-sync, memegang/menunjukkan produk (tas yang terlihat didalam foto referensi) ke arah kamera dengan ekspresi senang.":(akhir?"Karakter 1 lip-sync, tersenyum lebar, mengangguk ke kamera.":"Karakter 1 mulai bicara dengan lip-sync, mengangkat produk sedikit, menunjukkan bagian depan produk, lalu menggerakkannya ringan.");
       return {"time": T4[i],"speaker": off?offSp:onSp,"on_screen_action": aksi,"line": L[i]};
     }),
     "camera": "Handheld ringan gaya vlog TikTok, medium close-up setengah badan, kamera terasa seperti dipegang oleh Karakter 2, stabil, fokus pada Karakter 1 dan produk.",
@@ -1745,7 +1745,7 @@ var P10AI={cara:'ai',produk:'',target:'',unggul:'',sibuk:false};
 function p10Cara(v){
   if((v!=='manual'&&v!=='ai')||v===P10AI.cara||P10AI.sibuk)return;
   if(v==='ai'){P10.manual=P10.baris.slice();P10.baris=(P10.ai||['','','','','','','','']).slice();}
-  else{P10.ai=p10Kosong()?null:P10.baris.slice();P10.baris=P10.manual.slice();}
+  else{P10.ai=P10.baris.some(function(x){return x.trim();})?P10.baris.slice():null;P10.baris=P10.manual.slice();}
   P10AI.cara=v;gambarSkripP10();tulisUlangP10();
   var baru=$page('[data-p10-isi]');if(baru&&halusBisa())halusMuncul(baru);
 }
