@@ -12,7 +12,15 @@
     {a:'gila banget guys, tas semewah ini dikasih harga malah segini loh guys , wah beneran gila sih. coba kasih tau gua, lu dapat harga berapa sekarang?',
      b:'mana jahitannya rapi bener lagi, gak bakalan ada yang nyangka kalo lu bawa tas murah kalo lu lagi liburan, coba cek, kalo dapat murah, langsung beli'},
     {a:'wah ini siseller lagi gila sh guys, gak sampai seporsi seblak loh, lu bisa dapat tas se elegan ini, kalo lu pakek. lu langsung dikira tante estetik nih',
-     b:'lu bawa tas ini pas liburan juga nggak bakalan ada yang nyangka, kalo lu pakai tas murah, kalo lu mau, belinya harus sekarang guys, soalnya lagi murah'}
+     b:'lu bawa tas ini pas liburan juga nggak bakalan ada yang nyangka, kalo lu pakai tas murah, kalo lu mau, belinya harus sekarang guys, soalnya lagi murah'},
+    {a:'buat kalian yang bingung nyari tas yang cocok untuk kerja, nah ini ada nih tas yang cocok banget, orang-orang pada pake loh tas ini',
+     b:'lu kalo punya langsung disangka cewe berkarir sih, serius.. dan yang gilanya itu, ratingnya cakep parah loh. ulasannya juga kebanyakan yang puas sama ini tas'},
+    {a:'guys, gua nemuin tas yang cakpe banget, lu kalo pake ini langsung dikira cewe kekinian sih, liat aja tuh looks-nya. wah cakep parah sih ini',
+     b:'dan harganya lagi murah banget loh sekarang, nih siseller lagi sedekah atau gimana sih, gak tau lagi sih harus bilang apa, buruan deh cek dibawah sekarang'},
+    {a:'jaman sekarang masih aja lu demen sama tas norak.. hey,, sekarang kalo lu mau tampil elegan, lu kudu pake tas kayak gini lah guys',
+     b:'lu kalo pake tas ini,,, aduuuhh, dijamin auralu bakalan naik drastis, sekarang siseller lagi kasih harga murah nih, kalo mau belinya harus sekarang ya, buruan'},
+    {a:'tunggu,tunggu. ini mukena apaan sih, kok manis banget, liat tuh looks-nya... duh ya ampun guys, ini sih cakep banget dipake pas ramadhan kan? beneran cantik banget',
+     b:'jahitannya rapi banget lagi, harga segini mah lu langsung borong aja, yuk cepetan guys, cek dulu harganya di bawah, kalo dapat murah langsung gas ya'}
   ];
   // ACAKAN: kartu dikocok; semua pasangan terpakai dulu sebelum ada yang diulang (disimpan di HP, jadi tetap jalan setelah refresh).
   var KD='pb_ajari_kocok_v1',pilih=[0];
