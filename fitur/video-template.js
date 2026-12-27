@@ -267,7 +267,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
      Teks prompt dari user lewat promptAssetP3(). Video pratinjau & foto dari user (media/asset-p3-*). */
-  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk'],
+  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P3B,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -275,17 +275,8 @@ var TEMPLATES=[
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  /* 22 Des 2026 (permintaan user): Asset p_4 & p_5 = karakter berbisik, teks lewat promptAssetBisik() */
-  {key:'asset_p4',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya diambil dari foto 2.',nama:'p_4',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A4,lencana:['Cocok semua produk'],
-   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 lokasi, foto 3 produk.',
-   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_P4L,mini:'Lokasi',judul:'Foto 2',ket:'Lokasi',kelas:''},
-          {src:FOTO_P4P,mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:''}],
-   catatan:'',
-   unggah:'Upload Foto 1 (Karakter), Foto 2 (Lokasi), lalu Foto 3 (Produk) sesuai urutan itu, lalu tempel prompt (Video, 9:16, 8 detik).',
-   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:true,banyak:true},
-  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_5',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok semua produk'],
+  /* 22 Des 2026 (permintaan user): Asset p_5 = karakter berbisik, teks lewat promptAssetBisik() (p_4 dihapus 27 Des 2026) */
+  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_4',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk.',
    bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P5P,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -294,7 +285,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_6, teks lewat promptAssetVlog() */
-  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'p_6',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk'],
+  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'p_5',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk','Gaya video karakter 1 bicara dan karakter 2 memakai/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang bicara, foto 2 karakter yang memakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p6-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter yang bicara',kelas:''},
           {src:'media/asset-p6-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter pemakai produk',kelas:''},
@@ -304,14 +295,14 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_7 & p_8, teks lewat promptVidOutfit(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p7',atas:'Mirror selfie di depan cermin, outfit terlihat sampai kaki.',nama:'p_7',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar pas sempit, dinding putih, pintu abu-abu di belakang, lantai kayu, keranjang hitam terpotong di kiri bawah',video:VIDEO_A7,lencana:['Khusus fashion'],
+  {key:'asset_p7',atas:'Mirror selfie di depan cermin, outfit terlihat sampai kaki.',nama:'p_6',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar pas sempit, dinding putih, pintu abu-abu di belakang, lantai kayu, keranjang hitam terpotong di kiri bawah',video:VIDEO_A7,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
    bahan:[{src:FOTO_A7V2,mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
-  {key:'asset_p8',atas:'POV selfie vlog sambil berjalan, outfit terlihat sampai sepatu.',nama:'p_8',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
+  {key:'asset_p8',atas:'POV selfie vlog sambil berjalan, outfit terlihat sampai sepatu.',nama:'p_7',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya selfie sambil berjalan dari 1 foto outfit.',
    bahan:[{src:'media/asset-p8-foto1-v2.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -319,7 +310,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 23 Des 2026 (permintaan user): Asset p_9, teks lewat promptAssetP9(); ada langkah Arahan */
-  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'p_9',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk'],
+  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'p_8',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk','Gaya video yang berfokus pada produk dengan berbagai transisi'],
    desk:'Siapkan foto 1 lokasi dan foto 2 produk.',
    bahan:[{src:'media/asset-p9-foto1.jpg',mini:'Lokasi',judul:'Foto 1',ket:'Lokasi',kelas:''},
           {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -328,7 +319,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 24 Des 2026 (permintaan user): Asset p_10 = vlog 2 karakter yang sama-sama bicara, teks lewat promptAssetDuo() */
-  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'p_10',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk'],
+  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'p_9',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk','Gaya video karakter 1 dan karakter 2 bicara, dan karakter 2 yang memegang/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang membuka vlog, foto 2 karakter pemakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p10-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:''},
           {src:'media/asset-p10-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter 2',kelas:''},
@@ -338,7 +329,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:false},
   /* Asset p_11: teks lewat promptOutfitKarakter(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah. semuanya blur total dibelakang(bokeh)',video:VIDEO_A11,lencana:['Khusus fashion'],
+  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_10',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah. semuanya blur total dibelakang(bokeh)',video:VIDEO_A11,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p11-foto1-v2.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
           {src:'media/asset-p11-foto2-v2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -347,7 +338,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_12 (24 Des 2026): teks lewat promptOutfitLempar(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p12',atas:'Karakter melempar outfit ke kamera, lalu muncul sudah memakainya.',nama:'p_12',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan dinding abu tua dan krem, hiasan dinding logam, cermin berdiri di kiri, karpet abu-abu',video:VIDEO_A12,lencana:['Khusus fashion'],
+  {key:'asset_p12',atas:'Karakter melempar outfit ke kamera, lalu muncul sudah memakainya.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan dinding abu tua dan krem, hiasan dinding logam, cermin berdiri di kiri, karpet abu-abu',video:VIDEO_A12,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p11-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:'media/asset-p12-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -356,7 +347,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_13 (24 Des 2026): teks lewat promptOutfitFlash(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'p_13',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan kamar estetik yang lampunya sedikit redup, dan terlihat bayangan karakter dibelakangnya',video:VIDEO_A13,lencana:['Khusus fashion'],
+  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'p_12',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan kamar estetik yang lampunya sedikit redup, dan terlihat bayangan karakter dibelakangnya',video:VIDEO_A13,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
    bahan:[{src:'media/asset-p13-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -364,7 +355,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_14 (25 Des 2026): video outfit fokus bawahan, teks lewat promptOutfitBawahan(); step Teks hook, Arahan, Lokasi (bisa foto) */
-  {key:'asset_p14',atas:'Fokus bawahan dari sudut rendah, ganti pose tiap 2 detik.',nama:'p_14',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Halaman luar dengan paving abu-abu pola zig-zag, garis kerikil putih, tembok abu-abu, jendela kayu gelap, dan kursi hitam di belakang',video:VIDEO_A14,lencana:['Khusus fashion'],
+  {key:'asset_p14',atas:'Fokus bawahan dari sudut rendah, ganti pose tiap 2 detik.',nama:'p_13',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Halaman luar dengan paving abu-abu pola zig-zag, garis kerikil putih, tembok abu-abu, jendela kayu gelap, dan kursi hitam di belakang',video:VIDEO_A14,lencana:['Khusus fashion'],
    desk:'Video outfit bawahan 8 detik dari 1 foto outfit.',
    bahan:[{src:'media/asset-p14-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -372,7 +363,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_15 (25 Des 2026): foto 1 karakter, 2 outfit, 3 lokasi (tanpa langkah Lokasi), teks lewat promptOutfitAdegan() */
-  {key:'asset_p15',atas:'Video fashion 8 adegan, ganti pose tiap detik. Lokasinya dari foto 3.',nama:'p_15',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,tanpaLokasi:true,lokasiAwal:'',video:VIDEO_A15,lencana:['Khusus fashion'],
+  {key:'asset_p15',atas:'Video fashion 8 adegan, ganti pose tiap detik. Lokasinya dari foto 3.',nama:'p_14',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,tanpaLokasi:true,lokasiAwal:'',video:VIDEO_A15,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter, foto 2 outfit, dan foto 3 lokasi.',
    bahan:[{src:'media/asset-p15-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:'media/asset-p15-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''},
@@ -1224,7 +1215,7 @@ function kotakVideo(src,lencana){
   if(!src)return '<div class="pb-tp-vid pb-tp-kosong"><span class="pb-tp-kosong-isi">'+IKON_VIDEO+'<span>Video contoh menyusul</span></span></div>';
   return '<div class="pb-tp-vid" data-sound="0" role="button" tabindex="0" aria-label="Contoh video, ketuk untuk bunyi">'
     +'<video muted loop playsinline preload="none" data-src="'+esc(src)+'"></video>'+tirai(src)
-    +(lencana?'<span class="pb-tp-lencana-kolom">'+[].concat(lencana).map(function(x){return '<span class="pb-tp-lencana" role="note">'+IKON_PERMATA+'<b>'+esc(x)+'</b></span>';}).join('')+'</span>':'')
+    +(lencana?'<span class="pb-tp-lencana-kolom">'+[].concat(lencana).map(function(x){return '<span class="pb-tp-lencana" role="note">'+IKON_PERMATA+'<b>'+esc(x)+(x==='Cocok semua produk'?'<small style="display:block;font-weight:400">misal sepatu, baju, sepeda dll</small>':'')+'</b></span>';}).join('')+'</span>':'')
     +'<span class="pb-tp-snd" aria-hidden="true">'+IKON_BISU+'<span>Ketuk untuk bunyi</span></span></div>';
 }
 // kelas vbfoto-img = ketuk untuk memperbesar (ditangani video-builder-inti.js)
@@ -1368,6 +1359,7 @@ var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1
 var IKON_JML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>';
 function labelTile(t){
   var l=(t.lencana&&t.lencana[0])||'',m=/gerakan kamera\s*:\s*(.+)/i.exec(l),x=(m?m[1]:l).replace(/^khusus\s+/i,'').trim();
+  if(/segenggam tangan/i.test(l))x='Segenggam tangan'; // label p_5 Asset terlalu panjang untuk kartu kecil
   return x?x.charAt(0).toUpperCase()+x.slice(1):'';
 }
 function hiasTile(t){
