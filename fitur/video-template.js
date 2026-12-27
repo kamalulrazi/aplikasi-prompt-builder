@@ -591,15 +591,15 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p13')return promptOutfitFlash(h);
   if(T().key==='asset_p14')return promptOutfitBawahan(h);
   if(T().key==='asset_p15')return promptOutfitAdegan(h);
-  /* Asset p_8 (26 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
+  /* Asset p_8 (27 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
-    'TUGAS:\nBuat video outfit realistis, vertikal 9:16, dari foto referensi.',
-    'OUTFIT:\nFoto 1 adalah outfitnya. Tampilkan 100% sama: warna, motif, renda, potongan, dan panjang.',
-    'KAMERA:\nPOV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Lengan kanannya lurus terjulur ke depan-atas, MENUJU lensa. Lengan bawahnya tampak besar di tepi frame (efek perspektif), dan telapak tangannya berada di luar frame, tepat di belakang kamera. Lensa ultra-wide 0.5x, sudut tinggi setinggi atas kepala, miring ke bawah. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat.',
-    'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera. Jarak kamera dan badan selalu tetap karena kamera menempel di tangannya. Guncangan halus mengikuti langkah kaki. Lengan kanan tetap terjulur dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
+    'TUGAS:\nBuat video POV selfie vlog. Dari video dimulai sampai selesai, karakter selalu memegang kameranya (lensa adalah sudut pandang kita).',
+    'OUTFIT:\nFoto 1 adalah outfitnya.',
+    'KAMERA:\nPOV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat. Artinya wajahnya tidak terlihat karena fokus pada outfitnya. Kamera dipegang dengan tangan kanan. Lengan kanan boleh terlihat terjulur ke arah lensa, tetapi telapak tangan dan jarinya berada di luar frame.',
+    'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera dengan tangan kanan. Guncangan halus mengikuti langkah kaki. Posisi lengan kanan dan kamera tetap sama dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
   ];
-  return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, benda di tangan kiri, lengan kanan turun, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.';
+  return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.';
 }
 /* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
 function rakitOutfit(p,ar,lok,h,tanpaHindari){
@@ -609,7 +609,8 @@ function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(!tanpaHindari)p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
   var out=p.join('\n\n');
   if(!pakaiFotoLok())return out;
-  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
+  var p8=T().key==='asset_p8'; // 27 Des 2026: kalimat foto lokasi p_8 dari user
+  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\n'+(p8?'Foto 1 adalah lokasinya.':'Foto 1 adalah lokasi.')+'\n').replace('LOKASI:\n'+lok+'.','LOKASI:\n'+(p8?'Pakai lokasi pada foto 1.':'Pakai lokasi pada foto 1.'));
 }
 /* Asset p_7 (25 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi. */
 function promptOutfitKamarPas(h){
