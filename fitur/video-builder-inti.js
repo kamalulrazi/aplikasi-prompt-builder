@@ -2852,41 +2852,7 @@ function _vbDuaSlots(L){
 function _vbDuaSpan(sl){return _vbDuaFmtT(sl.a)+'-'+_vbDuaFmtT(sl.b);}
 function _vbDuaSecTxt(n){var x=Math.round(n/VB_DUA_WPS*10)/10;return (Number.isInteger(x)?x:String(x).replace('.',','))+' dtk';}
 const VB_DUA_FOREIGN_WORDS=['dompet','tumbler','serum','lip tint','kipas','kotak makan','earbuds','mukena','tabung gas'];
-const VB_REFERENCE_OPTIONS_DUA=[
-  {nama:'Opsi 1',
-   def:'hook: '+"Tasnya lucu banget, muat apa aja? || Muat dompet sama hp! Ringan banget, jalan lama nggak pegal! || Wah, kece banget! || Boleh banget, cobain aja dong!"+'\n'+'cta: '+"Jadi sekarang nggak ribet pas jalan? || Iya dong! Barang rapi di satu tas, tangan jadi bebas! || Belinya di mana? || Intip di keranjang bawah, ya!",
-   combo:{}},
-  {nama:'Opsi 2',
-   def:'hook: '+"Tumbler apa tabung gas, gede amat! || Enak aja! Muatnya banyak, es batunya awet seharian, nggak cair! || Oh, masuk akal! || Makanya, dengerin dulu sampai habis!"+'\n'+'cta: '+"Tapi muat di tas kuliah nggak? || Muat banget! Bentuknya ramping, pas banget di slot samping tas! || Wih, oke juga! || Ambil aja di keranjang bawah!",
-   combo:{}},
-  {nama:'Opsi 3',
-   def:'hook: '+"Kamu pakai apa sih? Kulitmu beda! || Rahasia! Cuma serum ini, dua tetes tiap pagi, kulit lembap! || Cuma itu doang? || Iya, sesimpel itu, serius deh!"+'\n'+'cta: '+"Terus, nyimpennya gimana biar nggak tumpah? || Taruh aja di meja rias, botolnya mungil banget, gampang dibawa-bawa! || Kecil banget ya! || Yuk, cobain lewat keranjang bawah!",
-   combo:{}},
-  {nama:'Opsi 4',
-   def:'hook: '+"Taruhan, sepatu itu bikin kaki pegal! || Kalah deh! Solnya empuk, aku keliling mal seharian, kaki santai! || Hah, serius, nih? || Coba aja sendiri, pasti kerasa!"+'\n'+'cta: '+"Oke, kalah deh. Ada warna apa? || Banyak! Dari putih bersih sampai warna kalem, gampang dipadu outfit! || Aku pilih putih! || Langsung gas di keranjang bawah!",
-   combo:{}},
-  {nama:'Opsi 5',
-   def:'hook: '+"Kamu telat bangun, kok udah rapi? || Untung pakai hijab instan ini! Tinggal sorong, selesai, tanpa peniti! || Hah, secepat itu? || Cuma sekejap doang, beneran deh!"+'\n'+'cta: '+"Terus bahannya nggak bikin gerah, kan? || Adem banget, jatuhnya rapi, dipakai seharian tetap nyaman, tanpa setrika! || Wah, solusi banget! || Mampir ke keranjang bawah, ya!",
-   combo:{}},
-  {nama:'Opsi 6',
-   def:'hook: '+"Kok bibirmu nggak pudar-pudar dari tadi? || Rahasianya lip tint ini! Sekali sapu, habis makan tetap cantik! || Pantes, aku iri! || Sini, aku kasih tahu semuanya!"+'\n'+'cta: '+"Warna yang kamu pakai yang mana? || Yang kalem ini! Cocok banget buat kampus, nongkrong, sampai foto-foto! || Cantik! Aku mau! || Ada di keranjang bawah, ya!",
-   combo:{}},
-  {nama:'Opsi 7',
-   def:'hook: '+"Panas banget, kamu kok adem aja? || Kipas mungil ini! Kalungin di leher, anginnya sejuk, tangan bebas! || Duh, mau dong! || Beli sendiri dong, gampang banget!"+'\n'+'cta: '+"Terus ngecasnya pakai apa, ribet nggak? || Kabel biasa! Colok sebentar, siap dipakai buat antre atau kuliah! || Wah, lengkap banget! || Sikat aja di keranjang bawah!",
-   combo:{}},
-  {nama:'Opsi 8',
-   def:'hook: '+"Duh, bekalku tumpah lagi di tas! || Pakai kotak makan anti bocor ini! Tutupnya rapat, sup aman! || Sup juga aman? || Aman banget, tas tetap bersih!"+'\n'+'cta: '+"Muat berapa porsi sih, cukup nggak? || Cukup buat nasi, lauk, dan sayur sekalian! Satu kotak aja! || Hemat tempat ya! || Pesan di keranjang bawah, ya!",
-   combo:{}},
-  {nama:'Opsi 9',
-   def:'hook: '+"Bajumu kelihatan mahal, beli di mana? || Ini kemeja katun biasa kok! Jatuhnya rapi, nggak gampang kusut! || Wah, nggak nyangka! || Nih, aku tunjukin lebih dekat!"+'\n'+'cta: '+"Bisa dipakai buat acara apa aja? || Bisa! Buat kuliah, kerja, atau jalan, tinggal ganti bawahan aja! || Wah, fleksibel banget! || Cek aja keranjang bawah, ya!",
-   combo:{}},
-  {nama:'Opsi 10',
-   def:'hook: '+"Kok kamu nggak jawab dari tadi? || Maaf, lagi pakai earbuds ini! Suaranya jernih, aku larut dengerin! || Kecil banget itu! || Coba pasang sendiri deh, sini!"+'\n'+'cta: '+"Terus, nggak sakit di telinga kamu? || Nggak! Ringan dan pas banget, aku pakai seharian tetap nyaman! || Aku mau satu! || Langsung aja ke keranjang bawah!",
-   combo:{}},
-  {nama:'Opsi 11',
-   def:'hook: '+"Bawa mukena? Tasmu kok nggak penuh? || Ini mukena travel! Dilipat kecil, ibadah di jalan tetap tenang! || Wah, ide bagus! || Wajib bawa dong, buat jaga-jaga!"+'\n'+'cta: '+"Terus nyuci dan jemurnya gampang nggak? || Gampang! Ringan, cepat kering, nggak perlu disetrika, siap dipakai lagi! || Praktis banget ya! || Intip dulu di keranjang bawah!",
-   combo:{}}
-];
+var VB_REFERENCE_OPTIONS_DUA=[]; // contoh lama dihapus (27 Des 2026); contoh aktif ada di video-ajari-ai.js
 // ── Kolom skrip Percakapan 2 Suara (21 Nov 2026, permintaan user): 4 baris berlabel supaya jelas mana dialog
 //    Karakter utama (terlihat di layar) dan mana Luar layar (suara kedua). Urutan tetap: luar layar, utama, luar layar, utama.
 //    Textarea asli (vb-bulk-script-N) tetap jadi PENYIMPAN DATA (disembunyikan), jadi semua kode lama yang membaca/menulis
