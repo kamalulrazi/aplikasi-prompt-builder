@@ -229,10 +229,10 @@ var TEMPLATES=[
      langkah Dialog dan Suara (lihat langkahP10).
      19 Des 2026 (permintaan user): suara luar layar bisa dipilih sendiri, laki-laki atau perempuan (P10.off). Bawaannya tetap kebalikan karakter di foto. */
   {key:'frame_p10',atas:'Di sini akan ada dua suara yang dihasilkan: yang pertama suara karakter di dalam foto, dan yang kedua suara karakter di luar layar. Tanpa ada pergantian angle kamera.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
-   desk:'Video percakapan 8 detik: satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
+   desk:'Video percakapan 16 detik (2 prompt): satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+   unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik). Ulangi untuk Prompt 2.',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 26 Des 2026 (permintaan user): p_11 = layar tunggal seperti p_9 (8 detik, Teks hook dan Arahan opsional), satu foto. Teks prompt dari user (promptP11). */
@@ -501,27 +501,44 @@ var P10_BAWAAN=['hah?!.. serius lu kak?','yaiyalah,, gapercaya coba cek aja kera
 /* mulai = siapa bicara duluan: 'off' (suara luar layar, bawaan) atau 'on' (karakter di foto); baris berikutnya bergantian. */
 var P10={baris:P10_BAWAAN.slice(),gender:'female',off:'male',offAuto:true,mulai:'off'};
 var P10_HINT=['Pembuka percakapan','Balasan','Tanggapan singkat','Penutup'];
-P10.manual=P10.baris;P10.baris=['','','','']; // bawaannya Dibantu AI: skrip kosong sampai dibuat
+P10.baris=['','','','','','','',''];P10.manual=P10.baris.slice(); // 27 Des 2026: 16 detik = 2 prompt x 4 baris; semua kolom mulai kosong
+function p10Klip(d){return P10.baris.slice(d*4,d*4+4);}
+function p10Hitung(d){return p10Klip(d).reduce(function(a,t){return a+p10Kata(t);},0);}
+function p10Lebih(){return p10Hitung(0)>P10_MAK||p10Hitung(1)>P10_MAK;}
+// instruksi khusus p_10 (terpisah dari Ajari AI dan Percakapan 2 Suara)
+var P10_INSTRUKSI=[
+ 'Kamu penulis skrip video pendek TikTok Shop berbahasa Indonesia santai sehari-hari.',
+ 'Tulis percakapan 2 orang untuk video 16 detik, dibagi 2 prompt masing-masing 8 detik.',
+ 'Tiap prompt tepat 4 baris bergantian, 22-24 kata, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab.',
+ 'PERAN (sama di kedua prompt): karakter di foto = pemilik produk, santai dan percaya diri; orang di balik kamera = teman yang penasaran. Peran tetap, siapa pun yang bicara duluan.',
+ 'ALUR Prompt 1: pancingan, balasan, rasa penasaran, lalu satu bukti produk. Belum ada ajakan beli.',
+ 'ALUR Prompt 2: langsung menyambung Prompt 1 tanpa salam atau perkenalan ulang, tambah satu keunggulan, mulai tertarik, tutup dengan ajakan cek keranjang bawah.',
+ 'Tiap baris menanggapi baris sebelumnya. Jangan mengarang harga, diskon, atau klaim.',
+ 'CONTOH (hanya untuk alur dan gaya, jangan disalin kalimatnya; produk di contoh bukan produkmu):',
+ 'Prompt 1: "eh, tas baru? keliatan mahal banget" / "mahal apanya, harganya bikin gua kaget" / "serius? emang apa bagusnya?" / "nih, liat dulu jahitannya, rapi bener kan"',
+ 'Prompt 2: "iya juga, modelnya kalem tapi keliatan elegan" / "makanya, dibawa liburan juga tetep pede" / "duh, gua jadi pengen juga" / "cek aja harganya di keranjang bawah"',
+ 'Jawab HANYA JSON: {"prompt1":["","","",""],"prompt2":["","","",""]}'
+].join('\n');
 function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
 function p10Nama(i){return p10Role(i)==='off'?'Luar layar':'Karakter utama';}
 function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;} // isi kurung tidak diucapkan
 function p10Total(){return P10.baris.reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Kosong(){return P10.baris.some(function(t){return !String(t||'').trim();});}
 function p10Fmt(sec){var t=Math.round(Math.max(0,sec)*10)/10,m=Math.floor(t/60),d=Math.round((t-m*60)*10)/10;return '0'+m+':'+(d<10?'0':'')+d;}
-function p10Slot(){
-  var w=P10.baris.map(function(t){return Math.max(1,p10Kata(t));}),sum=w.reduce(function(a,b){return a+b;},0);
+function p10Slot(d){
+  var w=p10Klip(d).map(function(t){return Math.max(1,p10Kata(t));}),sum=w.reduce(function(a,b){return a+b;},0);
   var k=(sum/P10_KATA_DETIK>8)?(8*P10_KATA_DETIK/sum):1,cum=0;
   return w.map(function(n){var a=cum;cum+=n;return p10Fmt(a/P10_KATA_DETIK*k)+'-'+p10Fmt(cum/P10_KATA_DETIK*k);});
 }
 function p10Ringkas(){
   if(!p10Total())return 'Belum diisi';
-  var n=p10Total(),ket=n>P10_MAK?'kepanjangan':(n<P10_MIN?'kependekan':'pas 8 detik');
-  return n+' kata · '+ket;
+  return 'Prompt 1: '+p10Hitung(0)+'/'+P10_MAK+' · Prompt 2: '+p10Hitung(1)+'/'+P10_MAK;
 }
-function promptP10(){
+function promptP10(d){
+  d=d||0;
   var cowok=P10.gender==='male',mw=cowok?'laki-laki':'perempuan',ow=P10.off==='male'?'laki-laki':'perempuan';
   var sama=(P10.off===P10.gender); // dua suara sama jenis kelamin: dibedakan lewat usia dan warna suara, bukan jenis kelamin
-  var L=P10.baris.map(function(t){return String(t||'').replace(/\s+/g,' ').trim();}),T4=p10Slot();
+  var L=p10Klip(d).map(function(t){return String(t||'').replace(/\s+/g,' ').trim();}),T4=p10Slot(d);
   var offSp='Karakter 2 (OFF-SCREEN, suara '+ow+' remaja)',onSp='Karakter 1 (ON-SCREEN, suara '+mw+')';
   var P={
     "task": "Ubah foto referensi menjadi video percakapan 2 suara (1 karakter terlihat, 1 suara off-screen)",
@@ -559,6 +576,7 @@ function promptP10(){
     "lighting_and_location": "Sesuai foto referensi, pencahayaan natural terang.",
     "negative_prompt": "orang kedua di frame, dua wajah, "+(sama?"Karakter 2 terlihat":"karakter "+ow+" terlihat")+", satu suara untuk semua dialog, "+(sama?"semua dialog diucapkan oleh Karakter 1":"semua dialog diucapkan "+mw)+", suara tidak sinkron, bibir bergerak saat tidak bicara, teks/subtitle, watermark, logo, distorsi wajah, produk berubah bentuk, ikon atau elemen tampilan belanja apa pun, keranjang, troli, atau tas belanja fisik (kata keranjang bawah hanya tombol checkout di platform belanja)"
   };
+  if(d)P.continuity="Video ini lanjutan langsung dari video pertama: karakter, suara, pakaian, produk, latar, dan posisi kamera HARUS sama. Percakapan langsung menyambung tanpa salam atau pembukaan ulang.";
   var ar=rapikanIsian(S.arahan);if(ar)P.arahan=ar+'.';
   return [JSON.stringify(P,null,2)];
 }
@@ -1077,6 +1095,8 @@ function ubahUcapan(n,v){
 }
 // skrip = objek berisi hook/story/cta (atau narasi untuk Produk Editorial); nama = nama produknya; i = indeks produk (lihat pinjamState)
 function susunKartu(skrip,nama,i){
+  if(T().dua)return [0,1].map(function(d){var k={label:'Prompt '+(d+1),judul:'Prompt '+(d+1),waktu:'8 detik',ucapan:''};
+    Object.defineProperty(k,'text',{enumerable:true,get:function(){return promptP10(d).join('\n\n');},set:function(){}});return k;});
   if(T().selfie){var uc=String(skrip.hook||'').trim();return [{label:'Hook',judul:'Teks hook',waktu:'detik 0–'+durHook(),ucapan:uc,text:promptSelfie(uc)}];}
   if(T().asset){
     // Asset p_1, 16 detik = 2 prompt per produk (Hook detik 0-8, CTA detik 8-16), teks lewat promptAsset
@@ -1724,8 +1744,8 @@ function ketDialogP10(){
 var P10AI={cara:'ai',produk:'',target:'',unggul:'',sibuk:false};
 function p10Cara(v){
   if((v!=='manual'&&v!=='ai')||v===P10AI.cara||P10AI.sibuk)return;
-  if(v==='ai'){P10.manual=P10.baris.slice();P10.baris=(P10.ai||['','','','']).slice();}
-  else{P10.ai=p10Kosong()?null:P10.baris.slice();P10.baris=(P10.manual||P10_BAWAAN).slice();}
+  if(v==='ai'){P10.manual=P10.baris.slice();P10.baris=(P10.ai||['','','','','','','','']).slice();}
+  else{P10.ai=p10Kosong()?null:P10.baris.slice();P10.baris=P10.manual.slice();}
   P10AI.cara=v;gambarSkripP10();tulisUlangP10();
   var baru=$page('[data-p10-isi]');if(baru&&halusBisa())halusMuncul(baru);
 }
@@ -1745,17 +1765,15 @@ async function buatSkripP10(tombol){
     layar=startGenLogoBtn(tombol,'Menulis dialog...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template p_10 — 1 produk',1);
     var suara=function(r){return r==='off'?'orang di balik kamera (remaja)':'karakter di foto (memegang tas)';};
-    if(window.vbAjariAcak)window.vbAjariAcak(1);
-    var sistem='Kamu penulis skrip video pendek TikTok Shop berbahasa Indonesia santai sehari-hari. Tulis percakapan 2 suara berdurasi 8 detik, tepat 4 baris bergantian, total '+P10_MIN+' sampai '+P10_MAK+' kata (hitung sendiri sebelum jawab). '
-      +'Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. STRUKTUR (gabungkan keduanya dalam 4 baris itu; batas kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\nJawab HANYA JSON: {"baris":["","","",""]}';
+    var sistem=P10_INSTRUKSI;
     var pesan='Produk: '+produk+'\nTarget penonton: '+target+(P10AI.unggul.trim()?'\nKeunggulan: '+P10AI.unggul.trim():'')
-      +'\n'+[0,1,2,3].map(function(i){return 'Baris '+(i+1)+' diucapkan '+suara(p10Role(i));}).join('\n');
+      +'\n'+[0,1,2,3].map(function(i){return 'Baris '+(i+1)+' (di kedua prompt) diucapkan '+suara(p10Role(i));}).join('\n');
     var out=await _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048);
     if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
     var data=JSON.parse(out.rawText),t=data.candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
-    var L=(j.baris||[]).slice(0,4).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
-    if(L.length<4||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
+    var L=(j.prompt1||[]).slice(0,4).concat((j.prompt2||[]).slice(0,4)).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
+    if(L.length<8||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
     P10.baris=L;P10.ai=L.slice();ok=true;dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
     console.error('[template] dialog p_10 gagal:',e);
@@ -1783,12 +1801,15 @@ function isiSkripP10(){
       +'<div class="pb-tp-sf-f"><button type="button" class="btn" data-p10buat style="width:100%">'+(p10Kosong()?'Buat dialog':'Buat dialog baru')+'</button></div>';
     if(p10Kosong()&&!P10.baris.some(function(x){return x.trim();}))return h;
   }
-  h+=P10_HINT.map(function(hint,i){
-    return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl"><span data-p10nama="'+i+'">'+(i+1)+'. '+esc(p10Nama(i))+'</span> <small>· '+esc(hint)+'</small></span>'
-      +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Dialog '+(i+1)+', '+esc(p10Nama(i))+'" placeholder="'+esc(hint)+'">'+esc(P10.baris[i])+'</textarea></label>';
+  h+=[0,1].map(function(d){
+    return '<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Prompt '+(d+1)+' · 8 detik <small data-p10hit="'+d+'">'+esc(p10Teks(d))+'</small></span></div>'
+      +[0,1,2,3].map(function(j){var i=d*4+j;
+      return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl"><span data-p10nama="'+i+'">'+(j+1)+'. '+esc(p10Nama(i))+'</span></span>'
+        +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Prompt '+(d+1)+', dialog '+(j+1)+'" placeholder="Ketik di sini">'+esc(P10.baris[i])+'</textarea></label>';}).join('');
   }).join('');
-  return h+'<p class="pb-tp-sf-ket" data-p10-ket>'+esc(ketDialogP10())+'</p>';
+  return h;
 }
+function p10Teks(d){var n=p10Hitung(d);return n+'/'+P10_MAK+' kata'+(n>P10_MAK?' · kepanjangan':(n===P10_MAK?' · penuh':''));}
 function langkahP10(){
   var dialog='<div data-p10-isi>'+isiSkripP10()+'</div>';
   var suara='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter di foto</span>'+pilSuaraP10('data-p10g',P10.gender,'Suara karakter di foto')+'</div>'
@@ -1798,19 +1819,24 @@ function langkahP10(){
 }
 // dialog p_10 diubah: tulis ulang prompt tanpa menggambar ulang layar (supaya kolom yang sedang diketik tidak hilang fokus)
 function tulisUlangP10(){
-  var k=S.hasil[0];
-  if(k){k.text=promptSelfie('');S.sudah[0]=false;}
-  var pre=$page('.pb-tp-sf-pr .pb-tp-pre');if(pre&&k)pre.textContent=k.text;
+  S.sudah[0]=S.sudah[1]=false;
   segarRingkasSelfie();segarHasil();
 }
-function ubahBarisP10(i,v){
-  if(!(i>=0&&i<4))return;
-  P10.baris[i]=String(v||'').replace(/\s+/g,' ').slice(0,200);
+function ubahBarisP10(i,v,el){
+  if(!(i>=0&&i<8))return;
+  var baru=String(v||'').replace(/\s+/g,' ').slice(0,200),d=Math.floor(i/4);
+  var sisa=Math.max(0,P10_MAK-(p10Hitung(d)-p10Kata(P10.baris[i])));
+  if(p10Kata(baru)>sisa){ // batas 25 kata per prompt: kata kelebihan tidak diterima
+    var w=baru.trim().split(' ');while(w.length&&p10Kata(w.join(' '))>sisa)w.pop();
+    baru=w.join(' ');if(el)el.value=baru;
+    toast('Prompt '+(d+1)+' sudah '+P10_MAK+' kata','error');
+  }
+  P10.baris[i]=baru;
   tulisUlangP10();
 }
 function segarTombolP10(){
   [].forEach.call(document.querySelectorAll('[data-p10m]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10m')===P10.mulai?'true':'false');});
-  [].forEach.call(document.querySelectorAll('[data-p10nama]'),function(e){var i=+e.getAttribute('data-p10nama');e.textContent=(i+1)+'. '+p10Nama(i);var ta=document.querySelector('[data-p10="'+i+'"]');if(ta)ta.setAttribute('aria-label','Dialog '+(i+1)+', '+p10Nama(i));});
+  [].forEach.call(document.querySelectorAll('[data-p10nama]'),function(e){var i=+e.getAttribute('data-p10nama');e.textContent=(i%4+1)+'. '+p10Nama(i);var ta=document.querySelector('[data-p10="'+i+'"]');if(ta)ta.setAttribute('aria-label','Dialog '+(i+1)+', '+p10Nama(i));});
   [].forEach.call(document.querySelectorAll('[data-p10g]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10g')===P10.gender?'true':'false');});
   [].forEach.call(document.querySelectorAll('[data-p10o]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10o')===P10.off?'true':'false');});
 }
@@ -1885,13 +1911,16 @@ function tampilSelfie(){
   if(!T().vidOutfit)langkah+=langkahSelfie(4,'Arahan',ringkasArahan(),
     '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Arahan tambahan</span>'
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>');
-  return outfit+langkah
-    +'<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="0"'+(S.lihat?'':' hidden')+'>'
-    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt</b><small>'+mak+' detik · '+(T().vidOutfit?'video outfit':T().dua?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
-    +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="0" aria-label="Salin">'+IKON_SALIN+'</button></div>'
-    +'<pre class="pb-tp-pre pb-tp-wz-json"></pre></article>';
+  return outfit+langkah+(T().dua?[0,1]:[0]).map(function(n){return '<article class="pb-tp-out pb-tp-wz pb-tp-sf-pr" data-i="'+n+'"'+(S.lihat?'':' hidden')+'>'
+    +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt'+(T().dua?' '+(n+1):'')+'</b><small>'+(T().dua?8:mak)+' detik · '+(T().vidOutfit?'video outfit':T().dua?'2 suara, tanpa musik':'tanpa bicara dan musik')+'</small></div>'
+    +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+n+'" aria-label="Salin">'+IKON_SALIN+'</button></div>'
+    +'<pre class="pb-tp-pre pb-tp-wz-json"></pre></article>';}).join('');
 }
 // ringkasan di judul langkah dan keterangan angka ikut isian terbaru (tanpa menggambar ulang layar, supaya kolom yang sedang diketik tidak hilang fokus)
+function segarPraP10(){
+  var pg=$page();if(!pg)return;
+  [].forEach.call(pg.querySelectorAll('.pb-tp-sf-pr'),function(a){var n=+a.getAttribute('data-i'),pre=a.querySelector('.pb-tp-pre');if(pre&&S.hasil[n])pre.textContent=S.hasil[n].text;});
+}
 function segarRingkasSelfie(){
   var pg=$page();if(!pg||!T().selfie)return;
   var sa=!T().vidOutfit&&pg.querySelector('[data-sek="4"] .pbi-sub');if(sa)sa.textContent=ringkasArahan();
@@ -1899,7 +1928,8 @@ function segarRingkasSelfie(){
     var d1=pg.querySelector('[data-sek="1"] .pbi-sub');if(d1){d1.textContent=p10Ringkas();d1.classList.toggle('pb-tp-wajib',p10Kosong());}
     var d2=pg.querySelector('[data-sek="2"] .pbi-sub');if(d2)d2.textContent=ringkasSuaraP10();
     var ks=pg.querySelector('[data-p10-ketsuara]');if(ks)ks.textContent=ketSuaraP10();
-    var kt=pg.querySelector('[data-p10-ket]');if(kt)kt.textContent=ketDialogP10();
+    [0,1].forEach(function(d){var h=pg.querySelector('[data-p10hit="'+d+'"]');if(h)h.textContent=p10Teks(d);});
+    segarPraP10();
     return;
   }
   if(T().vidOutfit){
@@ -1939,8 +1969,9 @@ function ubahOutfit(v){
 }
 // prompt p_8 belum boleh disalin sebelum Jenis outfit terisi: buka langkahnya dan arahkan ke kolomnya
 function tolakOutfitKosong(){
+  if(T()&&T().dua&&!p10Kosong()&&p10Lebih()){toast('Maksimal '+P10_MAK+' kata per prompt, pendekkan dulu ya','error');if(LEMBAR){LEMBAR.buka=1;segarCek();}return true;}
   if(T()&&T().dua&&p10Kosong()){ // p_10: keempat dialog wajib terisi
-    toast(P10AI.cara==='ai'?'Buat dialognya dulu ya':'Isi keempat dialog dulu ya','error');
+    toast(P10AI.cara==='ai'?'Buat dialognya dulu ya':'Isi semua dialog dulu ya','error');
     if(LEMBAR){LEMBAR.buka=1;segarCek();}
     var di=$page('[data-p10]')||$page('[data-p10in]');if(di)try{di.focus();}catch(e){}
     return true;
@@ -2356,6 +2387,7 @@ function kunciSalin(n){return n+'|'+(S.hasil[n]||{}).text;}
 function pernahSalin(n){return !!(S.tersalin&&S.tersalin[kunciSalin(n)]);}
 function salinSemua(b){
   if(tolakOutfitKosong())return;
+  if(T().dua){var n=(pernahSalin(0)&&!pernahSalin(1))?1:0;salin(S.hasil[n].text,function(){tandaiSalin([n]);b.textContent='Prompt '+(n+1)+' tersalin';setTimeout(function(){b.textContent='Salin prompt '+(pernahSalin(1)?1:2);},1600);});return;}
   if(skripKosong(S.hasil))return;
   var banyak=S.items.length>1,awal=T().selfie?'Salin prompt':'Salin semua',selesai=T().selfie?'Tersalin':'Semua tersalin';
   // p_4–p_7: satu prompt, disalin apa adanya (tanpa baris penomoran "1. Hook")
@@ -2693,7 +2725,7 @@ function pasangEvent(pg){
     if(el.hasAttribute&&el.hasAttribute('data-arahan')){S.arahan=el.value;if(T().selfie)tulisUlangVid();else segarIsian();return;}
     if(el.hasAttribute&&el.hasAttribute('data-vlokteks')){S.lokTeks=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
-    if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value);return;}
+    if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value,el);return;}
     if(wz!==null&&wz!==undefined){ubahUcapan(+wz,el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-sapaan')){S.sapaan=el.value;segarIsian();return;}
     var f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
@@ -3074,7 +3106,7 @@ function bikinPrompt(){
   if(tolakOutfitKosong())return; // jenis outfit / dialog p_10 wajib dulu
   var a=LEMBAR.pg.querySelector('.pb-tp-sf-pr');if(!a)return;
   S.lihat=true;LEMBAR.buka=null;segarCek();
-  a.hidden=false;LEMBAR.el.setAttribute('data-lihat','1');
+  [].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=false;});if(T().dua)segarPraP10();LEMBAR.el.setAttribute('data-lihat','1');
   var sl=LEMBAR.el.querySelector('.pbi-badan');
   if(sl)halusGulir(sl,sl.scrollTop+a.getBoundingClientRect().top-sl.getBoundingClientRect().top-12);
 }
