@@ -448,6 +448,49 @@ function T(){return dataTemplate(S.tpl);}
 function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
 function toast(m,t){try{if(typeof showToast==='function')showToast(m,t||'info');}catch(e){}}
 
+/* ───────── BAHASA HASIL PROMPT TEMPLATE (27 Des 2026, permintaan user) ─────────
+   Admin (pbIsAdmin) melihat prompt berbahasa Indonesia, semua user lain berbahasa Inggris.
+   Tiap penyusun prompt punya pasangan bahasa lain TEPAT DI BAWAHNYA (en... = Inggris, id... = Indonesia).
+   KALAU TEKS PROMPT DIUBAH, UBAH DUA-DUANYA.
+   Tidak diterjemahkan: dialog/skrip, teks hook, nama produk, dan isian yang diketik user sendiri. */
+function adminPrompt(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
+var EN_TEKS_ESTETIK='A few aesthetic text overlays appear to make the video more visually interesting, and the text shown when the video starts is a catchy hook that fits the product and the script. Make sure the text does not cover the product or the character.';
+var EN_TEKS_ESTETIK_PENDEK='A few aesthetic text overlays appear to make the video more visually interesting. Make sure the text does not cover the product or the character.';
+var EN_TEKS_BAHASA='The text is in Indonesian.';
+var EN_SFX='sound effect: a sound effect plays when the aesthetic text appears';
+var EN_VISUAL='visual: a few cute emoticons appear at certain moments';
+function enEfek(pendek,produkSaja){
+  var e=[];
+  if(S.efek.aesthetic){
+    var t=pendek?EN_TEKS_ESTETIK_PENDEK:EN_TEKS_ESTETIK;
+    if(produkSaja)t=t.replace('the product or the character.','the product.');
+    e.push(t+' '+EN_TEKS_BAHASA);
+  }
+  if(S.efek.sfx)e.push(EN_SFX);
+  if(S.efek.vis)e.push(EN_VISUAL);
+  return e;
+}
+function enJk(g){return g==='male'?'Male':'Female';}
+var EN_USIA=['child','teenager','young adult','adult','middle-aged adult']; // urutan sama dengan USIA
+function enUsia(age,awal){
+  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return EN_USIA[q]+', around '+USIA[q][2].replace(/\s*th\s*$/,'')+' years old';
+  return awal;
+}
+function enAksen(a){return a==='light Malaysian accent'?'casual Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':'casual Indonesian');}
+var EN_NADA='- Tone: casual, like chatting with a close friend\n';
+var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user dipakai apa adanya
+  asset_p7:'Cramped fitting room, white walls, a grey door at the back, wooden floor, a black basket partly cut off at the bottom left',
+  asset_p8:'Outdoor grey stone sidewalk',
+  asset_p11:'Grey asphalt road, low white wall, large green tree, green-roofed building, bright sunlight. Everything totally blurred in the background (bokeh)',
+  asset_p12:'Room with dark grey and cream walls, metal wall decor, a standing mirror on the left, grey carpet',
+  asset_p13:'Aesthetic bedroom with slightly dim light, with the character\'s shadow visible behind them',
+  asset_p14:'Outdoor yard with grey zig-zag paving, a line of white gravel, grey wall, dark wooden window, and a black chair at the back'
+};
+function enLokasiVid(){
+  var l=lokasiVid(),k=T().key;
+  return (EN_LOKASI_AWAL[k]&&rapikanIsian(l)===rapikanIsian(T().lokasiAwal))?EN_LOKASI_AWAL[k]:l;
+}
+
 /* ───────── teks prompt p_4 Mirror Selfie (permintaan user, 9 Des 2026) ─────────
    Khusus fashion. Prompt tetap (bahasa Inggris), 10 detik, 1 klip. User hanya mengisi Teks hook: kalau diisi, kalimat tulisan estetik
    detik 0-N ditambahkan di akhir (N = durasi tampil yang diatur user lewat angka, bawaan 3: lihat durHook). Tidak lewat _vbBuildFlowText
@@ -462,10 +505,11 @@ function durHook(){
 function outfitKosong(){return !!(T()&&T().outfit&&!String(S.outfit||'').trim());}
 function outfitTeks(){
   var o=String(S.outfit||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().toLowerCase();
-  return o||'[jenis outfit]';
+  return o||(adminPrompt()?'[jenis outfit]':'[outfit type]');
 }
 /* p_8: teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan. Detik 8-10 hanya ada di versi 10 detik. */
 function promptP8(){
+  if(adminPrompt())return idP8();
   var o=outfitTeks(),p=[
     'A natural, ordinary video recording, not a professional studio shoot. Just make it natural.',
     'Seconds 0-0.5: The video starts with the character not in the frame, meaning the opening frame shows only an empty location.\n'
@@ -478,8 +522,22 @@ function promptP8(){
     +'No music. No physical camera and no physical phone visible in the frame. The character does not speak and makes no sound at all.');
   return p;
 }
+function idP8(){
+  var o=outfitTeks(),p=[
+    'Rekaman video yang natural dan biasa saja, bukan pemotretan studio profesional. Buat senatural mungkin.',
+    'Detik 0-0.5: Video dimulai dengan karakter belum ada di dalam frame, artinya frame pembuka hanya menampilkan lokasi kosong.\n'
+    +'Detik 0.5-3: '+o+' yang dipakai karakter di foto referensi muncul, sudah tergantung di hanger dan dipegang dengan dua tangan. Karakter memperlihatkan '+o+' dari samping sambil memegang bagian hanger, sehingga '+o+' terlihat persis seperti di foto referensi dan menghadap kamera. Yang terlihat hanya pakaian dan tangan. Wajah karakter belum terlihat. Jangan menambah atau mengurangi apa pun pada '+o+' yang tidak ada di foto referensi. Harus 100% '+o+' yang sama seperti di foto referensi.\n'
+    +'Detik 3-6: Karakter merapikan outfit dengan gerakan manusia yang natural.\n'
+    +'Detik 6-8: Karakter mengibaskan pelan bagian bawah atau lengan outfit dengan kedua tangan, lalu melepasnya sampai kain jatuh secara alami.'
+  ];
+  if(+S.dur===10)p[1]+='\nDetik 8-10: Karakter berdiri dengan satu tangan di pinggang, badan sedikit miring ke samping, lalu memperlihatkan outfit dari depan dan dari samping.';
+  p.push('Kamera: diam.\n'
+    +'Tanpa musik. Tidak ada kamera fisik dan tidak ada HP fisik yang terlihat di dalam frame. Karakter tidak berbicara dan tidak mengeluarkan suara sama sekali.');
+  return p;
+}
 /* p_9 (permintaan user, 13 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan. 8 detik. */
 function promptP9(){
+  if(adminPrompt())return idP9();
   return [
     'A natural, ordinary video recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character stands in front of the mirror and holds a phone with one hand. The framing is cropped from above the nose down to the feet, so the character\'s face is never visible from the first second until the video ends.',
@@ -490,6 +548,19 @@ function promptP9(){
     'Camera: the phone held by the character, its position stays beside the head and barely moves. Only a slight natural hand shake.\n'
     +'The phone is slightly visible at the top edge of the frame because the character is holding it, but there is no other camera or other phone in the frame.\n'
     +'No music. The character does not speak and makes no sound at all.'
+  ];
+}
+function idP9(){
+  return [
+    'Rekaman video yang natural dan biasa saja, bukan pemotretan studio profesional. Buat senatural mungkin.',
+    'Ini video mirror selfie. Karakter berdiri di depan cermin dan memegang HP dengan satu tangan. Framing dipotong dari atas hidung sampai kaki, sehingga wajah karakter tidak pernah terlihat dari detik pertama sampai video selesai.',
+    'Detik 0-2: Karakter berdiri tegak menghadap cermin, satu tangan terangkat memegang HP, tangan satunya turun di samping badan. Badan sedikit miring.\n'
+    +'Detik 2-4: Tangan yang bebas naik dan merapikan tepi bawah outfit di bagian pinggang.\n'
+    +'Detik 4-6: Tangan yang bebas turun ke samping. Badan menghadap depan, lalu sedikit miring, memperlihatkan outfit dari depan.\n'
+    +'Detik 6-8: Karakter berdiri tegak dan diam, tangan yang bebas di samping badan sampai video selesai.',
+    'Kamera: HP yang dipegang karakter, posisinya tetap di samping kepala dan hampir tidak bergerak. Hanya sedikit goyangan tangan yang alami.\n'
+    +'HP terlihat sedikit di tepi atas frame karena dipegang karakter, tapi tidak ada kamera lain atau HP lain di dalam frame.\n'
+    +'Tanpa musik. Karakter tidak berbicara dan tidak mengeluarkan suara sama sekali.'
   ];
 }
 /* p_10 (permintaan user, 18 Des 2026): prompt JSON mengikuti fitur Percakapan 2 Suara (_vbBuildDuaJson di video-builder-inti.js).
@@ -536,6 +607,7 @@ function p10Ringkas(){
   return 'Prompt 1: '+p10Hitung(0)+'/'+P10_MAK+' · Prompt 2: '+p10Hitung(1)+'/'+P10_MAK;
 }
 function promptP10(d){
+  if(!adminPrompt())return enP10(d);
   d=d||0;
   var cowok=P10.gender==='male',mw=cowok?'laki-laki':'perempuan',ow=P10.off==='male'?'laki-laki':'perempuan';
   var sama=(P10.off===P10.gender); // dua suara sama jenis kelamin: dibedakan lewat usia dan warna suara, bukan jenis kelamin
@@ -543,7 +615,7 @@ function promptP10(d){
   var offSp='Karakter 2 (OFF-SCREEN, suara '+ow+' remaja)',onSp='Karakter 1 (ON-SCREEN, suara '+mw+')';
   var P={
     "task": "Ubah foto referensi menjadi video percakapan 2 suara (1 karakter terlihat, 1 suara off-screen)",
-    "duration": "8 seconds",
+    "duration": "8 detik",
     "aspect_ratio": "9:16",
     "reference_enforcement": "Gunakan foto referensi sebagai acuan mutlak: wajah, rambut, pakaian, produk, dan latar HARUS identik dengan foto. Produk yang dipromosikan (tas yang terlihat didalam foto referensi) harus terlihat jelas dan tidak berubah bentuk, warna, atau detail.",
     "visible_characters": "HANYA 1 orang di dalam frame: Karakter 1. Dilarang menambah orang lain, wajah lain, atau tangan orang lain di dalam frame.",
@@ -581,6 +653,53 @@ function promptP10(d){
   var ar=rapikanIsian(S.arahan);if(ar)P.arahan=ar+'.';
   return [JSON.stringify(P,null,2)];
 }
+function enP10(d){
+  d=d||0;
+  var cowok=P10.gender==='male',mw=cowok?'male':'female',ow=P10.off==='male'?'male':'female';
+  var sama=(P10.off===P10.gender);
+  var L=p10Klip(d).map(function(t){return String(t||'').replace(/\s+/g,' ').trim();}),T4=p10Slot(d);
+  var offSp='Character 2 (OFF-SCREEN, teenage '+ow+' voice)',onSp='Character 1 (ON-SCREEN, '+mw+' voice)';
+  var tas='the product (the bag visible in the reference photo)';
+  var P={
+    "task": "Turn the reference photo into a two-voice conversation video (1 visible character, 1 off-screen voice)",
+    "duration": "8 seconds",
+    "aspect_ratio": "9:16",
+    "reference_enforcement": "Use the reference photo as the absolute guide: face, hair, clothing, product, and background MUST be identical to the photo. The promoted product (the bag visible in the reference photo) must be clearly visible and must not change shape, color, or detail.",
+    "visible_characters": "ONLY 1 person in the frame: Character 1. Do not add other people, other faces, or other people's hands to the frame.",
+    "character_1": {
+      "role": "Character 1 - ON-SCREEN (visible on camera)",
+      "appearance": "As in the reference photo, "+mw+", around 20-30 years old",
+      "voice": cowok?"Male voice, cheerful and friendly, medium-low pitch, casual Indonesian accent":"Young female voice, cheerful and friendly, medium-high pitch, casual Indonesian accent",
+      "behavior": "Lips move (lip-sync) ONLY during their own lines. While Character 2 is speaking, Character 1's mouth stays CLOSED and still; Character 1 listens while turning slightly toward the camera, smiling, and showing the product."
+    },
+    "character_2": {
+      "role": "Character 2 - OFF-SCREEN VOICE ONLY (a voice from behind the camera, like the person recording)",
+      "appearance": "Does NOT appear in the frame at all. No face, body, shadow, or reflection.",
+      "voice": "Teenage "+ow+" voice, 15 years old, "+(sama?"a younger and lighter voice":(cowok?"a higher and lighter tone":"a deeper and lower tone"))+" than Character 1, enthusiastic, casual Indonesian accent. The voice comes from the direction of the camera at close range, natural, like someone who is recording.",
+      "behavior": "Audio only. No lip movement in the frame matches this voice."
+    },
+    "audio_rules": [
+      "There are TWO different voices taking turns: the "+mw+" voice (Character 1) and the teenage "+ow+" voice (Character 2).",
+      "Do not use one voice for all the lines.",
+      sama?"The teenage "+ow+" voice (Character 2) MUST sound clearly different from Character 1's "+mw+" voice (age, voice color, energy).":"The "+ow+" voice MUST sound clearly different from the "+mw+" voice (pitch, voice color, energy).",
+      "The lines take turns without overlapping and with almost no pause: the speaker changes exactly at the time boundary.",
+      "Speaking speed stays at "+P10_KATA_DETIK+" words per second (1 second = "+P10_KATA_DETIK+" words). Each line ends exactly at its time limit in dialogue_timeline, no faster and no slower.",
+      "No background music. Only the dialogue voices and light ambience."
+    ],
+    "dialogue_timeline": [0,1,2,3].map(function(i){
+      var off=(p10Role(i)==='off'),awal=(i===0),akhir=(i===3),aksi;
+      if(off)aksi=awal?"Character 1 is silent, mouth closed, holding and showing "+tas+", turning toward the camera with a happy expression.":(akhir?"Character 1 is silent, mouth closed, smiling widely and nodding at the camera.":"Character 1 is silent, mouth closed, listening while smiling and nodding.");
+      else aksi=awal?(d?"Character 1 continues the conversation":"Character 1 opens the conversation")+" with lip-sync, holding and showing "+tas+" toward the camera with a happy expression.":(akhir?"Character 1 lip-syncs, smiling widely and nodding at the camera.":"Character 1 starts speaking with lip-sync, lifting the product a little, showing the front of the product, then moving it gently.");
+      return {"time": T4[i],"speaker": off?offSp:onSp,"on_screen_action": aksi,"line": L[i]};
+    }),
+    "camera": "Light handheld TikTok vlog style, half-body medium close-up, the camera feels like it is held by Character 2, stable, focused on Character 1 and the product.",
+    "lighting_and_location": "As in the reference photo, bright natural lighting.",
+    "negative_prompt": "a second person in the frame, two faces, "+(sama?"Character 2 visible":"the "+ow+" character visible")+", one voice for all lines, "+(sama?"all lines spoken by Character 1":"all lines spoken by the "+mw+" voice")+", out-of-sync voice, lips moving when not speaking, text or subtitles, watermark, logo, face distortion, product changing shape, any shopping icon or interface element, basket, trolley, or physical shopping bag (the words keranjang bawah only refer to the checkout button on the shopping platform)"
+  };
+  if(d)P.continuity="This video continues directly from the first video: the characters, voices, clothing, product, background, and camera position MUST be the same. The conversation carries on right away without a greeting or a new opening.";
+  var ar=rapikanIsian(S.arahan);if(ar)P.direction=ar+'.';
+  return [JSON.stringify(P,null,2)];
+}
 /* Asset p_7 & p_8 (permintaan user, 23 Des 2026): teks dari user apa adanya. Tambahan hanya dari isian: arahan, lokasi (bawaan
    dari lokasiAwal template, bisa diedit user), dan teks hook (kalau diisi, HINDARI "Teks" jadi "Teks selain teks hook" supaya tidak bertabrakan). */
 function rapikanIsian(x){return String(x||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,'');}
@@ -592,6 +711,7 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p13')return promptOutfitFlash(h);
   if(T().key==='asset_p14')return promptOutfitBawahan(h);
   if(T().key==='asset_p15')return promptOutfitAdegan(h);
+  if(!adminPrompt())return enOutfitPov(h);
   /* Asset p_8 (27 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
   var p=[
@@ -601,6 +721,15 @@ function promptVidOutfit(hook){
     'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera dengan tangan kanan. Guncangan halus mengikuti langkah kaki. Posisi lengan kanan dan kamera tetap sama dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
   ];
   return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.';
+}
+function enOutfitPov(h){
+  var p=[
+    'TASK:\nCreate a POV selfie vlog video. From the start of the video to the end, the character keeps holding their camera (the lens is our point of view).',
+    'OUTFIT:\nPhoto 1 is the outfit.',
+    'CAMERA:\nPOV selfie vlog. The viewer sees directly from the lens of the camera held by the character. The top of the frame is cut off at the chin. The whole body down to the shoes is visible. This means the face is not visible, because the focus is on the outfit. The camera is held with the right hand. The right arm may be seen reaching toward the lens, but the palm and fingers stay out of frame.',
+    'MOVEMENT:\nThe character walks casually forward while still holding the camera with the right hand. A gentle shake follows the footsteps. The position of the right arm and the camera stays the same from start to finish. The left hand is empty, swinging casually at the side.'
+  ];
+  return enRakitOutfit(p,rapikanIsian(S.arahan),enLokasiVid(),h,true)+'\n\nAVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.';
 }
 /* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
 function rakitOutfit(p,ar,lok,h,tanpaHindari){
@@ -613,8 +742,19 @@ function rakitOutfit(p,ar,lok,h,tanpaHindari){
   var p8=T().key==='asset_p8'; // 27 Des 2026: kalimat foto lokasi p_8 dari user
   return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\n'+(p8?'Foto 1 adalah lokasinya.':'Foto 1 adalah lokasi.')+'\n').replace('LOKASI:\n'+lok+'.','LOKASI:\n'+(p8?'Pakai lokasi pada foto 1.':'Pakai lokasi pada foto 1.'));
 }
+function enTeksHook(h){return 'HOOK TEXT:\nAt seconds 0-'+durHook()+', an aesthetic text appears as a visual hook without covering the outfit. The text reads: "'+h+'"';}
+function enRakitOutfit(p,ar,lok,h,tanpaHindari){
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+lok+'.');
+  if(h)p.push(enTeksHook(h));
+  if(!tanpaHindari)p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, logos, changes to the outfit, deformed hands or feet.');
+  var out=p.join('\n\n');
+  if(!pakaiFotoLok())return out;
+  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nPhoto 1 is the location.\n').replace('LOCATION:\n'+lok+'.','LOCATION:\nUse the location in photo 1.');
+}
 /* Asset p_7 (25 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi. */
 function promptOutfitKamarPas(h){
+  if(!adminPrompt())return enOutfitKamarPas(h);
   var p=[
     'TUGAS:\nBuat ulang foto ini jadi mirror selfie baru. Jangan pakai pose, sudut, dan latar foto asli.',
     'OUTFIT:\nFoto 1 adalah outfitnya. Pertahankan 100% model, warna, motif, aksesori, dan sepatunya.',
@@ -623,9 +763,19 @@ function promptOutfitKamarPas(h){
   ];
   return rakitOutfit(p,rapikanIsian(S.arahan),lokasiVid(),h,true);
 }
+function enOutfitKamarPas(h){
+  var p=[
+    'TASK:\nRecreate this photo as a new mirror selfie. Do not use the pose, angle, or background of the original photo.',
+    'OUTFIT:\nPhoto 1 is the outfit. Keep the design, colors, patterns, accessories, and shoes 100% the same.',
+    'CAMERA:\nClose range, slightly high angle. The top of the image is cut off right at the chin. A hand holds the phone in the top right corner, with the phone almost cut off. The body is centered and fills the screen, shoes near the bottom edge.',
+    'POSE:\nStanding gracefully, Instagram influencer style.'
+  ];
+  return enRakitOutfit(p,rapikanIsian(S.arahan),enLokasiVid(),h,true);
+}
 /* Asset p_11: teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi.
    Dengan foto lokasi: foto 2 = lokasi, outfit mundur jadi foto 3. */
 function promptOutfitKarakter(h){
+  if(!adminPrompt())return enOutfitKarakter(h);
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?3:2;
   var p=[
     'TUGAS:\nBuat video outfit realistis dari '+o+' foto referensi.',
@@ -644,8 +794,28 @@ function promptOutfitKarakter(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook atau watermark tambahan':'Teks atau watermark tambahan')+', wajah berubah, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+function enOutfitKarakter(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?3:2;
+  var p=[
+    'TASK:\nCreate a realistic outfit video from '+o+' reference photos.',
+    'CHARACTER:\nPhoto 1 is the character. The face and body shape must be exactly the same. Do not use the outfit or background from photo 1.'
+  ];
+  if(f)p.push('LOCATION:\nPhoto 2 is the location. Use the location in photo 2.');
+  p.push(
+    'OUTFIT:\nPhoto '+o+' is the outfit. Make sure the outfit worn by the character from photo 1 is 100% the outfit from photo '+o+'. Do not take the face or background from photo '+o+'.',
+    'point of view:\nextreme low angle. The camera is very low, right above the floor, as if recording while touching the ground, aimed slightly upward to capture the subject. There is a gentle camera shake, as if slightly unsteady.',
+    'MOVEMENT:\nWalking gracefully with playful, feminine steps toward the camera. It starts right away with the character already walking and one hand touching the head, then both hands on the waist while occasionally posing with the head turned gracefully upward, then one hand tidies the outfit in an elegant way. Here the character never looks at the camera.'
+  );
+  if(ar)p.push('direction: '+ar+'.');
+  if(!f)p.push('LOCATION:\n'+enLokasiVid()+'.');
+  p.push('effect: bokeh, the background is very blurry so its details can no longer be seen clearly.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text or extra watermarks':'Text or extra watermarks')+', changes to the face, changes to the outfit, deformed hands or feet.');
+  return p.join('\n\n');
+}
 /* Asset p_12: teks dari user apa adanya. Dengan foto lokasi: foto 2 = lokasi, outfit mundur jadi foto 3. */
 function promptOutfitLempar(h){
+  if(!adminPrompt())return enOutfitLempar(h);
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?3:2;
   var p=[
     'TUGAS:\nBuat video outfit realistis dari '+o+' foto referensi.',
@@ -663,8 +833,27 @@ function promptOutfitLempar(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, wajah atau outfit berubah, tangan cacat.');
   return p.join('\n\n');
 }
+function enOutfitLempar(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?3:2;
+  var p=[
+    'TASK:\nCreate a realistic outfit video from '+o+' reference photos.',
+    'CHARACTER:\nPhoto 1. The character (use this character\'s outfit for seconds 0-3).'
+  ];
+  if(f)p.push('LOCATION:\nPhoto 2 is the location. Use the location in photo 2.');
+  p.push(
+    'OUTFIT:\nPhoto '+o+', 100% the same. Held with both hands in front of the body, not worn yet.',
+    'CAMERA:\nstill camera, from head to toe.',
+    'MOVEMENT:\nSeconds 0-3: the character shows the outfit from photo '+o+' with a cheeky, teasing face, then smiles and throws the outfit toward the camera until the screen is covered by fabric and goes completely dark.\n\nFrom second 3 until the video ends: the character is already wearing the outfit from photo '+o+', and does 3 fashion-style poses, with a cut transition at every pose change.'
+  );
+  if(ar)p.push('direction: '+ar+'.');
+  if(!f)p.push('LOCATION:\n'+enLokasiVid()+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the face or outfit, deformed hands.');
+  return p.join('\n\n');
+}
 /* Asset p_13: teks dari user apa adanya. Dengan foto lokasi: foto 1 = lokasi, outfit jadi foto 2. */
 function promptOutfitFlash(h){
+  if(!adminPrompt())return enOutfitFlash(h);
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=['TUGAS:\nBuat video outfit realistis dari foto referensi.'];
   if(f)p.push('LOKASI:\nFoto 1 adalah lokasinya. Pakai lokasi pada foto 1.');
@@ -679,8 +868,24 @@ function promptOutfitFlash(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook atau watermark tambahan':'Teks atau watermark tambahan')+', outfit berubah, tangan atau kaki cacat. wajah tidak terlihat dalam vidio ini.');
   return p.join('\n\n');
 }
+function enOutfitFlash(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
+  var p=['TASK:\nCreate a realistic outfit video from the reference photo.'];
+  if(f)p.push('LOCATION:\nPhoto 1 is the location. Use the location in photo 1.');
+  p.push(
+    'OUTFIT:\nPhoto '+o+' is the outfit. Make sure the outfit shown is truly 100% the outfit from photo '+o+'. Do not use the pose or background of photo '+o+'.',
+    'CAMERA:\nMirror selfie, the whole body down to the feet is visible. The phone covers the face with a bright flash on. The camera is almost still, with a slight natural shake.',
+    'MOVEMENT:\nAt first standing with legs crossed, the free hand touching the outfit. Then the body tilts slightly to show the outfit from the side, then stands straight while tidying the stomach area. Slow and natural movements.'
+  );
+  if(ar)p.push('direction: '+ar+'.');
+  if(!f)p.push('LOCATION:\n'+enLokasiVid()+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text or extra watermarks':'Text or extra watermarks')+', changes to the outfit, deformed hands or feet. The face is not visible in this video.');
+  return p.join('\n\n');
+}
 /* Asset p_14: teks dari user apa adanya. Dengan foto lokasi: foto 1 = lokasi, outfit jadi foto 2. */
 function promptOutfitBawahan(h){
+  if(!adminPrompt())return enOutfitBawahan(h);
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=['TUGAS:\nBuat video outfit bagian bawahan realistis dari foto referensi, fokus pada bawahan.'];
   if(f)p.push('LOKASI:\nFoto 1 adalah lokasinya. Pakai lokasi pada foto 1.');
@@ -695,8 +900,24 @@ function promptOutfitBawahan(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+function enOutfitBawahan(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
+  var p=['TASK:\nCreate a realistic video of the bottom part of an outfit from the reference photo, focused on the bottoms.'];
+  if(f)p.push('LOCATION:\nPhoto 1 is the location. Use the location in photo 1.');
+  p.push(
+    'OUTFIT:\nPhoto '+o+' is the outfit, focus on its bottoms. Make sure the outfit shown is truly 100% the outfit from photo '+o+'. Do not use the pose or background of photo '+o+'.',
+    'CAMERA:\nstill camera, low angle touching the floor. Framed from the chest down.',
+    'MOVEMENT:\nDo several transitions that focus on the bottoms. Every 2 seconds there is a cut transition, with these poses: gently tugging the fabric of the bottoms, showing the side, lifting one leg, and the last pose is smoothing the bottoms with the hands. The video must start right away with the character gently tugging the fabric of the bottoms, no stiff standing when the video starts. The movements must not look stiff.'
+  );
+  if(ar)p.push('direction: '+ar+'.');
+  if(!f)p.push('LOCATION:\n'+enLokasiVid()+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, extra logos, changes to the outfit, deformed hands or feet.');
+  return p.join('\n\n');
+}
 /* Asset p_15: teks dari user apa adanya (hanya "outfit dari foto 1" di adegan hanger dibetulkan jadi foto 2). */
 function promptOutfitAdegan(h){
+  if(!adminPrompt())return enOutfitAdegan(h);
   var ar=rapikanIsian(S.arahan);
   var p=[
     'TUGAS:\nBuat video fashion realistis dari 3 foto referensi, seperti direkam dengan HP.',
@@ -711,9 +932,33 @@ function promptOutfitAdegan(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo tambahan, wajah atau outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+function enOutfitAdegan(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[
+    'TASK:\nCreate a realistic fashion video from 3 reference photos, as if recorded on a phone.',
+    'CHARACTER (Photo 1):\nThe face, skin tone, and body shape are exactly the same in every scene. Do not take the clothes, pose, outfit, or background from Photo 1.',
+    'OUTFIT (Photo 2):\nWear the outfit exactly as in Photo 2, including every visible detail. Do not add, remove, or change anything. Do not take the face or background from Photo 2.',
+    'CAMERA:\nstill camera at waist height, character in the center, visible from head to toe.',
+    'SCENES:\n'
+    +'second 0-1: starts with the character seen slightly from the side, then turns straight back to face the camera with a movement that is not stiff (then an immediate cut transition).\n'
+    +'second 1-2: starts right away with the character posing with a hand under the chin and one foot forward (then an immediate cut transition).\n'
+    +'second 2-3: starts right away with the character no longer visible in the frame, so the location is empty, then one hand comes in holding a hanger that already has the outfit from photo 2 on it (then an immediate cut transition).\n'
+    +'second 3-4: the video starts right away with the character in a mirror selfie pose, daintily curving the fingers of one hand at the chin (then an immediate cut transition).\n'
+    +'second 4-5: the video starts right away with the character turned slightly to the side, gently swishing the outfit while facing the camera (then an immediate cut transition).\n'
+    +'second 5-6: the video starts right away with the character crossing their arms over the chest (then an immediate cut transition).\n'
+    +'second 6-7: the video starts right away with the character in a mirror selfie pose very close to the camera, then taking two steps back with a playful, feminine movement (then an immediate cut transition).\n'
+    +'second 7-8: the video starts right away with the character doing a two-finger pose very close to the camera.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\nThe location is in photo 3.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, extra logos, changes to the face or outfit, deformed hands or feet.');
+  return p.join('\n\n');
+}
 /* p_11 Frame (26 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi;
    kalau ada teks hook, HINDARI "Teks" jadi "Teks selain teks hook" supaya tidak bertabrakan. */
 function promptP11(h){
+  if(!adminPrompt())return enP11(h);
   var ar=rapikanIsian(S.arahan);
   var p=[`TUGAS:
 mulai dari foto referensi, vidio langsung dimulai dengan karakter berjalan ala model fashion profesional. berjalan lurus ke arah kamera
@@ -731,8 +976,22 @@ efek: ada beberapa efek slow motion saat karakter mengangkat kaki.`
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks tambahan')+' atau watermark, wajah berubah, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+function enP11(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[
+    'TASK:\nstarting from the reference photo, the video opens right away with the character walking like a professional fashion model, walking straight toward the camera',
+    'CAMERA:\nthere is a gentle camera shake, as if slightly unsteady.',
+    'MOVEMENT:\nWalking gracefully with professional steps toward the camera. It starts right away with the character already walking and one hand touching the head, then both hands on the waist while occasionally posing with the head turned gracefully upward, then one hand tidies the outfit in an elegant way. Here the character never looks at the camera.',
+    'effect: there are a few slow motion effects when the character lifts their feet.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Extra text')+' or watermarks, changes to the face, changes to the outfit, deformed hands or feet.');
+  return p.join('\n\n');
+}
 /* p_12 Frame (28 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi. */
 function promptP12(h){
+  if(!adminPrompt())return enP12(h);
   var ar=rapikanIsian(S.arahan);
   var p=[`TUGAS:
 mulai dari foto referensi, Buat video POV selfie vlog. Dari video dimulai sampai selesai, karakter selalu memegang kameranya (lensa adalah sudut pandang kita).
@@ -748,13 +1007,25 @@ Karakter berjalan santai ke depan sambil terus memegang kamera. Guncangan halus 
   p.push('HINDARI:\n'+(h?x.replace(', teks,',', teks selain teks hook,'):x));
   return p.join('\n\n');
 }
+function enP12(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[
+    'TASK:\nstarting from the reference photo, create a POV selfie vlog video. From the start of the video to the end, the character keeps holding their camera (the lens is our point of view).',
+    'CAMERA:\nPOV selfie vlog. The viewer sees directly from the lens of the camera held by the character. The top of the frame is cut off at the chin. The whole body down to the shoes is visible. This means the face is not visible, because the focus is on the outfit.',
+    'MOVEMENT:\nThe character walks casually forward while still holding the camera. A gentle shake follows the footsteps.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.');
+  return p.join('\n\n');
+}
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   if(T()&&T().gerak==='p11')return promptP11(h);
   if(T()&&T().gerak==='p12')return promptP12(h);
   /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
-  var p=(T()&&T().gerak==='p10')?promptP10():(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
+  var p=(T()&&T().gerak==='p10')?promptP10():(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():adminPrompt()?idCermin():(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
     'This is a mirror selfie video. The character holds a phone in front of their face and takes a photo of themselves in the mirror. The character\'s face is always covered by the phone from the first second until the video ends, and the face is never visible at all.',
     (T().gerak==='p7')?
@@ -800,13 +1071,47 @@ function promptSelfie(hook){
     +'No music. The character does not speak and makes no sound at all.'
   ]);
   if(T().gerak!=='p10')p.push.apply(p,barisArahan()); // p_10: arahan sudah ada di dalam JSON
-  if(h)p.push('At seconds 0-'+durHook()+', an aesthetic text appears as a visual hook. The text that appears: "'+h+'"');
+  if(h)p.push(adminPrompt()?'Di detik 0-'+durHook()+', muncul tulisan estetik sebagai visual hook. Tulisan yang muncul: "'+h+'"':'At seconds 0-'+durHook()+', an aesthetic text appears as a visual hook. The text that appears: "'+h+'"');
   return p.join('\n\n');
+}
+function idCermin(){ // versi Indonesia mirror selfie p_4-p_7 di promptSelfie
+  var buka='Rekaman yang natural dan biasa saja, bukan pemotretan studio profesional. Buat senatural mungkin.';
+  var kamera='Kamera: HP yang dipegang karakter, posisinya tetap di depan wajah dan hampir tidak bergerak. Hanya sedikit goyangan tangan yang alami.\n'
+    +'HP terlihat di cermin karena dipegang karakter, tapi tidak ada kamera lain atau HP lain di dalam frame.\n'
+    +'Tanpa musik. Karakter tidak berbicara dan tidak mengeluarkan suara sama sekali.';
+  if(T().berdiri)return [buka,
+    'Ini video mirror selfie. Karakter memegang HP di depan wajahnya dan memotret dirinya sendiri di cermin. Wajah karakter selalu tertutup HP dari detik pertama sampai video selesai, dan wajahnya tidak pernah terlihat sama sekali.',
+    (T().gerak==='p7')?
+      'Detik 0-2.5: Karakter berdiri tegak di depan cermin, satu tangan memegang HP yang menutupi wajah, tangan satunya memegang pinggang. Karakter pelan-pelan melangkah mendekati cermin, memperlihatkan bagian atasan.\n'
+     +'Detik 2.5-5: Badan sedikit miring ke samping, lalu karakter menunduk melihat outfit, memamerkan outfit.\n'
+     +'Detik 5-7.5: Karakter pelan-pelan mundur menjauhi cermin, memperlihatkan outfit dari atas sampai bawah.\n'
+     +'Detik 7.5-10: Karakter mundur lagi sampai seluruh badan terlihat dari kepala sampai kaki. Badan sedikit miring dan bergerak pelan supaya kain outfit jatuh secara alami.'
+    :(T().gerak==='p6')?
+      'Detik 0-2.5: Satu tangan memegang HP yang menutupi wajah. Tangan satunya merapikan sesuatu di dekat bahu, lalu turun. Karakter melangkah sedikit mendekati cermin, badan agak miring.\n'
+     +'Detik 2.5-5: Karakter berdiri menghadap cermin, tangan yang bebas menyentuh pinggang atau perut, lalu turun ke samping. Badan sedikit miring sambil memperlihatkan outfit dari depan.\n'
+     +'Detik 5-7.5: Karakter memutar badan ke samping dan sedikit bersandar ke dinding, memperlihatkan outfit dari samping, HP tetap menutupi wajah.\n'
+     +'Detik 7.5-10: Karakter kembali menghadap cermin, tangan yang bebas mengayun lembut, lalu turun dan diam.'
+    :
+      'Detik 0-2.5: Karakter berdiri dekat cermin, satu tangan memegang HP yang menutupi wajah, tangan satunya turun di samping badan. Karakter mundur sedikit supaya bagian bawah outfit terlihat lebih utuh.\n'
+     +'Detik 2.5-5: Karakter berdiri menghadap cermin dengan kaki sedikit dibuka. Tangan yang bebas di samping badan dan badan sedikit miring, memperlihatkan outfit dari atas sampai bawah.\n'
+     +'Detik 5-7.5: Karakter melangkah mendekati cermin. Tangan yang bebas menyentuh pinggang atau bagian bawah outfit.\n'
+     +'Detik 7.5-10: Tangan yang bebas menyentuh tepi bawah outfit dan bagian pinggang outfit. Badan sedikit miring untuk memperlihatkan potongan outfit, lalu karakter mendekat ke cermin dan kedua tangan memegang HP di dekat wajah. Wajah tetap tertutup HP sampai video selesai.',
+    kamera];
+  return [buka,
+    'Ini video mirror selfie. Karakter duduk, memegang HP di depan wajahnya dan memotret dirinya sendiri di cermin. Wajah karakter selalu tertutup HP dari detik pertama sampai video selesai, dan wajahnya tidak pernah terlihat sama sekali. Karakter tetap duduk sepanjang video.',
+    'Detik 0-2.5: Karakter duduk menghadap cermin, satu tangan memegang HP yang menutupi wajah, tangan satunya bertumpu di pangkuan. Tangan yang bebas lalu pelan-pelan naik membetulkan lengan baju.\n'
+    +'Detik 2.5-5: Tangan yang bebas naik membetulkan area di samping kepala, lalu turun menyentuh dada dan garis leher outfit.\n'
+    +(+S.dur===8?
+      'Detik 5-8: Tangan yang bebas direntangkan ke samping untuk memperlihatkan lengan baju, lalu kembali ke dekat dada. Tangan yang bebas bergantian menyentuh lengan dan perut. Badan sedikit miring dan bergerak pelan sambil memamerkan outfit.'
+     :'Detik 5-7.5: Tangan yang bebas direntangkan ke samping untuk memperlihatkan lengan baju, lalu kembali ke dekat dada.\n'
+     +'Detik 7.5-10: Tangan yang bebas bergantian menyentuh lengan dan perut. Badan sedikit miring dan bergerak pelan sambil memamerkan outfit.'),
+    kamera];
 }
 
 /* ───────── teks prompt Produk Editorial (permintaan user, 6 Des 2026) ─────────
    Tidak lewat _vbBuildFlowText. Yang berubah per produk hanya {produk} dan {narasi}. */
 function promptEditorial(produk,ucapan,label,gender,age,accent){
+  if(!adminPrompt())return enEditorial(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -831,6 +1136,22 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
   ].concat(barisArahan(),efek).join('\n\n');
 }
+function enEditorial(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').trim();
+  return [
+    'I want you to make one high-quality product promo video, starting from the photo I send. Use 4 scene changes, starting with a product close-up and so on. The scene changes and transitions must fit the context of the video, so match them to the script and work very carefully.',
+    'The location stays the same as in the reference photo.',
+    'Do not show any human face at all; hands only are fine.\nThis is a voice-over video: no one on screen speaks. The narration is heard only as an off-screen voice; the voice character is described under narrator voice below.',
+    'No extra logos, and no music with lyrics.',
+    'The product being promoted is '+String(produk||'').trim()+', which is visible in the reference photo.',
+    'Narrator voice (off-screen):\n'
+    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'.\n'
+    +'Tone: casual, like chatting with a close friend\n'
+    +'Accent: '+(accent==='light Malaysian accent'?'casual Malaysian Malay':'casual Indonesian'),
+    'Narration script: "'+n+'"',
+    'Ambience: the character\'s voice sounds like it was recorded on an ordinary phone, with faint room or wind noise, relaxed and not too perfect like a studio recording.'
+  ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
+}
 
 /* ───────── teks prompt Asset p_1 (permintaan user, 11 Des 2026) ─────────
    Kalimat dari user apa adanya. Yang berubah hanya: nama produk, jenis kelamin + usia, aksen (kalau Malaysia dipilih), naskah,
@@ -843,7 +1164,7 @@ function kalimatLokasiAsset(){
 // baris aksen di semua template Asset (22 Des 2026, permintaan user: aksen Medan tertulis "Medan" saja)
 function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia santai':(a==='light Medan accent'?'Medan':'santai');}
 // Arahan (opsional) di template Asset: kosong = tidak ada baris tambahan
-function barisArahan(){var a=rapikanIsian(S.arahan);return a?['arahan: '+a+'.']:[];}
+function barisArahan(){var a=rapikanIsian(S.arahan);return a?[(adminPrompt()?'arahan: ':'direction: ')+a+'.']:[];}
 /* Asset p_10 (permintaan user, 24 Des 2026): teks dari user apa adanya; prompt 1 dan 2 sama, bedanya hanya naskah yang diisi */
 function umurDuo(age,awal){
   if(age===USIA[2][0])return awal;
@@ -851,6 +1172,7 @@ function umurDuo(age,awal){
   return awal;
 }
 function promptAssetDuo(produk,ucapan,gender,age,accent){
+  if(!adminPrompt())return enAssetDuo(produk,ucapan,gender,age,accent);
   var p=String(produk||'').trim();
   var l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
   var naskah=String(ucapan||'').split('\n').map(function(x,n){
@@ -875,6 +1197,30 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
   bagian.push('larangan: jangan pernah menampilkan hp di vidio, karna hp yang dipegang oleh karakter 1 adalah kamera(kita)');
   return bagian.join('\n\n');
 }
+function enAssetDuo(produk,ucapan,gender,age,accent){
+  var p=String(produk||'').trim();
+  var l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
+  var naskah=String(ucapan||'').split('\n').map(function(x,n){
+    x=x.replace(/\s+/g,' ').replace(/"/g,"'").trim();
+    return x&&x!=='-'?'character '+(n%2?2:1)+': "'+x+'"':'';
+  }).filter(Boolean).join('\n');
+  function suara(no,g,u){
+    return 'Voice of the character in photo '+no+':\n- Age: '+enJk(g)+' (photo '+no+', so match the voice to it), '+u+'\n'
+      +EN_NADA+'- Accent: '+enAksen(accent);
+  }
+  function umur(a,awal){return a===USIA[2][0]?awal:enUsia(a,awal);}
+  var bagian=[
+    'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).',
+    pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
+    'Dialogue:\n'+suara(1,gender,umur(age,'young adult, around 20–30 years old')),
+    suara(2,S.gender2,umur(S.age2,'young adult, around 20 years old')),
+    '-script:\n'+naskah
+  ];
+  bagian.push.apply(bagian,enEfek(false));
+  bagian.push.apply(bagian,barisArahan());
+  bagian.push('restriction: never show the phone in the video, because the phone held by character 1 is the camera (us)');
+  return bagian.join('\n\n');
+}
 function promptAsset(produk,ucapan,label,gender,age,accent){
   return geserFoto(promptAssetDasar(produk,ucapan,label,gender,age,accent));
 }
@@ -884,6 +1230,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
   if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p9')return promptAssetP9(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p6')return promptAssetVlog(produk,ucapan,label,gender,age,accent);
+  if(!adminPrompt())return enAssetDasar(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -903,10 +1250,24 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
     +'-naskah: "'+n+'".'
   ].concat(barisArahan(),efek).join('\n\n');
 }
+function enAssetDasar(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
+  var f=pakaiFotoLok(),l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
+  return ['I want you to create very high-quality promotional content. Photo 1 is the main character, '+(f?'photo § is the location, ':'')+'and photo 2 is the product to be promoted; the product name is '+String(produk||'').trim()+'. '+(T().tanpaLokasi?'Photo 3 is the location. ':(f?'':'Location: '+(l||'you choose a fitting one')+'. '))+'Lighting: natural, with no effects at all. Do not damage or distort the product when making the video.\n'
+    +'I want the video to have 4 very engaging scene changes that closely match the main context of the video\n'
+    +'Dialogue:\n'
+    +'Character voice:\n'
+    +'- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'
+    +EN_NADA
+    +'- Accent: '+enAksen(accent)+'\n'
+    +'-script: "'+n+'".'
+  ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
+}
 
 /* Asset p_3 (permintaan user, 22 Des 2026): teks dari user apa adanya. Yang berubah hanya nama produk, jenis kelamin + usia, aksen
    (kalau Malaysia), dan naskah. Visual hook detik 0-3 hanya di prompt 1. Sakelar Tulisan Estetik mengatur paragraf tulisan. */
 function promptAssetP3(produk,ucapan,label,gender,age,accent){
+  if(!adminPrompt())return enAssetP3(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
   var um='dewasa muda, sekitar 20\u201330 tahun';
@@ -931,10 +1292,31 @@ function promptAssetP3(produk,ucapan,label,gender,age,accent){
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
   return bagian.join('\n\n');
 }
+function enAssetP3(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var bagian=[
+    'I want you to make a very engaging promo video, and one thing you need to remember: we are making a product promotion, so make sure the product you create is 100% identical to photo 2 and any later photos (if there are any).',
+    'photo 1 is the character.\nphoto 2 is the product, namely '+String(produk||'').trim()+'.',
+    'Dialogue:\nCharacter voice:\n'
+    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
+    +EN_NADA
+    +'- Accent: '+enAksen(accent)+'\n'
+    +'-script: "'+n+'".',
+    'visuals:\n'
+    +(label==='CTA'?'':'-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.\n')
+    +'-character: in this video the character must not speak at all (meaning the dialogue must come from off-screen, as a voice-over)\n'
+    +'-what the character does: the character\'s role in the video is to show themselves using the product in their activities; anything is fine as long as the character never looks at the camera in the video. I want the video to feel like an aesthetic Instagram-style clip of someone using the product in their daily life.\n'
+    +'scenes: use 4 engaging scene changes that fit an aesthetic-style video. Product close-ups or daily moments, your choice, as long as the product never differs from photo 2 and any later photos (if any).'
+  ];
+  bagian.push.apply(bagian,barisArahan());
+  bagian.push.apply(bagian,enEfek(false));
+  return bagian.join('\n\n');
+}
 
 /* Asset p_4 & p_5 (permintaan user, 22 Des 2026): teks dari user apa adanya. p_4: foto 2 lokasi, foto 3 produk. p_5: foto 2 produk,
    lokasi dari langkah Lokasi. Visual hook detik 0-3 hanya di prompt 1. */
 function promptAssetBisik(produk,ucapan,label,gender,age,accent){
+  if(!adminPrompt())return enAssetBisik(produk,ucapan,label,gender,age,accent);
   var p4=T().key==='asset_p4',no=p4?3:2;
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -966,10 +1348,38 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
   return bagian.join('\n\n');
 }
+function enAssetBisik(produk,ucapan,label,gender,age,accent){
+  var p4=T().key==='asset_p4',no=p4?3:2;
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var lok='';
+  if(pakaiFotoLok())lok='\n-location: use the location in photo §.';
+  else if(!p4){
+    var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').trim().replace(/[.\s]+$/,''):'';
+    lok='\n-location: '+(l||'you choose; it must be an interesting location, not a generic template-looking one')+'.';
+  }
+  var bagian=[
+    'I want you to make a promo video where the character in photo 1 keeps whispering into the camera whenever they speak, and one thing you need to remember: we are making a product promotion, so make sure the product you create is 100% identical to photo '+no+' and any later photos (if there are any).',
+    'photo 1 is the character.\n'+(p4?'photo 2 is the location.\n':(pakaiFotoLok()?'photo § is the location.\n':''))+'photo '+no+' and any later photos are the product, namely '+String(produk||'').trim()+'.',
+    'Dialogue:\nCharacter voice:\n-voice: must whisper into the camera up close.\n'
+    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
+    +EN_NADA
+    +'- Accent: '+enAksen(accent)+'\n'
+    +'-script: "'+n+'".',
+    'visuals:\n'
+    +(label==='CTA'?'':'-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.\n')
+    +'-character: the character in photo 1 is very close to the camera, and when whispering moves right up to the camera with the gestures of someone who is whispering. The point is to make it look like whispering; make sure the generated voice is a real whisper.\n'
+    +'-what the character does: the character whispers into the camera while occasionally showing the product, so adjust as needed.\n'
+    +'scenes: no scene changes; the camera stays still and the character is very close to the camera.'+lok
+  ];
+  bagian.push.apply(bagian,barisArahan());
+  bagian.push.apply(bagian,enEfek(false));
+  return bagian.join('\n\n');
+}
 
 /* Asset p_6 (permintaan user, 23 Des 2026): teks dari user. Prompt 1 (Hook) = kamera berpindah ke karakter 2; prompt 2 (CTA) = karakter 2
    di samping karakter 1. Di prompt 2 user menulis "tas"; dipakai nama produk yang diisi supaya cocok dengan foto 3. */
 function promptAssetVlog(produk,ucapan,label,gender,age,accent){
+  if(!adminPrompt())return enAssetVlog(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var p=String(produk||'').trim();
   var jk=gender==='male'?'Laki-laki':'Perempuan';
@@ -995,9 +1405,31 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
   return bagian.join('\n\n');
 }
+function enAssetVlog(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var p=String(produk||'').trim();
+  var l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
+  var adegan=label==='CTA'
+    ?'And next to them is character 2 holding or using the product; the product is '+p+', shown in photo 3 and any later photos (if any).'
+    :'Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).';
+  var bagian=[
+    'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. '+adegan,
+    'photo 1 is character 1.\nphoto 2 is character 2.\n'+(pakaiFotoLok()?'photo § is the location.\n':'')+'photo 3 and any later photos are the product, namely '+p+'. The product\'s shape and color must match photo 3.',
+    pakaiFotoLok()?'location: use the location in photo §.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
+    'Dialogue:\nVoice of the character in photo 1:\n'
+    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
+    +EN_NADA
+    +'- Accent: '+enAksen(accent)+'\n'
+    +'-script: "'+n+'".'
+  ];
+  bagian.push.apply(bagian,barisArahan());
+  bagian.push.apply(bagian,enEfek(false));
+  return bagian.join('\n\n');
+}
 
 /* Asset p_9 (permintaan user, 23 Des 2026): teks dari user apa adanya. Prompt 2 (CTA) tanpa baris visual hook. */
 function promptAssetP9(produk,ucapan,label,gender,age,accent){
+  if(!adminPrompt())return enAssetP9(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
   var um='muda, sekitar 20\u201330 tahun';
@@ -1017,6 +1449,25 @@ function promptAssetP9(produk,ucapan,label,gender,age,accent){
   if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk. Tulisannya dalam bahasa Indonesia.');
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
   if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
+  return bagian.join('\n\n');
+}
+function enAssetP9(produk,ucapan,label,gender,age,accent){
+  var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
+  var um='young, around 20–30 years old';
+  if(age&&age.indexOf('young adult')!==0)um=enUsia(age,um);
+  var ar=rapikanIsian(S.arahan);
+  var bagian=[
+    'I want you to make a promo video that focuses only on the product. Never show a human face; hands only. Use 4 scene changes, and the scenes must not make the product look different from photo 2 and any later photos (if any), which means I do not want you to MAKE UP any detail that is not on the product in photo 2 and any later photos (if any). So make sure the product you create is 100% identical to photo 2 and any later photos (if there are any).',
+    'Photo 1 is the location.\nphoto 2 and any later photos are the product, namely '+String(produk||'').trim()+'.',
+    'Dialogue:\nThe dialogue voice sounds like a real human, not an AI robot:\n'
+    +'-voice: '+enJk(gender)+', '+um+'\n'
+    +EN_NADA
+    +'- Accent: '+enAksen(accent)+'\n'
+    +'-script: "'+n+'".'
+  ];
+  if(ar)bagian.push('direction: '+ar+'.');
+  if(label!=='CTA')bagian.push('visuals:\n-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.');
+  bagian.push.apply(bagian,enEfek(false,true));
   return bagian.join('\n\n');
 }
 
@@ -1073,6 +1524,64 @@ function pasTinggi(t){
 // lebar layar berubah (HP diputar dsb.): tinggi kolom skrip dihitung ulang supaya teks tidak terpotong
 window.addEventListener('resize',function(){[].forEach.call(document.querySelectorAll('.pb-tp-wz-ta'),pasTinggi);});
 function frame(){var t=T();return !!(t&&t.rumah);}
+/* p_1 & p_2 (Frame) disusun mesin wizard (_vbBuildFlowText), isinya campuran Indonesia + Inggris. Di sini disatukan:
+   admin = potongan Inggris diindonesiakan, user = potongan Indonesia diinggriskan. Isi script:"..." tidak disentuh.
+   Kalau kalimat di mesin itu berubah, sesuaikan pasangannya di sini. */
+var FLOW_CTA_EKOR=['The keranjang bawah mentioned in the narration is only a checkout button on the shopping platform, so do not show any physical basket, shopping cart, shopping bag, or basket-like object, and the character must not hold, point at, or reach for one. Also do not show any shopping cart icon, basket icon, shopping bag icon, buy button, or any e-commerce interface element anywhere in the frame, as an overlay, sticker, graphic, or animation.',
+  'Keranjang bawah yang disebut di narasi hanya tombol checkout di platform belanja, jadi jangan tampilkan keranjang fisik, troli belanja, tas belanja, atau benda mirip keranjang, dan karakter tidak boleh memegang, menunjuk, atau meraihnya. Jangan juga menampilkan ikon troli, ikon keranjang, ikon tas belanja, tombol beli, atau elemen tampilan e-commerce apa pun di bagian mana pun dalam frame, baik sebagai overlay, stiker, grafis, maupun animasi.'];
+function flowKeIndonesia(){
+  var satu='';try{satu=VB_REF_MODE_TEXT.satu;}catch(e){}
+  return [
+    [satu,'Gunakan foto terlampir sebagai acuan untuk karakter, outfit, dan lokasi. Jaga semua detail tetap konsisten sepanjang video.'],
+    ['dialogue:voice_character:age:Female, ','dialog:suara_karakter:usia:Perempuan, '],
+    ['dialogue:voice_character:age:Male, ','dialog:suara_karakter:usia:Laki-laki, '],
+    ['dialogue:voice_character:age:','dialog:suara_karakter:usia:'],
+    ['child, approximately 5-10 years old','anak-anak, sekitar 5-10 tahun'],
+    ['teenager, approximately 15-20 years old','remaja, sekitar 15-20 tahun'],
+    ['young adult, approximately 20-30 years old','dewasa muda, sekitar 20-30 tahun'],
+    ['middle-aged adult, approximately 45-60 years old','paruh baya, sekitar 45-60 tahun'],
+    ['adult, approximately 30-45 years old','dewasa, sekitar 30-45 tahun'],
+    [',tone:casual and relaxed, like chatting with a close friend',',nada:santai dan rileks, seperti ngobrol sama teman dekat'],
+    [',accent:neutral standard Indonesian accent, clear even standard cadence at a moderate pace',',aksen:Indonesia standar netral, irama baku yang jelas dan rata dengan tempo sedang'],
+    [',accent:Javanese accent, unhurried tempo',',aksen:Jawa, tempo santai tidak terburu-buru'],
+    [',accent:Sundanese accent, lively sing-song lilt',',aksen:Sunda, alunan berirama yang hidup'],
+    [',accent:Medan city accent of a native Medan speaker (everyday Medan Indonesian, not Batak)',',aksen:kota Medan penutur asli (bahasa Indonesia sehari-hari ala Medan, bukan Batak)'],
+    [',accent:',',aksen:'],
+    [',script:"',',naskah:"'],
+    ['Make sure no icon of any kind appears during the CTA.','Pastikan tidak ada ikon apa pun yang muncul saat CTA.'],
+    ['Make sure no icon appears during the CTA, except the cute emoticons described at the end of this prompt.','Pastikan tidak ada ikon yang muncul saat CTA, kecuali emoticon lucu yang dijelaskan di akhir prompt ini.'],
+    FLOW_CTA_EKOR
+  ];
+}
+function flowKeInggris(){
+  var a='',b='',bhs='',sfx='',vis='';
+  try{a=VB_AESTHETIC_TEXT;b=VB_AESTHETIC_TEXT_SHORT;bhs=VB_AESTHETIC_ID;sfx=VB_SFX_TEXT;vis=VB_VISUAL_TEXT;}catch(e){}
+  return [
+    ['Aku ingin kamu bikin satu video promosi produk yang berkualitas, mulai dari foto yang kukirim. Lakukan beberapa pergantian scene, mulai dari close up produk, wajah dan lain-lain. pokoknya pergantian scene/transisi nya harus cocok dengan konteks vidio. dan kerjakan dengan super hati-hati. Lokasinya tetap di lokasi pada foto referensi.',
+     'I want you to make one high-quality product promo video, starting from the photo I send. Use several scene changes, starting with close-ups of the product, the face, and so on. The scene changes and transitions must fit the context of the video, and work very carefully. The location stays the same as in the reference photo.'],
+    ['Jangan ada pergantian scene.','No scene changes.'],
+    [a,EN_TEKS_ESTETIK],[b,EN_TEKS_ESTETIK_PENDEK],[bhs,EN_TEKS_BAHASA],
+    ['Tulisannya dalam bahasa Melayu Malaysia.','The text is in Malaysian Malay.'],
+    ['ambient: suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.',
+     'ambient: the character\'s voice sounds like it was recorded on an ordinary phone, with faint room or wind noise, relaxed and not too perfect like a studio recording.'],
+    [sfx,EN_SFX],[vis,EN_VISUAL],
+    ['kamera: diam.','camera: still.'],
+    [',accent:santai,',',accent:casual Indonesian,'],
+    [',accent:Malaysia santai,',',accent:casual Malaysian Malay,']
+  ];
+}
+function bahasaFlow(teks){
+  var m=String(teks).match(/^([\s\S]*?,script:")([^"]*)("[\s\S]*)$/);
+  if(!m)return teks;
+  var id=adminPrompt(),daftar=id?flowKeIndonesia():flowKeInggris();
+  function ubah(x){
+    daftar.forEach(function(p){if(p[0])x=x.split(p[0]).join(p[1]);});
+    return x.replace(/The product being promoted is (.*?) which is visible in the reference photo\./,function(semua,nama){
+      return id?'Produk yang dipromosikan adalah '+nama+' yang terlihat di dalam foto referensi.':semua;
+    });
+  }
+  return ubah(m[1])+m[2]+ubah(m[3]);
+}
 /* 10 Des 2026 (permintaan user): prompt template berskrip (p_1, p_2) diringkas. tone dan accent dipotong jadi 2 bagian pertama, baris delivery dibuang,
    dan khusus p_1 (Start Frame tanpa Multi Cut) ditambah "kamera: diam." di akhir. Hanya berlaku di template ini, wizard tidak berubah. */
 function ringkasPrompt(teks){
@@ -1090,6 +1599,7 @@ function ringkasPrompt(teks){
     r=r.replace(/\s+$/,'');
     r+=(/[.!?]$/.test(r)?' ':'. ')+'kamera: diam.';
   }
+  r=bahasaFlow(r);
   if(ar.length)r=r.replace(/\s+$/,'')+'\n\n'+ar[0];
   return r;
 }
@@ -1319,8 +1829,8 @@ function noFotoLok(){var t=T();if(t.key==='asset_p11'||t.key==='asset_p12')retur
 function geserFoto(teks){
   if(!pakaiFotoLok())return teks;
   var no=noFotoLok();
-  return teks.split(/("[^"\n]*"|^arahan: .*$)/m).map(function(x,i){
-    return i%2?x:x.replace(/(foto )(\d|satu\b)/gi,function(m,f,n){var a=n==='satu'?1:+n;return a>=no?f+(a+1):m;});
+  return teks.split(/("[^"\n]*"|^(?:arahan|direction): .*$)/m).map(function(x,i){
+    return i%2?x:x.replace(/((?:foto|photo) )(\d|satu\b)/gi,function(m,f,n){var a=n==='satu'?1:+n;return a>=no?f+(a+1):m;});
   }).join('').replace(/§/g,no);
 }
 function bagian(no,judul,isi,polos){

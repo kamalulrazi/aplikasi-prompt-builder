@@ -291,6 +291,46 @@ Fotorealistis seperti foto street fashion asli, tekstur kain tajam, warna natura
 
 HINDARI
 Kaki terpotong, wajah berubah dari foto 1, perubahan desain outfit, teks, logo, dan watermark. jangan jadikan wajah foto 2 sebagai wajah karakter pada hasil foto yang kamu generate.`;
+/* versi Inggris (user selain admin) — ubah bareng versi Indonesia di atas */
+var PROMPT_KARAKTER_OUTFIT_JALAN_EN=`REFERENCE PHOTOS
+Photo 1: use only as a reference for the CHARACTER (face, hair, glasses if any, skin tone, body shape, and height).
+- Ignore: clothes, pose, background, lighting, and any text in this photo.
+
+Photo 2: use only as a reference for the OUTFIT.
+- Ignore: the human character in this photo, pose, background, lighting, and any text. The character comes ONLY from photo 1.
+
+CONCEPT
+A full-body candid fashion photo, with the character walking casually toward the camera outdoors. The outfit is fully visible from the top down to the shoes.
+
+SUBJECT
+One adult woman matching the character in photo 1, wearing the outfit from photo 2.
+
+POSE
+- Walking toward the camera with a natural stride.
+- The left foot steps forward, with the tip of the shoe lifted so the sole is slightly visible.
+- The right hand is raised near the temple, lightly touching the forehead.
+- The left arm swings casually, slightly away from the body.
+- Head slightly lowered, eyes looking down, a faint smile.
+
+CAMERA AND COMPOSITION
+- Photographed by another person from the front, camera at waist height.
+- 85mm lens, natural perspective.
+- The whole body is visible, centered, filling about 80% of the photo height.
+- Space above the head of about one fifth of the photo height, a little asphalt below the shoes.
+- Bokeh blurred background, sharp subject.
+- Vertical 9:16 format.
+
+LOCATION
+A smooth, wide grey asphalt road. Behind it are a low white wall with a wavy top edge and small upright holes, lush green trees, and part of a building with a green roof.
+
+LIGHTING
+Soft, even natural morning light, without harsh shadows. Accurate skin and outfit colors.
+
+STYLE
+Photorealistic like a real street fashion photo, sharp fabric texture, natural colors, without excessive filters.
+
+AVOID
+Cut-off feet, a face that changes from photo 1, changes to the outfit design, text, logos, and watermarks. Do not use the face from photo 2 as the character's face in the photo you generate.`;
 [['outfit-p3','p_3','media/template-karakter-outfit-p3.jpg','ChatGPT'],['outfit-p4','p_4','media/template-karakter-outfit-p4.jpg','Nano Banana']].forEach(function(d){
   TEMPLATES.push({
     key:d[0],ref:'karakter-outfit',nama:d[1],gambar:d[2],model:d[3],
@@ -300,7 +340,7 @@ Kaki terpotong, wajah berubah dari foto 1, perubahan desain outfit, teks, logo, 
       {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-p3-foto2-kecil.jpg',besar:'media/template-karakter-outfit-p3-foto2.jpg'}
     ],
     isian:[],
-    susun:function(){return PROMPT_KARAKTER_OUTFIT_JALAN;}
+    susun:function(){return adminPrompt()?PROMPT_KARAKTER_OUTFIT_JALAN:PROMPT_KARAKTER_OUTFIT_JALAN_EN;}
   });
 });
 
@@ -746,13 +786,50 @@ Seperti cuplikan asli dari video ponsel: candid, tekstur kain tajam, warna natur
 
 HINDARI
 Wajah penuh, ponsel atau tongsis terlihat, pantulan cermin, sudut kamera dari orang lain, kaki terpotong, perubahan desain outfit, teks, logo, dan watermark.`;
+/* versi Inggris (user selain admin) — ubah bareng versi Indonesia di atas */
+var PROMPT_OUTFIT_SAJA_EN=`REFERENCE PHOTO
+Use the uploaded photo only as a reference for the OUTFIT.
+- Ignore: the face, pose, background, lighting, and any text in the reference photo.
+
+CONCEPT
+A realistic photo in POV selfie vlog style while walking casually. The outfit is the main focus and is fully visible from the neck down to the shoes.
+
+SUBJECT
+One adult woman with natural body proportions, wearing the outfit from the reference photo.
+
+POSE
+- Walking forward, with one foot stepping further ahead.
+- One arm reaches toward the camera as if holding her own phone, the arm leaving the frame at the top right edge of the photo.
+- The other arm hangs loosely at her side.
+- The phone is not visible.
+
+CAMERA AND COMPOSITION
+- Phone front camera, held by herself at arm's length.
+- Camera positioned slightly above chest level, tilted down toward the feet.
+- Slightly wide lens, natural perspective: the upper body looks a little larger than the legs.
+- The top edge of the photo cuts off right at the chin area; the eyes and nose are not visible.
+- The subject is close to the camera, centered, filling about 90% of the photo height.
+- The shoes are fully visible, with a little floor below them.
+- Vertical 9:16 format.
+
+LOCATION
+An outdoor sidewalk of grey stone tiles in a square pattern, clean and simple. The background is only the floor.
+
+LIGHTING
+Soft, even natural daylight, without harsh shadows. Outfit colors accurate to the reference.
+
+STYLE
+Like a real still from a phone video: candid, sharp fabric texture, natural colors, without excessive filters.
+
+AVOID
+A full face, a visible phone or selfie stick, mirror reflections, a camera angle from another person, cut-off feet, changes to the outfit design, text, logos, and watermarks.`;
 [['outfit-saja-p1','p_1','media/template-outfit-p1.jpg','ChatGPT'],['outfit-saja-p2','p_2','media/template-outfit-p2-v2.jpg','Nano Banana']].forEach(function(d){
   TEMPLATES.push({
     key:d[0],ref:'outfit',nama:d[1],gambar:d[2],model:d[3],
     desk:'Prompt ini akan membuat foto selfie vlog sambil berjalan, memakai outfit dari foto referensi.',
     foto:[{foto:1,nama:'Outfit',kecil:'media/template-outfit-foto1-v2-kecil.jpg',besar:'media/template-outfit-foto1-v2.jpg'}],
     isian:[],
-    susun:function(){return PROMPT_OUTFIT_SAJA;}
+    susun:function(){return adminPrompt()?PROMPT_OUTFIT_SAJA:PROMPT_OUTFIT_SAJA_EN;}
   });
 });
 
@@ -944,7 +1021,86 @@ function buatDenganLoading(tombol){
     tampilHasil();
   },LAMA_BUAT);
 }
-function teksHasil(h){return typeof h==='string'?h:window.fotoTeks(h);}
+/* ───────── BAHASA HASIL PROMPT TEMPLATE FOTO (27 Des 2026, permintaan user) ─────────
+   Admin (pbIsAdmin) = bahasa Indonesia (window.fotoTeks, foto-teks-indonesia.js). User lain = bahasa Inggris
+   (susunInggris di bawah, susunannya sama dengan versi Indonesia).
+   Pilihan/bawaan template yang berbahasa Indonesia diterjemahkan lewat kamusInggris(); tulisan user sendiri dibiarkan apa adanya.
+   Template, pilihan, atau teks FTYPE baru/berubah -> perbarui juga kamusInggris(). */
+function kamusInggris(){
+  var K={
+    'kamar mewah':'luxurious bedroom','kamar tidur aesthetic':'aesthetic bedroom','kamar tidur bergaya Spanyol':'Spanish-style bedroom',
+    'ruang tamu mewah':'luxurious living room','teras rumah mewah':'luxurious house terrace','di dalam mobil mewah':'inside a luxury car',
+    'Teras rumah aesthetic':'aesthetic house terrace','Teras rumah estetik':'aesthetic house terrace','Di atas awan':'above the clouds',
+    'Berdiri sambil menjelaskan produk ke kamera':'Standing while explaining the product to the camera',
+    'Duduk sambil menjelaskan produk ke kamera':'Sitting while explaining the product to the camera',
+    'duduk sambil menjelaskan produk ke kamera':'Sitting while explaining the product to the camera',
+    'Berdiri sambil menjelaskan outfit ke kamera':'Standing while explaining the outfit to the camera',
+    'Duduk sambil menjelaskan outfit ke kamera':'Sitting while explaining the outfit to the camera',
+    'Duduk di karpet Aladin sambil menjelaskan produk ke kamera':'Sitting on an Aladdin-style flying carpet while explaining the product to the camera',
+    'sudut selfie close-up, ponsel tidak terlihat di dalam frame':'close-up selfie angle, the phone is not visible in the frame',
+    'selfie cermin sambil berdiri':'standing mirror selfie',
+    'miror selfie dengan wajahnya tertutup dengan hp, artinya wajahnya gak akan keliatan dan tertutup dengan hp':'mirror selfie with the face covered by the phone, so the face is hidden behind the phone and never visible',
+    'Berdiri di depan cermin sambil memegang HP dengan satu tangan yang posisinya di bagian perut dan tangan lainnya menarik ujung baju , dengan framing full body vertikal dari bawah dagu sampai ujung sepatu sehingga wajah tidak terlihat dan fokus penuh ke outfit.':'Standing in front of a mirror, holding the phone with one hand positioned at the stomach while the other hand pulls the hem of the top, with vertical full-body framing from below the chin to the tips of the shoes, so the face is not visible and the focus is fully on the outfit.',
+    'cahaya siang alami yang cerah — cahaya tajam dan bersih, warna alami yang hidup, tanpa filter':'bright natural daylight — crisp, clean light with vivid natural colors, no filter',
+    'memperlihatkan produk ke kamera':'showing the product to the camera','dipakai langsung oleh karakter':'worn directly by the character',
+    'Di hanger dan dipegang':'on a hanger and held','sudah terpasang pada hanger':'already on a hanger',
+    'dipegang satu tangan dan diarahkan ke lensa, tangan satunya memegang HP untuk selfie; produk tetap menghadap lensa, tajam, dan terlihat utuh':'held in one hand and pointed at the lens while the other hand holds the phone for the selfie; the product still faces the lens, sharp and fully visible',
+    'tas travel':'travel bag','Tas travel':'travel bag','Tas':'bag','tas':'bag','Gamis':'gamis (long modest dress)','gamis':'gamis (long modest dress)',
+    'ambil semua wajah serta outfit yang dipakai':'the whole face and the outfit being worn'
+  };
+  var F=FTYPE;
+  K[F.wajah.extract]='the CHARACTER, including body shape, height, and everything else';
+  K[F.wajah.ignore]='the entire outfit being worn';
+  K[F.outfit.extract]='the entire outfit being worn';
+  K[F.outfit.extract+' kecuali tas']='the entire outfit being worn, except the bag';
+  K[F.produk.extract]='the main product in complete detail — shape, color, size, texture, packaging, and all visual features. Include logos and text ONLY if they are really printed or attached directly on the product. This is the HERO product';
+  K[F.produk.ignore]='the background, surrounding objects, and any FACE or person in this photo (do not copy their face) — focus ONLY on the main product. Ignore any logo, text, watermark, or writing that is NOT directly on the product (e.g. a brand logo in the background, text on other packaging, a photo watermark)';
+  K[F.lokasi.extract]='the location only — architecture, props, background objects, colors, atmosphere, and ALL of the lighting (light direction, color temperature, softness, contrast, shadow behavior)';
+  K[F.lokasi.ignore]='any person or character in this photo (including their FACE, hair, skin, and clothes), as well as the CAMERA ANGLE, camera height, viewpoint, and framing of this photo — take ONLY the place and its light';
+  return K;
+}
+function susunInggris(fj){
+  var K=kamusInggris(),F=FTYPE,sc=fj.scene||{},refs=fj.reference_photos||[];
+  var TIPE={'Wajah Karakter':'Character','Produk':'Product','Outfit Lengkap':'Full Outfit','Lokasi':'Location'};
+  function en(v){v=String(v==null?'':v);return Object.prototype.hasOwnProperty.call(K,v)?K[v]:v;}
+  function titik(v){v=String(v||'').trim();return !v?'':(/[.!?]$/.test(v)?v:v+'.');}
+  function kal(label,v){v=en(v);return v?label+': '+titik(v):'';}
+  var charNos=refs.filter(function(r){return r.type==='Wajah Karakter';}).map(function(r){return r.photo_number;});
+  function abaikan(r){
+    var v=String(r.ignore_completely||''),tas=v===F.outfit.ignore+'. dan abaikan tas';
+    if(v===F.outfit.ignore||tas)return 'the HUMAN CHARACTER in this photo (face, hair, skin tone, body shape, everything) — the character comes ONLY from photo '+charNos.join(' and ')+'. From photo '+r.photo_number+', take ONLY the outfit.'+(tas?' Also ignore the bag':'');
+    return en(v);
+  }
+  var p=fj.product,prod=p?'The product is: '+titik(en(p.name)+(p.placement?', '+en(p.placement):'')):'',prodNempel=false;
+  var bag=['Create one photorealistic photo.'];
+  if(refs.length)bag.push(['REFERENCE PHOTOS',refs.length>1?'From each photo, take ONLY the parts listed and ignore the rest. Do not mix elements between photos.':''].concat(refs.map(function(r){
+    var t='Photo '+r.photo_number+' ('+(TIPE[r.type]||r.type)+')',b=[],d=String(r.detail||'');
+    if(r.extract_only)b.push('Take: '+titik(en(r.extract_only)));
+    if(r.ignore_completely)b.push('Ignore: '+titik(abaikan(r)));
+    if(/^Use this photo ONLY for the place itself/.test(d)){
+      b.push('Use this photo only for the place and its lighting; the camera angle is set under Camera angle.');
+      if(/Add realistic contact shadows/.test(d))b.push('The lighting on the character and outfit must match the location, with realistic contact shadows.');
+    }else if(d)b.push('Note: '+titik(en(d)));
+    t+=b.length?': '+b.join(' '):':';
+    if(prod&&!prodNempel&&r.type==='Produk'){prodNempel=true;t+=' '+prod;}
+    return t;
+  })).filter(Boolean).join('\n'));
+  if(prod&&!prodNempel)bag.push(prod);
+  var adaLokasi=refs.some(function(r){return r.type==='Lokasi';})&&/reference photo/.test(String(sc.location||''));
+  var cahaya=en(sc.lighting);
+  if(/^taken entirely from reference photo/.test(cahaya))cahaya=cahaya.replace(/(reference photo \d+),[\s\S]*$/,'$1');
+  bag=bag.concat([adaLokasi?'':kal('Location',sc.location),kal('Pose',sc.pose),kal('Camera angle',sc.camera_angle),
+    cahaya?'Lighting: '+titik(cahaya):'',kal('Mood & tone',sc.mood_and_tone||fj.mood_and_tone)].filter(Boolean));
+  if(charNos.length>1)bag.push('All characters must be fully and clearly visible in the frame.');
+  bag.push('Output: '+(/selfie|mirror|cermin|ponsel|\bphone|\bHP\b/i.test(String(sc.pose))?'smartphone':'DSLR')+' camera.');
+  return bag.filter(Boolean).join('\n\n');
+}
+function adminPrompt(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
+function teksPrompt(fj){
+  if(!adminPrompt())return susunInggris(fj);
+  return window.fotoTeks(fj).replace('Mood & tone: natural candid lifestyle.','Mood & tone: natural candid, gaya hidup sehari-hari.');
+}
+function teksHasil(h){return typeof h==='string'?h:teksPrompt(h);}
 function tampilHasil(){
   kepala('Prompt siap',(T.foto&&T.foto.length)?'Urutan foto:\n'+urutFoto(T):'Template '+T.nama); // 17 Des 2026 (permintaan user): ganti "Template p_1" dengan urutan foto
   LS.querySelector('.pb-ft-isi').innerHTML='<div class="pb-ft-kode"><pre class="pb-ft-pre" id="pb-ft-pre">'+esc(teksHasil(T.susun(V)))+'</pre><button type="button" class="pb-ft-salin" data-salin aria-label="Salin prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg></button></div>';
