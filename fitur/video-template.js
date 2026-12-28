@@ -1961,14 +1961,19 @@ var GRUP_VIDEO=[{id:'asset',nama:'Asset'},{id:'frame',nama:'Frame'}]; // 11 Des 
    label gerakan kamera, nama + jumlah foto di kaki kartu. Kontrak DOM untuk animasi tetap: .pb-tp-tile > .pb-tp-tile-gambar */
 var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
 var IKON_JML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>';
-function labelTile(t){
-  var l=(t.lencana&&t.lencana[0])||'',m=/gerakan kamera\s*:\s*(.+)/i.exec(l),x=(m?m[1]:l).replace(/^khusus\s+/i,'').trim();
-  if(/segenggam tangan/i.test(l))x='Segenggam tangan'; // label p_5 Asset terlalu panjang untuk kartu kecil
-  return x?x.charAt(0).toUpperCase()+x.slice(1):'';
-}
+/* 28 Des 2026 (permintaan user): label di kartu galeri pindah ke BAWAH video (versi D, daftar berikon), teksnya lengkap. */
 function hiasTile(t){
-  var l=labelTile(t);
-  return '<span class="pb-tp-tile-play" aria-hidden="true">'+IKON_PUTAR+'</span>'+(l?'<span class="pb-tp-tile-chip">'+esc(l)+'</span>':'');
+  return '<span class="pb-tp-tile-play" aria-hidden="true">'+IKON_PUTAR+'</span>';
+}
+function labelBawah(t){
+  var h=[].concat(t.lencana||[]).map(function(x){
+    var gaya=/^gaya video\s+/i.test(x),isi=x;
+    if(gaya){isi=x.replace(/^gaya video\s+/i,'');isi=isi.charAt(0).toUpperCase()+isi.slice(1);}
+    return '<span class="pb-tp-tile-label'+(gaya?' gaya':'')+'">'+(gaya?IKON_PUTAR:IKON_PERMATA)+'<span>'
+      +(gaya?'<small>Gaya video</small><span>'+esc(isi)+'</span>':'<b>'+esc(isi)+'</b>'+(x==='Cocok semua produk'?'<small>misal sepatu, baju, sepeda dll</small>':''))
+      +'</span></span>';
+  }).join('');
+  return h?'<span class="pb-tp-tile-labels">'+h+'</span>':'';
 }
 function tampilPilihan(){
   var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
@@ -1976,7 +1981,7 @@ function tampilPilihan(){
   var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
     +'</div><div class="pb-tp-tiles">'
-    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span><span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
+    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
       return item.join('');})()
     +'</div>';
   return h+tampilPintu()+'</div>';
@@ -4031,7 +4036,7 @@ function css(){
     '.pb-tp-grup-b{background:none;border:0;border-radius:10px;padding:10px 6px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;}',
     '.pb-tp-grup-b:only-child{grid-column:1/-1;flex:1;}',
     '.pb-tp-grup-b.on{background:var(--accent-dim-bg);color:var(--accent-2);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-dim);}',
-    '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:start;}',
+    '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}',
     '#pb-tp-pop{position:fixed;inset:0;z-index:8900;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text);}',
     '#pb-tp-pop .pb-tp-pop-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbTpPopGelap .2s ease both;}',
     '#pb-tp-pop .pb-tp-pop-kotak{position:relative;width:100%;max-width:380px;animation:pbTpPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;outline:none;}',
@@ -4071,7 +4076,16 @@ function css(){
     '.pb-tp-tile-play{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;display:grid;place-items:center;border-radius:50%;background:rgba(0,0,0,.38);border:1px solid rgba(255,255,255,.35);color:#fff;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);}',
     '.pb-tp-tile-play svg{width:14px;height:14px;margin-left:2px;fill:currentColor;}',
     '.pb-tp-tile-chip{position:absolute;left:6px;bottom:6px;max-width:calc(100% - 12px);padding:3px 7px;border-radius:999px;background:rgba(0,0,0,.5);border:1px solid rgba(255,255,255,.18);color:var(--accent-2);font-size:10px;font-weight:600;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}',
-    '.pb-tp-tile-kaki{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:7px 4px 3px;}',
+    '.pb-tp-tile-labels{display:flex;flex-direction:column;padding:8px 4px 0;}',
+    '.pb-tp-tile-label{display:flex;align-items:flex-start;gap:6px;padding:0 0 7px;color:var(--accent-2,#E8CD94);}',
+    '.pb-tp-tile-label+.pb-tp-tile-label{border-top:1px solid var(--border-hi);padding-top:7px;}',
+    '.pb-tp-tile-label svg{flex:none;width:12px;height:12px;margin-top:2px;}',
+    '.pb-tp-tile-label.gaya svg{fill:currentColor;}',
+    '.pb-tp-tile-label>span{display:flex;flex-direction:column;min-width:0;}',
+    '.pb-tp-tile-label b{font-size:12px;font-weight:800;line-height:1.25;}',
+    '.pb-tp-tile-label small{font-size:10px;line-height:1.3;opacity:.7;}',
+    '.pb-tp-tile-label.gaya>span>span{font-size:11px;font-weight:500;line-height:1.35;color:var(--text);}',
+    '.pb-tp-tile-kaki{display:flex;align-items:center;justify-content:space-between;gap:4px;min-width:0;padding:7px 4px 3px;margin-top:auto;}',
     '.pb-tp-tile-nama{min-width:0;font-size:13px;font-weight:700;letter-spacing:.2px;line-height:1.2;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}',
     '.pb-tp-tile-jml{flex:none;display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:600;color:var(--muted);}',
     '.pb-tp-tile-jml svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}',
