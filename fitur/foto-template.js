@@ -40,6 +40,7 @@ function esc(s){return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'
 function P(k,label,opsi,awal){var a=opsi.filter(function(o){return o[0]===awal;})[0];return {k:k,label:label,opsi:opsi,awal:a?a[1]:opsi[0][1]};}
 
 var REF=[
+  {key:'outfit',nama:'Outfit',jumlah:1,info:'Bikin foto POV selfie vlog memakai outfit dari foto 1.'},
   {key:'karakter-outfit-produk-lokasi',nama:'Karakter+Outfit+Produk+Lokasi',jumlah:4,info:'Bikin karakter foto 1 memakai outfit dari foto 2, menampilkan produk di foto 3, di lokasi foto 4.'},
   {key:'karakter-outfit-produk',nama:'Karakter+Outfit+Produk',jumlah:3,info:'Bikin karakter foto 1 memakai outfit dari foto 2 dan menampilkan produk di foto 3.'},
   {key:'karakter-outfit-lokasi',nama:'Karakter+Outfit+Lokasi',jumlah:3,info:'Bikin karakter foto 1 memakai outfit dari foto 2 (tanpa tas), di lokasi foto 3.'},
@@ -654,6 +655,53 @@ TEMPLATES.push((function(){
   };
 })());
 
+/* TEMPLATE p_1 & p_2 · kelompok Outfit saja (28 Des 2026, permintaan user): prompt SAMA dan tetap (tanpa isian), beda gambar pratinjau dan label model. */
+var PROMPT_OUTFIT_SAJA=`FOTO REFERENSI
+Gunakan foto yang diunggah hanya sebagai acuan OUTFIT.
+- Abaikan: wajah, pose, latar, pencahayaan, dan tulisan di foto referensi.
+
+KONSEP
+Foto realistis bergaya POV selfie vlog saat berjalan santai. Outfit menjadi fokus utama dan terlihat utuh dari leher sampai sepatu.
+
+SUBJEK
+Satu perempuan dewasa dengan proporsi tubuh natural, mengenakan outfit dari foto referensi.
+
+POSE
+- Sedang berjalan ke arah depan, satu kaki melangkah lebih maju.
+- Satu lengan terulur ke arah kamera seperti memegang ponsel sendiri, lengannya keluar di tepi kanan atas foto.
+- Lengan satunya menjuntai santai di samping badan.
+- Ponsel tidak terlihat.
+
+KAMERA DAN KOMPOSISI
+- Kamera depan ponsel, dipegang sendiri sejauh satu lengan.
+- Posisi kamera sedikit di atas dada, menunduk ke arah kaki.
+- Lensa wide ringan, perspektif natural: badan bagian atas tampak sedikit lebih besar daripada kaki.
+- Tepi atas foto memotong tepat di area dagu, mata dan hidung tidak terlihat.
+- Subjek dekat dengan kamera, berada di tengah, mengisi sekitar 90% tinggi foto.
+- Sepatu terlihat penuh, dengan sedikit lantai di bawahnya.
+- Format vertikal 9:16.
+
+LOKASI
+Trotoar luar ruangan berlantai batu abu-abu berpola kotak, bersih dan sederhana. Latar hanya lantai.
+
+PENCAHAYAAN
+Cahaya siang alami yang lembut, merata, tanpa bayangan keras. Warna outfit akurat sesuai referensi.
+
+GAYA
+Seperti cuplikan asli dari video ponsel: candid, tekstur kain tajam, warna natural, tanpa filter berlebihan.
+
+HINDARI
+Wajah penuh, ponsel atau tongsis terlihat, pantulan cermin, sudut kamera dari orang lain, kaki terpotong, perubahan desain outfit, teks, logo, dan watermark.`;
+[['outfit-saja-p1','p_1','media/template-outfit-p1.jpg','ChatGPT'],['outfit-saja-p2','p_2','media/template-outfit-p2.jpg','Nano Banana']].forEach(function(d){
+  TEMPLATES.push({
+    key:d[0],ref:'outfit',nama:d[1],gambar:d[2],model:d[3],
+    desk:'Prompt ini akan membuat foto selfie vlog sambil berjalan, memakai outfit dari foto referensi.',
+    foto:[{foto:1,nama:'Outfit',kecil:'media/template-outfit-foto1-kecil.jpg',besar:'media/template-outfit-foto1.jpg'}],
+    isian:[],
+    susun:function(){return PROMPT_OUTFIT_SAJA;}
+  });
+});
+
 /* 13 Des 2026 (permintaan user): kelompok referensi tampil sebagai ikon + ikon (mudah dipahami audiens), nama foto kecil jadi keterangan di bawah fotonya. Ikon dari key kelompok (karakter-outfit-lokasi -> 3 ikon). */
 var LENCANA='<span class="pb-ft-bj" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="7" rx="1.5"/><rect x="3" y="14" width="9" height="7" rx="1.5"/><rect x="16" y="14" width="5" height="7" rx="1.5"/></svg>Template</span>';
 var INL=null,V=null,T=null,PG=null,LS=null,ZM=null,TILE=null,SEDANG_TUTUP=false,CUR=null,HPK=false,AKTIF='karakter-produk';
@@ -842,10 +890,11 @@ function buatDenganLoading(tombol){
     tampilHasil();
   },LAMA_BUAT);
 }
+function teksHasil(h){return typeof h==='string'?h:window.fotoTeks(h);}
 function tampilHasil(){
   kepala('Prompt siap',(T.foto&&T.foto.length)?'Urutan foto:\n'+urutFoto(T):'Template '+T.nama); // 17 Des 2026 (permintaan user): ganti "Template p_1" dengan urutan foto
-  LS.querySelector('.pb-ft-isi').innerHTML='<div class="pb-ft-kode"><pre class="pb-ft-pre" id="pb-ft-pre">'+esc(window.fotoTeks(T.susun(V)))+'</pre><button type="button" class="pb-ft-salin" data-salin aria-label="Salin prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg></button></div>';
-  LS.querySelector('.pb-ft-aksi').innerHTML='<button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>';
+  LS.querySelector('.pb-ft-isi').innerHTML='<div class="pb-ft-kode"><pre class="pb-ft-pre" id="pb-ft-pre">'+esc(teksHasil(T.susun(V)))+'</pre><button type="button" class="pb-ft-salin" data-salin aria-label="Salin prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg></button></div>';
+  LS.querySelector('.pb-ft-aksi').innerHTML=T.isian.length?'<button type="button" class="btn ghost pb-ft-go" data-ubah>Ubah lagi</button>':'';
   var anH=LS.querySelector('#pb-ft-adsnote');if(anH)anH.style.display='none';
   LS.querySelector('.pb-ft-isi').scrollTop=0;
 }
@@ -885,6 +934,7 @@ function bukaLembar(t,tile,warisRiwayat){
   LS.innerHTML='<div class="pb-ft-scrim" data-x></div><section class="pb-ft-ls" role="dialog" aria-modal="true" aria-label="Edit dan gunakan"><div class="pb-ft-grab"></div><div class="pb-ft-track"><div class="pb-ft-pane pb-ft-main" aria-hidden="false"><div class="pb-ft-atas"><span class="pb-ft-thumb"><img src="'+esc(t.gambar)+'" alt=""><i>'+esc(t.nama)+'</i></span><div class="pb-ft-t"><h2></h2><p class="pb-ft-st"></p></div><button type="button" class="pb-ft-x" data-x aria-label="Tutup">'+ICO_X+'</button></div><div class="pb-ft-isi"></div><div class="pb-ft-aksi"></div><div id="pb-ft-adsnote" style="text-align:center;padding:0 20px 10px;margin-top:-6px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div></div><div class="pb-ft-pane pb-ft-pick" aria-hidden="true"></div></div></section>';
   LS.addEventListener('click',klik);LS.addEventListener('input',ketik);LS.addEventListener('keydown',enterNama);
   document.body.appendChild(LS);tampilForm();munculDariFoto();HLS=warisRiwayat?true:dorong();
+  if(!t.isian.length)buatDenganLoading(LS.querySelector('[data-buat]')); // tidak ada isian: langsung buat prompt
 }
 function bukaZoom(f){
   tutupZoom();HZM=dorong();
@@ -924,9 +974,9 @@ function bukaPop(t,tile){
   ZM.innerHTML='<div class="pb-ftp-gelap" data-x-pop></div>'
     +'<div class="pb-ftp-kotak" tabindex="-1" role="dialog" aria-modal="true" aria-label="Template '+esc(t.nama)+'">'
     +'<button type="button" class="pb-ftp-x" data-x-pop aria-label="Tutup">\u2715</button>'
-    +'<div class="pb-ftp-kartu"><div class="pb-ftp-utama"><img src="'+esc(t.gambar)+'" alt=""><span class="pb-ftp-lbl">Nano Banana</span></div>'
+    +'<div class="pb-ftp-kartu"><div class="pb-ftp-utama"><img src="'+esc(t.gambar)+'" alt=""><span class="pb-ftp-lbl">'+esc(t.model||'Nano Banana')+'</span></div>'
     +'<div class="pb-ftp-isi"><div class="pb-ftp-teks">'
-    +'<p class="pb-ftp-desk">'+esc(deskripsiPop(t))+'</p>'
+    +'<p class="pb-ftp-desk">'+esc(t.desk||deskripsiPop(t))+'</p>'
     +(fs.length?'<div class="pb-ftp-bahan">Siapkan '+fs.length+' foto</div><div class="pb-ftp-minis">'+mini+'</div>'
       +'<div class="pb-ftp-urut"><p class="pb-ftp-urut-j">Urutan foto wajib</p><p class="pb-ftp-urut-i">'+esc(urut)+'</p></div>':'')
     +'</div>'
@@ -958,7 +1008,10 @@ function kunciBahan(s){var c=BHN.filter(function(b){return s[b.k];}).map(functio
 /* Ketuk Outfit/Produk tidak boleh buntu (16 Des 2026, laporan user): kalau yang dimatikan itu satu-satunya dari keduanya,
    yang satunya otomatis dinyalakan (misal Karakter+Produk+Lokasi, ketuk Produk -> Karakter+Outfit+Lokasi). */
 var TUKAR={outfit:'produk',produk:'outfit'};
-function gantiBahan(k){var s=bahanAktif(),tukar=null;if(s[k])delete s[k];else s[k]=true;if(TUKAR[k]&&!s.outfit&&!s.produk){tukar=TUKAR[k];s[tukar]=true;}return {key:kunciBahan(s),tukar:tukar};}
+function gantiBahan(k){var s=bahanAktif(),tukar=null;
+  if(k==='karakter'&&s.karakter)return {key:'outfit',tukar:null}; // tanpa karakter hanya ada Outfit saja
+  if(AKTIF==='outfit'){s.karakter=true;if(k==='outfit'){delete s.outfit;s.produk=true;}else s[k]=true;return {key:kunciBahan(s),tukar:k==='karakter'?null:'karakter'};}
+  if(s[k])delete s[k];else s[k]=true;if(TUKAR[k]&&!s.outfit&&!s.produk){tukar=TUKAR[k];s[tukar]=true;}return {key:kunciBahan(s),tukar:tukar};}
 function isiGaleri(){[PG,INL].forEach(function(R){if(R)isiGaleriDi(R);});}
 function bahanDipakai(){var s=bahanAktif();return BHN.filter(function(b){return s[b.k];});}
 var ICO_CEK=SVG('<path d="M5 12.5l4.5 4.5L19 7.5" stroke-width="2.8"/>');
@@ -978,7 +1031,7 @@ function isiGaleriDi(R){
   var list=TEMPLATES.filter(function(t){return t.ref===r.key;});
   R.querySelector('.pb-ft-tiles').innerHTML=list.length?list.map(function(t){
     var n=(t.foto||[]).length;
-    return '<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+', '+n+' foto"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""><span class="pb-ft-nb">Nano Banana</span><span class="pb-ft-hsl">Hasilnya</span></span><span class="pb-ft-kaki"><span class="pb-ft-nama">'+esc(t.nama)+'</span><span class="pb-ft-jml">'+ICO_JML+n+'</span></span></button>';
+    return '<button type="button" class="pb-ft-tile" data-t="'+esc(t.key)+'" aria-label="Template '+esc(t.nama)+', '+n+' foto"><span class="pb-ft-img"><img src="'+esc(t.gambar)+'" alt=""><span class="pb-ft-nb">'+esc(t.model||'Nano Banana')+'</span><span class="pb-ft-hsl">Hasilnya</span></span><span class="pb-ft-kaki"><span class="pb-ft-nama">'+esc(t.nama)+'</span><span class="pb-ft-jml">'+ICO_JML+n+'</span></span></button>';
   }).join(''):'<p class="pb-ft-kosong">Belum ada template di kelompok ini.</p>';
 }
 /* LEMBAR "FOTO REFERENSI" (25 Des 2026): dibuka dari tombol tumpukan foto. Perubahan langsung terlihat di galeri di belakangnya.
@@ -994,7 +1047,7 @@ function bukaBahan(asal){
     +'<div class="pb-ftb-grab" aria-hidden="true"></div>'
     +'<div class="pb-ftb-kepala"><h2 id="pb-ftb-judul">Foto referensi</h2><button type="button" class="pb-ftb-x" data-tutup aria-label="Tutup">'+ICO_X+'</button></div>'
     +'<div class="pb-ftb-isi"><div class="pb-ftb-grid" role="group" aria-labelledby="pb-ftb-judul">'
-    +BHN.map(function(b){return '<button type="button" class="pb-ftb-foto" data-b="'+b.k+'"'+(b.k==='karakter'?' aria-disabled="true"':'')+'><img src="'+b.foto+'" alt=""><span class="pb-ftb-nama">'+b.n+'</span><span class="pb-ftb-tanda" aria-hidden="true"></span></button>';}).join('')
+    +BHN.map(function(b){return '<button type="button" class="pb-ftb-foto" data-b="'+b.k+'"'+'><img src="'+b.foto+'" alt=""><span class="pb-ftb-nama">'+b.n+'</span><span class="pb-ftb-tanda" aria-hidden="true"></span></button>';}).join('')
     +'</div><div class="pb-ftb-urut"><div class="pb-ftb-urut-j"><p>Urutan upload</p><p class="pb-ftb-info" role="status"></p></div><div class="pb-ftb-deret"></div></div></div>'
     +'<div class="pb-ftb-kaki"><button type="button" class="btn pb-ftb-lihat" data-tutup></button></div></section>';
   BB.addEventListener('click',function(e){
@@ -1010,7 +1063,6 @@ function bukaBahan(asal){
   try{BB.querySelector('.pb-ftb-lembar').focus({preventScroll:true});}catch(x){}
 }
 function pilihBahan(k){
-  if(k==='karakter'){beritahuBahan('Foto karakter selalu dipakai');return;}
   var g=gantiBahan(k);if(!g.key)return;
   AKTIF=g.key;isiGaleri();isiBahan();
   beritahuBahan(g.tukar?BHN.filter(function(b){return b.k===g.tukar;})[0].n+' otomatis dinyalakan':'');
