@@ -1877,7 +1877,6 @@ var MODE=[
   ['satu','Start Frame','PB_IMG_VBREF_VIDEO','Satu Foto AI jadi frame awal. Wizard lengkap, bisa banyak produk.'],
   ['kp','Raw Asset','PB_IMG_VBKP_VIDEO','Karakter Sheet dan foto produk, tanpa perlu bikin Foto AI.'],
   ['uiui','POV Produk','PB_IMG_VBUI_PAKAI','Video unboxing gaya rekaman HP, dengan atau tanpa dialog.'],
-  ['dua','Percakapan 2 Suara','PB_IMG_VBDUA_VIDEO','Satu karakter di layar, satu suara lagi dari luar layar.'],
   ['fashion','Fashion Editorial','PB_IMG_VBFASHION_VIDEO','Video fashion 8 detik, tanpa bicara dan tanpa musik.'],
   ['ikuti','Motion Control','PB_IMG_VBIKUTI_VIDEO','Foto AI mengikuti gerakan dari video referensi.'],
   ['percobaan','Percobaan','','Voice over, tiap foto jadi satu adegan.']

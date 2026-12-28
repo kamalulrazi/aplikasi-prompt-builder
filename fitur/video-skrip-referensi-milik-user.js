@@ -215,7 +215,7 @@
     try{
       var o=JSON.parse(localStorage.getItem(D)||'null');
       if(o&&typeof o==='object'){
-        if(o.v==='dua')d.v='dua';
+        
         if(o.d==='24')d.d='24';
         ['satu','dua'].forEach(function(g){var s=o[g]||{};Object.keys(d[g]).forEach(function(k){if(typeof s[k]==='string')d[g][k]=s[k];});});
       }
@@ -370,7 +370,6 @@
       +'<p class="sec-desc pb-ms-desk">'+esc(DESKRIPSI)+'</p>'
       +'<div class="pb-ms-versi" role="group" aria-label="Versi skrip">'
         +'<button type="button" data-ver="satu"><b>1 Suara</b><small>Start Frame · Raw Asset · POV Produk (Pakai Skrip)</small></button>'
-        +'<button type="button" data-ver="dua"><b>Percakapan 2 Suara</b><small>2 karakter: yang tampil di layar dan suara dari luar layar</small></button>'
       +'</div>'
       +'<div class="pb-ms-dur" role="group" aria-label="Dipakai untuk video"><span>Dipakai untuk video</span>'
         +'<button type="button" data-dur="16">16 detik</button><button type="button" data-dur="24">24 detik</button></div>'

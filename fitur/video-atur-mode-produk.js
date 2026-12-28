@@ -3,7 +3,7 @@
 var PM={modes:{},lok:"",queue:null,base:"",home:"",busy:false,dur:0,durWiz:0,locked:false,durSet:false,light:"",sw:false,pending:"",started:false,skip:null,res:[],fash:[],snap:null,lokWiz:"",lightWiz:""};
 window.PB_PM=PM;
 var LBL={satu:"Start Frame",kp:"Raw Asset",aset:"POV Produk (Pakai Skrip)",dua:"Percakapan 2 Suara",fashion:"Fashion Editorial"};
-var ORDER=["satu","kp","aset","dua"];
+var ORDER=["satu","kp","aset"];
 function $(id){return document.getElementById(id);}
 function esc(t){return String(t==null?"":t).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
 function cnt(){var n=parseInt(($("vb-bulk-count")||{}).value,10);if(n>0)return n;var r=$("vb-bulk-rows");return r?r.children.length:0;}
@@ -62,7 +62,7 @@ window.pbPmVoice=function(i){if(cnt()<2&&!PM.queue)return null;return (PM.voice&
 function sheetBody(){
   var c=cnt(),h="",needLok=false,b=baseMode();
   // PERBAIKAN (16 Nov 2026): A9, aksi cepat "terapkan ke semua produk"
-  if(c>1&&!PM.queue)h+='<div style="display:flex;gap:6px;margin-bottom:12px;"><select class="inp" id="pb-pm-all" style="flex:1;"><option value="">Mode utama ('+LBL[b]+')</option>'+["satu","kp","aset","dua","fashion"].map(function(k){return '<option value="'+k+'">'+LBL[k]+"</option>";}).join("")+'</select><button type="button" class="btn" id="pb-pm-all-go" style="margin:0;white-space:nowrap;">Terapkan ke semua</button></div>';
+  if(c>1&&!PM.queue)h+='<div style="display:flex;gap:6px;margin-bottom:12px;"><select class="inp" id="pb-pm-all" style="flex:1;"><option value="">Mode utama ('+LBL[b]+')</option>'+["satu","kp","aset","fashion"].map(function(k){return '<option value="'+k+'">'+LBL[k]+"</option>";}).join("")+'</select><button type="button" class="btn" id="pb-pm-all-go" style="margin:0;white-space:nowrap;">Terapkan ke semua</button></div>';
   for(var i=0;i<c;i++){
     var m=PM.modes[i]||"";if((m||b)==="kp")needLok=true;
     var fs=fotoSrc(i);
@@ -71,7 +71,7 @@ function sheetBody(){
           :'<div aria-hidden="true" style="flex:none;width:56px;height:56px;border-radius:10px;border:1.5px dashed var(--border-hi);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:var(--fs-2xs);text-align:center;line-height:1.2;">Tanpa foto</div>')
       +'<div style="flex:1;min-width:0;"><div style="font-size:var(--fs-xs2);margin-bottom:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(i+1)+". "+esc(nm(i))+'</div><select class="inp" data-pm="'+i+'" style="width:100%;">'
       +'<option value="">Mode utama ('+LBL[b]+")</option>"
-      +["satu","kp","aset","dua","fashion"].map(function(k){return '<option value="'+k+'"'+(m===k?" selected":"")+">"+LBL[k]+"</option>";}).join("")+"</select>"+voiceHtml(i)+"</div></div>";
+      +["satu","kp","aset","fashion"].map(function(k){return '<option value="'+k+'"'+(m===k?" selected":"")+">"+LBL[k]+"</option>";}).join("")+"</select>"+voiceHtml(i)+"</div></div>";
   }
   if(needLok&&active())h+='<div style="margin:6px 0 10px;"><div style="font-size:var(--fs-xs2);margin-bottom:4px;">Lokasi untuk produk Raw Asset</div><input class="inp" id="pb-pm-lok" maxlength="150" style="width:100%;margin-bottom:8px;" placeholder="Contoh: kamar tidur minimalis" value="'+esc(lokNow())+'"><div style="font-size:var(--fs-xs2);margin-bottom:4px;">Lighting untuk produk Raw Asset</div><input class="inp" id="pb-pm-lt" maxlength="150" style="width:100%;" placeholder="Contoh: cahaya jendela pagi yang lembut" value="'+esc(lightNow())+'"></div>';
   var needD=false;for(var k=0;k<c;k++){var e=PM.modes[k]||b;if(e!=="dua"&&e!=="fashion")needD=true;}
