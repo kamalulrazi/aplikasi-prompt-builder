@@ -2839,6 +2839,55 @@ window.addEventListener('popstate',function(){
   var z=document.getElementById('vb-foto-zoom-overlay');
   if(z){z.remove();dorongRiwayat();}else tutupPop();
 });
+/* p_12 Frame: tombol "Siapkan foto" menggeser panel di kolom kanan popup. Isinya Prompt Foto p_1 (ChatGPT) & p_2 (Nano Banana)
+   kelompok Outfit saja; ketuk kartu = prompt disalin. Teks prompt diambil dari fitur/foto-template.js. */
+function pasangSiapFoto(el){
+  if(!document.getElementById('pb-sf-css')){
+    var c=document.createElement('style');c.id='pb-sf-css';
+    c.textContent='#pb-tp-pop .pb-sf-induk{position:relative;overflow:hidden}'
+      +'.pb-sf-buka{flex:none;height:36px;margin:6px 0;border-radius:12px;border:1px solid #A98A52;background:#1E1911;color:#F0D9A0;font-family:inherit;font-size:12.5px;font-weight:800;cursor:pointer}'
+      +'.pb-sf{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;gap:8px;padding:10px;background:var(--bg,#09090B);color:var(--text,#F2F0EC);transform:translateX(101%);visibility:hidden;transition:transform .3s,visibility .3s}'
+      +'.pb-sf.on{transform:none;visibility:visible}'
+      +'.pb-sf-atas{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:800}'
+      +'.pb-sf-atas button{width:28px;height:28px;flex:none;border:0;border-radius:50%;background:var(--surface3,#202024);color:inherit;font-size:17px;cursor:pointer}'
+      +'.pb-sf-alur{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600}'
+      +'.pb-sf-alur img{width:24px;height:32px;object-fit:cover;border-radius:5px;border:1px solid #A98A52}'
+      +'.pb-sf-grid{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:7px}'
+      +'.pb-sf-k{display:flex;flex-direction:column;min-height:0;min-width:0;padding:0;overflow:hidden;border-radius:12px;border:1px solid #ffffff24;background:var(--surface,#121215);color:inherit;font-family:inherit;cursor:pointer}'
+      +'.pb-sf-g{position:relative;flex:1;min-height:0;width:100%}'
+      +'.pb-sf-g img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}'
+      +'.pb-sf-g b{position:absolute;top:4px;right:4px;font-size:8px;padding:3px 5px;border-radius:99px;background:#000b;color:#fff}'
+      +'.pb-sf-salin{margin:5px;padding:7px 2px;border-radius:8px;background:linear-gradient(135deg,#F0D9A0,#B8965F);color:#1E1911;font-size:10.5px;font-weight:800;white-space:nowrap}'
+      +'.pb-sf-k.ok{border-color:#F0D9A0}.pb-sf-k.ok .pb-sf-salin{background:#34D399}'
+      +'.pb-sf-info{min-height:28px;margin:0;font-size:10.5px;line-height:1.3;text-align:center;color:var(--accent,#D9B876)}'
+      +'@media (prefers-reduced-motion:reduce){.pb-sf{transition:none}}';
+    document.head.appendChild(c);
+  }
+  var isi=el.querySelector('.pb-tp-kartu-isi'),buka=document.createElement('button'),pnl=document.createElement('div');
+  buka.type='button';buka.className='pb-sf-buka';buka.textContent='Siapkan foto';
+  isi.classList.add('pb-sf-induk');
+  isi.insertBefore(buka,isi.querySelector('.pb-tp-pakai'));
+  pnl.className='pb-sf';
+  pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>Pilih gaya foto</div>'
+    +'<div class="pb-sf-alur"><img src="media/template-outfit-foto1-v2-kecil.jpg" alt="">Cukup 1 foto outfit</div>'
+    +'<div class="pb-sf-grid">'+[['media/template-outfit-p1.jpg','ChatGPT'],['media/template-outfit-p2-v2.jpg','Nano Banana']].map(function(d){
+      return '<button type="button" class="pb-sf-k" data-model="'+d[1]+'"><span class="pb-sf-g"><img src="'+d[0]+'" alt="Contoh hasil '+d[1]+'"><b>'+d[1]+'</b></span><span class="pb-sf-salin">Salin prompt</span></button>';
+    }).join('')+'</div><p class="pb-sf-info" role="status"></p>';
+  isi.appendChild(pnl);
+  buka.onclick=function(){pnl.classList.add('on');};
+  pnl.querySelector('.pb-sf-atas button').onclick=function(){pnl.classList.remove('on');};
+  var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info');
+  kartu.forEach(function(k){k.onclick=function(){
+    var teks=typeof window.pbPromptOutfitSaja==='function'?window.pbPromptOutfitSaja():'';
+    if(!teks){info.textContent='Prompt belum siap, muat ulang aplikasi';return;}
+    function hasil(ok){
+      kartu.forEach(function(o){var y=ok&&o===k;o.classList.toggle('ok',y);o.querySelector('.pb-sf-salin').textContent=y?'Tersalin \u2713':'Salin prompt';});
+      info.textContent=ok?'Tempel di '+k.getAttribute('data-model')+', lalu unggah foto outfit':'Gagal menyalin, ketuk lagi';
+    }
+    function cara2(){var t=document.createElement('textarea');t.value=teks;t.readOnly=true;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();hasil(ok);}
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(function(){hasil(true);},cara2);else cara2();
+  };});
+}
 function bukaPop(tile){
   var key=tile.getAttribute('data-tpl');
   if(POP)tutupPop(true,true);
@@ -2853,6 +2902,7 @@ function bukaPop(tile){
   teks.className='pb-tp-pop-teks';
   while(isiK.firstChild&&isiK.firstChild!==tbl)teks.appendChild(isiK.firstChild);
   isiK.insertBefore(teks,tbl);
+  if(key==='frame_p12')pasangSiapFoto(el); /* 28 Des 2026 (permintaan user): Siapkan foto = panel geser p_1 & p_2 Prompt Foto */
   document.body.appendChild(el);
   POP=el;
   var v=el.querySelector('.pb-tp-vid video');

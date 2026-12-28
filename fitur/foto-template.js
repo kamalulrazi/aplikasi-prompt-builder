@@ -823,6 +823,8 @@ Like a real still from a phone video: candid, sharp fabric texture, natural colo
 
 AVOID
 A full face, a visible phone or selfie stick, mirror reflections, a camera angle from another person, cut-off feet, changes to the outfit design, text, logos, and watermarks.`;
+/* 28 Des 2026: dipakai juga tombol Siapkan foto di p_12 Frame (video-template.js) */
+window.pbPromptOutfitSaja=function(){return adminPrompt()?PROMPT_OUTFIT_SAJA:PROMPT_OUTFIT_SAJA_EN;};
 [['outfit-saja-p1','p_1','media/template-outfit-p1.jpg','ChatGPT'],['outfit-saja-p2','p_2','media/template-outfit-p2-v2.jpg','Nano Banana']].forEach(function(d){
   TEMPLATES.push({
     key:d[0],ref:'outfit',nama:d[1],gambar:d[2],model:d[3],
