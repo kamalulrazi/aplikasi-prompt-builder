@@ -692,11 +692,11 @@ Seperti cuplikan asli dari video ponsel: candid, tekstur kain tajam, warna natur
 
 HINDARI
 Wajah penuh, ponsel atau tongsis terlihat, pantulan cermin, sudut kamera dari orang lain, kaki terpotong, perubahan desain outfit, teks, logo, dan watermark.`;
-[['outfit-saja-p1','p_1','media/template-outfit-p1.jpg','ChatGPT'],['outfit-saja-p2','p_2','media/template-outfit-p2.jpg','Nano Banana']].forEach(function(d){
+[['outfit-saja-p1','p_1','media/template-outfit-p1.jpg','ChatGPT'],['outfit-saja-p2','p_2','media/template-outfit-p2-v2.jpg','Nano Banana']].forEach(function(d){
   TEMPLATES.push({
     key:d[0],ref:'outfit',nama:d[1],gambar:d[2],model:d[3],
     desk:'Prompt ini akan membuat foto selfie vlog sambil berjalan, memakai outfit dari foto referensi.',
-    foto:[{foto:1,nama:'Outfit',kecil:'media/template-outfit-foto1-kecil.jpg',besar:'media/template-outfit-foto1.jpg'}],
+    foto:[{foto:1,nama:'Outfit',kecil:'media/template-outfit-foto1-v2-kecil.jpg',besar:'media/template-outfit-foto1-v2.jpg'}],
     isian:[],
     susun:function(){return PROMPT_OUTFIT_SAJA;}
   });
