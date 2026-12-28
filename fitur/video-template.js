@@ -123,6 +123,8 @@ var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp
 var VIDEO_A9='media/asset-p9-video.mp4';
 /* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
 var FOTO_P11='media/p11-foto.jpg',VIDEO_P11='media/p11-video.mp4';
+/* 28 Des 2026 (permintaan user): p_12 (Frame) = video POV selfie vlog sambil berjalan dari 1 foto. */
+var FOTO_P12='media/p12-foto.jpg',VIDEO_P12='media/p12-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
 
 /* ── daftar template ──
@@ -243,6 +245,14 @@ var TEMPLATES=[
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
+  /* 28 Des 2026 (permintaan user): p_12 = layar tunggal seperti p_11 (8 detik, Teks hook dan Arahan opsional), satu foto. Teks prompt dari user (promptP12). */
+  {key:'frame_p12',atas:'Prompt ini akan membuat video POV selfie vlog: karakter berjalan santai sambil memegang kamera sendiri, outfit terlihat sampai sepatu.',nama:'p_12',rumah:true,bagian:'Frame',mode:'satu',selfie:true,gerak:'p12',video:VIDEO_P12,lencana:['Khusus fashion'],
+    desk:'Video outfit 8 detik gaya POV selfie vlog sambil berjalan, wajah tidak terlihat.',
+    bahan:[{src:FOTO_P12,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
+    catatan:'',
+    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt (Video, 9:16, 8 detik).',
+    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+    suasana:false,pilihSkrip:false,banyak:false},
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
      ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
@@ -716,10 +726,28 @@ function promptP11(h){
   p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks tambahan')+' atau watermark, wajah berubah, outfit berubah, tangan atau kaki cacat.');
   return p.join('\n\n');
 }
+/* p_12 Frame (28 Des 2026): teks dari user apa adanya. Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function promptP12(h){
+  var ar=rapikanIsian(S.arahan);
+  var p=[`TUGAS:
+mulai dari foto referensi, Buat video POV selfie vlog. Dari video dimulai sampai selesai, karakter selalu memegang kameranya (lensa adalah sudut pandang kita).
+
+KAMERA:
+POV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat. Artinya wajahnya tidak terlihat karena fokus pada outfitnya.
+
+GERAKAN:
+Karakter berjalan santai ke depan sambil terus memegang kamera. Guncangan halus mengikuti langkah kaki.`];
+  if(ar)p.push('arahan: '+ar+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  var x='Sudut pandang orang ketiga, teks, watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.';
+  p.push('HINDARI:\n'+(h?x.replace(', teks,',', teks selain teks hook,'):x));
+  return p.join('\n\n');
+}
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   if(T()&&T().gerak==='p11')return promptP11(h);
+  if(T()&&T().gerak==='p12')return promptP12(h);
   /* p_5 (permintaan user, 10 Des 2026): teks dari user apa adanya, diterjemahkan ke Inggris tanpa tambahan */
   var p=(T()&&T().gerak==='p10')?promptP10():(T()&&T().gerak==='p8')?promptP8():(T()&&T().gerak==='p9')?promptP9():(T()&&T().berdiri)?[
     'A natural, ordinary recording, not a professional studio shoot. Just make it natural.',
