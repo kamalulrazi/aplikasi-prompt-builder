@@ -3101,8 +3101,8 @@ async function mintaSkripDuo(tombol){
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
     if(window.vbAjariAcak)window.vbAjariAcak(1);
     var sistem='Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
-      +'Tiap klip tepat 3 baris: karakter 1 (membuka), karakter 2 (memakai produk, menjawab), karakter 1 (menutup). Total 22 sampai 27 kata per klip. '
-      +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. STRUKTUR (batas baris dan kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\n'
+      +'Tiap klip tepat 3 baris: karakter 1 (membuka), karakter 2 (memakai produk, menjawab), karakter 1 (menutup). Total 22 sampai 25 kata per klip, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab. '
+      +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Kedua klip adalah SATU percakapan yang bersambung: baris pertama klip 2 langsung menanggapi baris terakhir klip 1, topik dan suasananya sama, tanpa salam, perkenalan ulang, atau pindah topik. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. STRUKTUR (batas baris dan kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\n'
       +'Jawab HANYA JSON: {"klip1":["","",""],"klip2":["","",""]}';
     function orang(g,u){return (g==='male'?'laki-laki':'perempuan')+', '+labelDari(USIA,u).toLowerCase();}
     var pesan=['Produk: '+it.produk.trim(),'Target penonton: '+S.target.trim(),
