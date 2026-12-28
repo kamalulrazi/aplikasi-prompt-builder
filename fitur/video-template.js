@@ -1675,6 +1675,7 @@ function segarKataKartu(a,k){
   var w=a.querySelector('.pb-tp-wz-wc');if(!w)return;
   var n=infoKata(k.ucapan);w.textContent=n.teks.replace(', ',' · ').replace(/(tambah|kurangi) /,'$1\u00a0');w.setAttribute('data-nada',n.nada);
   var t=a.querySelector('.pb-tp-wz-ta');pasTinggi(t);requestAnimationFrame(function(){pasTinggi(t);});
+  obHasil(a);
 }
 function ubahUcapan(n,v){
   var k=S.hasil[n];if(!k)return;
@@ -2016,12 +2017,37 @@ function bidangProduk(){
     +'<button type="button" class="pb-tp-jml-b" data-aksi="jumlah-tambah" aria-label="Tambah jumlah produk"'+(n>=MAKS?' disabled':'')+'>+</button></span></div>';
   return h+'</div>';
 }
+// Tampilan obrolan (28 Des 2026, preview A): dipakai Asset duo dan Frame percakapan 2 suara. n = indeks foto bahan, -1 = suara luar layar.
+function obAv(n){
+  var b=n>=0&&T().bahan&&T().bahan[n];
+  return b?'<img class="pb-ob-av" alt="" src="'+esc(b.src)+'">'
+    :'<span class="pb-ob-av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M9 6v12M14 8v8M19 10v4"/></svg></span>';
+}
+function obBaris(kanan,foto,nama,attr,isi,label){
+  return '<label class="pb-ob'+(kanan?' r':'')+'">'+obAv(foto)+'<span class="pb-ob-col"><span class="pb-ob-nm">'+nama+'</span>'
+    +'<textarea class="pb-ob-bb" rows="1" '+attr+' aria-label="'+esc(label)+'" placeholder="Ketik di sini">'+esc(isi)+'</textarea></span></label>';
+}
+function obHasil(a){
+  var kotak=a.querySelector('.pb-ob-chat'),ta=a.querySelector('.pb-tp-wz-ta');if(!kotak||!ta)return;
+  if(!kotak.contains(document.activeElement)){
+    var b=String(ta.value||'').split('\n');while(b.length<3)b.push('');
+    kotak.innerHTML=b.map(function(x,n){var j=n%2;return obBaris(j===1,j,'Karakter '+(j+1),'data-ob="'+n+'"',x==='-'?'':x,'Dialog '+(n+1));}).join('');
+  }
+  [].forEach.call(kotak.querySelectorAll('textarea'),function(t){pasTinggi(t);requestAnimationFrame(function(){pasTinggi(t);});});
+}
+function ubahObrolan(el){
+  var a=el.closest('.pb-tp-out'),ta=a.querySelector('.pb-tp-wz-ta');
+  var b=[].map.call(a.querySelectorAll('[data-ob]'),function(t){return t.value.replace(/\s+/g,' ').trim();});
+  ta.value=b.some(Boolean)?b.map(function(x){return x||'-';}).join('\n'):'';
+  pasTinggi(el);
+  ubahUcapan(+a.getAttribute('data-i'),ta.value);
+}
 function isianDuo(){
   var h='<p class="pb-tp-ket">Dua karakter bergantian bicara. Tiap prompt satu klip 8 detik.</p>';
   [['hook','Prompt 1 (detik 0–8)'],['cta','Prompt 2 (detik 8–16)']].forEach(function(k){
     var b=String(S.items[0][k[0]]||'').split('\n');
     h+='<div class="pb-tp-item"><h4 class="pb-tp-itemh">'+k[1]+'</h4>'+DUO_LABEL.map(function(l,n){
-      return '<label class="pb-tp-skrip"><span class="pb-tp-lbl">'+l+'</span><textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-duo="'+k[0]+'" data-n="'+n+'">'+esc(b[n]==='-'?'':b[n]||'')+'</textarea></label>';
+      return obBaris(n===1,n===1?1:0,'Karakter '+(n===1?2:1),'data-duo="'+k[0]+'" data-n="'+n+'"',b[n]==='-'?'':b[n]||'',l);
     }).join('')+'</div>';
   });
   return h;
@@ -2411,8 +2437,8 @@ function isiSkripP10(){
   h+=[0,1].map(function(d){
     return '<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Prompt '+(d+1)+' · 8 detik <small data-p10hit="'+d+'">'+esc(p10Teks(d))+'</small></span></div>'
       +[0,1,2,3].map(function(j){var i=d*4+j;
-      return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl"><span data-p10nama="'+i+'">'+(j+1)+'. '+esc(p10Nama(i))+'</span></span>'
-        +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-p10="'+i+'" aria-label="Prompt '+(d+1)+', dialog '+(j+1)+'" placeholder="Ketik di sini">'+esc(P10.baris[i])+'</textarea></label>';}).join('');
+      var off=p10Role(i)==='off';
+      return obBaris(!off,off?-1:0,'<span data-p10nama="'+i+'">'+(j+1)+'. '+esc(p10Nama(i))+'</span>','data-p10="'+i+'"',P10.baris[i],'Prompt '+(d+1)+', dialog '+(j+1));}).join('');
   }).join('');
   return h;
 }
@@ -2450,6 +2476,7 @@ function ubahBarisP10(i,v,el){
 function segarTombolP10(){
   [].forEach.call(document.querySelectorAll('[data-p10m]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10m')===P10.mulai?'true':'false');});
   [].forEach.call(document.querySelectorAll('[data-p10nama]'),function(e){var i=+e.getAttribute('data-p10nama');e.textContent=(i%4+1)+'. '+p10Nama(i);var ta=document.querySelector('[data-p10="'+i+'"]');if(ta)ta.setAttribute('aria-label','Dialog '+(i+1)+', '+p10Nama(i));});
+  gambarSkripP10();
   [].forEach.call(document.querySelectorAll('[data-p10g]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10g')===P10.gender?'true':'false');});
   [].forEach.call(document.querySelectorAll('[data-p10o]'),function(b){b.setAttribute('aria-pressed',b.getAttribute('data-p10o')===P10.off?'true':'false');});
 }
@@ -2646,7 +2673,7 @@ function tampilHasil(){
         +'<div class="pb-tp-rk-head"><span class="pb-tp-rk-no">'+no+'</span><div class="pb-tp-rk-judul"><b>'+jd[0]+'</b><small>'+jd[1]+'</small></div>'
         +'<span class="pb-tp-wz-wc"></span>'
         +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+i+'" aria-label="Salin">'+IKON_SALIN+'</button></div>'
-        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog '+jd[0]+'"></textarea>'
+        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog '+jd[0]+'"'+(t.duo?' hidden':'')+'></textarea>'+(t.duo?'<div class="pb-ob-chat"></div>':'')
         +'<button type="button" class="pb-tp-rk-lihat" data-lihat aria-expanded="false">'+IKON_PANAH+'<span>Lihat prompt</span></button>'
         +'<pre class="pb-tp-pre pb-tp-wz-json" hidden></pre></article>';
     }
@@ -3441,6 +3468,7 @@ function pasangEvent(pg){
     if(el.hasAttribute&&el.hasAttribute('data-vlokteks')){S.lokTeks=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value,el);return;}
+    if(el.hasAttribute&&el.hasAttribute('data-ob')){ubahObrolan(el);return;}
     if(wz!==null&&wz!==undefined){ubahUcapan(+wz,el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-sapaan')){S.sapaan=el.value;segarIsian();return;}
     var f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
@@ -4433,7 +4461,18 @@ function css(){
     '@keyframes pbiPergi{to{opacity:0;}}',
     '@keyframes pbiTurun{to{transform:translateY(48px);opacity:0;}}',
     '#pb-tp-page.pb-tp-diam{animation:none!important;}',
-    '#pb-tp-page .pb-tp-hantu{position:absolute;margin:0;overflow:hidden;pointer-events:none;z-index:2;}'
+    '#pb-tp-page .pb-tp-hantu{position:absolute;margin:0;overflow:hidden;pointer-events:none;z-index:2;}',
+    /* tampilan obrolan */
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob{text-transform:none;letter-spacing:normal;font-weight:400;display:flex;gap:9px;align-items:flex-end;margin:12px 0 0;padding-right:34px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob.r{flex-direction:row-reverse;padding:0 0 0 34px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob-av{width:34px;height:34px;flex:none;border-radius:50%;object-fit:cover;object-position:top;border:1px solid rgba(255,255,255,.19);background:#202024;display:grid;place-items:center;color:#D9B876;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob-col{flex:1;min-width:0;display:flex;flex-direction:column;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob-nm{font-size:11.5px;color:#8B8892;margin:0 6px 3px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob.r .pb-ob-nm{text-align:right;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) textarea.pb-ob-bb{display:block;width:100%;min-height:0;box-sizing:border-box;margin:0;padding:10px 14px;border:1px solid transparent;border-radius:18px 18px 18px 5px;background:#232328;color:#F2F0EC;font:inherit;font-size:15px;line-height:1.45;resize:none;overflow:hidden;field-sizing:content;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-ob.r textarea.pb-ob-bb{background:#2A2317;color:#F6E8C6;border-radius:18px 18px 5px 18px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) textarea.pb-ob-bb:focus{outline:none;border-color:#A98A52;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) textarea.pb-tp-wz-ta[hidden]{display:none;}'
   ].join('\n');
   document.head.appendChild(st);
 }
