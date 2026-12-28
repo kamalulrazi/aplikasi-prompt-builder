@@ -2344,6 +2344,7 @@ async function buatSkripP10(tombol){
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
     var L=(j.prompt1||[]).slice(0,4).concat((j.prompt2||[]).slice(0,4)).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
     if(L.length<8||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
+    var K=await duoRapikan([L.slice(0,4),L.slice(4,8)],P10_MIN,P10_MAK,pesan);L=K[0].concat(K[1]);
     P10.baris=L;P10.ai=L.slice();ok=true;dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
     console.error('[template] dialog p_10 gagal:',e);
@@ -3090,6 +3091,45 @@ async function buatSkripAI(tombol,semua){
     SIBUK=false;segarIsian();
   }
 }
+/* Tim kreatif + perbaikan kata untuk skrip 2 percakapan (Frame p_10 dan Asset p_9), 28 Des 2026.
+   klip = [[baris prompt 1],[baris prompt 2]]. 1x tim kreatif, lalu maksimal 2x perbaikan kata. Gagal apa pun = skrip lama dipakai. */
+async function duoPanggil(sistem,pesan,jenis,klip){
+  _vbUsageKindOverride=jenis;
+  try{
+    var waktu;
+    var out=await Promise.race([
+      _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048),
+      new Promise(function(_,tolak){waktu=setTimeout(function(){tolak(new Error('waktu habis'));},45000);})
+    ]).finally(function(){clearTimeout(waktu);});
+    if(!out||!out.resp||!out.resp.ok)return null;
+    var t=JSON.parse(out.rawText).candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
+    var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+    var hasil=[j.prompt1,j.prompt2].map(function(a,d){
+      if(!Array.isArray(a)||a.length!==klip[d].length)return null;
+      var L=a.map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
+      return L.every(Boolean)?L:null;
+    });
+    return (hasil[0]&&hasil[1])?hasil:null;
+  }catch(e){console.warn('[template] '+jenis+' 2 percakapan dilewati:',e);return null;}
+  finally{_vbUsageKindOverride='';}
+}
+async function duoRapikan(klip,min,mak,konteks){
+  function kata(L){return L.reduce(function(a,t){return a+p10Kata(t);},0);}
+  function jarak(L){var n=kata(L);return n<min?min-n:(n>mak?n-mak:0);}
+  function data(){return konteks+'\n\nSKRIP SEKARANG:\n'+JSON.stringify({prompt1:klip[0],prompt2:klip[1]})+'\nJumlah kata: prompt1 = '+kata(klip[0])+', prompt2 = '+kata(klip[1])+'.';}
+  var aturan='Jumlah baris tiap prompt dan urutan siapa bicara TIDAK berubah. Tiap prompt '+min+'-'+mak+' kata (semua baris digabung), TIDAK BOLEH lebih dari '+mak+'. '
+    +'Prompt 2 adalah lanjutan langsung prompt 1: baris pertamanya menanggapi baris terakhir prompt 1, tanpa salam, perkenalan ulang, atau pindah topik. '
+    +'Jangan mengarang harga, diskon, stok, atau klaim. Tanpa label nama dan emoji. Ajakan cek keranjang bawah yang sudah ada tetap ada. '
+    +'Jawab HANYA JSON {"prompt1":[...],"prompt2":[...]} berisi SEMUA baris.';
+  var kreatif=await duoPanggil('Kamu tim kreatif video pendek TikTok Shop. Periksa percakapan 2 orang ini: alurnya nyambung, terdengar seperti teman ngobrol (tidak kaku atau seperti iklan), tiap baris menanggapi baris sebelumnya, dan pembukanya menarik. Perbaiki hanya yang kurang, pertahankan yang sudah bagus, gaya bahasa dan aksen tetap. '+aturan,data(),'cek',klip);
+  if(kreatif)klip=klip.map(function(L,d){return jarak(kreatif[d])<=jarak(L)?kreatif[d]:L;});
+  for(var i=0;i<2&&(jarak(klip[0])||jarak(klip[1]));i++){
+    var fix=await duoPanggil('Kamu editor jumlah kata. Perbaiki HANYA prompt yang jumlah katanya di luar rentang, dengan menambah atau mengurangi sesedikit mungkin kata. Prompt yang sudah pas disalin apa adanya. '+aturan,data(),'fix',klip);
+    if(!fix)break;
+    klip=klip.map(function(L,d){return jarak(fix[d])<jarak(L)?fix[d]:L;});
+  }
+  return klip;
+}
 // Asset p_10: satu panggilan AI menulis percakapan 2 karakter untuk kedua prompt (1 jatah)
 async function mintaSkripDuo(tombol){
   var it=S.items[0],tanda=tandaItem(it),layar=null,gagal='';
@@ -3117,7 +3157,8 @@ async function mintaSkripDuo(tombol){
       if(L.length<3||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
       return L.join('\n');
     }
-    it.ai={tanda:tanda,skrip:{hook:klip(j.klip1),story:'',cta:klip(j.klip2)}};it.revisiBackup=null;
+    var K=await duoRapikan([klip(j.klip1).split('\n'),klip(j.klip2).split('\n')],22,25,pesan);
+    it.ai={tanda:tanda,skrip:{hook:K[0].join('\n'),story:'',cta:K[1].join('\n')}};it.revisiBackup=null;
     dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
     console.error('[template] dialog p_10 asset gagal:',e);
