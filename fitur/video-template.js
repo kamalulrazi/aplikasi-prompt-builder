@@ -122,7 +122,7 @@ var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 /* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
-var FOTO_P11='media/p11-foto.jpg',VIDEO_P11='media/p11-video.mp4';
+var FOTO_P11='media/p11-foto-v2.jpg',VIDEO_P11='media/p11-video-v2.mp4'; // 28 Des 2026: foto, video, dan prompt diganti
 /* 28 Des 2026 (permintaan user): p_12 (Frame) = video POV selfie vlog sambil berjalan dari 1 foto. */
 var FOTO_P12='media/p12-foto.jpg',VIDEO_P12='media/p12-video.mp4';
 var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
@@ -715,11 +715,16 @@ function promptOutfitAdegan(h){
    kalau ada teks hook, HINDARI "Teks" jadi "Teks selain teks hook" supaya tidak bertabrakan. */
 function promptP11(h){
   var ar=rapikanIsian(S.arahan);
-  var p=[
-    'TUGAS:\nBuat video outfit realistis dari foto referensi.',
-    'KAMERA:\nada goyangan halus pada kamera atau kurang stabil seolah.',
-    'GERAKAN:\nBerjalan anggun dan dengan langkah yang manja ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali berpose dengan kepala menoleh anggun ke atas, lalu satu tangan merapikan outfit dengan gaya yang anggun. disini karakter tidak pernah melihat ke arah kamera.',
-    'efek: slow motion profesional.'
+  var p=[`TUGAS:
+mulai dari foto referensi, vidio langsung dimulai dengan karakter berjalan ala model fashion profesional. berjalan lurus ke arah kamera
+
+KAMERA:
+ada goyangan halus pada kamera atau kurang stabil seolah.
+
+GERAKAN:
+Berjalan anggun dan dengan langkah yang profesional ke arah kamera. langsung diawali dengan karakter sedang bejalan dan satu tangan menyentuh bagian kepala, lalu kedua tangan di pinggang sambil sesekali berpose dengan kepala menoleh anggun ke atas, lalu satu tangan merapikan outfit dengan gaya yang anggun. disini karakter tidak pernah menatap ke arah kamera.
+
+efek: ada beberapa efek slow motion saat karakter mengangkat kaki.`
   ];
   if(ar)p.push('arahan: '+ar+'.');
   if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
