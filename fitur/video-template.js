@@ -580,6 +580,31 @@ P10.baris=['','','','','','','',''];P10.manual=P10.baris.slice(); // 27 Des 2026
 function p10Klip(d){return P10.baris.slice(d*4,d*4+4);}
 function p10Hitung(d){return p10Klip(d).reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Lebih(){return p10Hitung(0)>P10_MAK||p10Hitung(1)>P10_MAK;}
+/* Contoh percakapan 2 orang dari user (28 Des 2026), dipakai Frame p_10 dan Asset p_9. Satu-satunya contoh di instruksi percakapan. */
+var DUO_CONTOH=[
+ 'CONTOH (hanya untuk alur dan gaya, jangan disalin kalimatnya; produk di contoh bukan produkmu; jumlah baris dan kata TETAP ikut aturan di atas, bukan ikut contoh).',
+ 'Naskah pertama = gaya prompt/klip 1, naskah kedua = gaya prompt/klip 2.',
+ 'naskah:',
+ 'karakter 1: "sepatu apa sih itu?"',
+ 'karakter 2: "on ini?"',
+ 'karakter 1: "ya iyalah"',
+ 'karakter 2: "ini tuh sepatu slip on loh kak"',
+ 'karakter 1: "hah?? gimana tuh?"',
+ 'karakter 2: "kalo mau kemana-mana itu, ya tinggal slip aja"',
+ 'naskah:',
+ 'karakter 1: "wahh, praktis banget ya?"',
+ 'karakter 2: "ya iya dong,"',
+ 'karakter 1: "harganya berapa sih?"',
+ 'karakter 2: "ini?"',
+ 'karakter 1: "iyalah!"',
+ 'karakter 2: "ini murah loh"',
+ 'karakter 1: "iya... berapa????"',
+ 'karakter 2: "kepo ya?"',
+ 'karakter 1: "cepetan berapa"',
+ 'karakter 2: "rahasia"',
+ 'karakter 1: "woyy"',
+ 'karakter 2: "cek aja dikeranjang bawah"'
+].join('\n');
 // instruksi khusus p_10 (terpisah dari Ajari AI dan Percakapan 2 Suara)
 var P10_INSTRUKSI=[
  'Kamu penulis skrip video pendek TikTok Shop berbahasa Indonesia santai sehari-hari.',
@@ -589,9 +614,8 @@ var P10_INSTRUKSI=[
  'ALUR Prompt 1: pancingan, balasan, rasa penasaran, lalu satu bukti produk. Belum ada ajakan beli.',
  'ALUR Prompt 2: langsung menyambung Prompt 1 tanpa salam atau perkenalan ulang, tambah satu keunggulan, mulai tertarik, tutup dengan ajakan cek keranjang bawah.',
  'Tiap baris menanggapi baris sebelumnya. Jangan mengarang harga, diskon, atau klaim.',
- 'CONTOH (hanya untuk alur dan gaya, jangan disalin kalimatnya; produk di contoh bukan produkmu):',
- 'Prompt 1: "eh, tas baru? keliatan mahal banget" / "mahal apanya, harganya bikin gua kaget" / "serius? emang apa bagusnya?" / "nih, liat dulu jahitannya, rapi bener kan"',
- 'Prompt 2: "iya juga, modelnya kalem tapi keliatan elegan" / "makanya, dibawa liburan juga tetep pede" / "duh, gua jadi pengen juga" / "cek aja harganya di keranjang bawah"',
+ DUO_CONTOH,
+ 'Di contoh: karakter 1 = teman di balik kamera, karakter 2 = karakter di foto. Jangan tulis label itu di dalam baris.',
  'Jawab HANYA JSON: {"prompt1":["","","",""],"prompt2":["","","",""]}'
 ].join('\n');
 function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
@@ -2236,13 +2260,23 @@ async function revisiKirim(i,tombol){
   VAI._isGenerating=true;VAI._lastGenTime=Date.now();
   try{if(typeof _vbAcquireWakeLock==='function')_vbAcquireWakeLock();}catch(e){}
   try{
+    var backupSkrip=JSON.parse(JSON.stringify(it.ai.skrip));
+    if(T().duo){
+      // Percakapan 2 karakter: revisi tetap ditulis sebagai percakapan, bukan penulis skrip satu suara
+      try{if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Revisi '+T().nama+' \u2014 '+(it.produk.trim()||'produk'),1);}catch(e){}
+      var baris=function(t){return String(t||'').split('\n').filter(function(x){return x.trim()&&x.trim()!=='-';});};
+      var pesan=duoPesan(it)+(catatan?'\nCatatan revisi: '+catatan:'');
+      var baru=await duoTulis(pesan,'\nINI REVISI. Tetap percakapan dua karakter dengan format yang sama. '+(catatan?'Ikuti catatan revisi, pertahankan yang tidak diminta diubah.':'Buat versi baru yang jelas berbeda.')
+        +'\nSKRIP LAMA:\n'+JSON.stringify({klip1:baris(it.ai.skrip.hook),klip2:baris(it.ai.skrip.cta)}));
+      it.ai={tanda:tandaItem(it),skrip:baru};
+      dlIncrement(1); // jatah dipotong hanya kalau revisinya jadi
+    }else{
     var target=S.target.trim();
     var produk={nama:it.produk.trim(),keunggulan:it.keunggulan.trim(),topik:it.topik.trim(),hookType:it.hookType,hookCustom:it.hookCustom.trim(),pitch:'',accent:'',
       fotoBase64:it.foto?it.foto.base64:'',fotoMime:it.foto?it.foto.mime:''};
     var skripLama=it.ai.skrip.hook||it.ai.skrip.narasi||'';
     var catatanLengkap=catatan;
     try{if(typeof _vbNoteWithOldScript==='function')catatanLengkap=_vbNoteWithOldScript(catatan,[skripLama]);}catch(e){}
-    var backupSkrip=JSON.parse(JSON.stringify(it.ai.skrip));
     var arr=await isolasiAI(target,async function(){
       try{if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Revisi '+T().nama+' \u2014 '+(it.produk.trim()||'produk'),1);}catch(e){}
       return await _vbCallBulkBatch([produk],target,catatanLengkap,undefined,undefined,undefined,false,1,true);
@@ -2250,6 +2284,7 @@ async function revisiKirim(i,tombol){
     dlIncrement(Math.max(1,arr.length));
     var tanda=tandaItem(it),ok=pakaiSkrip(arr[0],tanda,it);
     if(!ok)throw new Error('Hasil revisi belum lengkap, coba lagi.');
+    }
     if(!it.revisiBackup)it.revisiBackup=backupSkrip; // simpan versi awal saja, tidak ditimpa revisi berikutnya
     terapkanUcapanBaru(i);
     catatRiwayat();
@@ -3131,7 +3166,36 @@ async function duoRapikan(klip,min,mak,konteks){
   }
   return klip;
 }
-// Asset p_10: satu panggilan AI menulis percakapan 2 karakter untuk kedua prompt (1 jatah)
+// Asset p_10: instruksi, data, dan penulisan percakapan dipakai bersama oleh skrip baru dan revisi (28 Des 2026)
+function duoSistem(){
+  return 'Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
+    +'Tiap klip tepat 3 baris: karakter 1 (membuka), karakter 2 (memakai produk, menjawab), karakter 1 (menutup). Total 22 sampai 25 kata per klip, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab. '
+    +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Kedua klip adalah SATU percakapan yang bersambung: baris pertama klip 2 langsung menanggapi baris terakhir klip 1, topik dan suasananya sama, tanpa salam, perkenalan ulang, atau pindah topik. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. '
+    +'Klip 2 ditutup ajakan singkat cek harga di keranjang bawah; jangan pernah menyebut keranjang kuning.\n'+DUO_CONTOH+'\n'
+    +'Jawab HANYA JSON: {"klip1":["","",""],"klip2":["","",""]}';
+}
+function duoPesan(it){
+  function orang(g,u){return (g==='male'?'laki-laki':'perempuan')+', '+labelDari(USIA,u).toLowerCase();}
+  return ['Produk: '+it.produk.trim(),'Target penonton: '+S.target.trim(),
+    'Karakter 1: '+orang(S.gender,S.age),'Karakter 2: '+orang(S.gender2,S.age2),'Aksen: '+aksenAsset(S.accent),
+    it.keunggulan.trim()&&'Keunggulan: '+it.keunggulan.trim(),it.topik.trim()&&'Arah pembahasan: '+it.topik.trim(),
+    S.sapaan.trim()&&'Sapaan: '+S.sapaan.trim(),it.hookType&&'Gaya hook: '+(it.hookType==='custom'?it.hookCustom.trim():it.hookType)].filter(Boolean).join('\n');
+}
+// tambahan = skrip lama + catatan (khusus revisi); konteks = data yang ikut ke tim kreatif dan editor kata (tanpa skrip lama)
+async function duoTulis(konteks,tambahan){
+  var out=await _vbGenerateWithFallback([{text:konteks+(tambahan||'')}],undefined,undefined,duoSistem(),false,2048);
+  if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+  var t=JSON.parse(out.rawText).candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
+  var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
+  function klip(a){
+    var L=(a||[]).slice(0,3).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
+    if(L.length<3||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
+    return L;
+  }
+  var K=await duoRapikan([klip(j.klip1),klip(j.klip2)],22,25,konteks);
+  return {hook:K[0].join('\n'),story:'',cta:K[1].join('\n')};
+}
+// Asset p_10: menulis percakapan 2 karakter untuk kedua prompt (1 jatah)
 async function mintaSkripDuo(tombol){
   var it=S.items[0],tanda=tandaItem(it),layar=null,gagal='';
   if(typeof _vbGenerateWithFallback!=='function'){tampilGalat('Mesin dialog belum siap, muat ulang halaman');return;}
@@ -3139,27 +3203,8 @@ async function mintaSkripDuo(tombol){
   try{
     layar=startGenLogoBtn(tombol,'Menulis dialog...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
-    if(window.vbAjariAcak)window.vbAjariAcak(1);
-    var sistem='Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
-      +'Tiap klip tepat 3 baris: karakter 1 (membuka), karakter 2 (memakai produk, menjawab), karakter 1 (menutup). Total 22 sampai 25 kata per klip, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab. '
-      +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Kedua klip adalah SATU percakapan yang bersambung: baris pertama klip 2 langsung menanggapi baris terakhir klip 1, topik dan suasananya sama, tanpa salam, perkenalan ulang, atau pindah topik. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. STRUKTUR (batas baris dan kata di atas tetap berlaku):\n'+_vbStrukturText('dua')+'\n'
-      +'Jawab HANYA JSON: {"klip1":["","",""],"klip2":["","",""]}';
-    function orang(g,u){return (g==='male'?'laki-laki':'perempuan')+', '+labelDari(USIA,u).toLowerCase();}
-    var pesan=['Produk: '+it.produk.trim(),'Target penonton: '+S.target.trim(),
-      'Karakter 1: '+orang(S.gender,S.age),'Karakter 2: '+orang(S.gender2,S.age2),'Aksen: '+aksenAsset(S.accent),
-      it.keunggulan.trim()&&'Keunggulan: '+it.keunggulan.trim(),it.topik.trim()&&'Arah pembahasan: '+it.topik.trim(),
-      S.sapaan.trim()&&'Sapaan: '+S.sapaan.trim(),it.hookType&&'Gaya hook: '+(it.hookType==='custom'?it.hookCustom.trim():it.hookType)].filter(Boolean).join('\n');
-    var out=await _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048);
-    if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
-    var t=JSON.parse(out.rawText).candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
-    var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
-    function klip(a){
-      var L=(a||[]).slice(0,3).map(function(x){return String(x||'').replace(/\s+/g,' ').trim().slice(0,200);});
-      if(L.length<3||L.some(function(x){return !x;}))throw new Error('Dialognya belum lengkap, coba lagi.');
-      return L.join('\n');
-    }
-    var K=await duoRapikan([klip(j.klip1).split('\n'),klip(j.klip2).split('\n')],22,25,pesan);
-    it.ai={tanda:tanda,skrip:{hook:K[0].join('\n'),story:'',cta:K[1].join('\n')}};it.revisiBackup=null;
+    var skrip=await duoTulis(duoPesan(it));
+    it.ai={tanda:tanda,skrip:skrip};it.revisiBackup=null;
     dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
     console.error('[template] dialog p_10 asset gagal:',e);

@@ -1,6 +1,6 @@
 // AJARI AI: 2 contoh skrip menentukan STRUKTUR KONTEN pada "Dibantu AI" untuk SEMUA pengguna (23 Des 2026).
 // Contoh bawaan = BAWAAN di bawah. Admin bisa menimpanya di HP sendiri lewat halaman Ajari AI.
-// Satu-satunya sumber struktur skrip, termasuk p_10 (video-template.js).
+// Satu-satunya sumber struktur skrip 1 suara. Percakapan 2 orang (video-template.js) memakai contohnya sendiri: DUO_CONTOH.
 (function(){
   var K='pb_ajari_ai_v1';
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
