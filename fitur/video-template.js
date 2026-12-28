@@ -62,8 +62,9 @@
      ikut S.gender/age/pitch/accent; isian form tidak berubah. Isolasi prompt (pinjamState/isolasi/susunKartu)
      sekarang menerima indeks produk supaya nilai per-produk ini ikut terpakai.
    - Revisi: kotak catatan + tombol, memanggil mesin skrip SATU KALI untuk produk itu saja (skrip lama ikut
-     dikirim lewat _vbNoteWithOldScript kalau tersedia), maksimal 1x sebelum "Kembalikan versi awal" (it.revisiBackup),
-     sama seperti batas revisi di wizard. Dipisah total dari VB_BULK_* milik wizard (vbRevisiProdukAI dkk tidak
+     dikirim lewat _vbNoteWithOldScript kalau tersedia), boleh berkali-kali, tiap revisi memakai 1 jatah generate; "Kembalikan versi awal" balik ke skrip
+     sebelum revisi pertama (it.revisiBackup).
+     Dipisah total dari VB_BULK_* milik wizard (vbRevisiProdukAI dkk tidak
      disentuh) — pakai ulang isolasiAI/pakaiSkrip/tandaItem yang sudah ada di tahap 1.
 
    HASIL DI DALAM LEMBAR (7 Des 2026, permintaan user): untuk template rumah (Frame, p_2, Produk Editorial) hasil prompt TIDAK lagi
@@ -2147,12 +2148,12 @@ function panelPensil(i){
     +'</div>';
 }
 function panelRevisi(i){
-  var it=S.items[i],terpakai=!!it.revisiBackup;
+  var it=S.items[i],sudahRevisi=!!it.revisiBackup;
   return '<div class="pb-tp-revisi-panel" data-revisi="'+i+'" hidden>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" maxlength="300" data-revisi-catatan="'+i+'" placeholder="Catatan revisi (opsional). Contoh: buat lebih santai dan sebutkan harga diskon"></textarea>'
     +'<div class="pb-tp-revisi-aksi">'
-    +'<button type="button" class="btn sm" data-aksi="revisi-kirim" data-i="'+i+'"'+(terpakai?' disabled':'')+'>'+(terpakai?'Sudah direvisi \u2014 undo dulu':'Kirim revisi')+'</button>'
-    +(terpakai?'<button type="button" class="btn ghost sm" data-aksi="revisi-undo" data-i="'+i+'">Kembalikan versi awal</button>':'')
+    +'<button type="button" class="btn sm" data-aksi="revisi-kirim" data-i="'+i+'">Kirim revisi</button>'
+    +(sudahRevisi?'<button type="button" class="btn ghost sm" data-aksi="revisi-undo" data-i="'+i+'">Kembalikan versi awal</button>':'')
     +'</div></div>';
 }
 function blokKepalaProduk(pi,banyak){
@@ -2221,11 +2222,10 @@ function terapkanUcapanBaru(i){
   });
   segarHasil();
 }
-// Revisi 1 produk lewat AI — isolasi total dari wizard (vbRevisiProdukAI dkk tidak disentuh). Maks 1x sebelum di-undo.
+// Revisi 1 produk lewat AI — isolasi total dari wizard (vbRevisiProdukAI dkk tidak disentuh). Tanpa batas; tiap revisi memakai 1 jatah generate.
 async function revisiKirim(i,tombol){
   if(SIBUK)return;
   var it=S.items[i];if(!it||!it.ai){toast('Belum ada dialog AI untuk produk ini','error');return;}
-  if(it.revisiBackup){toast('Produk ini sudah direvisi, undo dulu untuk revisi lagi','error');return;}
   if(!mesinSkripSiap()){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
   var jatah=dlCheckBeforeCall(1);
@@ -2250,7 +2250,7 @@ async function revisiKirim(i,tombol){
     dlIncrement(Math.max(1,arr.length));
     var tanda=tandaItem(it),ok=pakaiSkrip(arr[0],tanda,it);
     if(!ok)throw new Error('Hasil revisi belum lengkap, coba lagi.');
-    it.revisiBackup=backupSkrip;
+    if(!it.revisiBackup)it.revisiBackup=backupSkrip; // simpan versi awal saja, tidak ditimpa revisi berikutnya
     terapkanUcapanBaru(i);
     catatRiwayat();
     toast('Produk berhasil direvisi.','success');
@@ -2266,11 +2266,12 @@ async function revisiKirim(i,tombol){
   }
 }
 function revisiUndo(i){
+  if(SIBUK)return; // jangan undo saat revisi masih diproses
   var it=S.items[i];if(!it||!it.revisiBackup)return;
   it.ai.skrip=it.revisiBackup;it.revisiBackup=null;
   terapkanUcapanBaru(i);
   gambarKepalaProduk(i);
-  toast('Dikembalikan ke versi sebelum revisi.','success');
+  toast('Dikembalikan ke versi awal.','success');
 }
 /* ───────── p_4–p_7 (Mirror Selfie, khusus fashion): satu layar, tanpa langkah wajib (permintaan user, 11 Des 2026) ─────────
    Tidak ada isian wajib, jadi "Pakai template ini" langsung membuka layar ini tanpa halaman isian dulu. Isinya: petunjuk foto, dua
