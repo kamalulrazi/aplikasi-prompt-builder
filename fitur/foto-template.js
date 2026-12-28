@@ -251,6 +251,60 @@ TEMPLATES.push({
 });
 
 
+/* TEMPLATE p_3 & p_4 · kelompok Karakter+Outfit (28 Des 2026, permintaan user): prompt SAMA dan tetap (tanpa isian), foto 1 = karakter, foto 2 = outfit. Beda pratinjau dan label model. */
+var PROMPT_KARAKTER_OUTFIT_JALAN=`FOTO REFERENSI
+Foto 1: gunakan hanya sebagai acuan KARAKTER (wajah, rambut, kacamata jika ada, warna kulit, bentuk badan, dan tinggi).
+- Abaikan: pakaian, pose, latar, pencahayaan, dan tulisan di foto ini.
+
+Foto 2: gunakan hanya sebagai acuan OUTFIT.
+- Abaikan: karakter manusia di foto ini, pose, latar, pencahayaan, dan tulisan. Karakter HANYA dari foto 1.
+
+KONSEP
+Foto fashion candid seluruh badan, karakter sedang berjalan santai ke arah kamera di luar ruangan. Outfit terlihat utuh dari atas sampai sepatu.
+
+SUBJEK
+Satu perempuan dewasa sesuai karakter foto 1, mengenakan outfit dari foto 2.
+
+POSE
+- Berjalan ke arah kamera dengan langkah natural.
+- Kaki kiri melangkah ke depan, ujung sepatu terangkat sehingga solnya sedikit terlihat.
+- Tangan kanan terangkat ke dekat pelipis, menyentuh dahi dengan ringan.
+- Lengan kiri berayun santai, sedikit menjauh dari badan.
+- Kepala agak menunduk, mata melihat ke bawah, senyum tipis.
+
+KAMERA DAN KOMPOSISI
+- Difoto orang lain dari depan, kamera setinggi pinggang.
+- Lensa 85mm, perspektif natural.
+- Seluruh badan terlihat, berada di tengah, mengisi sekitar 80% tinggi foto.
+- Ruang di atas kepala sekitar seperlima tinggi foto, sedikit aspal di bawah sepatu.
+- Latar blur bokeh, subjek tajam.
+- Format vertikal 9:16.
+
+LOKASI
+Jalan aspal abu-abu yang halus dan lebar. Di belakang ada tembok putih rendah dengan tepi atas bergelombang dan lubang-lubang kecil tegak, pohon hijau rimbun, serta sebagian bangunan beratap hijau.
+
+PENCAHAYAAN
+Cahaya pagi alami yang lembut dan merata, tanpa bayangan keras. Warna kulit dan outfit akurat.
+
+GAYA
+Fotorealistis seperti foto street fashion asli, tekstur kain tajam, warna natural, tanpa filter berlebihan.
+
+HINDARI
+Kaki terpotong, wajah berubah dari foto 1, perubahan desain outfit, teks, logo, dan watermark. jangan jadikan wajah foto 2 sebagai wajah karakter pada hasil foto yang kamu generate.`;
+[['outfit-p3','p_3','media/template-karakter-outfit-p3.jpg','ChatGPT'],['outfit-p4','p_4','media/template-karakter-outfit-p4.jpg','Nano Banana']].forEach(function(d){
+  TEMPLATES.push({
+    key:d[0],ref:'karakter-outfit',nama:d[1],gambar:d[2],model:d[3],
+    desk:'Prompt ini akan membuat karakter memakai outfit, sedang berjalan santai di luar ruangan.',
+    foto:[
+      {foto:1,nama:'Karakter',kecil:'media/template-karakter-outfit-p3-foto1-kecil.jpg',besar:'media/template-karakter-outfit-p3-foto1.jpg'},
+      {foto:2,nama:'Outfit',kecil:'media/template-karakter-outfit-p3-foto2-kecil.jpg',besar:'media/template-karakter-outfit-p3-foto2.jpg'}
+    ],
+    isian:[],
+    susun:function(){return PROMPT_KARAKTER_OUTFIT_JALAN;}
+  });
+});
+
+
 /* TEMPLATE p_1 · kelompok Karakter+Outfit+Produk (9 Des 2026): foto 1 = karakter (wajah saja), foto 2 = outfit (outfit saja), foto 3 = produk.
    Foto kecil 1-3 (karakter, outfit, produk) sudah dipasang. */
 TEMPLATES.push({
