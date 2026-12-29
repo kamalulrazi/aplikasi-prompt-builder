@@ -1969,7 +1969,7 @@ var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1
 var IKON_JML='<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10.5" r="1.6"/><path d="m4 17 5-4.5 4 3.5 3-2.5 4 3.5"/></svg>';
 /* 28 Des 2026 (permintaan user): label di kartu galeri pindah ke BAWAH video (versi D, daftar berikon), teksnya lengkap. */
 function hiasTile(t){
-  return '<span class="pb-tp-tile-play" aria-hidden="true">'+IKON_PUTAR+'</span>';
+  return ''; /* 29 Des 2026 (permintaan user): ikon putar di atas video dihapus supaya tidak membingungkan */
 }
 function labelBawah(t){
   var h=[].concat(t.lencana||[]).map(function(x){
