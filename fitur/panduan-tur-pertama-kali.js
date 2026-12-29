@@ -209,89 +209,135 @@ window.PB_IMG_VBIKUTI_FOTO='media/vbikuti-foto.jpg';
 window.PB_IMG_VBIKUTI_REF='media/vbikuti-ref.mp4';
 window.PB_IMG_VBIKUTI_REFPOSTER='media/vbikuti-refposter.jpg';
 
-// Pemanasan media pratinjau Video Builder (Okt 2026). Sejak foto/video dipisah
-// ke folder media/, tiap kali pindah mode (mis. Start Frame -> Frame Asset)
-// browser baru mulai mengunduh video mode itu, jadi kotak videonya kosong
-// sekitar 1 detik. Solusinya: begitu halaman Video Builder terlihat, video
-// semua mode diunduh pelan-pelan di latar belakang (satu per satu), lalu
-// alamat di window.PB_IMG_* diganti ke blob lokal di memori. Kode lain tidak
-// perlu diubah karena selalu membaca window.PB_IMG_* saat dibutuhkan; kalau
-// unduhan belum selesai/gagal, tetap jalan pakai alamat media/ biasa.
-// Unduhan lewat cache HTTP browser, jadi pembukaan berikutnya hampir tanpa data.
-// 25 Okt 2026: SIMPAN VIDEO PERMANEN DI BROWSER (Cache Storage). pbMediaGet(url) -> Promise<Blob>.
-// Pertama kali: diunduh dari server lalu disimpan. Berikutnya (aplikasi ditutup lalu dibuka lagi): dibaca dari penyimpanan
-// browser TANPA mengunduh video lagi. Setelah itu, di latar belakang, cuma 1 permintaan HEAD kecil (tanpa isi video) untuk
-// mengecek apakah file di server diganti (etag / last-modified / ukuran berbeda); kalau diganti, video diunduh ulang & disimpan
-// untuk pembukaan berikutnya. Butuh https (atau localhost); kalau tidak tersedia, jatuh ke unduhan biasa tiap sesi.
+// ── VIDEO PRATINJAU DISIMPAN DI HP (29 Des 2026) ─────────────────────
+// Begitu aplikasi dibuka, SEMUA video pratinjau Prompt Video diunduh di latar belakang lalu disimpan
+// di penyimpanan browser (cache 'pb-media-v1'). Yang sudah tersimpan tidak diunduh lagi.
+// Pemutarannya diurus sw.js: video yang tersimpan diberikan langsung dari HP, tanpa internet.
+// Nama 'pb-media-v1' di sini HARUS sama dengan VIDEO_CACHE di sw.js.
+// Daftar videonya dibaca otomatis (galeri: window.pbDaftarVideoTemplate, Fashion: VB_FE_VIDEO,
+// POV Produk: VB_UI_VIDEO), jadi template/video baru tidak perlu didaftarkan di sini.
+// Kalau file di server diganti dengan nama yang SAMA, versi barunya diunduh di latar belakang dan
+// dipakai mulai pembukaan berikutnya. Penyimpanan ini butuh https (atau localhost).
 var PB_MEDIA_CACHE='pb-media-v1';
-function pbMediaNet(url){
-  return fetch(url).then(function(r){
+var PB_MEDIA_JALAN={}; // unduhan yang sedang berjalan, supaya 1 file tidak diunduh dua kali bersamaan
+var PB_MEDIA_DICEK={}; // file yang sudah dicek pembaruannya di pembukaan ini
+var PB_MEDIA_ANTRE_CEK=new Promise(function(ok){setTimeout(ok,5000);});
+// internet sangat lemot / Hemat Data: unduhan ditunda, yang sudah tersimpan tetap dipakai
+function pbMediaHemat(){
+  try{var c=navigator.connection;return !!(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||'')));}catch(e){return false;}
+}
+function pbMediaNet(url,opsi){
+  return fetch(url,opsi).then(function(r){
     if(!r.ok)throw new Error('http '+r.status);
     if(/^text\//.test(r.headers.get('content-type')||''))throw new Error('bukan video');
     return r;
   });
 }
+// cek kecil (HEAD, tanpa isi video) apakah file di server diganti; satu per satu supaya tidak mengganggu
 function pbMediaRevalidate(cache,url,oldHeaders){
-  setTimeout(function(){
-    try{
-      fetch(url,{method:'HEAD',cache:'no-cache'}).then(function(h){
-        if(!h.ok)return;
-        var changed=false,decided=false;
-        ['content-length','last-modified','etag'].forEach(function(n){
-          if(decided)return;
-          var a=oldHeaders.get(n),b=h.headers.get(n);
-          if(a&&b){decided=true;changed=(a!==b);}
-        });
-        if(changed)pbMediaNet(url).then(function(r){return cache.put(url,r);}).catch(function(){});
-      }).catch(function(){});
-    }catch(e){}
-  },3000);
+  if(PB_MEDIA_DICEK[url])return;
+  PB_MEDIA_DICEK[url]=1;
+  PB_MEDIA_ANTRE_CEK=PB_MEDIA_ANTRE_CEK.then(function(){
+    return fetch(url,{method:'HEAD',cache:'no-cache'}).then(function(h){
+      if(!h.ok)return;
+      var changed=false,decided=false;
+      ['content-length','last-modified','etag'].forEach(function(n){
+        if(decided)return;
+        var a=oldHeaders.get(n),b=h.headers.get(n);
+        if(a&&b){decided=true;changed=(a!==b);}
+      });
+      // cache:'reload' = ambil dari server (sw.js tidak memberikan salinan lama untuk permintaan ini)
+      if(changed&&!pbMediaHemat())return pbMediaNet(url,{cache:'reload'}).then(function(r){return cache.put(url,r);});
+    }).catch(function(){});
+  });
+}
+// pastikan 1 video ada di penyimpanan HP
+function pbMediaSimpan(url){
+  if(PB_MEDIA_JALAN[url])return PB_MEDIA_JALAN[url];
+  var p=caches.open(PB_MEDIA_CACHE).then(function(cache){
+    return cache.match(url,{ignoreVary:true}).then(function(hit){
+      if(hit){pbMediaRevalidate(cache,url,hit.headers);return cache;}
+      return pbMediaNet(url).then(function(r){return cache.put(url,r);}).then(function(){return cache;});
+    });
+  });
+  PB_MEDIA_JALAN[url]=p;
+  function selesai(){delete PB_MEDIA_JALAN[url];}
+  p.then(selesai,selesai);
+  return p;
 }
 function pbMediaTyped(b){return (b&&!b.type)?new Blob([b],{type:'video/mp4'}):b;}
+// pbMediaGet(url) -> Promise<Blob> (dari penyimpanan; kalau belum ada, diunduh lalu disimpan)
 function pbMediaGet(url){
   var direct=function(){return pbMediaNet(url).then(function(r){return r.blob().then(pbMediaTyped);});};
   if(!(window.caches&&window.isSecureContext))return direct();
-  return caches.open(PB_MEDIA_CACHE).then(function(cache){
-    return cache.match(url).then(function(hit){
-      if(hit){pbMediaRevalidate(cache,url,hit.headers);return hit.blob().then(pbMediaTyped);}
-      return pbMediaNet(url).then(function(r){
-        return cache.put(url,r.clone()).catch(function(){}).then(function(){return r.blob().then(pbMediaTyped);});
-      });
-    });
+  return pbMediaSimpan(url).then(function(cache){
+    return cache.match(url,{ignoreVary:true}).then(function(hit){return hit?hit.blob().then(pbMediaTyped):direct();});
   }).catch(function(){return direct();});
 }
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist();}catch(e){} // minta browser jangan menghapus penyimpanan ini saat memori penuh
 (function(){
-  var VID_KEYS=['PB_IMG_VBASET_VIDEO','PB_IMG_VBMS_VIDEO','PB_IMG_VBTESS_VIDEO','PB_IMG_VBTESS_VIDEO_DINAMIS','PB_IMG_VBTESS_VIDEO_ESTETIK','PB_IMG_VBTESS_VIDEO_UGC','PB_IMG_VBKP_VIDEO','PB_IMG_VBREF_VIDEO','PB_IMG_VBIKUTI_VIDEO','PB_IMG_VBIKUTI_REF','PB_IMG_VBUI_TANPA','PB_IMG_VBUI_PAKAI','PB_IMG_VBDUA_VIDEO'];
+  // pratinjau mode: alamat window.PB_IMG_* diganti ke blob setelah tersimpan
+  var VID_KEYS=['PB_IMG_VBASET_VIDEO','PB_IMG_VBMS_VIDEO','PB_IMG_VBTESS_VIDEO','PB_IMG_VBTESS_VIDEO_DINAMIS','PB_IMG_VBTESS_VIDEO_ESTETIK','PB_IMG_VBTESS_VIDEO_UGC','PB_IMG_VBKP_VIDEO','PB_IMG_VBREF_VIDEO','PB_IMG_VBIKUTI_VIDEO','PB_IMG_VBIKUTI_REF','PB_IMG_VBUI_TANPA','PB_IMG_VBUI_PAKAI','PB_IMG_VBDUA_VIDEO','PB_IMG_VBFASHION_VIDEO'];
   var PHOTO_KEYS=['PB_IMG_VBREF_FOTO','PB_IMG_VBASET_FOTO1','PB_IMG_VBASET_FOTO2','PB_IMG_VBMS_FOTO','PB_IMG_VBTESS_FOTO','PB_IMG_VBFASHION_FOTO','PB_IMG_VBKP_FOTO1','PB_IMG_VBKP_FOTO2','PB_IMG_VBIKUTI_FOTO','PB_IMG_VBIKUTI_REFPOSTER','PB_IMG_VBDUA_FOTOAI','PB_IMG_VBDUA_PRODUK','PB_IMG_VBDUA_KARAKTERSHEET'];
-  var started=false;
-  function warmPhotos(){
-    PHOTO_KEYS.forEach(function(k){
-      try{ var u=window[k]; if(u){ var im=new Image(); im.decoding='async'; im.src=u; } }catch(e){}
+  var bisaSimpan=!!(window.caches&&window.isSecureContext&&window.fetch&&window.URL&&URL.createObjectURL);
+  var MODE=VID_KEYS.map(function(k){return [window[k],k];}); // alamat asli dicatat sebelum diganti blob
+  // video Fashion Editorial diunduh lewat antrean di bawah (setelah galeri), bukan berebut di awal
+  if(bisaSimpan){try{VB_FE_PRELOAD_STARTED=true;}catch(e){}}
+  var BERES={},GAGAL={},sedang=false,ditunda=false,penuh=false,sudahMulai=false;
+  // urutan unduh = urutan yang paling dulu dilihat
+  function daftar(){
+    var d=[];
+    function tambah(url,kunci){
+      if(!url||String(url).indexOf('blob:')===0)return;
+      for(var i=0;i<d.length;i++)if(d[i].url===url){if(kunci)d[i].kunci.push(kunci);return;}
+      d.push({url:url,kunci:kunci?[kunci]:[]});
+    }
+    try{window.pbDaftarVideoTemplate().forEach(function(u){tambah(u);});}catch(e){}            // 1. galeri Asset & Frame
+    MODE.forEach(function(m){tambah(m[0],m[1]);});                                              // 2. pratinjau mode
+    try{Object.keys(VB_UI_VIDEO).forEach(function(k){tambah(VB_UI_VIDEO[k][0]);});}catch(e){}  // 3. POV Produk
+    try{Object.keys(VB_FE_VIDEO).forEach(function(k){tambah(VB_FE_VIDEO[k][0]);});}catch(e){}  // 4. Fashion Editorial
+    return d;
+  }
+  function satu(it){
+    return caches.open(PB_MEDIA_CACHE).then(function(c){return c.match(it.url,{ignoreVary:true});}).then(function(ada){
+      if(!ada&&pbMediaHemat()){ditunda=true;return;}
+      var kerja=it.kunci.length
+        ?pbMediaGet(it.url).then(function(b){var a=URL.createObjectURL(b);it.kunci.forEach(function(k){window[k]=a;});})
+        :pbMediaSimpan(it.url);
+      return kerja.then(function(){BERES[it.url]=1;});
+    }).catch(function(e){
+      if(e&&e.name==='QuotaExceededError'){penuh=true;return;}            // memori HP penuh: berhenti mengunduh
+      if(/^http 4|bukan video/.test((e&&e.message)||'')){BERES[it.url]=1;return;} // file memang tidak ada
+      if(navigator.onLine!==false)GAGAL[it.url]=(GAGAL[it.url]||0)+1;
+      if(GAGAL[it.url]>=3)BERES[it.url]=1;                                // 3x gagal: coba lagi di pembukaan berikutnya
+      else ditunda=true;                                                  // jaringan putus: dilanjutkan nanti
     });
   }
-  function warmVideo(i){
-    if(i>=VID_KEYS.length) return;
-    var k=VID_KEYS[i], u=window[k];
-    if(!u || String(u).indexOf('blob:')===0 || !window.fetch || !window.URL || !URL.createObjectURL){
-      warmVideo(i+1); return;
-    }
-    (typeof pbMediaGet==='function'?pbMediaGet(u):fetch(u).then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.blob(); }))
-      .then(function(b){ window[k]=URL.createObjectURL(b); })
-      .catch(function(){})
-      .then(function(){ setTimeout(function(){ warmVideo(i+1); },300); });
+  function jalan(){
+    if(sedang||penuh)return;
+    sedang=true;ditunda=false;
+    var antre=daftar().filter(function(it){return !BERES[it.url];}),i=0;
+    function pekerja(){return !penuh&&i<antre.length?satu(antre[i++]).then(pekerja):Promise.resolve();}
+    Promise.all([pekerja(),pekerja()]).then(function(){ // 2 unduhan sekaligus
+      sedang=false;
+      if(!ditunda&&!penuh){try{VB_FE_PRELOAD_STARTED=false;vbFePreloadAll();}catch(e){}} // semua sudah tersimpan
+    });
   }
-  function start(){
-    if(started) return; started=true;
-    setTimeout(function(){ warmPhotos(); warmVideo(0); },800);
+  function lanjut(){if(sudahMulai&&ditunda)jalan();}
+  function mulai(){
+    if(sudahMulai)return;sudahMulai=true;
+    if(!pbMediaHemat())PHOTO_KEYS.forEach(function(k){
+      try{var u=window[k];if(u){var im=new Image();im.decoding='async';im.src=u;}}catch(e){}
+    });
+    if(bisaSimpan)jalan();
   }
-  function init(){
-    // 25 Okt 2026: mulai begitu aplikasi dibuka (tidak lagi menunggu halaman Video Builder terlihat). Dilewati kalau Data Saver / 2G.
-    try{ var c=navigator.connection; if(c&&(c.saveData||/(^|-)2g$/.test(c.effectiveType||''))) return; }catch(e){}
-    setTimeout(start,2500);
-  }
-  if(document.readyState==='complete') init();
-  else window.addEventListener('load',init);
+  if(document.readyState==='complete')setTimeout(mulai,1500);
+  else window.addEventListener('load',function(){setTimeout(mulai,1500);});
+  setTimeout(mulai,20000); // jaringan sangat lambat: jangan menunggu halaman selesai dimuat
+  // unduhan yang tertunda dilanjutkan begitu internet membaik / aplikasi dibuka lagi
+  window.addEventListener('online',lanjut);
+  try{navigator.connection.addEventListener('change',lanjut);}catch(e){}
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)lanjut();});
 })();
 
 // ── STATUS TUR PER AKUN (lihat "ATURAN TUR" di atas) ─────────────────

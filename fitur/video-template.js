@@ -386,6 +386,12 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false}
 ];
+/* 29 Des 2026: daftar video galeri, dipakai pengunduh otomatis (fitur/panduan-tur-pertama-kali.js) supaya video
+   Asset & Frame ikut tersimpan di HP. Template baru otomatis ikut. Urutan = Asset dulu (yang pertama dilihat). */
+window.pbDaftarVideoTemplate=function(){
+  function urut(t){return t.rumah?(t.bagian==='Asset'?0:1):2;}
+  return TEMPLATES.slice().sort(function(a,b){return urut(a)-urut(b);}).map(function(t){return t.video;}).filter(Boolean);
+};
 
 /* ── pilihan: [nilai, label, keterangan]. Nilai sama dengan chip di wizard, jadi mesin prompt mengenalinya ── */
 var DURASI=[['16','16 detik','2 klip: hook, CTA'],['24','24 detik','3 klip: hook, cerita, CTA']];
