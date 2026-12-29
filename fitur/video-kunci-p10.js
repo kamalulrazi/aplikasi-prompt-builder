@@ -1,5 +1,5 @@
 // KUNCI SEMENTARA p_10 Frame & Asset dan p_8 Asset (27 Des 2026): semua pengguna kecuali admin.
-// Tombol "Generate prompt" berisi hitung mundur; diketuk tidak terjadi apa-apa. Terbuka sendiri setelah waktunya lewat.
+// Tombol "Pakai" berisi hitung mundur; diketuk tidak terjadi apa-apa. Terbuka sendiri setelah waktunya lewat.
 // Ubah BUKA untuk memperpanjang / mempercepat (waktu WIB).
 (function(){
   var BUKA=new Date('2026-12-29T07:30:00+07:00').getTime();
@@ -15,7 +15,7 @@
         if(b.textContent!==teks)b.textContent=teks;
         b.setAttribute('data-kunci-p10','1');b.setAttribute('aria-disabled','true');b.style.opacity='.6';b.style.fontVariantNumeric='tabular-nums';
       }else if(b.hasAttribute('data-kunci-p10')){
-        b.textContent='Generate prompt';
+        b.textContent='Pakai';
         b.removeAttribute('data-kunci-p10');b.removeAttribute('aria-disabled');b.style.opacity='';
       }
     });
