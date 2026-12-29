@@ -331,6 +331,8 @@ Photorealistic like a real street fashion photo, sharp fabric texture, natural c
 
 AVOID
 Cut-off feet, a face that changes from photo 1, changes to the outfit design, text, logos, and watermarks. Do not use the face from photo 2 as the character's face in the photo you generate.`;
+/* 29 Des 2026: dipakai juga tombol Siapkan foto di p_11 Frame (video-template.js), prompt yang sama dengan p_3 & p_4 */
+window.pbPromptKarakterOutfit=function(){return adminPrompt()?PROMPT_KARAKTER_OUTFIT_JALAN:PROMPT_KARAKTER_OUTFIT_JALAN_EN;};
 [['outfit-p3','p_3','media/template-karakter-outfit-p3.jpg','ChatGPT'],['outfit-p4','p_4','media/template-karakter-outfit-p4.jpg','Nano Banana']].forEach(function(d){
   TEMPLATES.push({
     key:d[0],ref:'karakter-outfit',nama:d[1],gambar:d[2],model:d[3],

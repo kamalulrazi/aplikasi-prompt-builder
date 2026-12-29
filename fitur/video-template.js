@@ -2954,9 +2954,17 @@ window.addEventListener('popstate',function(){
   var z=document.getElementById('vb-foto-zoom-overlay');
   if(z){z.remove();dorongRiwayat();}else tutupPop();
 });
-/* p_12 Frame: tombol "Siapkan foto" menggeser panel di kolom kanan popup. Isinya Prompt Foto p_1 (ChatGPT) & p_2 (Nano Banana)
-   kelompok Outfit saja; ketuk kartu = prompt disalin. Teks prompt diambil dari fitur/foto-template.js. */
-function pasangSiapFoto(el){
+/* p_11 & p_12 Frame: tombol "Siapkan foto" menggeser panel di kolom kanan popup. Isinya dua Prompt Foto (ChatGPT & Nano Banana);
+   ketuk kartu = prompt disalin. Teks prompt diambil dari fitur/foto-template.js. */
+var SIAP_FOTO={
+  /* p_11: p_3 & p_4 kelompok Karakter+Outfit */
+  frame_p11:{foto:['media/template-karakter-outfit-p3-foto1-kecil.jpg','media/template-karakter-outfit-p3-foto2-kecil.jpg'],ket:'2 foto: karakter + outfit',
+    kartu:[['media/template-karakter-outfit-p3.jpg','ChatGPT'],['media/template-karakter-outfit-p4.jpg','Nano Banana']],prompt:'pbPromptKarakterOutfit',unggah:'foto karakter, lalu foto outfit'},
+  /* p_12: p_1 & p_2 kelompok Outfit saja */
+  frame_p12:{foto:['media/template-outfit-foto1-v2-kecil.jpg'],ket:'Cukup 1 foto outfit',
+    kartu:[['media/template-outfit-p1.jpg','ChatGPT'],['media/template-outfit-p2-v2.jpg','Nano Banana']],prompt:'pbPromptOutfitSaja',unggah:'foto outfit'}
+};
+function pasangSiapFoto(el,data){
   if(!document.getElementById('pb-sf-css')){
     var c=document.createElement('style');c.id='pb-sf-css';
     c.textContent='#pb-tp-pop .pb-sf-induk{position:relative;overflow:hidden}'
@@ -2986,8 +2994,8 @@ function pasangSiapFoto(el){
   isi.insertBefore(buka,isi.querySelector('.pb-tp-pakai'));
   pnl.className='pb-sf';
   pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>Pilih gaya foto</div>'
-    +'<div class="pb-sf-alur"><img data-src="media/template-outfit-foto1-v2-kecil.jpg" alt="">Cukup 1 foto outfit</div>'
-    +'<div class="pb-sf-grid">'+[['media/template-outfit-p1.jpg','ChatGPT'],['media/template-outfit-p2-v2.jpg','Nano Banana']].map(function(d){
+    +'<div class="pb-sf-alur">'+data.foto.map(function(s){return '<img data-src="'+s+'" alt="">';}).join('')+data.ket+'</div>'
+    +'<div class="pb-sf-grid">'+data.kartu.map(function(d){
       return '<button type="button" class="pb-sf-k" data-model="'+d[1]+'"><span class="pb-sf-g"><img data-src="'+d[0]+'" alt="Contoh hasil '+d[1]+'"><b>'+d[1]+'</b></span><span class="pb-sf-salin">Salin prompt</span></button>';
     }).join('')+'</div><p class="pb-sf-info" role="status"></p>';
   isi.appendChild(pnl);
@@ -2995,11 +3003,11 @@ function pasangSiapFoto(el){
   pnl.querySelector('.pb-sf-atas button').onclick=function(){pnl.classList.remove('on');};
   var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info');
   kartu.forEach(function(k){k.onclick=function(){
-    var teks=typeof window.pbPromptOutfitSaja==='function'?window.pbPromptOutfitSaja():'';
+    var teks=typeof window[data.prompt]==='function'?window[data.prompt]():'';
     if(!teks){info.textContent='Prompt belum siap, muat ulang aplikasi';return;}
     function hasil(ok){
       kartu.forEach(function(o){var y=ok&&o===k;o.classList.toggle('ok',y);o.querySelector('.pb-sf-salin').textContent=y?'Tersalin \u2713':'Salin prompt';});
-      info.textContent=ok?'Tempel di '+k.getAttribute('data-model')+', lalu unggah foto outfit':'Gagal menyalin, ketuk lagi';
+      info.textContent=ok?'Tempel di '+k.getAttribute('data-model')+', lalu unggah '+data.unggah:'Gagal menyalin, ketuk lagi';
     }
     function cara2(){var t=document.createElement('textarea');t.value=teks;t.readOnly=true;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();hasil(ok);}
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(teks).then(function(){hasil(true);},cara2);else cara2();
@@ -3019,7 +3027,7 @@ function bukaPop(tile){
   teks.className='pb-tp-pop-teks';
   while(isiK.firstChild&&isiK.firstChild!==tbl)teks.appendChild(isiK.firstChild);
   isiK.insertBefore(teks,tbl);
-  if(key==='frame_p12')pasangSiapFoto(el); /* 28 Des 2026 (permintaan user): Siapkan foto = panel geser p_1 & p_2 Prompt Foto */
+  if(SIAP_FOTO[key])pasangSiapFoto(el,SIAP_FOTO[key]); /* 28 Des 2026 (permintaan user): Siapkan foto = panel geser p_1 & p_2 Prompt Foto */
   document.body.appendChild(el);
   POP=el;
   var v=el.querySelector('.pb-tp-vid video');
