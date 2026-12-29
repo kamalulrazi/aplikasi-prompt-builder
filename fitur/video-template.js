@@ -1950,7 +1950,7 @@ function kartuSatu(t,rumah){
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
       +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
         .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
-    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Generate prompt</button></div>'
+    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
 function kartuTemplate(rumah){
