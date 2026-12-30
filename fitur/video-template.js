@@ -2776,19 +2776,27 @@ function tampilHasil(){
         +'<figcaption>('+esc(ketRef(b.ket))+(b.opsional?', opsional':'')+')</figcaption></figure>';
     }).join('')+'</div></div>';
   if(t.selfie)return h+tampilSelfie()+KOTAK_GALAT; // p_4–p_7: layar tunggal (langkah tertutup + prompt terlihat)
+  if(frame())h=''; // tampilan A: foto referensi pindah ke tiap kartu
   h+=S.hasil.map(function(k,i){
     var kepala='';
     if(k.pi!==pi){pi=k.pi;kepala=blokKepalaProduk(pi,banyak);}
     if(frame()){
-      // Kartu Ringkas (9 Des 2026): nomor urut per produk, judul, hitungan kata, ikon salin, prompt dilipat
-      var jd=k.label==='Hook'?(S.dur===16?['Hook + Story','masalah + solusi']:['Hook','pembuka']):(k.label==='Cerita'?['Cerita','manfaat']:['CTA Keranjang','ajakan']);
-      var no=S.hasil.slice(0,i+1).filter(function(x){return x.pi===k.pi;}).length;
-      return kepala+'<article class="pb-tp-out pb-tp-wz" data-i="'+i+'">'
-        +'<div class="pb-tp-rk-head"><span class="pb-tp-rk-no">'+no+'</span><div class="pb-tp-rk-judul"><b>'+jd[0]+'</b><small>'+jd[1]+'</small></div>'
-        +'<span class="pb-tp-wz-wc"></span>'
-        +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+i+'" aria-label="Salin">'+IKON_SALIN+'</button></div>'
-        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog '+jd[0]+'"'+(t.duo?' hidden':'')+'></textarea>'+(t.duo?'<div class="pb-ob-chat"></div>':'')
-        +'<button type="button" class="pb-tp-rk-lihat" data-lihat aria-expanded="false">'+IKON_PANAH+'<span>Lihat prompt</span></button>'
+      // Tampilan A (30 Des 2026): 8 + 8 = 16, foto referensi di tiap kartu, tombol "Salin prompt"
+      var grup=[];S.hasil.forEach(function(x,j){if(x.pi===k.pi)grup.push(j);});
+      var ke=grup.indexOf(i),no=ke+1,atas='';
+      if(ke>0)atas='<div class="pb-tp-join" aria-hidden="true"><i>+</i></div>';
+      else if(grup.length>1)atas='<div class="pb-tp-eq">'+grup.map(function(j){return '<b data-eqn="'+j+'">8 detik</b>';}).join('<span>+</span>')+'<span>=</span><b class="pb-tp-eq-total">'+(grup.length*8)+' detik</b></div>';
+      var urut='<p class="pb-tp-urut-judul">Foto referensi</p><ol class="pb-tp-urut">'+refs.map(function(b,r){
+        var nama=b.ket==='Karakter utama'?'Karakter':(b.ket==='Foto referensi'?'Produk':b.ket);
+        return '<li'+(b.opsional?' class="pb-tp-urut-ops"':'')+'>'+(r?'<svg class="pb-tp-urut-ke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>':'')
+          +'<b>'+(r+1)+'</b>'+ikonRef(b.ket)+'<span class="pb-tp-urut-nama">'+esc(nama)+'</span>'+(b.opsional?'<small>opsional</small>':'')+'</li>';
+      }).join('')+'</ol>';
+      return kepala+atas+'<article class="pb-tp-out pb-tp-wz pb-tp-a'+(ke===grup.length-1?' pb-tp-a-akhir':'')+'" data-i="'+i+'">'
+        +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt '+no+'</b><small>detik '+(ke*8)+'–'+(no*8)+'</small></div>'
+        +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+i+'" aria-label="Salin prompt '+no+'">'+IKON_SALIN+'<span>Salin prompt</span></button></div>'
+        +urut
+        +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog prompt '+no+'"'+(t.duo?' hidden':'')+'></textarea>'+(t.duo?'<div class="pb-ob-chat"></div>':'')
+        +'<div class="pb-tp-a-bawah"><button type="button" class="pb-tp-rk-lihat" data-lihat aria-expanded="false">'+IKON_PANAH+'<span>Lihat prompt</span></button><span class="pb-tp-wz-wc"></span></div>'
         +'<pre class="pb-tp-pre pb-tp-wz-json" hidden></pre></article>';
     }
     return kepala+'<article class="pb-tp-out" data-i="'+i+'">'
@@ -2883,7 +2891,14 @@ function segarHasil(){
     a.classList.toggle('pb-tp-sudah',ok);
     var no=a.querySelector('.pb-tp-no,.pb-tp-rk-no');
     if(no){var dulu=pernahSalin(n);no.classList.toggle('pb-tp-beres',dulu);no.title=dulu?'Sudah pernah disalin':'';}
-    if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
+    if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);
+      if(a.classList.contains('pb-tp-a')){ // tanda Tersalin menetap sampai isi prompt berubah
+        var sd=!!pernahSalin(n),eq=pg.querySelector('[data-eqn="'+n+'"]');a.classList.toggle('pb-tp-sudah',sd);
+        if(eq){eq.classList.toggle('pb-tp-eq-ok',sd);eq.textContent=(sd?'\u2713 ':'')+'8 detik';}
+        b.innerHTML=sd?IKON_CEK+'<span>Tersalin</span>':IKON_SALIN+'<span>Salin prompt</span>';
+        b.setAttribute('aria-label',sd?'Tersalin, salin lagi':'Salin prompt');return;
+      }
+      b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
     b.textContent=ok?'Tersalin, salin lagi':'Salin prompt '+(n+1);
   });
@@ -3564,7 +3579,7 @@ function pasangEvent(pg){
     else if(aksi==='skrip-baru')buatSkripAI(b,true);
     else if(aksi==='salin-semua')salinSemua(b);
     else if(b.hasAttribute('data-lihat')){
-      var pr=b.parentNode.querySelector('.pb-tp-pre'),buka=pr.hidden;pr.hidden=!buka;b.setAttribute('aria-expanded',String(buka));
+      var pr=b.closest('.pb-tp-out').querySelector('.pb-tp-pre'),buka=pr.hidden;pr.hidden=!buka;b.setAttribute('aria-expanded',String(buka));
       b.querySelector('span').textContent=buka?'Sembunyikan prompt':'Lihat prompt';
     }
     else if(b.hasAttribute('data-salin')){var n=+b.getAttribute('data-salin');if(tolakOutfitKosong())return;if(!skripKosong([S.hasil[n]]))salin(S.hasil[n].text,function(){tandaiSalin([n]);});}
@@ -4378,6 +4393,31 @@ function css(){
     ':is(#pb-tp-page,#pb-tp-isi-lembar) button.pb-tp-rk-lihat[aria-expanded="true"] svg{transform:rotate(180deg);}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) pre.pb-tp-wz-json{margin:0;max-height:220px;overflow:auto;padding:12px 14px;border-radius:10px;background:#1b2436;border:1px solid rgba(119,140,196,.2);color:#aeb7cc;font-size:12.5px;line-height:1.55;white-space:pre-wrap;word-break:break-word;}',
     ':is(#pb-tp-page,#pb-tp-isi-lembar) pre.pb-tp-wz-json[hidden]{display:none;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-eq{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:7px;margin:0 0 10px;font-size:12.5px;line-height:1.3;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-eq span{color:#D9B876;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-eq b{padding:4px 11px;border-radius:999px;border:1px solid rgba(217,184,118,.35);background:rgba(217,184,118,.06);font-weight:600;color:#F0D9A0;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-eq b.pb-tp-eq-ok{border-color:rgba(52,211,153,.5);color:#34d399;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-eq b.pb-tp-eq-total{border-color:#F7E6B8;background:linear-gradient(135deg,#F0D9A0,#B8965F);color:#1A1408;font-weight:700;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-out.pb-tp-wz.pb-tp-a{margin-bottom:0;padding:12px 12px 6px;border-radius:18px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-out.pb-tp-wz.pb-tp-a.pb-tp-a-akhir{margin-bottom:12px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-join{position:relative;z-index:1;height:14px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-join::before{content:"";position:absolute;left:50%;top:-1px;bottom:-1px;width:2px;margin-left:-1px;background:#D9B876;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-join i{position:absolute;left:50%;top:50%;width:24px;height:24px;margin:-12px 0 0 -12px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #D9B876;background:var(--surface);color:#F0D9A0;font-style:normal;font-size:16px;line-height:1;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-a .pb-tp-rk-judul{flex:1;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-a button.pb-tp-rk-salin{display:flex;align-items:center;justify-content:center;gap:6px;width:auto;min-width:136px;height:40px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;white-space:nowrap;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-a button.pb-tp-rk-salin.pb-tp-next{border-color:#D9B876;background:rgba(217,184,118,.11);color:#F0D9A0;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut-judul{margin:0 0 -3px;font-size:12px;font-weight:600;color:#D9B876;text-align:left;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut{display:flex;gap:24px;margin:0;padding:7px 0 0 7px;list-style:none;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut li{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;flex:0 1 72px;min-width:0;min-height:54px;padding:5px 2px;border-radius:12px;border:1px solid rgba(227,194,126,.42);background:radial-gradient(120% 90% at 50% 0%,rgba(227,194,126,.2),rgba(227,194,126,.03) 70%),#17161A;text-align:center;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut li.pb-tp-urut-ops{border-style:dashed;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut b{position:absolute;top:-8px;left:-8px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;border:2px solid #141a24;background:linear-gradient(135deg,#F0D9A0,#B8965F);color:#1A1408;font-size:13px;font-weight:800;line-height:1;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut .pb-tp-urut-nama{font-size:11px;font-weight:600;line-height:1.15;color:#f2f4f7;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut small{font-size:10px;line-height:1;color:#8b93a3;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut .pb-tp-ref-ikon{display:flex;width:auto;max-width:none;aspect-ratio:auto;margin:0;border:0;border-radius:0;background:none;box-shadow:none;color:#E9CB8B;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut .pb-tp-ref-ikon svg{width:24px;height:24px;stroke-width:1.9;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-urut svg.pb-tp-urut-ke{position:absolute;left:-22px;top:50%;width:18px;height:18px;margin-top:-9px;stroke-width:2.4;color:#D9B876;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-a-bawah{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:-6px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-a button.pb-tp-rk-lihat{width:auto;min-height:36px;padding:0;border-top:0;}',
     '#pb-tp-page .pb-tp-pensil.pb-tp-ikon{width:36px;padding:0;justify-content:center;}',
     /* template yang contoh videonya belum ada */
     '.pb-tp-vid.pb-tp-kosong{background:var(--surface2);cursor:default;}',
