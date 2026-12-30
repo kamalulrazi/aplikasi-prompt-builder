@@ -403,6 +403,18 @@ var TEMPLATES=[
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 30 Des 2026 (permintaan user): Asset semua produk, karakter 1 merekam karakter 2 (8 detik). Teks lewat promptRekam() */
+  {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,rekam:true,
+   lokasiAwal:'didalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',
+   video:'media/asset-p18-video.mp4',lencana:['Cocok semua produk'],
+   desk:'Video 8 detik: karakter 1 merekam karakter 2 memperlihatkan produk.',
+   bahan:[{src:'media/asset-p18-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p18-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter 2',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p18-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), lalu Foto 3 (Produk), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false}
 ];
 /* 29 Des 2026: daftar video galeri, dipakai pengunduh otomatis (fitur/panduan-tur-pertama-kali.js) supaya video
@@ -451,7 +463,7 @@ function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};
 // Asset p_10: tiap klip 4-6 baris bergantian (karakter 1, karakter 2, dst); "-" = baris dikosongkan
 var DUO_NASKAH='gua syok banget pas liat temen gua pake tas ini.\nguys, lu kalo mau dikatain kekinian, pake tas ini dong\ncek dulu deh harganya dibawah';
 var DUO_LABEL=['Dialog 1','Dialog 2','Dialog 3','Dialog 4','Dialog 5 (opsional)','Dialog 6 (opsional)'];
-function baru(t){var d=isianAwal(t);if(t.duo){d.gender=d.gender2='female';d.age=d.age2=USIA[2][0];d.items[0].hook=d.items[0].cta=DUO_NASKAH;}return d;}
+function baru(t){var d=isianAwal(t);if(t.rekam)d.items[0].produk='tas';if(t.duo){d.gender=d.gender2='female';d.age=d.age2=USIA[2][0];d.items[0].hook=d.items[0].cta=DUO_NASKAH;}return d;}
 function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
   efek:efekAwal(t.key),lokasiAset:'ai',
@@ -514,6 +526,7 @@ var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user 
   asset_p13:'Aesthetic bedroom with slightly dim light, with the character\'s shadow visible behind them',
   asset_p14:'Outdoor yard with grey zig-zag paving, a line of white gravel, grey wall, dark wooden window, and a black chair at the back',
   asset_p16:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
+  asset_p18:'Inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there are a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
   asset_p17:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor'
 };
 function enLokasiVid(){
@@ -1152,7 +1165,43 @@ function enP12(h){
   p.push('AVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.');
   return p.join('\n\n');
 }
+/* Asset p_18: admin = teks Indonesia dari user apa adanya; user lain = terjemahan Inggris, naskah tetap Indonesia */
+function namaRekam(){return rapikanIsian(S.items[0].produk)||'tas';}
+function naskahRekam(n){
+  var d=S.items[0].rk&&S.items[0].rk[n];
+  if(typeof d==='string')return d;
+  var p=namaRekam();
+  return ['gua syok banget pas liat adek gua pake '+p+' ini.','guys, lu kalo mau dikatain kekinian, pake '+p+' ini dong','cek dulu deh harganya dibawah'][n];
+}
+function promptRekam(){
+  var p=namaRekam(),id=adminPrompt(),foto=pakaiFotoLok(),a=rapikanIsian(S.arahan);
+  var q=function(n){return naskahRekam(n).replace(/\s+/g,' ').replace(/"/g,"'").trim();};
+  var naskah=[[1,q(0)],[2,q(1)],[1,q(2)]].filter(function(x){return x[1];})
+    .map(function(x){return (id?'karakter ':'character ')+x[0]+': "'+x[1]+'"';}).join('\n');
+  var suara=function(n,um){return id
+    ?'Suara karakter dalam foto '+n+':\n- Usia: Perempuan(foto '+n+', jadi sesuaikan suarannya biar pas), '+um+'\n- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: santai'
+    :'Voice of the character in photo '+n+':\n- Age: female (photo '+n+', so match the voice to it), '+um+'\n- Tone: relaxed, like chatting with a close friend\n- Accent: casual Indonesian';};
+  var bagian=id?[
+    'Bikin satu vidio , dimana vidionya dimulai dari memperlihatkan karakter 2 menampilkan atau memakai produk di foto 3 dan seterusnya (kalo ada) dan situasi nya adalah karakter 1 sedang merekam karakter 2.\nDan setiap karakter 1 berbicara maka kamera nya bakalan diarahkan ke dirinya sendiri dan kembali lagi di arahkan ke karakter 2 ketika karakter 2 berbicara.',
+    'Produk nya adalah '+p+'\nDari vidio dimulai sampai vidionya selesai, produk nya akan selalu ada di karakter 2, baik itu dipakai, digunakan, atau diperlihatkan.',
+    foto?'lokasi: foto 4, pencahayaan kamu ambil dari foto 4 dan sesuakan supaya vidionya ada di lokasi 4.':'lokasi: '+lokasiVid()+'.',
+    'Dialog:\n'+suara(1,'dewasa muda, sekitar 20\u201330 tahun')+'\n'+suara(2,'remaja, sekitar 15 tahun')+'\n-naskah:\n'+naskah
+  ]:[
+    'Make one video that starts by showing character 2 presenting or wearing the product in photo 3 and any later photos (if any). The situation is that character 1 is filming character 2.\nEvery time character 1 speaks, the camera turns to character 1, and it goes back to character 2 when character 2 speaks.',
+    'The product is: '+p+'\nFrom the start of the video to the end, the product is always with character 2, whether worn, used, or shown.',
+    foto?'location: photo 4. Take the lighting from photo 4 and adapt it so the video takes place in the location of photo 4.':'location: '+enLokasiVid()+'.',
+    'Dialogue:\n'+suara(1,'young adult, around 20–30 years old')+'\n'+suara(2,'teenager, around 15 years old')+'\n-script (spoken in Indonesian):\n'+naskah
+  ];
+  if(a)bagian.push((id?'arahan: ':'direction: ')+a+'.');
+  bagian.push(id?'Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.'
+    :'Show some aesthetic on-screen text that makes the video more attractive, with an eye-catching hook text at the start that fits the product and the script. The text must not cover the product or the characters. All on-screen text is in Indonesian.');
+  bagian.push(id?'larangan: jangan pernah menampilkan hp di vidio, karna hp yang dipegang oleh karakter 1 adalah kamera(kita)'
+    :'restriction: never show a phone in the video, because the phone held by character 1 is the camera (us).');
+  return bagian.join('\n\n');
+}
+function ringkasRekam(){return namaRekam()+' · 3 dialog';}
 function promptSelfie(hook){
+  if(T()&&T().rekam)return promptRekam();
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   if(T()&&T().gerak==='p11')return promptP11(h);
@@ -1991,7 +2040,7 @@ var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tam
 function lokasiPilihan(){return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
 /* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
 function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
-function noFotoLok(){var t=T();if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
+function noFotoLok(){var t=T();if(t.rekam)return 4;if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
 /* § = nomor foto lokasi (tidak ikut digeser). Naskah dalam tanda kutip dan baris arahan tidak diubah. */
 function geserFoto(teks){
   if(!pakaiFotoLok())return teks;
@@ -2644,10 +2693,12 @@ function langkahVidOutfit(hook){
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>';
   var foto=pakaiFotoLok();
   var tombol='<button type="button" class="pb-tp-pil pb-tp-pil-sendiri" data-fotolok aria-pressed="'+foto+'">Tambahkan foto lokasi</button>';
-  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
+  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().rekam?'Foto 1 karakter 1, foto 2 karakter 2, foto 3 produk, foto 4 lokasi.':T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
     :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="'+Math.max(200,T().lokasiAwal.length+100)+'" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
-  return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
+  var dialog=T().rekam?'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Nama produk</span><input class="inp pb-tp-in" type="text" data-rknama autocomplete="off" maxlength="60" value="'+esc(S.items[0].produk)+'" placeholder="tas"></label>'
+    +[0,1,2].map(function(n){return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter '+(n===1?2:1)+' bicara</span><textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="2" data-rk="'+n+'" maxlength="160">'+esc(naskahRekam(n))+'</textarea></label>';}).join(''):'';
+  return (T().rekam?langkahSelfie(1,'Produk & dialog',ringkasRekam(),dialog):langkahSelfie(1,'Teks hook',ringkasHook(),hook))+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
 }
 // isian arahan / lokasi berubah: tulis ulang prompt tanpa menggambar ulang layar
 function tulisUlangVid(){
@@ -2708,7 +2759,7 @@ function segarRingkasSelfie(){
     return;
   }
   if(T().vidOutfit){
-    [ringkasHook(),ringkasArahan(),ringkasLokasiVid()].forEach(function(x,i){var e=pg.querySelector('[data-sek="'+(i+1)+'"] .pbi-sub');if(e)e.textContent=x;});
+    [T().rekam?ringkasRekam():ringkasHook(),ringkasArahan(),ringkasLokasiVid()].forEach(function(x,i){var e=pg.querySelector('[data-sek="'+(i+1)+'"] .pbi-sub');if(e)e.textContent=x;});
     var kd=pg.querySelector('[data-hd-ket]');if(kd)kd.textContent=ketHookDur();
     return;
   }
@@ -3636,6 +3687,8 @@ function pasangEvent(pg){
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-duo')){ubahDuo(el);return;}
     if(el.hasAttribute&&el.hasAttribute('data-arahan')){S.arahan=el.value;if(T().selfie)tulisUlangVid();else segarIsian();return;}
+    if(el.hasAttribute&&el.hasAttribute('data-rknama')){S.items[0].produk=el.value;var pg0=$page();if(pg0)[].forEach.call(pg0.querySelectorAll('[data-rk]'),function(x){x.value=naskahRekam(+x.getAttribute('data-rk'));});tulisUlangVid();return;}
+    if(el.hasAttribute&&el.hasAttribute('data-rk')){(S.items[0].rk=S.items[0].rk||[])[+el.getAttribute('data-rk')]=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-vlokteks')){S.lokTeks=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value,el);return;}
