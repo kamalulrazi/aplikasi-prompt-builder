@@ -2058,6 +2058,17 @@ function tampilGaleri(){
 }
 /* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
 var GRUP_KEY='asset',TPL_PILIH=null;
+/* 30 Des 2026 (permintaan user): di tab Asset ada 2 sampul, Semua Produk dan Fashion (template ber-vidOutfit), dipisah garis emas */
+var ASET_JENIS='semua';
+function sampulAset(semua){
+  return '<div class="pb-tp-sampul" role="group" aria-label="Jenis template">'
+    +[['semua','Semua Produk'],['fashion','Fashion']].map(function(j){
+      var on=ASET_JENIS===j[0],foto=semua.filter(function(t){return !!t.vidOutfit===(j[0]==='fashion');}).slice(0,3);
+      return '<button type="button" class="pb-tp-sampul-b'+(on?' on':'')+'" data-jenis="'+j[0]+'" aria-pressed="'+on+'">'
+        +foto.map(function(t){return '<img src="'+esc(t.video.replace(/\.mp4$/,'-awal.jpg'))+'" alt="">';}).join('')
+        +'<b>'+j[1]+'</b></button>';
+    }).join('')+'</div><div class="pb-tp-garis" aria-hidden="true"></div>';
+}
 var KOLOM_TILE=2; // harus sama dengan repeat(2,...) di .pb-tp-tiles (13 Des 2026: 4 -> 2 kotak per baris karena di HP kekecilan)
 var GRUP_VIDEO=[{id:'asset',nama:'Asset'},{id:'frame',nama:'Frame'}]; // 11 Des 2026: bagian Asset; 23 Des 2026: Asset jadi urutan pertama dan terbuka bawaannya (permintaan user)
 /* 10 Des 2026 (permintaan user): kotak pilihan template dibuat seperti kartu template video, bukan album foto: rasio 9:16, tombol putar,
@@ -2081,9 +2092,11 @@ function labelBawah(t){
 function tampilPilihan(){
   var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
   var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&t.bagian===g.nama;});
+  var aset=g.id==='asset',semua=daftar;
+  if(aset)daftar=daftar.filter(function(t){return !!t.vidOutfit===(ASET_JENIS==='fashion');});
   var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
-    +'</div><div class="pb-tp-tiles">'
+    +'</div>'+(aset?sampulAset(semua):'')+'<div class="pb-tp-tiles">'
     +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
       return item.join('');})()
     +'</div>';
@@ -3536,6 +3549,13 @@ function pasangEvent(pg){
       if(deretTile&&deretTile.animate&&!kurangiGerak())deretTile.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
     }
+    if(b.hasAttribute('data-jenis')){
+      var jenis=b.getAttribute('data-jenis');if(jenis===ASET_JENIS)return;
+      ASET_JENIS=jenis;gambar();
+      var deretJenis=pg.querySelector('.pb-tp-tiles');
+      if(deretJenis&&deretJenis.animate&&!kurangiGerak())deretJenis.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
+      return;
+    }
     if(b.hasAttribute('data-tpl')){bukaPop(b);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
@@ -4177,6 +4197,16 @@ function css(){
     '.pb-tp-minis-ket.pb-tp-minis-2 .pb-tp-wajib{flex:1 1 100%;}',
     /* galeri */
     '.pb-tp-galeri{display:flex;flex-direction:column;gap:14px;}',
+    '.pb-tp-sampul{display:grid;grid-template-columns:1fr 1fr;gap:10px;}',
+    '.pb-tp-sampul-b{position:relative;height:150px;overflow:hidden;border-radius:18px;border:1.5px solid var(--border-hi);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;opacity:.55;transition:opacity .25s,border-color .25s;}',
+    '.pb-tp-sampul-b.on{opacity:1;border-color:var(--accent);box-shadow:0 0 22px var(--accent-glow);}',
+    '.pb-tp-sampul-b img{position:absolute;top:14px;left:calc(50% - 28px);width:56px;height:92px;object-fit:cover;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.6);}',
+    '.pb-tp-sampul-b img:nth-child(1){transform:translateX(-36px) rotate(-10deg);}',
+    '.pb-tp-sampul-b img:nth-child(2){transform:translateX(36px) rotate(10deg);}',
+    '.pb-tp-sampul-b img:nth-child(3){top:10px;}',
+    '.pb-tp-sampul-b b{position:absolute;left:0;right:0;bottom:12px;font-size:15px;}',
+    '.pb-tp-sampul-b.on b{color:var(--accent);}',
+    '.pb-tp-garis{flex:none;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 18%,var(--accent) 82%,transparent);}',
     '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--border-hi);border-radius:14px;}',
     '.pb-tp-grup-b{background:none;border:0;border-radius:10px;padding:10px 6px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;}',
     '.pb-tp-grup-b:only-child{grid-column:1/-1;flex:1;}',
