@@ -20,7 +20,17 @@
     {a:'jaman sekarang masih aja lu demen sama tas norak.. hey,, sekarang kalo lu mau tampil elegan, lu kudu pake tas kayak gini lah guys',
      b:'lu kalo pake tas ini,,, aduuuhh, dijamin auralu bakalan naik drastis, sekarang siseller lagi kasih harga murah nih, kalo mau belinya harus sekarang ya, buruan'},
     {a:'tunggu,tunggu. ini mukena apaan sih, kok manis banget, liat tuh looks-nya... duh ya ampun guys, ini sih cakep banget dipake pas ramadhan kan? beneran cantik banget',
-     b:'jahitannya rapi banget lagi, harga segini mah lu langsung borong aja, yuk cepetan guys, cek dulu harganya di bawah, kalo dapat murah langsung gas ya'}
+     b:'jahitannya rapi banget lagi, harga segini mah lu langsung borong aja, yuk cepetan guys, cek dulu harganya di bawah, kalo dapat murah langsung gas ya'},
+    {a:'nah,, bener banget lagi bun, dimana-mana kalo mau beli wajib banget cek keranjang bawah, liat baik-baik terutama pada ulasan orang yang udah beli, biar nanti sesuai.',
+     b:'mana cakep banget lagi looks nya, dijamin lo gak bakaln nyesel deh kalo udah punya tas ini, kalo dapat murah langsung gas sekarang guys'},
+    {a:'please banget, kalian harus liat ini guys, aduuuh.... ini sih kalo lu pake ya, duh bakalan langsung dikiri cewek-cewek kelas atas deh, liat aja tuh looksnya',
+     b:'dan tau gak harganya berapa??? duh mendingan kalian jangan cek keranjang bawah deh ya,, gua takut lu bakalan kaget guys, serius, jangan cek keranjang bawah'},
+    {a:'rahasia bikin bestie iri ya pake tas ini guys, lu bayangin aja ya, pas ke mall bawa tas ini pas jalan sama bestie, dia bakalan iri tuh',
+     b:'siap-siap aja deh kalo si besti tanya harganya berapa, dan lu juga gak bakalan nyangka juga tuh kalo harganya segini, mending cek sekarang guys dibawah'},
+    {a:'gimana sih caranya tampil estetik? caranya itu cukup gampang banget guys, lu tinggal pake aja tuh tas ini dan aura lu bakalan langsung naik kelas',
+     b:'perhatikan baik-baik bagian detailnya guys,, ditempat mana lagi lu bisa dapat tas se elegan gini dengan harga segini sih?? coba deh cek, lu dapat harga berapa nih'},
+    {a:'tunggu, tunggu... ini tas apaan sih, kok cakep banget, mana muat banyak lagi, ini bukan tas sembarangan ya guys, ini udah level beda banget',
+     b:'dan hargaya bikin gua syok, kok bisa-bisa nya tas secakep ini dikasih harga segini, ini siseller niat jualan gak sih, coba cek lu dapat berapa?'}
   ];
   // ACAKAN: kartu dikocok; semua pasangan terpakai dulu sebelum ada yang diulang (disimpan di HP, jadi tetap jalan setelah refresh).
   var KD='pb_ajari_kocok_v1',pilih=[0];
