@@ -2957,11 +2957,11 @@ function segarHasil(){
     var no=a.querySelector('.pb-tp-no,.pb-tp-rk-no');
     if(no){var dulu=pernahSalin(n);no.classList.toggle('pb-tp-beres',dulu);no.title=dulu?'Sudah pernah disalin':'';}
     if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);
-      if(a.classList.contains('pb-tp-a')){ // tanda Tersalin menetap sampai isi prompt berubah
-        var sd=!!pernahSalin(n),eq=pg.querySelector('[data-eqn="'+n+'"]');a.classList.toggle('pb-tp-sudah',sd);
+      if(a.classList.contains('pb-tp-a')){ // tombol: Tersalin 2 detik lalu kembali; tanda di angka 8 detik tetap
+        var sd=!!pernahSalin(n),eq=pg.querySelector('[data-eqn="'+n+'"]');
         if(eq){eq.classList.toggle('pb-tp-eq-ok',sd);eq.textContent=(sd?'\u2713 ':'')+'8 detik';}
-        b.innerHTML=sd?IKON_CEK+'<span>Tersalin</span>':IKON_SALIN+'<span>Salin prompt</span>';
-        b.setAttribute('aria-label',sd?'Tersalin, salin lagi':'Salin prompt');return;
+        b.innerHTML=ok?IKON_CEK+'<span>Tersalin</span>':IKON_SALIN+'<span>Salin prompt</span>';
+        b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin prompt');return;
       }
       b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
@@ -3184,12 +3184,14 @@ function pasangSiapFoto(el,data){
   isi.appendChild(pnl);
   buka.onclick=function(){[].forEach.call(pnl.querySelectorAll('img[data-src]'),function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});pnl.classList.add('on');};
   pnl.querySelector('.pb-sf-atas button').onclick=function(){pnl.classList.remove('on');};
-  var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info');
+  var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info'),jamSalin;
   kartu.forEach(function(k){k.onclick=function(){
     var teks=typeof window[data.prompt]==='function'?window[data.prompt]():'';
     if(!teks){info.textContent='Prompt belum siap, muat ulang aplikasi';return;}
     function hasil(ok){
       kartu.forEach(function(o){var y=ok&&o===k;o.classList.toggle('ok',y);o.querySelector('.pb-sf-salin').textContent=y?'Tersalin \u2713':'Salin prompt';});
+      clearTimeout(jamSalin); // tanda Tersalin cuma 2 detik, lalu tombol kembali
+      if(ok)jamSalin=setTimeout(function(){k.classList.remove('ok');k.querySelector('.pb-sf-salin').textContent='Salin prompt';},2000);
       info.textContent=ok?'Tempel di '+k.getAttribute('data-model')+', lalu unggah '+data.unggah:'Gagal menyalin, ketuk lagi';
     }
     function cara2(){var t=document.createElement('textarea');t.value=teks;t.readOnly=true;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();hasil(ok);}
