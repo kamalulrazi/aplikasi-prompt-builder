@@ -21,7 +21,9 @@ var VB_STRUKTUR_S24={};
 // 19 Des 2026 (permintaan user): Percakapan 2 Suara punya instruksi sendiri (tidak lagi memakai struktur 16 detik). Tidak menyebut siapa yang bicara,
 //   karena yang membuka percakapan bebas (karakter utama atau suara luar layar) dan dipilih AI per percakapan.
 var VB_STRUKTUR_DUA={};
-function _vbStrukturText(key){if(key==='dua')return [VB_STRUKTUR_DUA.hook,VB_STRUKTUR_DUA.cta].join('\n');var S=(key==='s24')?VB_STRUKTUR_S24:VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
+// 30 Des 2026 (permintaan user): target penonton (mis. bunda) tidak boleh dipakai kedua karakter untuk saling memanggil.
+var VB_ATURAN_DUA_SAPA='ADDRESS: the Audience in DATA is who WATCHES the video, never one of the two speakers. The two speakers are friends and must never call each other by an audience label (bunda, bun, ibu, buibu, mama, mom, moms, emak, or similar). Call each other with no label, or a neutral one such as "eh" or "kak". Only if DATA has a Greeting may it be used, and only in a line clearly spoken to the viewers.';
+function _vbStrukturText(key){if(key==='dua')return [VB_STRUKTUR_DUA.hook,VB_STRUKTUR_DUA.cta,VB_ATURAN_DUA_SAPA].join('\n');var S=(key==='s24')?VB_STRUKTUR_S24:VB_STRUKTUR_KONTEN.s16,o=[];['hook','story','cta'].forEach(function(k){if(S[k])o.push(S[k]);});return o.join('\n');}
 function _vbAturanAudiens(){return 'AUDIENCE: fit the words and situation to the Audience in DATA, with words they understand.';}
 function _vbBuildSingleModeSystemPrompt(range,count,accent,pitch,gender,age,refPlan){
   // v11.47 (6 Okt 2026, permintaan user: prompt dirapikan) — 6 kalimat kini bernomor 1-6, produk disebut sekali di kalimat 2 (REALIZE),

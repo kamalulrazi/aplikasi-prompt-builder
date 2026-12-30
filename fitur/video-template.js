@@ -621,6 +621,8 @@ function p10Klip(d){return P10.baris.slice(d*6,d*6+6);}
 function p10Isi(L){return [0,1,2,3,4,5].filter(function(i){return !!L[i];});}
 function p10Hitung(d){return p10Klip(d).reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Lebih(){return p10Hitung(0)>P10_MAK||p10Hitung(1)>P10_MAK;}
+// 30 Des 2026 (permintaan user): target penonton (mis. bunda) tidak boleh dipakai kedua karakter untuk saling memanggil.
+var DUO_SAPA='SAPAAN ANTAR KARAKTER: Target penonton adalah orang yang MENONTON video, bukan salah satu dari dua orang yang ngobrol. Keduanya berteman dan DILARANG saling memanggil dengan sebutan target penonton (bunda, bun, ibu, buibu, mama, mom, moms, emak, dan sejenisnya). Panggil tanpa sebutan, atau cukup "eh" atau "kak". Hanya kalau ada isian Sapaan, sapaan itu boleh dipakai di baris yang jelas bicara ke penonton.';
 /* Contoh percakapan 2 orang dari user (28 Des 2026), dipakai Frame p_10 dan Asset p_9. Satu-satunya contoh di instruksi percakapan. */
 var DUO_CONTOH=[
  'CONTOH (hanya untuk alur dan gaya, jangan disalin kalimatnya; produk di contoh bukan produkmu; jumlah baris dan kata TETAP ikut aturan di atas, bukan ikut contoh).',
@@ -655,6 +657,7 @@ var P10_INSTRUKSI=[
  'ALUR Prompt 1: pancingan, balasan, rasa penasaran, lalu satu bukti produk. Belum ada ajakan beli.',
  'ALUR Prompt 2: langsung menyambung Prompt 1 tanpa salam atau perkenalan ulang, tambah satu keunggulan, mulai tertarik, tutup dengan ajakan cek keranjang bawah.',
  'Tiap baris menanggapi baris sebelumnya. Jangan mengarang harga, diskon, atau klaim.',
+ DUO_SAPA,
  DUO_CONTOH,
  'Di contoh: karakter 1 = teman di balik kamera, karakter 2 = karakter di foto. Jangan tulis label itu di dalam baris.',
  'Jawab HANYA JSON: {"prompt1":["","","",""],"prompt2":["","","",""]} (tiap prompt berisi 4 sampai 6 baris)'
@@ -3397,7 +3400,7 @@ async function duoRapikan(klip,min,mak,konteks){
   function data(){return konteks+'\n\nSKRIP SEKARANG:\n'+JSON.stringify({prompt1:klip[0],prompt2:klip[1]})+'\nJumlah kata: prompt1 = '+kata(klip[0])+', prompt2 = '+kata(klip[1])+'.';}
   var aturan='Jumlah baris tiap prompt dan urutan siapa bicara TIDAK berubah. Tiap prompt '+min+'-'+mak+' kata (semua baris digabung), TIDAK BOLEH lebih dari '+mak+'. '
     +'Prompt 2 adalah lanjutan langsung prompt 1: baris pertamanya menanggapi baris terakhir prompt 1, tanpa salam, perkenalan ulang, atau pindah topik. '
-    +'Jangan mengarang harga, diskon, stok, atau klaim. Tanpa label nama dan emoji. Ajakan cek keranjang bawah yang sudah ada tetap ada. '
+    +'Jangan mengarang harga, diskon, stok, atau klaim. Tanpa label nama dan emoji. Ajakan cek keranjang bawah yang sudah ada tetap ada. '+DUO_SAPA+' '
     +'Jawab HANYA JSON {"prompt1":[...],"prompt2":[...]} berisi SEMUA baris.';
   var kreatif=await duoPanggil('Kamu tim kreatif video pendek TikTok Shop. Periksa percakapan 2 orang ini: alurnya nyambung, terdengar seperti teman ngobrol (tidak kaku atau seperti iklan), tiap baris menanggapi baris sebelumnya, dan pembukanya menarik. Perbaiki hanya yang kurang, pertahankan yang sudah bagus, gaya bahasa dan aksen tetap. '+aturan,data(),'cek',klip);
   if(kreatif)klip=klip.map(function(L,d){return jarak(kreatif[d])<=jarak(L)?kreatif[d]:L;});
@@ -3413,7 +3416,7 @@ function duoSistem(){
   return 'Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
     +'Tiap klip 4 sampai 6 baris bergantian, mulai dari karakter 1, lalu karakter 2 (memakai produk, menjawab), dan seterusnya. Pilih jumlah baris sesuai alur obrolan; baris boleh sangat pendek. Total 22 sampai 25 kata per klip, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab. '
     +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Kedua klip adalah SATU percakapan yang bersambung: baris pertama klip 2 langsung menanggapi baris terakhir klip 1, topik dan suasananya sama, tanpa salam, perkenalan ulang, atau pindah topik. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. '
-    +'Klip 2 ditutup ajakan singkat cek harga di keranjang bawah; jangan pernah menyebut keranjang kuning.\n'+DUO_CONTOH+'\n'
+    +'Klip 2 ditutup ajakan singkat cek harga di keranjang bawah; jangan pernah menyebut keranjang kuning.\n'+DUO_SAPA+'\n'+DUO_CONTOH+'\n'
     +'Jawab HANYA JSON: {"klip1":["","","",""],"klip2":["","","",""]} (tiap klip berisi 4 sampai 6 baris)';
 }
 function duoPesan(it){
