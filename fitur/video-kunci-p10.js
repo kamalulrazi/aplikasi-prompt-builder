@@ -1,17 +1,21 @@
-// KUNCI SEMENTARA p_10 Frame & Asset dan p_8 Asset (27 Des 2026): semua pengguna kecuali admin.
-// Tombol "Pakai" berisi hitung mundur; diketuk tidak terjadi apa-apa. Terbuka sendiri setelah waktunya lewat.
-// Ubah BUKA untuk memperpanjang / mempercepat (waktu WIB).
+// KUNCI TEMPLATE untuk semua pengguna kecuali admin. Tombol "Pakai" yang terkunci diketuk tidak terjadi apa-apa.
+// 1) Kunci sementara (27 Des 2026): p_10 Frame, Asset p_10 & p_8. Tombol berisi hitung mundur, terbuka sendiri setelah BUKA (WIB).
+// 2) Asset p_15 (asset_p16) & p_16 (asset_p17), 30 Des 2026: sama, terbuka sendiri setelah BUKA_BARU (WIB).
 (function(){
   var BUKA=new Date('2026-12-29T07:30:00+07:00').getTime();
-  var PILIH='[data-pakai="frame_p10"],[data-pakai="asset_p10"],[data-pakai="asset_p8"]';
+  var BUKA_BARU=new Date('2026-12-31T07:30:00+07:00').getTime();
+  var SEMENTARA='[data-pakai="frame_p10"],[data-pakai="asset_p10"],[data-pakai="asset_p8"]';
+  var BARU='[data-pakai="asset_p16"],[data-pakai="asset_p17"]';
+  var PILIH=SEMENTARA+','+BARU;
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
-  function terkunci(){return Date.now()<BUKA&&!admin();}
+  function waktu(b){return b.matches(BARU)?BUKA_BARU:BUKA;}
+  function terkunci(b){return !admin()&&Date.now()<waktu(b);}
   function dua(n){return (n<10?'0':'')+n;}
   function segarkan(){
-    var kunci=terkunci(),s=Math.max(0,Math.ceil((BUKA-Date.now())/1000));
-    var teks=dua(Math.floor(s/3600))+':'+dua(Math.floor(s/60)%60)+':'+dua(s%60);
     Array.prototype.forEach.call(document.querySelectorAll(PILIH),function(b){
-      if(kunci){
+      if(terkunci(b)){
+        var s=Math.max(0,Math.ceil((waktu(b)-Date.now())/1000));
+        var teks=dua(Math.floor(s/3600))+':'+dua(Math.floor(s/60)%60)+':'+dua(s%60);
         if(b.textContent!==teks)b.textContent=teks;
         b.setAttribute('data-kunci-p10','1');b.setAttribute('aria-disabled','true');b.style.opacity='.6';b.style.fontVariantNumeric='tabular-nums';
       }else if(b.hasAttribute('data-kunci-p10')){
@@ -22,7 +26,8 @@
   }
   // fase tangkap di window: ketukan berhenti sebelum sampai ke pembuka lembar
   window.addEventListener('click',function(e){
-    if(e.target&&e.target.closest&&e.target.closest(PILIH)&&terkunci()){e.preventDefault();e.stopImmediatePropagation();}
+    var b=e.target&&e.target.closest&&e.target.closest(PILIH);
+    if(b&&terkunci(b)){e.preventDefault();e.stopImmediatePropagation();}
   },true);
   new MutationObserver(segarkan).observe(document.documentElement,{childList:true,subtree:true});
   setInterval(segarkan,1000);
