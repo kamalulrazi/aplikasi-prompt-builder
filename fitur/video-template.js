@@ -512,12 +512,22 @@ function enEfek(pendek,produkSaja){
 }
 function enJk(g){return g==='male'?'Male':'Female';}
 var EN_USIA=['child','teenager','young adult','adult','middle-aged adult']; // urutan sama dengan USIA
-function enUsia(age,awal){
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return EN_USIA[q]+', around '+USIA[q][2].replace(/\s*th\s*$/,'')+' years old';
-  return awal;
-}
-function enAksen(a){return a==='light Malaysian accent'?'casual Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':'casual Indonesian');}
-var EN_NADA='- Tone: casual, like chatting with a close friend\n';
+function enUsia(age){return umurN(age,20)+' years old';}
+// Umur = angka pertama dari rentang usia (20–30 th -> 20)
+function umurN(age,awal){for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return parseInt(USIA[q][2],10);return awal;}
+// Nada suara: [id, label, kalimat Indonesia, kalimat Inggris]; yang pertama bawaan
+var NADA=[
+  ['santai','Santai','santai, kesannya kayak ngobrol sama teman sendiri.','relaxed, like chatting with your own friend.'],
+  ['marah','Marah','teriak-teriak, kesannya marah-marah.','shouting, sounding angry.'],
+  ['heboh','Heboh','heboh dan antusias, kesannya kayak baru nemu barang yang keren banget.','hyped and enthusiastic, like having just found something really cool.'],
+  ['bisik','Berbisik','berbisik pelan, kesannya lagi membocorkan rahasia.','whispering softly, like leaking a secret.'],
+  ['panik','Panik','bicara cepat dan panik, kesannya takut kehabisan.','talking fast and panicky, afraid it will sell out.']
+];
+function nadaPilih(){for(var i=1;i<NADA.length;i++)if(NADA[i][0]===S.nada)return NADA[i];return NADA[0];}
+function nadaId(){return nadaPilih()[2];}
+function nadaEn(){return nadaPilih()[3];}
+function enNada(){return '- Tone: '+nadaEn()+'\n';}
+function enAksen(a){return a==='light Malaysian accent'?'Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':'Indonesian');}
 var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user dipakai apa adanya
   asset_p7:'Cramped fitting room, white walls, a grey door at the back, wooden floor, a black basket partly cut off at the bottom left',
   asset_p8:'Outdoor grey stone sidewalk',
@@ -692,14 +702,14 @@ function promptP10(d){
     "visible_characters": "HANYA 1 orang di dalam frame: Karakter 1. Dilarang menambah orang lain, wajah lain, atau tangan orang lain di dalam frame.",
     "character_1": {
       "role": "Karakter 1 - ON-SCREEN (terlihat di kamera)",
-      "appearance": "Sesuai foto referensi, "+mw+", usia sekitar 20-30 tahun",
-      "voice": cowok?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen santai":"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",
+      "appearance": "Sesuai foto referensi, "+mw+", umur 20 tahun",
+      "voice": cowok?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen Indonesia":"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen Indonesia",
       "behavior": "Bibir bergerak (lip-sync) HANYA saat dialog miliknya. Saat Karakter 2 bicara, mulut Karakter 1 TERTUTUP/diam, ia menyimak sambil menoleh sedikit ke arah kamera, tersenyum, menunjukkan produk."
     },
     "character_2": {
       "role": "Karakter 2 - OFF-SCREEN VOICE ONLY (suara di balik kamera, seperti orang yang merekam)",
       "appearance": "TIDAK TAMPIL di frame sama sekali. Tidak ada wajah, tubuh, bayangan, atau pantulan.",
-      "voice": "Suara "+ow+" remaja usia 15 tahun, "+(sama?"warna suara lebih muda dan lebih ringan":(cowok?"nada lebih tinggi dan lebih ringan":"nada lebih berat dan lebih rendah"))+" dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
+      "voice": "Suara "+ow+" remaja usia 15 tahun, "+(sama?"warna suara lebih muda dan lebih ringan":(cowok?"nada lebih tinggi dan lebih ringan":"nada lebih berat dan lebih rendah"))+" dari Karakter 1, antusias, aksen Indonesia. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
       "behavior": "Hanya audio. Tidak ada gerakan bibir di frame yang cocok dengan suaranya."
     },
     "audio_rules": [
@@ -739,7 +749,7 @@ function enP10(d){
     "visible_characters": "ONLY 1 person in the frame: Character 1. Do not add other people, other faces, or other people's hands to the frame.",
     "character_1": {
       "role": "Character 1 - ON-SCREEN (visible on camera)",
-      "appearance": "As in the reference photo, "+mw+", around 20-30 years old",
+      "appearance": "As in the reference photo, "+mw+", 20 years old",
       "voice": cowok?"Male voice, cheerful and friendly, medium-low pitch, casual Indonesian accent":"Young female voice, cheerful and friendly, medium-high pitch, casual Indonesian accent",
       "behavior": "Lips move (lip-sync) ONLY during their own lines. While Character 2 is speaking, Character 1's mouth stays CLOSED and still; Character 1 listens while turning slightly toward the camera, smiling, and showing the product."
     },
@@ -1182,18 +1192,18 @@ function promptRekam(){
   var naskah=[[1,q(0)],[2,q(1)],[1,q(2)]].filter(function(x){return x[1];})
     .map(function(x){return (id?'karakter ':'character ')+x[0]+': "'+x[1]+'"';}).join('\n');
   var suara=function(n,um){return id
-    ?'Suara karakter dalam foto '+n+':\n- Usia: Perempuan(foto '+n+', jadi sesuaikan suarannya biar pas), '+um+'\n- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: santai'
-    :'Voice of the character in photo '+n+':\n- Age: female (photo '+n+', so match the voice to it), '+um+'\n- Tone: relaxed, like chatting with a close friend\n- Accent: casual Indonesian';};
+    ?'Suara karakter dalam foto '+n+':\n- Usia: Perempuan(foto '+n+', jadi sesuaikan suarannya biar pas), '+um+'\n- Nada: '+nadaId()+'\n- Aksen: Indonesia'
+    :'Voice of the character in photo '+n+':\n- Age: female (photo '+n+', so match the voice to it), '+um+'\n- Tone: '+nadaEn()+'\n- Accent: Indonesian';};
   var bagian=id?[
     'Bikin satu vidio , dimana vidionya dimulai dari memperlihatkan karakter 2 menampilkan atau memakai produk di foto 3 dan seterusnya (kalo ada) dan situasi nya adalah karakter 1 sedang merekam karakter 2.\nDan setiap karakter 1 berbicara maka kamera nya bakalan diarahkan ke dirinya sendiri dan kembali lagi di arahkan ke karakter 2 ketika karakter 2 berbicara.',
     'Produk nya adalah '+p+'\nDari vidio dimulai sampai vidionya selesai, produk nya akan selalu ada di karakter 2, baik itu dipakai, digunakan, atau diperlihatkan.',
     foto?'lokasi: foto 4, pencahayaan kamu ambil dari foto 4 dan sesuakan supaya vidionya ada di lokasi 4.':'lokasi: '+lokasiVid()+'.',
-    'Dialog:\n'+suara(1,'dewasa muda, sekitar 20\u201330 tahun')+'\n'+suara(2,'remaja, sekitar 15 tahun')+'\n-naskah:\n'+naskah
+    'Dialog:\n'+suara(1,'umur 20 tahun')+'\n'+suara(2,'umur 15 tahun')+'\n-naskah:\n'+naskah
   ]:[
     'Make one video that starts by showing character 2 presenting or wearing the product in photo 3 and any later photos (if any). The situation is that character 1 is filming character 2.\nEvery time character 1 speaks, the camera turns to character 1, and it goes back to character 2 when character 2 speaks.',
     'The product is: '+p+'\nFrom the start of the video to the end, the product is always with character 2, whether worn, used, or shown.',
     foto?'location: photo 4. Take the lighting from photo 4 and adapt it so the video takes place in the location of photo 4.':'location: '+enLokasiVid()+'.',
-    'Dialogue:\n'+suara(1,'young adult, around 20–30 years old')+'\n'+suara(2,'teenager, around 15 years old')+'\n-script (spoken in Indonesian):\n'+naskah
+    'Dialogue:\n'+suara(1,'20 years old')+'\n'+suara(2,'15 years old')+'\n-script (spoken in Indonesian):\n'+naskah
   ];
   if(a)bagian.push((id?'arahan: ':'direction: ')+a+'.');
   bagian.push(id?'Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.'
@@ -1300,8 +1310,7 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20-30 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'').replace('\u2013','-')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   // efek video: kalimatnya sama dengan template Frame/wizard (video-edit-karakter.js)
   var efek=[];
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
@@ -1314,9 +1323,9 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
     'Suara narator (off-screen):\n'
-    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um.replace(/(\d)-(\d)/,'$1\u2013$2')+'.\n' // 22 Des 2026 (permintaan user)
-    +'Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +(accent==='light Malaysian accent'?'Aksen: Malaysia santai':'Aksen: casual indonesia'),
+    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'.\n' // 22 Des 2026 (permintaan user)
+    +'Nada: '+nadaId()+'\n'
+    +(accent==='light Malaysian accent'?'Aksen: Malaysia':'Aksen: Indonesia'),
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
   ].concat(barisArahan(),efek).join('\n\n');
@@ -1331,8 +1340,8 @@ function enEditorial(produk,ucapan,label,gender,age,accent){
     'The product being promoted is '+String(produk||'').trim()+', which is visible in the reference photo.',
     'Narrator voice (off-screen):\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'.\n'
-    +'Tone: casual, like chatting with a close friend\n'
-    +'Accent: '+(accent==='light Malaysian accent'?'casual Malaysian Malay':'casual Indonesian'),
+    +'Tone: '+nadaEn()+'\n'
+    +'Accent: '+(accent==='light Malaysian accent'?'Malaysian Malay':'Indonesian'),
     'Narration script: "'+n+'"',
     'Ambience: the character\'s voice sounds like it was recorded on an ordinary phone, with faint room or wind noise, relaxed and not too perfect like a studio recording.'
   ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
@@ -1347,15 +1356,11 @@ function kalimatLokasiAsset(){
   return l?'Lokasi: '+l+'.':'Lokasi: kamu aja yang sesuaikan.';
 }
 // baris aksen di semua template Asset (22 Des 2026, permintaan user: aksen Medan tertulis "Medan" saja)
-function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia santai':(a==='light Medan accent'?'Medan':'santai');}
+function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia':(a==='light Medan accent'?'Medan':'Indonesia');}
 // Arahan (opsional) di template Asset: kosong = tidak ada baris tambahan
 function barisArahan(){var a=rapikanIsian(S.arahan);return a?[(adminPrompt()?'arahan: ':'direction: ')+a+'.']:[];}
 /* Asset p_10 (permintaan user, 24 Des 2026): teks dari user apa adanya; prompt 1 dan 2 sama, bedanya hanya naskah yang diisi */
-function umurDuo(age,awal){
-  if(age===USIA[2][0])return awal;
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';
-  return awal;
-}
+function umurDuo(age){return 'umur '+umurN(age,20)+' tahun';}
 function promptAssetDuo(produk,ucapan,gender,age,accent){
   if(!adminPrompt())return enAssetDuo(produk,ucapan,gender,age,accent);
   var p=String(produk||'').trim();
@@ -1366,7 +1371,7 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
   }).filter(Boolean).join('\n');
   function suara(no,g,u){
     return 'Suara karakter dalam foto '+no+':\n- Usia: '+(g==='male'?'Laki-laki':'Perempuan')+'(foto '+no+', jadi sesuaikan suarannya biar pas), '+u+'\n'
-      +'- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: '+aksenAsset(accent);
+      +'- Nada: '+nadaId()+'\n- Aksen: '+aksenAsset(accent);
   }
   var bagian=[
     'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).',
@@ -1391,9 +1396,9 @@ function enAssetDuo(produk,ucapan,gender,age,accent){
   }).filter(Boolean).join('\n');
   function suara(no,g,u){
     return 'Voice of the character in photo '+no+':\n- Age: '+enJk(g)+' (photo '+no+', so match the voice to it), '+u+'\n'
-      +EN_NADA+'- Accent: '+enAksen(accent);
+      +enNada()+'- Accent: '+enAksen(accent);
   }
-  function umur(a,awal){return a===USIA[2][0]?awal:enUsia(a,awal);}
+  function umur(a){return enUsia(a);}
   var bagian=[
     'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).',
     pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
@@ -1420,8 +1425,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var efek=[];
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
@@ -1431,7 +1435,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
     +'Dialog:\n'
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ].concat(barisArahan(),efek).join('\n\n');
@@ -1440,8 +1444,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
 function promptAssetP1(produk,ucapan,label,gender,age,accent){
   var id=adminPrompt(),n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim(),f=pakaiFotoLok(),nama=String(produk||'').trim();
   var l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var baris=id?[
     'bikin satu vidio, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+nama+'. '+(f?'foto § adalah lokasinya. Pencahayaan: ikutin pencahayaan dari lokasi. ':'')+'jangan kamu merusak produk ketika membuat vidio.',
     'aku ingin vidionya punya 4 pergantian scane yang sangat menarik.'
@@ -1453,9 +1456,9 @@ function promptAssetP1(produk,ucapan,label,gender,age,accent){
     ?'kafe taman outdoor bernuansa hutan pada malam hari, pepohonan rimbun berdaun lebar, batang pohon besar bertekstur di sisi kanan, kursi besi bergaris dan lampu hangat di belakang, cahaya lembut dari depan dengan latar gelap'
     :'outdoor forest-style garden cafe at night, dense trees with broad leaves, a large textured tree trunk on the right, striped metal chairs and warm lights in the background, soft front light against a dark backdrop'))+'.');
   baris=baris.concat(id?[
-    'Dialog:\nSuara karakter:\n- Usia: '+(gender==='male'?'Laki-laki':'Perempuan')+', '+um+'\n- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: '+aksenAsset(accent)+'\n-naskah: "'+n+'".'
+    'Dialog:\nSuara karakter:\n- Usia: '+(gender==='male'?'Laki-laki':'Perempuan')+', '+um+'\n- Nada: '+nadaId()+'\n- Aksen: '+aksenAsset(accent)+'\n-naskah: "'+n+'".'
   ]:[
-    'Dialogue:\nCharacter voice:\n- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'+EN_NADA+'- Accent: '+enAksen(accent)+'\n-script: "'+n+'".'
+    'Dialogue:\nCharacter voice:\n- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'+enNada()+'- Accent: '+enAksen(accent)+'\n-script: "'+n+'".'
   ]);
   if(label!=='CTA')baris.push(id?'detik 0-2 berikan satu visual hook yang bisa bikin penonton penasaran.':'Seconds 0-2: give one visual hook that makes viewers curious.');
   return baris.concat(barisArahan(),id?efekAsset(label==='CTA'):enEfek(label==='CTA')).join('\n\n');
@@ -1475,7 +1478,7 @@ function enAssetDasar(produk,ucapan,label,gender,age,accent){
     +'Dialogue:\n'
     +'Character voice:\n'
     +'- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
@@ -1487,14 +1490,13 @@ function promptAssetP3(produk,ucapan,label,gender,age,accent){
   if(!adminPrompt())return enAssetP3(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var bagian=[
     'aku ingin kamu bikin satu vidio promosi dengan sangat menarik, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
     'foto 1 adalah karakter.\nfoto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara karakter:\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".',
     'visual:\n'
@@ -1516,7 +1518,7 @@ function enAssetP3(produk,ucapan,label,gender,age,accent){
     'photo 1 is the character.\nphoto 2 is the product, namely '+String(produk||'').trim()+'.',
     'Dialogue:\nCharacter voice:\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".',
     'visuals:\n'
@@ -1537,8 +1539,7 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
   var p4=T().key==='asset_p4',no=p4?3:2;
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var lok='';
   if(pakaiFotoLok())lok='\n-lokasi: pakai lokasi pada foto §.';
   else if(!p4){
@@ -1550,7 +1551,7 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
     'foto 1 adalah karakter.\n'+(p4?'foto 2 adalah lokasi.\n':(pakaiFotoLok()?'foto § adalah lokasi.\n':''))+'foto '+no+' dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara karakter:\n-suara: wajib berbisik kekamera secara dekat.\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".',
     'visual:\n'
@@ -1579,7 +1580,7 @@ function enAssetBisik(produk,ucapan,label,gender,age,accent){
     'photo 1 is the character.\n'+(p4?'photo 2 is the location.\n':(pakaiFotoLok()?'photo § is the location.\n':''))+'photo '+no+' and any later photos are the product, namely '+String(produk||'').trim()+'.',
     'Dialogue:\nCharacter voice:\n-voice: must whisper into the camera up close.\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".',
     'visuals:\n'
@@ -1600,8 +1601,7 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var p=String(produk||'').trim();
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,''):'';
   var adegan=label==='CTA'
     ?'Dan disamping nya ada karakter 2 sedang memegang atau memakai produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).'
@@ -1612,7 +1612,7 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
     pakaiFotoLok()?'lokasi: pakai lokasi pada foto §.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\nSuara karakter dalam foto 1:\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ];
@@ -1635,7 +1635,7 @@ function enAssetVlog(produk,ucapan,label,gender,age,accent){
     pakaiFotoLok()?'location: use the location in photo §.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
     'Dialogue:\nVoice of the character in photo 1:\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ];
@@ -1649,15 +1649,14 @@ function promptAssetP9(produk,ucapan,label,gender,age,accent){
   if(!adminPrompt())return enAssetP9(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='muda, sekitar 20\u201330 tahun';
-  if(age&&age.indexOf('young adult')!==0)for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var ar=rapikanIsian(S.arahan);
   var bagian=[
     'aku ingin kamu bikin satu vidio promosi yang berfokus pada produk aja, jangan pernah menampilkan wajah manusia, cukup tangan aja. lakukan 4 pergantian scane, scane harus scane yang yang gak membuat produk jadi berbeda dengan foto 2 dan seterusnya (kalo ada),artinya aku gak mau kamu MENGARANG detail apapun yang tidak ada dalam produk di foto 2 dan seterusnya (kalo ada). jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
     'Foto 1 adalah lokasi.\nfoto 2 dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara dialog manusia, bukan robot ai:\n'
-    +'-suara: '+jk+' '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'-suara: '+jk+', '+um+'\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ];
@@ -1678,7 +1677,7 @@ function enAssetP9(produk,ucapan,label,gender,age,accent){
     'Photo 1 is the location.\nphoto 2 and any later photos are the product, namely '+String(produk||'').trim()+'.',
     'Dialogue:\nThe dialogue voice sounds like a real human, not an AI robot:\n'
     +'-voice: '+enJk(gender)+', '+um+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ];
@@ -1797,7 +1796,14 @@ function bahasaFlow(teks){
       return id?'Produk yang dipromosikan adalah '+nama+' yang terlihat di dalam foto referensi.':semua;
     });
   }
-  return ubah(m[1])+m[2]+ubah(m[3]);
+  function suaraBaru(x){
+    x=x.replace(/(child|teenager|young adult|middle-aged adult|adult), approximately (\d+)-\d+ years old/g,'$2 years old')
+      .replace(/(anak-anak|remaja|dewasa muda|paruh baya|dewasa), sekitar (\d+)-\d+ tahun/g,'umur $2 tahun')
+      .replace(/,(aksen|accent):(Malaysia santai|casual Malaysian Malay),/g,',$1:Malaysia,')
+      .replace(/,(aksen|accent):(santai|casual Indonesian),/g,',$1:Indonesia,');
+    return x.replace(/,(nada|tone):(santai dan rileks, seperti ngobrol sama teman dekat|casual and relaxed, like chatting with a close friend)/g,function(z,k){return ','+k+':'+(k==='nada'?nadaId():nadaEn()).replace(/\.$/,'');});
+  }
+  return suaraBaru(ubah(m[1]))+m[2]+suaraBaru(ubah(m[3]));
 }
 /* 10 Des 2026 (permintaan user): prompt template berskrip (p_1, p_2) diringkas. tone dan accent dipotong jadi 2 bagian pertama, baris delivery dibuang,
    dan khusus p_1 (Start Frame tanpa Multi Cut) ditambah "kamera: diam." di akhir. Hanya berlaku di template ini, wizard tidak berubah. */
@@ -2331,6 +2337,8 @@ function tampilForm(){
         ?bidang('gender',t.duo?'Jenis Kelamin Karakter 1':'Jenis Kelamin',pilihanBulat())+bidang('age',t.duo?'Usia Karakter 1':'Usia Karakter',skalaUsia())
         :bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))+bidang('age','Usia karakter',pilihan('age',USIA,3)))
       +(t.duo?bidang('gender2','Jenis Kelamin Karakter 2',pilihanBulat('gender2'))+bidang('age2','Usia Karakter 2',skalaUsia('age2')):'')
+      +'<details class="pb-tp-nada"><summary aria-label="Atur nada suara" title="Atur nada suara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></summary>'
+      +bidang('nada','Nada suara',pilihan('nada',NADA.map(function(o){return o.slice(0,2);}),2))+'</details>'
       +(t.suasana
         ?bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
          +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
@@ -2902,6 +2910,7 @@ function segarFoto(pg){
   });
 }
 function segarIsian(){
+  if(!S.nada)S.nada='santai';
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='form')return;
   halusSiap();
   var banyak=S.items.length>1;
@@ -3579,7 +3588,7 @@ function pilih(g,v){
     }
   }
   else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
-  else if(g==='gender'||g==='age'||g==='gender2'||g==='age2'||g==='pitch'||g==='accent'||g==='cara')S[g]=v;
+  else if(g==='gender'||g==='age'||g==='gender2'||g==='age2'||g==='pitch'||g==='accent'||g==='cara'||g==='nada')S[g]=v;
   else return;
   if(T().rumah&&(g==='accent'||g==='cara')){
     if(g==='accent')S.aksenAI=v;
@@ -4418,6 +4427,8 @@ function css(){
     '.pb-tp-lanjut{margin-top:18px;background:var(--surface);border:1px solid var(--border-hi);border-radius:12px;}',
     '.pb-tp-lanjut summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:9px 14px;list-style:none;cursor:pointer;font-size:var(--fs-base);font-weight:500;}',
     '.pb-tp-lanjut summary::-webkit-details-marker{display:none;}',
+    '.pb-tp-nada{margin-top:14px;}.pb-tp-nada summary{width:44px;height:44px;display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;border:1px solid var(--border-hi);border-radius:12px;background:var(--surface);}',
+    '.pb-tp-nada summary::-webkit-details-marker{display:none;}.pb-tp-nada[open] summary{color:var(--accent-2);border-color:var(--accent-2);}',
     '.pb-tp-lanjut summary small{display:block;margin-top:3px;font-size:var(--fs-sm);font-weight:400;color:var(--muted);}',
     '.pb-tp-lanjut summary em{font-style:normal;font-size:var(--fs-sm);color:var(--accent-2);}',
     '.pb-tp-lanjut summary em::after{content:"Ubah";}',
