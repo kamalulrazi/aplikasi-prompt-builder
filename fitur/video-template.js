@@ -388,7 +388,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_16 (30 Des 2026): foto 1 karakter, 2 outfit (digantung di hanger lalu dipakai), teks lewat promptOutfitHanger(); step Teks hook, Arahan, Lokasi (bisa foto = foto 3) */
-  {key:'asset_p16',atas:'Outfit diperlihatkan di hanger, lalu karakter muncul sudah memakainya dengan pose anggun.',nama:'Atelier',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruang makan klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A16,lencana:['Khusus fashion'],
+  {key:'asset_p16',atas:'Outfit diperlihatkan di hanger, lalu karakter muncul sudah memakainya dengan pose anggun.',nama:'Atelier',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A16,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p16-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
           {src:'media/asset-p16-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -397,7 +397,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_17 (30 Des 2026): 1 foto outfit, wajah di luar frame, teks lewat promptOutfitDagu(); step Teks hook, Arahan, Lokasi (bisa foto = foto 2) */
-  {key:'asset_p17',atas:'Video outfit tanpa wajah: berganti dari seluruh badan ke detail outfit dengan pose anggun.',nama:'Couture',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruang makan klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A17,lencana:['Khusus fashion'],
+  {key:'asset_p17',atas:'Video outfit tanpa wajah: berganti dari seluruh badan ke detail outfit dengan pose anggun.',nama:'Couture',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A17,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik dari 1 foto outfit.',
    bahan:[{src:'media/asset-p17-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -406,6 +406,9 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:false,banyak:false},
   /* 30 Des 2026 (permintaan user): Asset semua produk, karakter 1 merekam karakter 2 (8 detik). Step & 2 prompt sama seperti Duo Talk, teks lewat promptAssetDuo() */
   {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,rekam:true,
+   /* 30 Des 2026 (permintaan user): lokasi bawaan Candid tetap, bukan "AI sesuaikan" */
+   lokasiBawaan:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',
+   lokasiBawaanEn:'inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
    video:'media/asset-p18-video.mp4',lencana:['Cocok semua produk'],
    desk:'Siapkan foto 1 karakter yang merekam, foto 2 karakter pemakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p18-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:'pb-tp-sheet'},
@@ -461,9 +464,8 @@ var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx
   asset_p18:{aesthetic:true,sfx:false,vis:false}};
 function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
 // Asset p_10: tiap klip 4-6 baris bergantian (karakter 1, karakter 2, dst); "-" = baris dikosongkan
-var DUO_NASKAH='gua syok banget pas liat temen gua pake tas ini.\nguys, lu kalo mau dikatain kekinian, pake tas ini dong\ncek dulu deh harganya dibawah';
 var DUO_LABEL=['Dialog 1','Dialog 2','Dialog 3','Dialog 4','Dialog 5 (opsional)','Dialog 6 (opsional)'];
-function baru(t){var d=isianAwal(t);if(t.duo){d.gender=d.gender2='female';d.age=d.age2=USIA[2][0];d.items[0].hook=d.items[0].cta=DUO_NASKAH;}return d;}
+function baru(t){var d=isianAwal(t);if(t.duo)d.cara='manual';return d;} // 30 Des 2026 (permintaan user): Duo Talk & Candid mulai kosong, user isi sendiri
 function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
   efek:efekAwal(t.key),lokasiAset:'ai',
@@ -538,8 +540,8 @@ var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user 
   asset_p12:'Room with dark grey and cream walls, metal wall decor, a standing mirror on the left, grey carpet',
   asset_p13:'Aesthetic bedroom with slightly dim light, with the character\'s shadow visible behind them',
   asset_p14:'Outdoor yard with grey zig-zag paving, a line of white gravel, grey wall, dark wooden window, and a black chair at the back',
-  asset_p16:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
-  asset_p17:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor'
+  asset_p16:'Inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
+  asset_p17:'Inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor'
 };
 function enLokasiVid(){
   var l=lokasiVid(),k=T().key;
@@ -1349,7 +1351,7 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
     T().rekam
       ?'Bikin satu vidio, dimana vidionya dimulai dari memperlihatkan karakter 2 menampilkan atau memakai produk di foto 3 dan seterusnya (kalo ada) dan situasi nya adalah karakter 1 sedang merekam karakter 2.\nDan setiap karakter 1 berbicara maka kamera nya bakalan diarahkan ke dirinya sendiri dan kembali lagi di arahkan ke karakter 2 ketika karakter 2 berbicara.\n\nProduk nya adalah '+p+'\nDari vidio dimulai sampai vidionya selesai, produk nya akan selalu ada di karakter 2, baik itu dipakai, digunakan, atau diperlihatkan.'
       :'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).',
-    pakaiFotoLok()?'lokasi: foto § adalah lokasi, pakai tempat itu.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
+    pakaiFotoLok()?'lokasi: foto § adalah lokasi, pakai tempat itu.':'lokasi: '+(l||T().lokasiBawaan||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\n'+suara(1,gender,umurDuo(age,'dewasa muda, sekitar 20\u201330 tahun')),
     suara(2,S.gender2,umurDuo(S.age2,'dewasa muda, sekitar 20 tahun')),
     '-naskah:\n'+naskah
@@ -1377,7 +1379,7 @@ function enAssetDuo(produk,ucapan,gender,age,accent){
     T().rekam
       ?'Make one video that starts by showing character 2 presenting or wearing the product in photo 3 and any later photos (if any). The situation is that character 1 is filming character 2.\nEvery time character 1 speaks, the camera turns to character 1, and it goes back to character 2 when character 2 speaks.\n\nThe product is: '+p+'\nFrom the start of the video to the end, the product is always with character 2, whether worn, used, or shown.'
       :'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).',
-    pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
+    pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||T().lokasiBawaanEn||'you choose; the place just has to fit the context of the video')+'.',
     'Dialogue:\n'+suara(1,gender,umur(age,'young adult, around 20–30 years old')),
     suara(2,S.gender2,umur(S.age2,'young adult, around 20 years old')),
     '-script:\n'+naskah
@@ -1867,6 +1869,7 @@ function daftarWajib(){
   if(t.selfie)return []; // p_4–p_7: tidak ada isian wajib (layar tunggal, lihat tampilSelfie)
   S.items.forEach(function(x,i){d.push('produk.'+i);});
   d.push('gender','age');
+  if(t.duo)d.push('gender2','age2');
   if(t.suasana)d.push('lokasi','lighting');
   if(t.asset&&!t.tanpaLokasi&&S.sendiri.lokasiAset)d.push('lokasiAset'); // Asset p_1: lokasi tulis sendiri wajib diisi
   if(t.pilihSkrip)d.push('cara');
@@ -2022,7 +2025,7 @@ var NAMA_KARTU={1:'Nama produk',2:'Suara karakter',3:'Dialog',4:'Lokasi',5:'Arah
 var URUT_SEK=[1,2,4,3,5];
 // Asset p_1: pilihan Lokasi. Bawaan 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."; "Tulis sendiri" (11 Des 2026) = "Lokasi: <tulisan user>."
 var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tambahkan foto lokasi','Lokasi ikut fotomu']];
-function lokasiPilihan(){return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
+function lokasiPilihan(){if(T().lokasiBawaan)return [['ai','Rumah klasik mewah','Lokasi bawaan'],LOKASI_ASET[1]];return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
 /* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
 function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
 function noFotoLok(){var t=T();if(t.rekam)return 3;if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
@@ -3907,7 +3910,7 @@ function skripBeres(){
 function sekAda(n){return !!(LEMBAR&&LEMBAR.pg.querySelector('[data-sek="'+n+'"]'));}
 function sekSelesai(n){
   if(n===1)return S.items.every(function(it){return it.produk.trim();});
-  if(n===2)return !kosong('gender')&&!kosong('age');
+  if(n===2)return !kosong('gender')&&!kosong('age')&&(!T().duo||(!kosong('gender2')&&!kosong('age2')));
   if(n===4)return !S.sendiri.lokasiAset||!kosong('lokasiAset'); // Lokasi Asset: bawaan "AI sesuaikan" selalu beres; tulis sendiri wajib diisi
   if(n===5)return true; // Arahan opsional
   return skripAI()?!kosong('target'):skripBeres();
