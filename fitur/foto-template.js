@@ -1105,6 +1105,8 @@ function teksPrompt(fj){
   return window.fotoTeks(fj).replace('Mood & tone: natural candid lifestyle.','Mood & tone: natural candid, gaya hidup sehari-hari.');
 }
 function teksHasil(h){return typeof h==='string'?h:teksPrompt(h);}
+/* 30 Des 2026: tombol Siapkan foto di p_5, p_6, p_7 Frame (video-template.js), prompt yang sama dengan p_5 Karakter+Outfit+Lokasi */
+window.pbPromptOutfitLokasiBerdiri=function(){var t=TEMPLATES.filter(function(x){return x.key==='outfit-lokasi-p5';})[0];return t?teksHasil(t.susun({sudut:'Eye Level'})):'';};
 function tampilHasil(){
   kepala('Prompt siap',(T.foto&&T.foto.length)?'Urutan foto:\n'+urutFoto(T):'Template '+T.nama); // 17 Des 2026 (permintaan user): ganti "Template p_1" dengan urutan foto
   LS.querySelector('.pb-ft-isi').innerHTML='<div class="pb-ft-kode"><pre class="pb-ft-pre" id="pb-ft-pre">'+esc(teksHasil(T.susun(V)))+'</pre><button type="button" class="pb-ft-salin" data-salin aria-label="Salin prompt"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/></svg></button></div>';

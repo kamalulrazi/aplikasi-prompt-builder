@@ -3093,6 +3093,11 @@ var SIAP_FOTO={
   frame_p12:{foto:['media/template-outfit-foto1-v2-kecil.jpg'],ket:'Cukup 1 foto outfit',
     kartu:[['media/template-outfit-p1.jpg','ChatGPT'],['media/template-outfit-p2-v2.jpg','Nano Banana']],prompt:'pbPromptOutfitSaja',unggah:'foto outfit'}
 };
+/* 30 Des 2026 (permintaan user): p_5, p_6, p_7 Frame = p_5 kelompok Karakter+Outfit+Lokasi */
+['selfie_berdiri','selfie_samping','selfie_mundur'].forEach(function(k){
+  SIAP_FOTO[k]={foto:[1,2,3].map(function(n){return 'media/template-karakter-outfit-lokasi-p1-foto'+n+'-kecil.jpg';}),ket:'3 foto: karakter + outfit + lokasi',
+    kartu:[['media/template-karakter-outfit-lokasi-p5.jpg','Nano Banana']],prompt:'pbPromptOutfitLokasiBerdiri',unggah:'foto karakter, outfit, lalu lokasi'};
+});
 function pasangSiapFoto(el,data){
   if(!document.getElementById('pb-sf-css')){
     var c=document.createElement('style');c.id='pb-sf-css';
@@ -3122,11 +3127,12 @@ function pasangSiapFoto(el,data){
   isi.classList.add('pb-sf-induk');
   isi.insertBefore(buka,isi.querySelector('.pb-tp-pakai'));
   pnl.className='pb-sf';
-  pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>Pilih gaya foto</div>'
+  pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>'+(data.kartu.length>1?'Pilih gaya foto':'Prompt foto')+'</div>'
     +'<div class="pb-sf-alur">'+data.foto.map(function(s){return '<img data-src="'+s+'" alt="">';}).join('')+data.ket+'</div>'
     +'<div class="pb-sf-grid">'+data.kartu.map(function(d){
       return '<button type="button" class="pb-sf-k" data-model="'+d[1]+'"><span class="pb-sf-g"><img data-src="'+d[0]+'" alt="Contoh hasil '+d[1]+'"><b>'+d[1]+'</b></span><span class="pb-sf-salin">Salin prompt</span></button>';
     }).join('')+'</div><p class="pb-sf-info" role="status"></p>';
+  if(data.kartu.length===1)pnl.querySelector('.pb-sf-grid').style.gridTemplateColumns='minmax(0,1fr)';
   isi.appendChild(pnl);
   buka.onclick=function(){[].forEach.call(pnl.querySelectorAll('img[data-src]'),function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});pnl.classList.add('on');};
   pnl.querySelector('.pb-sf-atas button').onclick=function(){pnl.classList.remove('on');};
