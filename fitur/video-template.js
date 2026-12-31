@@ -2391,6 +2391,72 @@ document.addEventListener('keydown',function(e){
  '.cv-row{display:flex;gap:8px;align-items:flex-end}.cv-row textarea{background:#121215;border:1px solid #ffffff18;border-radius:22px}',
  '.cv .cv-row button{background:#D9B876;color:#17130a;font-weight:700;border-radius:22px;padding:11px 18px}',
  '.cv-kosong{text-align:center;color:#94919C;margin:0;padding:12px}'].join('');document.head.appendChild(c);})();
+/* Step Dialog: Opsi B (tab geser + panel rapi) */
+(function(){var L='#pb-tp-isi-lembar#pb-tp-isi-lembar ',G='linear-gradient(180deg,#F4E0AA,#D2AD69)';
+var SEG=[L+'[data-bid="cara"] .pb-tp-grid',L+'[data-p10-isi] .pb-tp-grid[aria-label="Cara isi dialog"]'];
+function s(a,t){return SEG.map(function(x){return x+a;}).join(',')+'{'+t+'}';}
+var ik=function(d){return "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.8%22%3E%3Cpath d=%22"+d+"%22/%3E%3C/svg%3E') center/contain no-repeat";};
+var pena=ik('M4 20l1-4.5L16 4.5a2 2 0 013.5 3L8.5 19z'),ai=ik('M11 3q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7z');
+var c=document.createElement('style');c.textContent=[
+ L+'[data-bid="cara"]>.pb-tp-lbl,'+L+'[data-p10-isi] .pb-tp-sf-f:first-child>.pb-tp-lbl{display:none}',
+ s('','position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;border-radius:21px;background:#0E0E12;border:1px solid #ffffff17'),
+ s('::before','content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:16px;background:'+G+';transition:transform .32s cubic-bezier(.3,.9,.3,1)'),
+ s(':has([data-v="ai"][aria-pressed="true"])::before',''),
+ SEG[0]+':has([data-v="ai"][aria-pressed="true"])::before,'+SEG[1]+':has([data-p10c="ai"][aria-pressed="true"])::before{transform:translateX(100%)}',
+ s(' .pb-tp-pil','position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;background:none;box-shadow:none;color:#9C98A3;font-weight:700'),
+ s(' .pb-tp-pil[aria-pressed="true"]','background:none;color:#17130A;box-shadow:none;border:0'),
+ s(' .pb-tp-pil small','display:none'),
+ s(' .pb-tp-pil::after','display:none'),
+ s(' .pb-tp-pil::before','content:"";position:static;width:19px;height:19px;border-radius:0;background:currentColor;-webkit-mask:'+pena+';mask:'+pena),
+ SEG[0]+' [data-v="ai"]::before,'+SEG[1]+' [data-p10c="ai"]::before{-webkit-mask:'+ai+';mask:'+ai+'}',
+ /* panel */
+ L+'[data-bid="target"],'+L+'[data-bid="accent"],'+L+'.pb-tp-adv{margin-top:11px;border-radius:22px;border:1px solid #ffffff17;background:#101014;overflow:hidden}',
+ L+'[data-bid="target"]>.pb-tp-lbl,'+L+'[data-bid="accent"]>.pb-tp-lbl{margin:0;padding:13px 15px 10px;font-size:15px;font-weight:700;color:#F2F0EC;text-transform:none;letter-spacing:0}',
+ L+'[data-bid="target"] .pb-tp-grid{display:flex;flex-wrap:wrap;gap:8px;padding:0 15px 12px}',
+ L+'[data-bid="target"] .pb-tp-pil,'+L+'.pb-tp-adv .pb-tp-pil{width:auto;min-height:42px;padding:8px 16px;border-radius:99px}',
+ L+'[data-bid="target"] .pb-tp-pil small{display:none}',
+ L+'[data-bid="target"] .pb-tp-sendiri{margin:0 15px 12px;width:calc(100% - 30px)}',
+ L+'[data-bid="accent"] .pb-tp-grid{display:block}',
+ L+'[data-bid="accent"] .pb-tp-pil{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;margin:0;padding:0 15px;border:0;border-top:1px solid #ffffff17;border-radius:0;box-shadow:none;text-align:left}',
+ L+'[data-bid="accent"] .pb-tp-pil::before{content:"";position:static;flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(#CE1126 50%,#fff 0)}',
+ L+'[data-bid="accent"] .pb-tp-pil[data-v="light Malaysian accent"]::before{background:linear-gradient(#010066,#010066) 0 0/62% 55% no-repeat,repeating-linear-gradient(#CC0001 0 3px,#fff 3px 6px)}',
+ L+'[data-bid="accent"] .pb-tp-pil::after{content:"";position:static;margin-left:auto;order:3;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid #ffffff2b;transform:none}',
+ L+'[data-bid="accent"] .pb-tp-pil[aria-pressed="true"]::after{border:7px solid #F0D9A0}',
+ L+'.pb-tp-adv>summary{padding:15px;font-weight:700}',
+ L+'.pb-tp-adv-isi{padding:4px 15px 16px;border-top:1px solid #ffffff17}',
+ /* kolom isi sendiri */
+ L+'[data-skrip] .pb-tp-skrip{display:block;padding:11px 14px 4px;border-radius:16px;border:1px solid #ffffff17;background:#0E0E12}',
+ L+'[data-skrip] .pb-tp-skrip:focus-within{border-color:#D9B876}',
+ L+'[data-skrip] .pb-tp-ta{border:0;background:none;box-shadow:none;padding:8px 0}',
+ L+'.cv-ln textarea{border:1px solid #ffffff17;border-radius:16px;background:#0E0E12}',
+ L+'.cv-ln textarea:focus{border-color:var(--c);outline:0}',
+ /* Simpan emas */
+ L+'.pb-tp-sek:has([data-bid="cara"],.cv) .pbi-simpan,'+L+'.pbi-laci:has([data-p10-isi]) .pbi-simpan{background:'+G+';color:#17130A;border:0;border-radius:18px;font-weight:700}'
+,
+ /* isi sendiri: kepala Prompt n + meteran */
+ L+'[data-item]{counter-reset:klip}',L+'[data-skrip]:not([hidden]){counter-increment:klip}',
+ L+'[data-skrip] .pb-tp-lbl{display:flex;align-items:baseline;gap:9px;text-transform:none;letter-spacing:0}',
+ L+'[data-skrip] [data-judul]{font-size:0}',L+'[data-skrip] [data-judul]::before{content:"Prompt " counter(klip);font:500 20px/1.2 Newsreader,Georgia,serif;color:#F2F0EC}',
+ L+'[data-skrip] [data-waktu]{font-size:12.5px;text-transform:lowercase;color:#9C98A3}',
+ L+'[data-skrip] .pb-tp-bawah{position:relative;padding-top:9px}',
+ L+'[data-skrip] .pb-tp-bawah::before{content:"";position:absolute;left:0;right:0;top:3px;height:3px;border-radius:9px;background:linear-gradient(90deg,#D9B876 var(--m,0%),#ffffff17 0)}',
+ /* percakapan: avatar bernomor, meteran garis */
+ L+'.cv-top b{font-size:20px}',L+'.cv-tape{font-size:0;gap:0}',L+'.cv-tape p{gap:0;margin:0}',L+'.cv-tape i{height:3px;border-radius:0}',
+ L+'.cv{counter-reset:none}',L+'.cv-ln{position:relative;width:auto;align-self:stretch;margin-left:55px}',
+ L+'.cv-ln::before{position:absolute;left:-55px;top:5px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-weight:700;color:var(--c)}',
+ L+'.cv-ln.w0::before{content:"1"}',L+'.cv-ln.w1::before{content:"2"}',L+'.cv-ln.w1 textarea,'+L+'.cv-ln textarea{border-radius:16px}',
+ /* p_10: panel seperti opsi B */
+ L+'[data-p10-isi] .pb-tp-sf-f:has([data-p10m]),'+L+'[data-p10-isi] .pb-tp-sf-f:has(input){margin-top:11px;padding:13px 15px;border-radius:22px;border:1px solid #ffffff17;background:#101014}',
+ L+'[data-p10-isi] .pb-tp-sf-f .pb-tp-lbl{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:#F2F0EC}',
+ L+'[data-p10-isi] .pb-tp-grid:has([data-p10m],[data-p10t]){display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+ L+'[data-p10m],'+L+'[data-p10t]{width:auto;min-height:42px;padding:8px 16px;border-radius:99px}',
+ L+'[data-p10buat]{min-height:52px;border:0;border-radius:18px;background:'+G+';color:#17130A;font-weight:700}'
+,
+ L+'[data-p10-isi] .pb-tp-sf-f:has(+.pb-tp-grid [data-p10t]){margin-bottom:0;border-bottom:0;border-radius:22px 22px 0 0;padding-bottom:4px}',
+ L+'[data-p10-isi] .pb-tp-grid:has([data-p10t]){margin:0;padding:6px 15px 13px;border:1px solid #ffffff17;border-top:0;border-radius:0 0 22px 22px;background:#101014}'
+,
+ '@media(max-width:360px){'+L+'.cv-ln{margin-left:38px}'+L+'.cv-ln::before{left:-38px;width:30px;height:30px}'+L+'.cv-hd{gap:5px;font-size:11px}'+L+'.cv-who{white-space:nowrap}'+L+'.cv-hd time{white-space:nowrap}}'
+].join('');document.head.appendChild(c);})();
 function obHasil(a){
   var box=a.querySelector('.pb-ob-chat');if(!box||!a.querySelector('.pb-tp-wz-ta'))return;
   var k='r'+a.getAttribute('data-i');
@@ -2418,7 +2484,7 @@ function isianTeks(f,i,label,ph,maks){
 function isianBantuIsi(){
   var h=bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'));
   // aksen dipilih DI AWAL, sebelum AI menulis skrip (setelah skrip jadi, ikon pensil tidak punya pilihan aksen lagi)
-  if(T().rumah)h+=bidang('accent','Aksen',pilihan('accent',AKSEN_PENSIL,2));
+  if(T().rumah)h+=bidang('accent','Bahasa',pilihan('accent',AKSEN_PENSIL,2));
   h='<div class="pb-tp-deret" data-deret-foto hidden></div>'+h;
   var sapa=[];try{sapa=VB_SAPAAN_BY_LOGAT[S.accent]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}
   h+='<details class="pb-tp-lanjut pb-tp-adv"'+(S.lanjutan?' open':'')+'><summary><span>Lanjutan<small data-ringkas-l></small></span><em></em></summary><div class="pb-tp-adv-isi">'
@@ -3093,7 +3159,7 @@ function segarIsian(){
     b.querySelector('[data-judul]').textContent=i.judul;
     b.querySelector('[data-waktu]').textContent=i.waktu;
     ta.placeholder=i.ph;
-    w.textContent=n.teks;w.setAttribute('data-nada',n.nada);
+    w.textContent=n.teks;w.setAttribute('data-nada',n.nada);b.style.setProperty('--m',Math.min(100,p10Kata(it[k])/rentang().max*100)+'%');
   });
   // judul "Produk 1 · nama" per blok hanya kalau produknya lebih dari satu; keadaan "Lanjutan"
   [].forEach.call(pg.querySelectorAll('[data-item]'),function(w){
