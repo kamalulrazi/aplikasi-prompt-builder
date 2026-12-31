@@ -30,10 +30,14 @@
     {a:'gimana sih caranya tampil estetik? caranya itu cukup gampang banget guys, lu tinggal pake aja tuh tas ini dan aura lu bakalan langsung naik kelas',
      b:'perhatikan baik-baik bagian detailnya guys,, ditempat mana lagi lu bisa dapat tas se elegan gini dengan harga segini sih?? coba deh cek, lu dapat harga berapa nih'},
     {a:'tunggu, tunggu... ini tas apaan sih, kok cakep banget, mana muat banyak lagi, ini bukan tas sembarangan ya guys, ini udah level beda banget',
-     b:'dan hargaya bikin gua syok, kok bisa-bisa nya tas secakep ini dikasih harga segini, ini siseller niat jualan gak sih, coba cek lu dapat berapa?'}
+     b:'dan hargaya bikin gua syok, kok bisa-bisa nya tas secakep ini dikasih harga segini, ini siseller niat jualan gak sih, coba cek lu dapat berapa?'},
+    {a:'woy sis,, kampungan banget loh kalo piknik tapi bawaannya malah dikresekin, mana pikniknya bareng keluarga lagi... gak malu apa? pake tas piknik ini lah, murah ini',
+     b:'kalo piknik nih ye, bareng keluarga, lu kudu bawa tas piknik ini, masa iya lu mau dikatain ketinggalan jaman sih?? cek dulu deh harganya dibawah'},
+    {a:'lah??!! piknik kok bawa kresek, kampungan kali ya ampuun, eh lu kalo mau piknik ya bawa tas piknik lah, malu loh, apalagi bawa keluarga',
+     b:'nah ini tas piknik yang praktis banget, bahan nya almunium foil, jadi gak bikin makanan basi, lu kalo mau belinya sekarang ya, soalnya lagi murah nih'}
   ];
   // ACAKAN: kartu dikocok; semua pasangan terpakai dulu sebelum ada yang diulang (disimpan di HP, jadi tetap jalan setelah refresh).
-  var KD='pb_ajari_kocok_v1',pilih=[0];
+  var KD='pb_ajari_kocok_v2',pilih=[0];
   function kocok(n){
     var sisa=[],akhir=-1;
     try{var s=JSON.parse(localStorage.getItem(KD))||{};sisa=(s.sisa||[]).filter(function(i){return i>=0&&i<BAWAAN.length;});if(typeof s.akhir==='number')akhir=s.akhir;}catch(e){}
