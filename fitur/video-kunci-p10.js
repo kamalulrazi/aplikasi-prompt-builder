@@ -1,14 +1,14 @@
 // KUNCI TEMPLATE untuk semua pengguna kecuali admin. Tombol "Pakai" yang terkunci diketuk tidak terjadi apa-apa.
 // 1) Kunci sementara (27 Des 2026): p_10 Frame, Asset p_10 & p_8. Tombol berisi hitung mundur, terbuka sendiri setelah BUKA (WIB).
 // 2) Asset p_15 (asset_p16) & p_16 (asset_p17), 30 Des 2026: sama, terbuka sendiri setelah BUKA_BARU (WIB).
-// 3) Asset Duet (asset_p19), 31 Des 2026: sama, terbuka sendiri setelah BUKA_DUET (WIB).
+// 3) Asset Duet (asset_p19) & Eclipse (asset_p20), 31 Des 2026: sama, terbuka sendiri setelah BUKA_DUET (WIB).
 (function(){
   var BUKA=new Date('2026-12-29T07:30:00+07:00').getTime();
   var BUKA_BARU=new Date('2026-12-31T07:30:00+07:00').getTime();
   var BUKA_DUET=new Date('2027-01-01T07:28:00+07:00').getTime();
   var SEMENTARA='[data-pakai="frame_p10"],[data-pakai="asset_p10"],[data-pakai="asset_p8"]';
   var BARU='[data-pakai="asset_p16"],[data-pakai="asset_p17"]';
-  var DUET='[data-pakai="asset_p19"]';
+  var DUET='[data-pakai="asset_p19"],[data-pakai="asset_p20"]';
   var PILIH=SEMENTARA+','+BARU+','+DUET;
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
   function waktu(b){return b.matches(DUET)?BUKA_DUET:b.matches(BARU)?BUKA_BARU:BUKA;}

@@ -121,7 +121,7 @@ var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video-v2.mp4
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4',VIDEO_A16='media/asset-p16-video.mp4',VIDEO_A17='media/asset-p17-video.mp4',VIDEO_A19='media/asset-p19-video.mp4';
+var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4',VIDEO_A16='media/asset-p16-video.mp4',VIDEO_A17='media/asset-p17-video.mp4',VIDEO_A19='media/asset-p19-video.mp4',VIDEO_A20='media/asset-p20-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 /* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
@@ -415,6 +415,15 @@ var TEMPLATES=[
    unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), Foto 3 (Outfit Karakter 1), lalu Foto 4 (Outfit Karakter 2), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_20 (31 Des 2026): selfie, kamera ditutup tangan, lalu outfit berganti. Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitTutup() */
+  {key:'asset_p20',atas:'Selfie dari sudut atas dan bawah, kamera ditutup tangan, lalu muncul memakai outfit baru.',nama:'Eclipse',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Interior kabin mobil modern dan mewah dengan plafon abu-abu, sunroof kaca lebar, jok kulit hitam, pepohonan hijau rindang terlihat dari jendela dan atap, cahaya alami siang hari yang lembut',video:VIDEO_A20,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p20-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p20-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
   /* 30 Des 2026 (permintaan user): Asset semua produk, karakter 1 merekam karakter 2 (8 detik). Step & 2 prompt sama seperti Duo Talk, teks lewat promptAssetDuo() */
   {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,rekam:true,
    /* 30 Des 2026 (permintaan user): lokasi bawaan Candid tetap, bukan "AI sesuaikan" */
@@ -545,6 +554,7 @@ function nadaEn(no){return nadaPilih(no)[3];}
 function enNada(no){return '- Tone: '+nadaEn(no)+'\n';}
 function enAksen(a){return a==='light Malaysian accent'?'Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':'Indonesian');}
 var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user dipakai apa adanya
+  asset_p20:'Modern luxury car cabin interior with a grey headliner, a wide glass sunroof, black leather seats, lush green trees visible through the windows and roof, soft natural daylight',
   asset_p19:'Spacious modern minimalist bedroom with black vertically striped wall panels, a white tiered ceiling, a black ceiling fan, a white air conditioner, a dark grey floor, a bed with blue-grey sheets and stuffed toys, a dark side table with a cream table lamp, soft natural lighting, a tidy and comfortable home atmosphere',
   asset_p7:'Cramped fitting room, white walls, a grey door at the back, wooden floor, a black basket partly cut off at the bottom left',
   asset_p8:'Outdoor grey stone sidewalk',
@@ -811,6 +821,7 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p16')return promptOutfitHanger(h);
   if(T().key==='asset_p17')return promptOutfitDagu(h);
   if(T().key==='asset_p19')return promptOutfitDuet(h);
+  if(T().key==='asset_p20')return promptOutfitTutup(h);
   if(!adminPrompt())return enOutfitPov(h);
   /* Asset p_8 (27 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
   var ar=rapikanIsian(S.arahan),lok=lokasiVid();
@@ -1125,6 +1136,41 @@ function enOutfitDuet(h){
   if(h)p.push(enTeksHook(h));
   p.push('STYLE:\nprofessional outfit cut transition.');
   p.push('camera: static.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character. no phone or camera visible in the video.');
+  return p.join('\n\n');
+}
+/* Asset p_20: teks dari user apa adanya (salah ketik dirapikan). Dengan foto lokasi: foto 3 = lokasi, outfit tetap foto 2.
+   Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function promptOutfitTutup(h){
+  if(!adminPrompt())return enOutfitTutup(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TUGAS:\nBuat video outfit transisi.\nyang dimana karakter foto 1 akan transisi memakai outfit foto 2, transisinya adalah transisi cut dengan kamera ditutup dengan tangan karakter (tangan yang tidak memegang kamera) sampai videonya gelap total pada detik 4.'+(f?' dan lokasinya ada di foto 3.':''),
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4.',
+    'GERAKAN DAN KAMERA:\ndetik 0-4: video langsung dimulai dengan karakter memegang kamera dan kameranya diarahkan dari berbagai sudut yang memperlihatkan dirinya, lakukan dengan karakter mengambil 2 sudut pengambilan yang memperlihatkan dirinya, mulai dari sudut atas, terakhir bawah, dan pada detik 3,5 karakter langsung menutup kameranya dengan tangan (selain tangan yang memegang kamera) sampai kamera gelap total.',
+    'detik 4: video dimulai dari karakter sudah memakai outfit foto 2, dan kameranya tetap dipegang oleh karakter yang memperlihatkan dirinya sendiri. lakukan beberapa pose yang anggun dimana dimulai dari pose satu tangan lainnya (yang tidak memegang kamera) berada di bawah dagunya dengan jari-jarinya digerakkan dengan anggun.'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\n'+(f?'foto 3 adalah lokasinya, pencahayaan dan suasana ambil dari foto ini':lokasiVid())+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit profesional.');
+  p.push('kamera: bergerak sesuai tangan karakter, karena kameranya (kita) dipegang oleh karakter.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara. jangan ada hp atau kamera terlihat dalam video.');
+  return p.join('\n\n');
+}
+function enOutfitTutup(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TASK:\nCreate an outfit transition video.\nThe character in photo 1 transitions into the outfit in photo 2. The transition is a cut transition where the camera is covered by the character\'s hand (the hand not holding the camera) until the video is completely dark at second 4.'+(f?' The location is in photo 3.':''),
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 at second 4.',
+    'MOVEMENT AND CAMERA:\nseconds 0-4: the video starts right away with the character holding the camera and pointing it from various angles that show themselves. The character takes 2 angles that show themselves, starting from a high angle and ending with a low angle, and at second 3.5 the character immediately covers the camera with their hand (not the hand holding the camera) until the camera is completely dark.',
+    'second 4: the video starts with the character already wearing the outfit in photo 2, and the camera is still held by the character showing themselves. do several graceful poses, starting with the other hand (not holding the camera) under the chin with its fingers moving gracefully.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+(f?'photo 3 is the location, take the lighting and atmosphere from this photo':enLokasiVid())+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\nprofessional outfit cut transition.');
+  p.push('camera: moves with the character\'s hand, because the camera (us) is held by the character.');
   p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character. no phone or camera visible in the video.');
   return p.join('\n\n');
 }
@@ -2079,7 +2125,7 @@ var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tam
 function lokasiPilihan(){if(T().lokasiBawaan)return [['ai','Rumah klasik mewah','Lokasi bawaan'],LOKASI_ASET[1]];return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
 /* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
 function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
-function noFotoLok(){var t=T();if(t.key==='asset_p19')return 5;if(t.rekam)return 3;if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
+function noFotoLok(){var t=T();if(t.key==='asset_p19')return 5;if(t.key==='asset_p20')return 3;if(t.rekam)return 3;if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
 /* § = nomor foto lokasi (tidak ikut digeser). Naskah dalam tanda kutip dan baris arahan tidak diubah. */
 function geserFoto(teks){
   if(!pakaiFotoLok())return teks;
@@ -2814,7 +2860,7 @@ function langkahVidOutfit(hook){
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>';
   var foto=pakaiFotoLok();
   var tombol='<button type="button" class="pb-tp-pil pb-tp-pil-sendiri" data-fotolok aria-pressed="'+foto+'">Tambahkan foto lokasi</button>';
-  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p19'?'Foto 1 & 2 karakter, foto 3 & 4 outfit, foto 5 lokasi.':T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
+  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p19'?'Foto 1 & 2 karakter, foto 3 & 4 outfit, foto 5 lokasi.':T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'||T().key==='asset_p20'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
     :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="'+Math.max(200,T().lokasiAwal.length+100)+'" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
   return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
