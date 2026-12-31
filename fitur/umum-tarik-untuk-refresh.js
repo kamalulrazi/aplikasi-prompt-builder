@@ -28,8 +28,8 @@
   var THRESHOLD = 70;   // tarikan sampai "bersenjata": jari cukup turun 140px (70 / 0.5)
   var MAX_PULL  = 120;  // px maksimum #app-shell boleh ikut turun (biar tidak berlebihan)
   var RESISTANCE = 0.5; // makin kecil = makin berat
-  var MIN_PULL_MS = 150;     // cuma sentakan sangat cepat yang diabaikan
-  var SCROLL_SETTLE_MS = 150; // jangan mulai tarikan sesaat setelah scroll/momentum berhenti
+  var MIN_PULL_MS = 250;     // di bawah ini dianggap usapan scroll, bukan tarikan refresh
+  var SCROLL_SETTLE_MS = 400; // jangan mulai tarikan sesaat setelah scroll/momentum berhenti
   var pullT0 = 0, lastScrollAt = 0;
   appShell.addEventListener('scroll', function(){ lastScrollAt = Date.now(); }, {passive:true, capture:true});
 
