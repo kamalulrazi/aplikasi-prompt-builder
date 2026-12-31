@@ -5193,4 +5193,7 @@ r(b('::before'),'content:"";position:static;flex:none;width:19px;height:19px;bor
 /* efek video */
 r('.pb-tp-efek','border:1px solid #ffffff17;border-radius:22px;background:#101014;overflow:hidden');
 r('.pb-tp-efek-judul::before','content:"";display:inline-block;width:32px;height:32px;margin-right:11px;vertical-align:middle;background:#F0D9A0;'+mask('M4 20L15 9M18 3v4M16 5h4M20 11v3'));
+r('.pb-tp-efek .pb-tp-efek-kepala','background:none;border:0;box-shadow:none');
+r('.pb-tp-prow input::placeholder,.pb-tp-sendiri::placeholder','font-size:13px');
+r('[data-bid="lokasiAset"] .pb-tp-pil-sendiri>span','white-space:nowrap');
 var c=document.createElement('style');c.textContent=css.join('\n');document.head.appendChild(c);})();
