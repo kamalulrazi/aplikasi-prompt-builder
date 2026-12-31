@@ -24,12 +24,12 @@
 
   // FIX (refresh terlalu sensitif): dulu THRESHOLD 58 + RESISTANCE 0.5 = cukup geser jari
   // ~116px sudah refresh, dan refresh menghapus draft wizard. Sekarang jari harus menarik
-  // ~225px (90 / 0.4), SECARA SENGAJA (bukan lemparan cepat), dan tidak tepat setelah scroll.
-  var THRESHOLD = 90;   // px tarikan sampai logo menyatu penuh & refresh "bersenjata"
+  // ~140px (70 / 0.5), SECARA SENGAJA (bukan lemparan cepat), dan tidak tepat setelah scroll.
+  var THRESHOLD = 70;   // tarikan sampai "bersenjata": jari cukup turun 140px (70 / 0.5)
   var MAX_PULL  = 120;  // px maksimum #app-shell boleh ikut turun (biar tidak berlebihan)
-  var RESISTANCE = 0.4; // makin kecil = makin "berat"/pelan responnya terhadap jari
-  var MIN_PULL_MS = 450;     // tarikan harus berlangsung minimal segini lama (flick cepat = scroll biasa, bukan refresh)
-  var SCROLL_SETTLE_MS = 400; // jangan mulai tarikan sesaat setelah scroll/momentum berhenti
+  var RESISTANCE = 0.5; // makin kecil = makin berat
+  var MIN_PULL_MS = 150;     // cuma sentakan sangat cepat yang diabaikan
+  var SCROLL_SETTLE_MS = 150; // jangan mulai tarikan sesaat setelah scroll/momentum berhenti
   var pullT0 = 0, lastScrollAt = 0;
   appShell.addEventListener('scroll', function(){ lastScrollAt = Date.now(); }, {passive:true, capture:true});
 
