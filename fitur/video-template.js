@@ -5133,3 +5133,62 @@ var c=document.createElement('style');c.textContent=[
  L+'.ob-sel textarea{field-sizing:content;display:block;width:100%;box-sizing:border-box;padding:4px 0 7px;border:0;outline:0;resize:none;overflow:hidden;background:none;color:#F2F0EC;font:inherit;font-size:16px;line-height:1.45}',
  L+'.ob-tambah{min-height:40px;margin:10px 0 0 55px;padding:0 15px;border-radius:99px;border:1px dashed #ffffff2b;background:none;color:#CFCBD4;font-size:13.5px;font-weight:600}'
 ].join('');document.head.appendChild(c);})();
+
+/* Opsi C "Ubin Ikon" (31 Des 2026, permintaan user): isi step selain Dialog senada dengan step Dialog. Hanya tampilan (CSS). */
+(function(){var L='#pb-tp-isi-lembar#pb-tp-isi-lembar ',G='linear-gradient(180deg,#F4E0AA,#D2AD69)';
+function m(d){return "url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>')+"')";}
+var I={box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-7 15-7 16 0',
+male:'M10 9a6 6 0 100 12 6 6 0 000-12zM14 11l6-7M14 4h6v6',female:'M12 3a6 6 0 100 12 6 6 0 000-12zM12 15v7M8.5 19h7',smile:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14q4 4 8 0M9 9v1M15 9v1',
+flame:'M12 3c1 5 7 6 7 12a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-9z',star:'M11 3q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7zM18 16v5M15.5 18.5h5',low:'M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',
+mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',pin:'M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12zM12 7a2 2 0 100 4 2 2 0 000-4z',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',pen:'M4 20l1-5L16 4a2 2 0 013 3L9 19z'};
+var css=[];function r(s,t){css.push(s.split(',').map(function(x){return L+x;}).join(',')+'{'+t+'}');}
+function mask(d){return '-webkit-mask:'+m(d)+' center/21px no-repeat;mask:'+m(d)+' center/21px no-repeat';}
+/* panel + judul berikon */
+var P=[['.pb-tp-sek[data-sek="1"] .pb-tp-bid:not([data-bid])','box'],['[data-bid="dur"]','clock'],['[data-bid^="gender"]','user'],['[data-bid^="age"]','user'],['[data-bid^="nada"]','mic'],['[data-bid="lokasiAset"]','pin'],['[data-bid="lokasi"]','pin'],['[data-bid="lighting"]','star'],['.pb-tp-sek[data-sek="5"] .pb-tp-bid','pen']];
+P.forEach(function(p){var s=p[0];
+  r(s,'margin-top:11px;padding:0 12px 12px;border:1px solid #ffffff17;border-radius:22px;background:#101014');
+  r(s+'>.pb-tp-lbl','display:flex;align-items:center;gap:11px;margin:0;padding:12px 2px;font-size:15px;font-weight:700;color:#F2F0EC;text-transform:none;letter-spacing:0');
+  r(s+'>.pb-tp-lbl::before','content:"";flex:none;width:32px;height:32px;background:#F0D9A0;'+mask(I[p[1]]));
+});
+r('.pb-tp-sek[data-sek="5"] .pb-tp-bid','padding-top:12px');
+r('.pb-tp-prow-w','margin:0 0 8px');
+/* ubin dua kolom */
+var U=['[data-set^="nada"]','[data-set="lokasiAset"]','[data-set="lokasi"]','[data-set="lighting"]'];
+var T=U.map(function(x){return '.pb-tp-pil'+x;}).concat(['.pcs-sc button[data-set^="age"]','.pb-tp-pil[data-set^="age"]']);
+function t(x){return T.map(function(s){return s+x;}).join(',');}
+r('[data-bid^="nada"] .pb-tp-grid,[data-bid="lokasiAset"] .pb-tp-grid,[data-bid="lokasi"] .pb-tp-grid,[data-bid="lighting"] .pb-tp-grid,[data-bid^="age"] .pb-tp-grid,.pb-tp-usia .pcs-sc','display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;margin:0;padding:0');
+r('.pb-tp-usia .pcs-rd,.pb-tp-usia .pcs-n,.pb-tp-usia .pcs-sc u,.pb-tp-usia .pcs-sc s','display:none');
+r(t(''),'position:static;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;width:auto;height:auto;min-height:108px;margin:0;padding:12px;border:1px solid #ffffff17;border-radius:16px;background:#0E0E12;box-shadow:none;transform:none;color:#F2F0EC;font-size:14px;font-weight:700;text-align:left;opacity:1');
+r(t(':last-child:nth-child(odd)')+','+t(':nth-last-of-type(1):nth-of-type(odd)'),'grid-column:1/-1;flex-direction:row;align-items:center;min-height:66px');
+r(t(' small'),'display:block;margin:0;font-size:12px;font-weight:400;color:#9C98A3');
+r(t('::after'),'display:none');
+r(t('[aria-pressed="true"]'),'border-color:#D9B876;background:#D9B87618;color:#F2F0EC');
+r(t('::before'),'content:"";position:static;flex:none;width:40px;height:40px;border:0;border-radius:13px;transform:none;background:#D9B87626;box-shadow:inset 0 0 0 40px #D9B87600');
+var IK={santai:I.smile,marah:I.flame,heboh:I.star,bisik:I.low,panik:I.bolt,ai:I.star,foto:I.cam,'__sendiri':I.pen};
+/* ikon di ubin: latar emas muda, ikon digambar sebagai latar */
+function ikon(d,w){return "url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+w+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>')+"')";}
+function gambar(sel,d){r(sel+'::before','background:'+ikon(d,'#F0D9A0')+' center/22px no-repeat,#D9B87626');r(sel+'[aria-pressed="true"]::before','background:'+ikon(d,'#17130A')+' center/22px no-repeat,'+G);}
+gambar('.pb-tp-pil[data-set="lokasi"]',I.pin);gambar('.pb-tp-pil[data-set="lighting"]',I.star);
+Object.keys(IK).forEach(function(k){U.forEach(function(x){gambar('.pb-tp-pil'+x+'[data-v="'+k+'"]',IK[k]);});});
+/* usia: angka sebagai ikon */
+var A='.pcs-sc button[data-set^="age"],.pb-tp-pil[data-set^="age"]';
+function a(x){return A.split(',').map(function(s){return s+x;}).join(',');}
+r(a('::before'),'display:grid;place-items:center;color:#F0D9A0;font-size:12px;font-weight:700');
+r(a('[aria-pressed="true"]::before'),'background:'+G+';color:#17130A');
+[['child','5+'],['teenager','15+'],['young','20+'],['adult','30+'],['middle','45+']].forEach(function(u){r(a('[data-v^="'+u[0]+'"]::before'),'content:"'+u[1]+'"');});
+r('.pcs-sc button[data-set^="age"]:empty::after','content:attr(aria-label);display:block;position:static;background:none;border:0;width:auto;height:auto');
+/* jenis kelamin & durasi: tombol geser emas */
+var S2='[data-bid^="gender"] .pb-tp-bulat,[data-bid^="gender"] .pb-tp-grid,[data-bid="dur"] .pb-tp-grid';
+r(S2,'display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:0;margin:0;padding:5px;border-radius:21px;background:#0E0E12;border:1px solid #ffffff17');
+var B='.pb-tp-bulat button,.pb-tp-pil[data-set^="gender"],.pb-tp-pil[data-set="dur"]';
+function b(x){return B.split(',').map(function(s){return s+x;}).join(',');}
+r(b(''),'display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:48px;margin:0;padding:0 8px;border:0;border-radius:16px;background:none;box-shadow:none;color:#9C98A3;font-weight:700;transition:background .25s,color .25s');
+r(b('[aria-pressed="true"]'),'background:'+G+';color:#17130A');
+r(b('::after')+',.pb-tp-bulat button i,.pb-tp-pil[data-set="dur"] small','display:none');
+r(b('::before'),'content:"";position:static;flex:none;width:19px;height:19px;border:0;border-radius:0;background:currentColor');
+[['.pb-tp-bulat button[data-v="male"],.pb-tp-pil[data-v="male"]',I.male],['.pb-tp-bulat button[data-v="female"],.pb-tp-pil[data-v="female"]',I.female],['.pb-tp-pil[data-set="dur"]',I.clock]].forEach(function(x){
+  r(x[0].split(',').map(function(s){return s+'::before';}).join(','),'-webkit-mask:'+m(x[1])+' center/contain no-repeat;mask:'+m(x[1])+' center/contain no-repeat');});
+/* efek video */
+r('.pb-tp-efek','border:1px solid #ffffff17;border-radius:22px;background:#101014;overflow:hidden');
+r('.pb-tp-efek-judul::before','content:"";display:inline-block;width:32px;height:32px;margin-right:11px;vertical-align:middle;background:#F0D9A0;'+mask('M4 20L15 9M18 3v4M16 5h4M20 11v3'));
+var c=document.createElement('style');c.textContent=css.join('\n');document.head.appendChild(c);})();
