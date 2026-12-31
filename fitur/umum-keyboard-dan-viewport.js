@@ -15,10 +15,12 @@
     var n=document.querySelector('.nav');
     return !!n && getComputedStyle(n).position==='fixed'; // layar lebar: nav jadi bar atas (sticky) -> jangan disembunyikan
   }
+  // menu bawah baru disembunyikan SETELAH keyboard benar-benar mengecilkan layar (bukan saat fokus), supaya tidak loncat dua kali
+  function kbAda(){ return (vv?vv.height:window.innerHeight) < baseH-120; }
   function setOpen(v){ root.classList.toggle('pb-kb-open',!!v && navIsBottomBar()); }
   document.addEventListener('focusin',function(e){
     clearTimeout(t);
-    setOpen(isTextField(e.target)); // fokus ke non-teks (checkbox/tombol) = keyboard tidak dipakai -> nav muncul lagi
+    setOpen(isTextField(e.target) && kbAda()); // fokus ke non-teks (checkbox/tombol) = keyboard tidak dipakai -> nav muncul lagi
   });
   document.addEventListener('focusout',function(){
     clearTimeout(t);
@@ -34,6 +36,7 @@
   // Cadangan: keyboard ditutup lewat tombol back/turun tanpa blur pada input
   if(vv){
     vv.addEventListener('resize',function(){
+      if(isTextField(document.activeElement) && kbAda()) setOpen(true);
       if(root.classList.contains('pb-kb-open') && vv.height>=baseH-80 && window.innerHeight>=baseH-80) setOpen(false);
     });
   }

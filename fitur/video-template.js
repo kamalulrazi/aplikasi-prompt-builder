@@ -4900,7 +4900,7 @@ function css(){
     /* lembar isian Frame & Produk Editorial: kartu lipat */
     '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#F2F0EC);}',
     '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
-    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.14));border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;overflow:clip;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.14));border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
     '#pb-tp-isi-lembar .pbi-grab{flex:none;width:40px;height:4px;margin:10px auto 12px;border-radius:9px;background:var(--border-hi,rgba(255,255,255,.14));}',
     '#pb-tp-isi-lembar .pbi-atas{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;}',
     '#pb-tp-isi-lembar h2{margin:0;font-family:Newsreader,Georgia,serif;font-size:26px;font-weight:500;letter-spacing:-.3px;text-transform:none;color:var(--text,#F2F0EC);}',
