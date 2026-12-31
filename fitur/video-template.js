@@ -5173,9 +5173,9 @@ Object.keys(IK).forEach(function(k){U.forEach(function(x){gambar('.pb-tp-pil'+x+
 /* usia: angka sebagai ikon */
 var A='.pcs-sc button[data-set^="age"],.pb-tp-pil[data-set^="age"]';
 function a(x){return A.split(',').map(function(s){return s+x;}).join(',');}
-r(a('::before'),'display:grid;place-items:center;color:#F0D9A0;font-size:12px;font-weight:700');
+r(a('::before'),'display:grid!important;place-items:center;color:#F0D9A0;font-size:12px;font-weight:700');
 r(a('[aria-pressed="true"]::before'),'background:'+G+';color:#17130A');
-[['child','5+'],['teenager','15+'],['young','20+'],['adult','30+'],['middle','45+']].forEach(function(u){r(a('[data-v^="'+u[0]+'"]::before'),'content:"'+u[1]+'"');});
+[['child','5+'],['teenager','15+'],['young','20+'],['adult','30+'],['middle','45+']].forEach(function(u){r(a('[data-v^="'+u[0]+'"]::before'),'content:"'+u[1]+'"!important');});
 r('.pcs-sc button[data-set^="age"]:empty::after','content:attr(aria-label);display:block;position:static;background:none;border:0;width:auto;height:auto');
 /* jenis kelamin & durasi: tombol geser emas */
 var S2='[data-bid^="gender"] .pb-tp-bulat,[data-bid^="gender"] .pb-tp-grid,[data-bid="dur"] .pb-tp-grid';
@@ -5184,7 +5184,9 @@ var B='.pb-tp-bulat button,.pb-tp-pil[data-set^="gender"],.pb-tp-pil[data-set="d
 function b(x){return B.split(',').map(function(s){return s+x;}).join(',');}
 r(b(''),'display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:48px;margin:0;padding:0 8px;border:0;border-radius:16px;background:none;box-shadow:none;color:#9C98A3;font-weight:700;transition:background .25s,color .25s');
 r(b('[aria-pressed="true"]'),'background:'+G+';color:#17130A');
-r(b('::after')+',.pb-tp-bulat button i,.pb-tp-pil[data-set="dur"] small','display:none');
+r(b('::after')+',.pb-tp-bulat button i','display:none');
+r('.pb-tp-pil[data-set="dur"]','flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px');
+r('.pb-tp-pil[data-set="dur"] small','flex-basis:100%;text-align:center;font-size:11px;font-weight:500;color:inherit');
 r(b('::before'),'content:"";position:static;flex:none;width:19px;height:19px;border:0;border-radius:0;background:currentColor');
 [['.pb-tp-bulat button[data-v="male"],.pb-tp-pil[data-v="male"]',I.male],['.pb-tp-bulat button[data-v="female"],.pb-tp-pil[data-v="female"]',I.female],['.pb-tp-pil[data-set="dur"]',I.clock]].forEach(function(x){
   r(x[0].split(',').map(function(s){return s+'::before';}).join(','),'-webkit-mask:'+m(x[1])+' center/contain no-repeat;mask:'+m(x[1])+' center/contain no-repeat');});
