@@ -3144,7 +3144,29 @@ function ikonRef(ket){
   I['Outfit karakter 1']=I['Outfit karakter 2']=I['Outfit'];
   return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
 }
-var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.900L4 8M4 3.500V8h4.500M4 13a8 8 0 0 0 14.300 4.900L20 16M20 20.500V16h-4.500"/><path d="M12 8.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
+var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11.500v6M9 14.500h6"/></svg>';
+/* 1 Jan 2027 (permintaan user): "Buat baru" di semua layar hasil = kosongkan isian & prompt template ini, mulai dari awal.
+   Kalau ada skrip buatan AI, user diperingatkan dulu. Menggantikan ikon bulat "Buat dialog baru". */
+function buatBaru(){
+  if(SIBUK)return;
+  var duo=!!T().dua;
+  var adaAI=S.dariAI||S.items.some(function(it){return !!it.ai;})
+    ||(duo&&(!!P10.ai||(P10AI.cara==='ai'&&P10.baris.some(function(x){return x.trim();}))));
+  function mulai(){
+    var key=S.tpl;
+    try{localStorage.removeItem('pb_tpl_hasil_'+key);}catch(e){}
+    delete SIMPAN[key];
+    if(duo){
+      P10.baris=['','','','','','','','','','','',''];P10.manual=P10.baris.slice();P10.ai=null;
+      P10.gender='female';P10.off='male';P10.offAuto=true;P10.mulai='off';
+      P10AI.cara='ai';P10AI.foto=null;P10AI.produk=P10AI.target=P10AI.unggul='';
+    }
+    S=isianUntuk(key);
+    if(LEMBAR||T().rumah)bukaLembar();else ke('form');
+  }
+  if(adaAI&&typeof showConfirm==='function')showConfirm('Prompt dan skrip AI yang sudah dibuat akan dihapus.',mulai,null,'Ya, buat baru');
+  else mulai();
+}
 // keterangan di bawah ikon referensi (23 Des 2026, permintaan user): "Foto karakter", "Foto produk", dst.
 function ketRef(ket){
   if(ket==='Karakter utama')return 'Foto karakter';
@@ -3200,7 +3222,7 @@ function tampilHasil(){
   var aksi='';
   if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
   /* 23 Des 2026 (permintaan user): "Edit skrip" dibuang (skrip diedit langsung di kolomnya), "Buat skrip baru" jadi ikon di sebelah "Ubah isian". */
-  if(!LEMBAR&&S.dariAI)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru">'+IKON_BARU+'</button>';
+  if(!LEMBAR)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="baru" aria-label="Buat baru" title="Buat baru">'+IKON_BARU+'</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   return h;
 }
@@ -4033,7 +4055,7 @@ function pasangEvent(pg){
     else if(aksi==='hapus-produk'){var hi=+b.getAttribute('data-i');if(S.items.length>1&&hi>=0&&hi<S.items.length){S.items.splice(hi,1);gambarForm();}}
     else if(aksi==='hapus-foto'){var fi=S.items[+b.getAttribute('data-i')];if(fi){fi.foto=null;segarIsian();}}
     else if(aksi==='ubah'){S.diHasil=false;ke('form');}
-    else if(aksi==='skrip-baru')buatSkripAI(b,true);
+    else if(aksi==='baru')buatBaru();
     else if(aksi==='salin-semua')salinSemua(b);
     else if(b.hasAttribute('data-lihat')){
       var pr=b.closest('.pb-tp-out').querySelector('.pb-tp-pre'),buka=pr.hidden;pr.hidden=!buka;b.setAttribute('aria-expanded',String(buka));
@@ -4316,7 +4338,6 @@ function segarCek(){
   if(LEMBAR.buka!==LEMBAR.laciLama){LEMBAR.laciLama=LEMBAR.buka;[].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sek'),function(x){x.classList.toggle('masuk',+x.getAttribute('data-sek')===LEMBAR.buka);});}
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){
     LEMBAR.cek.innerHTML=T().selfie&&!S.lihat?'':'<b>'+S.hasil.length+'</b> prompt siap'; // belum "Bikin prompt" = belum ada prompt
-    var baru=LEMBAR.el.querySelector('[data-lb="skrip-baru"]');if(baru)baru.hidden=!S.dariAI||!!T().selfie; // ikon bikin baru hanya untuk skrip dari AI
     if(T().selfie)[1,2,3,4].forEach(function(n){ // p_4–p_8: langkah lipat (p_8 ditambah Jenis outfit = langkah 3), tertutup sampai user membukanya
       var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
       var buka=LEMBAR.buka===n,kep=sek.querySelector('.pbi-kepala');
@@ -4382,7 +4403,7 @@ function bukaLembar(){
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
-    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru" hidden>'+IKON_BARU+'</button>'
+    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="baru" aria-label="Buat baru" title="Buat baru">'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'<div class="pbi-laci-scrim" data-laci-tutup></div></section>';
   document.body.appendChild(el);
@@ -4401,7 +4422,7 @@ function bukaLembar(){
       if(al==='ubah'){if(T().selfie)tutupPrompt();else{S.diHasil=false;ke('form');}}
       else if(al==='salin-semua')salinSemua(lb);
       else if(al==='bikin')bikinPrompt();
-      else if(al==='skrip-baru')buatSkripAI(lb,true);
+      else if(al==='baru')buatBaru();
       return;
     }
     if(e.target.closest('[data-go]')){
@@ -4847,7 +4868,7 @@ function css(){
     '.pb-tp-isiprompt{margin-top:6px;}',
     '.pb-tp-isiprompt summary{display:flex;align-items:center;min-height:38px;cursor:pointer;font-size:var(--fs-sm);color:var(--muted);}',
     '#pb-tp-page .pb-tp-pre{max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:var(--fs-xs);line-height:1.65;color:var(--muted);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}',
-    '.pb-tp-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}',
+    '.pb-tp-aksi{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px;}',
     '.pb-tp-aksi .btn{min-height:48px;margin:0;}',
     '.pb-tp-out .pb-tp-ucap.pb-tp-penuh{display:block;-webkit-line-clamp:unset;color:var(--text);}',
     '.pb-tp-info{margin-top:12px;line-height:1.6;}',
@@ -5058,6 +5079,7 @@ function css(){
     '#pb-tp-isi-lembar .btn.pb-tp-baru[hidden]{display:none;}',
     '.pb-tp-baru svg{width:22px;height:22px;flex:none;}',
     '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="salin-semua"]{display:none;}',
+    '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="baru"]{display:flex;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-adsnote{display:none;}',
@@ -5100,6 +5122,8 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sf-pr pre.pb-tp-wz-json{max-height:min(46vh,380px);}',
     '#pb-tp-isi-lembar[data-selfie] .pbi-bawah-hasil{grid-template-columns:1fr;}',
     '#pb-tp-isi-lembar[data-selfie] [data-lb="ubah"]{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie] .btn[data-lb="baru"]{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie][data-lihat="1"] .btn[data-lb="baru"]{display:flex;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="muat"] #pb-tp-page{display:none!important;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="muat"] :is(.pbi-bawah,#pb-tp-page,.pbi-info){display:none;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="1"] :is(.pb-tp-petunjuk,.pb-tp-sek,.pb-tp-efek,.pbi-info,[data-lb="bikin"]){display:none;}',
