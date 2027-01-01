@@ -416,7 +416,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_20 (31 Des 2026): selfie, kamera ditutup tangan, lalu outfit berganti. Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitTutup() */
-  {key:'asset_p20',atas:'Selfie dari sudut atas dan bawah, kamera ditutup tangan, lalu muncul memakai outfit baru.',nama:'Eclipse',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Interior kabin mobil modern dan mewah dengan plafon abu-abu, sunroof kaca lebar, jok kulit hitam, pepohonan hijau rindang terlihat dari jendela dan atap, cahaya alami siang hari yang lembut',video:VIDEO_A20,lencana:['Khusus fashion'],
+  {key:'asset_p20',atas:'Selfie dari sudut atas, kamera ditutup tangan, lalu muncul memakai outfit baru.',nama:'Eclipse',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Interior kabin mobil modern dan mewah dengan plafon abu-abu, sunroof kaca lebar, jok kulit hitam, pepohonan hijau rindang terlihat dari jendela dan atap, cahaya alami siang hari yang lembut',video:VIDEO_A20,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p20-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
           {src:'media/asset-p20-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -1139,16 +1139,17 @@ function enOutfitDuet(h){
   p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character. no phone or camera visible in the video.');
   return p.join('\n\n');
 }
-/* Asset p_20: teks dari user apa adanya (salah ketik dirapikan). Dengan foto lokasi: foto 3 = lokasi, outfit tetap foto 2.
-   Arahan dan teks hook hanya ditambahkan kalau diisi. */
+/* Asset p_20: teks dari user (1 Jan 2027, salah ketik dirapikan). Dengan foto lokasi: foto 3 = lokasi. Tanpa foto lokasi: lokasi dari teks pilihan,
+   "duduk didalam mobil" hanya dipakai selama lokasinya masih bawaan (mobil). Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function mobilTutup(){return pakaiFotoLok()||rapikanIsian(lokasiVid())===rapikanIsian(T().lokasiAwal);}
 function promptOutfitTutup(h){
   if(!adminPrompt())return enOutfitTutup(h);
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
   var p=[
-    'TUGAS:\nBuat video outfit transisi.\nyang dimana karakter foto 1 akan transisi memakai outfit foto 2, transisinya adalah transisi cut dengan kamera ditutup dengan tangan karakter (tangan yang tidak memegang kamera) sampai videonya gelap total pada detik 4.'+(f?' dan lokasinya ada di foto 3.':''),
-    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4.',
-    'GERAKAN DAN KAMERA:\ndetik 0-4: video langsung dimulai dengan karakter memegang kamera dan kameranya diarahkan dari berbagai sudut yang memperlihatkan dirinya, lakukan dengan karakter mengambil 2 sudut pengambilan yang memperlihatkan dirinya, mulai dari sudut atas, terakhir bawah, dan pada detik 3,5 karakter langsung menutup kameranya dengan tangan (selain tangan yang memegang kamera) sampai kamera gelap total.',
-    'detik 4: video dimulai dari karakter sudah memakai outfit foto 2, dan kameranya tetap dipegang oleh karakter yang memperlihatkan dirinya sendiri. lakukan beberapa pose yang anggun dimana dimulai dari pose satu tangan lainnya (yang tidak memegang kamera) berada di bawah dagunya dengan jari-jarinya digerakkan dengan anggun.'
+    'TUGAS:\nBuat video outfit transisi'+(mobilTutup()?' yang dimana karakter duduk didalam mobil':'')+'.\nyang dimana videonya langsung dimulai dengan karakter foto 1 memegang kamera dengan tangan kanan dan akan transisi memakai outfit foto 2, transisinya adalah transisi cut dengan kamera ditutup dengan tangan kiri karakter sampai videonya gelap total pada detik 4.'+(f?' dan lokasinya ada di foto 3.':''),
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4. pastikan benar-benar 100% outfit foto 2 yang dipakai.',
+    'GERAKAN DAN KAMERA:\ndetik 0-4: video langsung dimulai dengan karakter memegang kamera dengan tangan kanan dari sudut high angle yang memperlihatkan dirinya, dan pada detik 3,5 karakter langsung menutup kameranya dengan tangan kiri sampai kamera gelap total.',
+    'detik 4: video dimulai dari karakter sudah memakai outfit foto 2, dan kameranya tetap dipegang oleh karakter dengan tangan kanan yang memperlihatkan dirinya sendiri. lakukan beberapa pose yang anggun dimana dimulai dari pose tangan kirinya berada di bawah dagunya dengan jari-jarinya digerakkan dengan anggun.'
   ];
   if(ar)p.push('arahan: '+ar+'.');
   p.push('LOKASI:\n'+(f?'foto 3 adalah lokasinya, pencahayaan dan suasana ambil dari foto ini':lokasiVid())+'.');
@@ -1161,10 +1162,10 @@ function promptOutfitTutup(h){
 function enOutfitTutup(h){
   var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
   var p=[
-    'TASK:\nCreate an outfit transition video.\nThe character in photo 1 transitions into the outfit in photo 2. The transition is a cut transition where the camera is covered by the character\'s hand (the hand not holding the camera) until the video is completely dark at second 4.'+(f?' The location is in photo 3.':''),
-    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 at second 4.',
-    'MOVEMENT AND CAMERA:\nseconds 0-4: the video starts right away with the character holding the camera and pointing it from various angles that show themselves. The character takes 2 angles that show themselves, starting from a high angle and ending with a low angle, and at second 3.5 the character immediately covers the camera with their hand (not the hand holding the camera) until the camera is completely dark.',
-    'second 4: the video starts with the character already wearing the outfit in photo 2, and the camera is still held by the character showing themselves. do several graceful poses, starting with the other hand (not holding the camera) under the chin with its fingers moving gracefully.'
+    'TASK:\nCreate an outfit transition video'+(mobilTutup()?' where the character is sitting inside a car':'')+'.\nThe video starts right away with the character in photo 1 holding the camera with their right hand, then transitions into the outfit in photo 2. The transition is a cut transition where the camera is covered by the character\'s left hand until the video is completely dark at second 4.'+(f?' The location is in photo 3.':''),
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 at second 4. make sure it is truly 100% the outfit in photo 2.',
+    'MOVEMENT AND CAMERA:\nseconds 0-4: the video starts right away with the character holding the camera with their right hand from a high angle that shows themselves, and at second 3.5 the character immediately covers the camera with their left hand until the camera is completely dark.',
+    'second 4: the video starts with the character already wearing the outfit in photo 2, and the camera is still held by the character with their right hand, showing themselves. do several graceful poses, starting with the left hand under the chin with its fingers moving gracefully.'
   ];
   if(ar)p.push('direction: '+ar+'.');
   p.push('LOCATION:\n'+(f?'photo 3 is the location, take the lighting and atmosphere from this photo':enLokasiVid())+'.');
