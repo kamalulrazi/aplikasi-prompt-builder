@@ -108,7 +108,9 @@ var VIDEO_A1='media/asset-p1-video-v2.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FO
 /* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
 var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_3 = video pratinjau, foto karakter, foto produk (tas anyaman). */
-var VIDEO_A3='media/asset-p3-video.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
+/* 1 Jan 2027 (permintaan user): Muse (p_3) pakai video pratinjau + 3 foto referensi baru. */
+var FOTO_MUSE1='media/asset-p3-foto1-v2.jpg',FOTO_MUSE2='media/asset-p3-foto2-v2.jpg',FOTO_MUSE3='media/asset-p3-foto3.jpg';
+var VIDEO_A3='media/asset-p3-video-v2.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_4 (video pratinjau, lokasi, produk; karakter sama dengan p_3). Asset p_5: video pratinjau + foto produk dari user, karakter sama dengan p_3. */
 var VIDEO_A4='media/asset-p4-video.mp4',FOTO_P4L='media/asset-p4-foto2.jpg',FOTO_P4P='media/asset-p4-foto3.jpg';
 var VIDEO_A5='media/asset-p5-video.mp4',FOTO_P5P='media/asset-p5-foto2.jpg';
@@ -282,13 +284,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
      Teks prompt dari user lewat promptAssetP3(). Video pratinjau & foto dari user (media/asset-p3-*). */
-  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'Muse',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
-   desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
-   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_P3B,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+  {key:'asset_p3',atas:'Unboxing lalu dipakai: karakter di foto 1, produk di foto 2, lokasinya dari foto 3. Suaranya dari luar layar.',nama:'Muse',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
+   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
+   bahan:[{src:FOTO_MUSE1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_MUSE2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
+          {src:FOTO_MUSE3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
    catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent',nada:'bisik'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_5 = karakter berbisik, teks lewat promptAssetBisik() (p_4 dihapus 27 Des 2026) */
   {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'Whisper',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
@@ -488,7 +491,7 @@ function efekAwal(){return {aesthetic:false,sfx:false,vis:false};}
 // Asset p_10: tiap klip 4-6 baris bergantian (karakter 1, karakter 2, dst); "-" = baris dikosongkan
 var DUO_LABEL=['Dialog 1','Dialog 2','Dialog 3','Dialog 4','Dialog 5 (opsional)','Dialog 6 (opsional)'];
 function baru(t){CV={};var d=isianAwal(t);if(t.duo)d.cara='manual';return d;} // 30 Des 2026 (permintaan user): Duo Talk & Candid mulai kosong, user isi sendiri
-function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
+function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,nada:t.awal.nada||'',
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
   efek:efekAwal(),efekManual:true,lokasiAset:'ai',
   cara:t.pilihSkrip?'ai':'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
@@ -1575,52 +1578,54 @@ function enAssetDasar(produk,ucapan,label,gender,age,accent){
   ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
 }
 
-/* Asset p_3 (permintaan user, 22 Des 2026): teks dari user apa adanya. Yang berubah hanya nama produk, jenis kelamin + usia, aksen
-   (kalau Malaysia), dan naskah. Visual hook detik 0-3 hanya di prompt 1. Sakelar Tulisan Estetik mengatur paragraf tulisan. */
+/* Asset p_3 Muse (permintaan user, 1 Jan 2027): teks dari user apa adanya. Prompt 1 = unboxing (dengan visual hook), prompt 2 dst =
+   karakter puas. Yang berubah hanya nama produk, jenis kelamin + usia, nada, aksen, dan naskah. */
 function promptAssetP3(produk,ucapan,label,gender,age,accent){
   if(!adminPrompt())return enAssetP3(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
   var um='umur '+umurN(age,20)+' tahun';
-  var bagian=[
-    'aku ingin kamu bikin satu vidio promosi dengan sangat menarik, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
-    'foto 1 adalah karakter.\nfoto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
-    'Dialog:\nSuara karakter:\n'
-    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: '+nadaId()+'\n'
-    +'- Aksen: '+aksenAsset(accent)+'\n'
-    +'-naskah: "'+n+'".',
-    'visual:\n'
-    +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
-    +'-karakter: didalam vidio ini, karakter tidak boleh berbicara sedikitpun(artinya adalah dialog harus dari luar layar atau voice over)\n'
-    +'-yang dilakukan oleh karakter : peran karakter dalam vidionya nanti adalah memperlihatkan kegiatan karakter memakai produk, bebas mau ngapain pokonya jangan sampai karakter melihat ke arah kamera didalam vidio, aku mau vidio ala-ala anak instagram estetik yang lagi memakai produk untuk kesehariannya.\n'
-    +'scane: lakukan 4 pergantian scane yang menarik dan sesuai dengan vidio ala anak-anak estetik. bebas, mau scane close-up produk, atau kesehariannya, pokoknya terserah kamu yang penting produknya jangan sampai berbeda dengan foto 2 dan seterusnya(kalo ada).'
+  var awal=label==='Hook';
+  var baris=[
+    'tugas:',
+    awal?'buatkan vidio voice over, dimana vidio dimulai dengan unboxing produk yang menarik, memperlihatkan produk, dan memakai produk.'
+        :'buatkan vidio voice over, dimana vidio dimulai dengan scane dimana karakter sangat puas dengan produknya, dan memperlihatkan lagi produknya kekamera, pokoknya kamu sesuaikan aja.',
+    'foto 1 adalah karakter.',
+    'foto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'foto 3 adalah lokasinya, suasana dan pencahayan ambil dari foto lokasi.',
+    'Dialog:',
+    'Suara karakter:',
+    '- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um,
+    '- Nada: '+nadaId(),
+    '- Aksen: '+aksenAsset(accent),
+    '-naskah: "'+n+'".'
   ];
-  bagian.push.apply(bagian,barisArahan());
-  if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.');
-  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
-  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
-  return bagian.join('\n\n');
+  if(awal)baris.push('visual:','-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.');
+  baris.push('-karakter: didalam vidio ini, karakter tidak boleh berbicara sedikitpun(artinya adalah dialog harus dari luar layar atau voice over)',
+    'scane: lakukan 4 pergantian scane, saat pergantian scane, gunakan transisi cut.');
+  return [baris.join('\n')].concat(barisArahan(),efekAsset(label==='CTA')).join('\n\n');
 }
 function enAssetP3(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
-  var bagian=[
-    'I want you to make a very engaging promo video, and one thing you need to remember: we are making a product promotion, so make sure the product you create is 100% identical to photo 2 and any later photos (if there are any).',
-    'photo 1 is the character.\nphoto 2 is the product, namely '+String(produk||'').trim()+'.',
-    'Dialogue:\nCharacter voice:\n'
-    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +enNada()
-    +'- Accent: '+enAksen(accent)+'\n'
-    +'-script: "'+n+'".',
-    'visuals:\n'
-    +(label==='CTA'?'':'-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.\n')
-    +'-character: in this video the character must not speak at all (meaning the dialogue must come from off-screen, as a voice-over)\n'
-    +'-what the character does: the character\'s role in the video is to show themselves using the product in their activities; anything is fine as long as the character never looks at the camera in the video. I want the video to feel like an aesthetic Instagram-style clip of someone using the product in their daily life.\n'
-    +'scenes: use 4 engaging scene changes that fit an aesthetic-style video. Product close-ups or daily moments, your choice, as long as the product never differs from photo 2 and any later photos (if any).'
+  var awal=label==='Hook';
+  var baris=[
+    'task:',
+    awal?'make a voice-over video that opens with an engaging unboxing of the product, shows the product, and shows the product being used.'
+        :'make a voice-over video that opens with a scene where the character is very satisfied with the product, and shows the product to the camera again; just adjust it as you see fit.',
+    'photo 1 is the character.',
+    'photo 2 is the product, namely '+String(produk||'').trim()+'.',
+    'photo 3 is the location; take the atmosphere and lighting from the location photo.',
+    'Dialogue:',
+    'Character voice:',
+    '- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old'),
+    '- Tone: '+nadaEn(),
+    '- Accent: '+enAksen(accent),
+    '-script: "'+n+'".'
   ];
-  bagian.push.apply(bagian,barisArahan());
-  bagian.push.apply(bagian,enEfek(false));
-  return bagian.join('\n\n');
+  if(awal)baris.push('visuals:','-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.');
+  baris.push('-character: in this video the character must not speak at all (meaning the dialogue must come from off-screen, as a voice-over)',
+    'scenes: use 4 scene changes, with a cut transition between scenes.');
+  return [baris.join('\n')].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
 }
 
 /* Asset p_4 & p_5 (permintaan user, 22 Des 2026): teks dari user apa adanya. p_4: foto 2 lokasi, foto 3 produk. p_5: foto 2 produk,
