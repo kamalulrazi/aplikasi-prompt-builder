@@ -81,13 +81,13 @@
    Skrip "Isi sendiri" tidak berubah: aksen bawaan Jakarta, bisa diubah lewat ikon pensil di layar Hasil.
 
    EFEK VIDEO BISA DIATUR (8 Des 2026, permintaan user; p_1, p_2, dan Produk Editorial): Tulisan Estetik, Sound Effect, dan Emotikon
-   bisa dinyalakan/dimatikan di isian (S.efek, bawaan per template di EFEK_AWAL, berlaku untuk semua produk di template itu). Sama seperti wizard,
+   bisa dinyalakan/dimatikan di isian (S.efek, bawaannya mati semua, berlaku untuk semua produk di template itu). Sama seperti wizard,
    Tulisan Estetik membawa Sound Effect (kalimat sound effect mengacu ke tulisan estetik). Tidak mengubah skrip, jadi tidak memakai jatah.
    Template yang punya video pratinjau diberi keterangan bahwa videonya dibuat dengan ketiganya aktif.
 
    BAGIAN ASSET (11 Des 2026, permintaan user): tab "Asset" (sejak 23 Des 2026 urutan pertama) di layar pilihan ikon Video (GRUP_VIDEO). Template p_1 (key 'asset_p1',
    flag asset:true): foto 1 karakter + foto 2 produk, isian sama dengan Frame ditambah kartu Lokasi (data-sek 4, urutan URUT_SEK) yang
-   bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) mati bawaannya (EFEK_AWAL).
+   bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) mati bawaannya (efekAwal).
 
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
@@ -150,7 +150,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'casual Jakarta accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',atas:'Karakter akan mempromosikan produk tanpa ada transisi atau pergantian angle kamera.',nama:'Classic',rumah:true,arahan:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
+  {key:'start',atas:'Karakter akan mempromosikan produk tanpa ada transisi atau pergantian angle kamera.',nama:'Classic',rumah:true,arahan:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -159,14 +159,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',atas:'Karakter akan mempromosikan produk dengan gaya pergantian angle kamera tiap 2 detik.',nama:'Dynamic',rumah:true,arahan:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
+  {key:'p_2',atas:'Karakter akan mempromosikan produk dengan gaya pergantian angle kamera tiap 2 detik.',nama:'Dynamic',rumah:true,arahan:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',atas:'Prompt ini bakalan membuat video promosi yang berfokus ke produk aja, dengan gaya pergantian scene tiap 2 detik.',nama:'Editorial',rumah:true,arahan:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
+  {key:'editorial',atas:'Prompt ini bakalan membuat video promosi yang berfokus ke produk aja, dengan gaya pergantian scene tiap 2 detik.',nama:'Editorial',rumah:true,arahan:true,bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -261,7 +261,7 @@ var TEMPLATES=[
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
      ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
-  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya bisa kamu atur.',nama:'Signature',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A1,lencana:['Cocok semua produk'],
+  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya bisa kamu atur.',nama:'Signature',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A1,lencana:['Cocok semua produk'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P1_PRODUK,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -271,7 +271,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 11 Des 2026 (permintaan user): Asset p_2 = Asset p_1 + foto 3 (lokasi). Tidak ada langkah Lokasi (tanpaLokasi:true), karena lokasinya dari foto 3.
      Catatan efek sama dengan p_1 (semua mati). Teks prompt lewat promptAsset() cabang p_2. */
-  {key:'asset_p2',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya diambil dari foto 3.',nama:'Venue',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A2,lencana:['Cocok semua produk'],
+  {key:'asset_p2',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya diambil dari foto 3.',nama:'Venue',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A2,lencana:['Cocok semua produk'],
    desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
    bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
@@ -282,7 +282,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
      Teks prompt dari user lewat promptAssetP3(). Video pratinjau & foto dari user (media/asset-p3-*). */
-  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'Muse',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
+  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'Muse',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P3B,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -291,7 +291,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_5 = karakter berbisik, teks lewat promptAssetBisik() (p_4 dihapus 27 Des 2026) */
-  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'Whisper',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
+  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'Whisper',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk.',
    bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P5P,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -300,7 +300,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_6, teks lewat promptAssetVlog() */
-  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'Duo Demo',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk','Gaya video karakter 1 bicara dan karakter 2 memakai/menampilkan produk'],
+  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'Duo Demo',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk','Gaya video karakter 1 bicara dan karakter 2 memakai/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang bicara, foto 2 karakter yang memakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p6-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter yang bicara',kelas:''},
           {src:'media/asset-p6-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter pemakai produk',kelas:''},
@@ -325,7 +325,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 23 Des 2026 (permintaan user): Asset p_9, teks lewat promptAssetP9(); ada langkah Arahan */
-  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'Hands-On',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk','Gaya video yang berfokus pada produk dengan berbagai transisi'],
+  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'Hands-On',rumah:true,bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk','Gaya video yang berfokus pada produk dengan berbagai transisi'],
    desk:'Siapkan foto 1 lokasi dan foto 2 produk.',
    bahan:[{src:'media/asset-p9-foto1.jpg',mini:'Lokasi',judul:'Foto 1',ket:'Lokasi',kelas:''},
           {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -334,7 +334,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 24 Des 2026 (permintaan user): Asset p_10 = vlog 2 karakter yang sama-sama bicara, teks lewat promptAssetDuo() */
-  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'Duo Talk',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk','Gaya video karakter 1 dan karakter 2 bicara, dan karakter 2 yang memegang/menampilkan produk'],
+  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'Duo Talk',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk','Gaya video karakter 1 dan karakter 2 bicara, dan karakter 2 yang memegang/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang membuka vlog, foto 2 karakter pemakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p10-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:''},
           {src:'media/asset-p10-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter 2',kelas:''},
@@ -425,7 +425,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 30 Des 2026 (permintaan user): Asset semua produk, karakter 1 merekam karakter 2 (8 detik). Step & 2 prompt sama seperti Duo Talk, teks lewat promptAssetDuo() */
-  {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,rekam:true,
+  {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,rekam:true,
    /* 30 Des 2026 (permintaan user): lokasi bawaan Candid tetap, bukan "AI sesuaikan" */
    lokasiBawaan:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',
    lokasiBawaanEn:'inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
@@ -482,27 +482,21 @@ var AWET_T;['input','click'].forEach(function(j){document.addEventListener(j,fun
 var SIMPAN={},SIBUK=false; // SIBUK = "Dibantu AI" sedang berjalan
 function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].key===key)return TEMPLATES[i];return TEMPLATES[0];}
 function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggulan:'',topik:'',hookType:'',hookCustom:'',foto:null,fotoKe:0,ai:null,lama:'',charOvr:{},revisiBackup:null};}
-/* 11 Des 2026 (permintaan user): bawaan efek video per template (bisa diubah user di isian).
-   Frame p_1 = emotikon mati; Frame p_2 & p_3 = hanya tulisan estetik; Asset p_1 = semua mati. Template lain: aktif semua. */
-var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx:false,vis:false},
-  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false},
-  asset_p3:{aesthetic:true,sfx:false,vis:false},
-  asset_p4:{aesthetic:true,sfx:false,vis:false},asset_p5:{aesthetic:true,sfx:false,vis:false},
-  asset_p6:{aesthetic:true,sfx:false,vis:false},asset_p10:{aesthetic:true,sfx:false,vis:false},asset_p9:{aesthetic:true,sfx:false,vis:false},
-  asset_p18:{aesthetic:true,sfx:false,vis:false}};
-function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
+/* 1 Jan 2027 (permintaan user): semua efek video (tulisan estetik, sound effect, emotikon) MATI di semua template; user yang
+   mau memakainya menyalakan sendiri di isian. */
+function efekAwal(){return {aesthetic:false,sfx:false,vis:false};}
 // Asset p_10: tiap klip 4-6 baris bergantian (karakter 1, karakter 2, dst); "-" = baris dikosongkan
 var DUO_LABEL=['Dialog 1','Dialog 2','Dialog 3','Dialog 4','Dialog 5 (opsional)','Dialog 6 (opsional)'];
 function baru(t){CV={};var d=isianAwal(t);if(t.duo)d.cara='manual';return d;} // 30 Des 2026 (permintaan user): Duo Talk & Candid mulai kosong, user isi sendiri
 function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
-  efek:efekAwal(t.key),lokasiAset:'ai',
+  efek:efekAwal(),efekManual:true,lokasiAset:'ai',
   cara:t.pilihSkrip?'ai':'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
   var t=dataTemplate(key),d=SIMPAN[key];
   if(!d){d=baru(t); // app dibuka ulang: pulihkan template yang prompt-nya sudah jadi
-    try{var v=JSON.parse(localStorage.getItem('pb_tpl_hasil_'+key));if(v&&v.S&&v.S.diHasil){Object.assign(d,v.S);if(v.p10)Object.assign(P10,v.p10);}}catch(e){}
+    try{var v=JSON.parse(localStorage.getItem('pb_tpl_hasil_'+key));if(v&&v.S&&v.S.diHasil){Object.assign(d,v.S);if(!v.S.efekManual)d.efek=efekAwal(); /* simpanan lama: efek ikut dimatikan */if(v.p10)Object.assign(P10,v.p10);}}catch(e){}
     SIMPAN[key]=d;}
   if(t.rumah){d.pitch=t.awal.pitch;selarasAksen(d);} // gaya bicara terkunci di template rumah; aksen: lihat selarasAksen
   return d;
@@ -1787,7 +1781,7 @@ function pinjamState(nama,i){
       mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
       produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
   /* 8 Des 2026 (permintaan user): di template Frame (Start Frame dan p_2) Tulisan Estetik, Sound Effect, dan Emotikon mengikuti
-     pilihan user (S.efek, bawaan per template di EFEK_AWAL; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
+     pilihan user (S.efek, bawaannya mati semua; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
   if(t.rumah&&!t.editorial){VB.aesthetic=S.efek.aesthetic?'1':'';VB.sfx=S.efek.sfx?'1':'';VB.vis=S.efek.vis?'1':'';}
   if(t.multicut)VB.camMove='satu_cuts';
   VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
@@ -2110,14 +2104,13 @@ function bidangSkrip(k,i){
 }
 /* ── efek video (template rumah): tombol nyala/mati ── */
 var EFEK=[['aesthetic','Tulisan estetik'],['sfx','Sound effect'],['vis','Emotikon']];
-var KET_PRATINJAU='Video pratinjau ini dibuat dengan tulisan estetik, sound effect, dan emotikon aktif semua.';
 var EFEK_BUKA=false; // Efek video tertutup dulu tiap lembar dibuka; baru kelihatan setelah user mengetuk judulnya
 function isianEfek(){
   return '<div class="pb-tp-efek'+(EFEK_BUKA?' open':'')+'" role="group" aria-label="Efek video">'
     +'<button type="button" class="pb-tp-efek-kepala" data-efek-buka aria-expanded="'+EFEK_BUKA+'"><span class="pb-tp-efek-judul">Efek video</span><span class="pb-tp-efek-chev" aria-hidden="true">&#8250;</span></button>'
     +'<div class="pb-tp-efek-isi">'
     +EFEK.map(function(o){return '<button type="button" class="pb-tp-sakelar" role="switch" data-efek="'+o[0]+'" aria-checked="'+!!S.efek[o[0]]+'"><span>'+o[1]+'</span><i aria-hidden="true"></i></button>';}).join('')
-    +(T().video?'<p class="pb-tp-efek-ket">'+KET_PRATINJAU+'</p>':'')+'</div></div>';
+    +'</div></div>';
 }
 function segarEfek(pg){
   [].forEach.call(pg.querySelectorAll('[data-efek]'),function(b){b.setAttribute('aria-checked',String(!!S.efek[b.getAttribute('data-efek')]));});
@@ -2191,11 +2184,6 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-bahan">Foto referensi</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+(t.bahan.length>3?' pb-tp-minis-4':'')+'">'+miniBahan(t)
     +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.vidOutfit&&t.bahan.length<2?'Dalam foto wajib menampilkan outfit yang kamu inginkan.':(t.vidOutfit||t.selfie&&!t.dua)?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
-    /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
-    /* 11 Des 2026 (permintaan user): Frame menampilkan ketiga efek; yang ada di demoEfek dicentang, sisanya diberi palang (seperti Asset) */
-    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
-      +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
-        .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
     +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai promptnya</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
@@ -4666,7 +4654,6 @@ function css(){
     '#pb-tp-pop .pb-tp-pop-kotak{position:relative;width:100%;max-width:380px;animation:pbTpPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;outline:none;}',
     '#pb-tp-pop .pb-tp-pop-isi{max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:var(--bg);}',
     '#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{margin:0;height:344px;height:min(344px,calc(100dvh - 128px));grid-template-rows:minmax(0,1fr);grid-template-columns:42% minmax(0,1fr);}',
-    '@media (max-width:380px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:39% minmax(0,1fr);height:min(352px,calc(100dvh - 128px));}#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{font-size:10.5px;line-height:1.3;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:5px 0 4px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:5px;padding:5px 7px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:40px;}}',
     '@media (max-width:340px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:34% minmax(0,1fr);height:min(384px,calc(100dvh - 128px));}}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-kartu-isi{min-height:0;padding:10px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-pop-teks{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}',
@@ -4680,12 +4667,6 @@ function css(){
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket.pb-tp-minis-4{gap:5px;}', /* 4 foto (Duet): sebaris, supaya keterangan di bawahnya tidak terpotong */
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-4 figure{width:calc((100% - 15px) / 4);min-width:0;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-4 figure img{width:100%;height:auto;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:8px;padding:7px 8px;border-radius:10px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-j{display:none;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo::before{content:"Efek di video contoh";display:block;font-size:10.5px;color:var(--muted);}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo ul{margin-top:5px;gap:4px 8px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo li{gap:4px;font-size:10.5px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-cek{width:13px;height:13px;font-size:8px;}',
     '#pb-tp-pop .pb-tp-pop-isi .btn.pb-tp-pakai{flex:none;min-height:42px;margin-top:8px;font-size:13px;}',
     '#pb-tp-pop .pb-tp-pop-x{position:absolute;top:-48px;right:0;z-index:3;width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:16px;cursor:pointer;}',
     '#pb-tp-pop.keluar{opacity:0;pointer-events:none;transition:opacity .18s ease;}',
@@ -4732,14 +4713,6 @@ function css(){
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
     '.btn.pb-tp-pakai[data-pakai]::before{display:none!important;}', /* 1 Jan 2027 (permintaan user): tombol Pakai promptnya tanpa logo P */
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
-    '.pb-tp-demo{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--accent-dim-bg);border:1px solid var(--border-hi);}',
-    '.pb-tp-demo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
-    '.pb-tp-demo-j{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
-    '.pb-tp-demo ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;}',
-    '.pb-tp-demo li{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
-    /* 11 Des 2026 (permintaan user): Asset p_1, ketiga efek MATI di video pratinjau, jadi diberi palang (bukan centang) */
-    '.pb-tp-demo-cek.pb-tp-demo-silang{background:rgba(224,108,108,.18);color:#E06C6C;box-shadow:inset 0 0 0 1px rgba(224,108,108,.45);}',
-    '.pb-tp-demo-cek{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--bg);font-size:11px;font-weight:700;line-height:1;}',
     '.pb-tp-cat{grid-column:1/-1;padding:11px 14px;border-top:1px solid var(--border);font-size:var(--fs-2xs);color:var(--muted2);line-height:1.55;}',
     '.pb-tp-segera{text-align:center;font-size:var(--fs-sm);color:var(--muted2);}',
     /* Foto 1 + Foto 2 = Hasilnya */
@@ -4978,7 +4951,6 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sakelar i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted,#8B8892);transition:transform .2s,background .2s;}',
     '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i{background:var(--accent,#D9B876);border-color:var(--accent,#D9B876);}',
     '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i::after{transform:translateX(18px);background:#17130B;}',
-    '#pb-tp-isi-lembar .pb-tp-efek-ket{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted,#8B8892);}',
     /* lembar isian Frame & Produk Editorial: kartu lipat */
     '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#F2F0EC);}',
     '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
