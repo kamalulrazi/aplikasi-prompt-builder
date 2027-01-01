@@ -2211,13 +2211,13 @@ var GRUP_KEY='asset',TPL_PILIH=null;
 var ASET_JENIS='semua'; // dipakai bersama oleh tab Asset dan Frame
 function khususFashion(t){return [].concat(t.lencana||[]).indexOf('Khusus fashion')>-1;}
 function sampulAset(semua){
-  return '<div class="pb-tp-panel"><h3>Jenis produk</h3><div class="pb-tp-sampul" role="group" aria-label="Jenis template">'
-    +[['semua','Semua Jenis Produk','Termasuk fashion'],['fashion','Khusus Fashion']].map(function(j){
-      var on=ASET_JENIS===j[0],foto=semua.filter(function(t){return khususFashion(t)===(j[0]==='fashion');}).slice(0,3);
+  return '<div class="pb-tp-sampul" role="group" aria-label="Jenis template">'
+    +[['semua','Semua produk'],['fashion','Khusus fashion']].map(function(j){
+      var on=ASET_JENIS===j[0],foto=semua.filter(function(t){return khususFashion(t)===(j[0]==='fashion');}).slice(0,1);
       return '<button type="button" class="pb-tp-sampul-b'+(on?' on':'')+'" data-jenis="'+j[0]+'" aria-pressed="'+on+'">'
         +foto.map(function(t){return '<img src="'+esc(t.video.replace(/\.mp4$/,'-awal.jpg'))+'" alt="">';}).join('')
-        +'<b>'+j[1]+'</b>'+(j[2]?'<small>'+j[2]+'</small>':'')+'</button>';
-    }).join('')+'</div></div><h3 class="pb-tp-hd">Pilih template</h3>';
+        +'<b>'+j[1]+'</b></button>';
+    }).join('')+'</div>';
 }
 var KOLOM_TILE=2; // harus sama dengan repeat(2,...) di .pb-tp-tiles (13 Des 2026: 4 -> 2 kotak per baris karena di HP kekecilan)
 /* 30 Des 2026 (permintaan user): ikon tab Asset & Frame gaya Medali emas. */
@@ -2246,9 +2246,11 @@ function tampilPilihan(){
   var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&t.bagian===g.nama;});
   var semua=daftar;
   daftar=daftar.filter(function(t){return khususFashion(t)===(ASET_JENIS==='fashion');});
-  var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
-    +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'"><span class="pb-tp-medali" aria-hidden="true"><svg viewBox="0 0 32 32">'+x.ikon+'</svg></span>'+esc(x.nama)+'</button>';}).join('')
-    +'</div>'+sampulAset(semua)+'<div class="pb-tp-tiles">'
+  /* 1 Jan 2027 (permintaan user): Opsi 1, semua pilihan di satu panel atas yang ringkas */
+  var h='<div class="pb-tp-galeri"><div class="pb-tp-panel"><h2 class="pb-tp-panel-judul">Prompt Video</h2><div class="pb-tp-grup" role="tablist">'
+    +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
+    +'</div>'+sampulAset(semua)+'</div><h3 class="pb-tp-hd">Pilih template</h3>'
+    +'<div class="pb-tp-tiles">'
     +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
       return item.join('');})()
     +'</div>';
@@ -3315,7 +3317,7 @@ function gambar(){
   desk.hidden=v==='form'&&!!T().rumah; // isian template rumah: tanpa deskripsi
   judul.hidden=v==='form'&&!!T().rumah; // Start Frame & Produk Editorial: tanpa judul, sama seperti Frame
   judul.style.marginBottom=''; // reset: hanya galeri video rumah yang memberi jarak sendiri (di bawah)
-  if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='';desk.hidden=true;judul.style.marginBottom='16px';isi.innerHTML=tampilPilihan();}
+  if(v==='galeri'&&rumah){desk.textContent='';desk.hidden=true;judul.hidden=true;isi.innerHTML=tampilPilihan();}
   else if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
   else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+bahanWajib(T()).length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
@@ -4608,29 +4610,19 @@ function css(){
     '.pb-tp-minis-ket.pb-tp-minis-2 .pb-tp-wajib{flex:1 1 100%;}',
     /* galeri */
     '.pb-tp-galeri{display:flex;flex-direction:column;gap:14px;}',
-    '.pb-tp-sampul{display:grid;grid-template-columns:1fr 1fr;gap:10px;}',
-    '.pb-tp-sampul-b{position:relative;height:166px;overflow:hidden;border-radius:18px;border:1.5px solid var(--border-hi);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;opacity:.55;transition:opacity .25s,border-color .25s;}',
-    '.pb-tp-sampul-b.on{opacity:1;border-color:var(--accent);box-shadow:0 0 22px var(--accent-glow);}',
-    '.pb-tp-sampul-b img{position:absolute;top:14px;left:calc(50% - 28px);width:56px;height:92px;object-fit:cover;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.6);}',
-    '.pb-tp-sampul-b img:nth-child(1){transform:translateX(-36px) rotate(-10deg);}',
-    '.pb-tp-sampul-b img:nth-child(2){transform:translateX(36px) rotate(10deg);}',
-    '.pb-tp-sampul-b img:nth-child(3){top:10px;}',
-    '.pb-tp-sampul-b b{position:absolute;left:0;right:0;bottom:28px;font-size:13.5px;white-space:nowrap;}',
-    '.pb-tp-sampul-b small{position:absolute;left:0;right:0;bottom:10px;font-size:11.5px;color:var(--muted);}',
-    '.pb-tp-sampul-b.on b{color:var(--accent);}',
-    '.pb-tp-panel{margin:0 calc(var(--space-7) * -1);padding:14px var(--space-7) 18px;background:#1c1c24;border-bottom:2px solid var(--accent-dim);border-radius:0 0 26px 26px;}',
-    '.pb-tp-panel h3{margin:0 0 12px;font-size:15px;}',
-    '.pb-tp-panel .pb-tp-sampul-b{background:var(--bg);}',
+    '.pb-tp-panel{margin:calc(var(--space-8) * -1) calc(var(--space-7) * -1) 8px;padding:16px var(--space-7);background:#1c1e27;border-bottom:2px solid var(--accent-dim);border-radius:0 0 24px 24px;box-shadow:0 12px 24px rgba(0,0,0,.6);}',
+    '.pb-tp-panel-judul{margin:0 0 10px;font-size:19px;font-weight:700;text-transform:none;letter-spacing:-.2px;color:var(--text);}',
+    '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--border-hi);border-radius:13px;}',
+    '.pb-tp-grup-b{min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.pb-tp-grup-b:only-child{grid-column:1/-1;}',
+    '.pb-tp-grup-b.on{background:var(--accent);color:var(--bg);}',
+    '.pb-tp-sampul{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}',
+    '.pb-tp-sampul-b{display:flex;align-items:center;gap:8px;min-width:0;padding:6px;text-align:left;border-radius:13px;border:1.5px solid var(--border-hi);background:var(--bg);color:var(--muted);font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;}',
+    '.pb-tp-sampul-b img{flex:none;width:30px;height:40px;object-fit:cover;border-radius:6px;}',
+    '.pb-tp-sampul-b.on{border-color:var(--accent);color:var(--text);}',
+    '.pb-tp-grup-b:focus-visible,.pb-tp-sampul-b:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}',
     '.pb-tp-hd{display:flex;align-items:center;gap:12px;margin:12px 0 -2px;font-size:15px;font-weight:700;}',
     '.pb-tp-hd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent-dim),transparent);}',
-    '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:10px;}',
-    '.pb-tp-grup-b{display:flex;flex-direction:column;align-items:center;gap:10px;padding:18px 6px 14px;background:var(--surface);border:1px solid var(--border-hi);border-radius:20px;color:var(--muted);font:inherit;font-size:16px;font-weight:600;cursor:pointer;}',
-    '.pb-tp-grup-b:only-child{grid-column:1/-1;flex:1;}',
-    '.pb-tp-grup-b.on{color:var(--accent-2);border-color:var(--accent-dim);background:radial-gradient(120% 80% at 50% 0,rgba(var(--pulse-rgb),.18),transparent 70%),var(--surface);}',
-    '.pb-tp-grup-b:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}',
-    '.pb-tp-medali{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;border:1px solid rgba(var(--pulse-rgb),.3);box-shadow:inset 0 0 0 4px var(--surface),inset 0 0 0 5px rgba(var(--pulse-rgb),.18);}',
-    '.pb-tp-medali svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;}',
-    '.pb-tp-grup-b.on .pb-tp-medali{color:#1a1408;border-color:transparent;background:linear-gradient(145deg,var(--accent-2),var(--accent-dim) 55%,var(--accent-2));box-shadow:0 8px 22px rgba(var(--pulse-rgb),.3);}',
     '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}',
     '#pb-tp-pop{position:fixed;inset:0;z-index:8900;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text);}',
     '#pb-tp-pop .pb-tp-pop-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbTpPopGelap .2s ease both;}',
