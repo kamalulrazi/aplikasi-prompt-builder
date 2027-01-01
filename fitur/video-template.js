@@ -1046,7 +1046,7 @@ function promptOutfitHanger(h){
     'Buat video outfit realistis vertikal dari '+(f?3:2)+' foto referensi.',
     'KARAKTER:\nFoto 1 : karakter.',
     'OUTFIT:\nFoto 2: outfit yang akan dipromosikan. Di detik 0-4 outfitnya belum dipakai, digantung di hanger kayu dan hangernya dipegang di depan badan.',
-    'GERAKAN DAN KAMERA:\nDetik 0-4: medium shot dari kepala sampai lutut. Satu tangan mengangkat hanger setinggi bahu, tangan lain memegang sisi outfit. Karakter tersenyum lembut, melihat ke kamera lalu ke outfit.\ntangan yang bebas menarik ujung bawahan ke samping untuk memperlihatkan lebar dan motifnya.\ntangan pindah memegang lengan baju dan memperlihatkannya ke kamera.\noutfit didekatkan ke kamera. Close-up berurutan: ke detail outfit.',
+    'GERAKAN DAN KAMERA:\nDetik 0-4: medium shot dari kepala sampai lutut. Satu tangan mengangkat hanger setinggi bahu, tangan lain memegang sisi outfit.\nPada detik ke-2, tangan memegang lengan baju dan memperlihatkannya ke kamera secara dekat sampai kameranya gelap total. Camera: diam.',
     'Detik 4 sampai videonya selesai: langsung dimulai dengan transisi cut karakter yang sudah memakai outfit Foto 2. lakukan 3 pergantian pose yang sesuai dengan outfitnya, kamu sesuaikan aja pokoknya posenya harus anggun.'
   ];
   if(ar)p.push('arahan: '+ar+'.');
@@ -1062,7 +1062,7 @@ function enOutfitHanger(h){
     'Create a realistic vertical outfit video from '+(f?3:2)+' reference photos.',
     'CHARACTER:\nPhoto 1: the character.',
     'OUTFIT:\nPhoto 2: the outfit to be promoted. In seconds 0-4 the outfit is not worn yet, it hangs on a wooden hanger and the hanger is held in front of the body.',
-    'MOVEMENT AND CAMERA:\nSeconds 0-4: medium shot from head to knees. One hand raises the hanger to shoulder height, the other hand holds the side of the outfit. The character smiles softly, looking at the camera and then at the outfit.\nthe free hand pulls the hem of the bottom part to the side to show its width and pattern.\nthe hand moves to hold the sleeve and shows it to the camera.\nthe outfit is brought closer to the camera. Sequential close-ups of the outfit details.',
+    'MOVEMENT AND CAMERA:\nSeconds 0-4: medium shot from head to knees. One hand raises the hanger to shoulder height, the other hand holds the side of the outfit.\nAt second 2, the hand holds the sleeve and shows it up close to the camera until the camera goes completely dark. Camera: static.',
     'Second 4 until the end of the video: starts right away with a cut transition to the character already wearing the outfit from Photo 2. Do 3 pose changes that suit the outfit, you choose them, the poses just have to be graceful.'
   ];
   if(ar)p.push('direction: '+ar+'.');
