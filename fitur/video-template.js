@@ -2188,7 +2188,7 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +(rumah?'':'<p class="pb-tp-desk">'+esc(t.desk)+'</p>')
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
-    +'<div class="pb-tp-bahan">Siapkan '+bahanWajib(t).length+' foto</div>'
+    +'<div class="pb-tp-bahan">Foto referensi</div>'
     +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+(t.bahan.length>3?' pb-tp-minis-4':'')+'">'+miniBahan(t)
     +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.vidOutfit&&t.bahan.length<2?'Dalam foto wajib menampilkan outfit yang kamu inginkan.':(t.vidOutfit||t.selfie&&!t.dua)?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
     /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
@@ -2196,7 +2196,7 @@ function kartuSatu(t,rumah){
     +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
       +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
         .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
-    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai</button></div>'
+    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai promptnya</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
 function kartuTemplate(rumah){
@@ -3545,7 +3545,7 @@ function pasangSiapFoto(el,data){
     document.head.appendChild(c);
   }
   var isi=el.querySelector('.pb-tp-kartu-isi'),buka=document.createElement('button'),pnl=document.createElement('div');
-  buka.type='button';buka.className='pb-sf-buka';buka.textContent='Siapkan foto';
+  buka.type='button';buka.className='pb-sf-buka';buka.textContent='Foto referensi';
   isi.classList.add('pb-sf-induk');
   isi.insertBefore(buka,isi.querySelector('.pb-tp-pakai'));
   pnl.className='pb-sf';
@@ -3586,6 +3586,7 @@ function bukaPop(tile){
   teks.className='pb-tp-pop-teks';
   while(isiK.firstChild&&isiK.firstChild!==tbl)teks.appendChild(isiK.firstChild);
   isiK.insertBefore(teks,tbl);
+  teks.insertAdjacentHTML('afterbegin','<h3 class="pb-tp-nama">'+esc(dataTemplate(key).nama)+'</h3>'); /* 1 Jan 2027 (permintaan user): judul template di popup */
   if(SIAP_FOTO[key])pasangSiapFoto(el,SIAP_FOTO[key]); /* 28 Des 2026 (permintaan user): Siapkan foto = panel geser p_1 & p_2 Prompt Foto */
   document.body.appendChild(el);
   POP=el;
@@ -4669,6 +4670,7 @@ function css(){
     '@media (max-width:340px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:34% minmax(0,1fr);height:min(384px,calc(100dvh - 128px));}}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-kartu-isi{min-height:0;padding:10px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-pop-teks{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-nama{margin:0 0 6px;font-size:16px;line-height:1.3;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{margin-top:0;font-size:11.5px;line-height:1.45;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:8px 0 5px;padding:0;font-size:11.5px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:46px;}',
@@ -4728,6 +4730,7 @@ function css(){
     '.pb-tp-desk{margin-top:6px;font-size:var(--fs-sm);color:var(--muted);line-height:1.55;}',
     '.pb-tp-desk-foto{margin-top:0;}',
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
+    '.btn.pb-tp-pakai[data-pakai]::before{display:none!important;}', /* 1 Jan 2027 (permintaan user): tombol Pakai promptnya tanpa logo P */
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
     '.pb-tp-demo{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--accent-dim-bg);border:1px solid var(--border-hi);}',
     '.pb-tp-demo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',

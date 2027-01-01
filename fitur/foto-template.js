@@ -1193,7 +1193,7 @@ function bukaPop(t,tile){
     +'<div class="pb-ftp-kartu"><div class="pb-ftp-utama"><img src="'+esc(t.gambar)+'" alt=""><span class="pb-ftp-lbl">'+esc(t.model||'Nano Banana')+'</span></div>'
     +'<div class="pb-ftp-isi"><div class="pb-ftp-teks">'
     +'<p class="pb-ftp-desk">'+esc(t.desk||deskripsiPop(t))+'</p>'
-    +(fs.length?'<div class="pb-ftp-bahan">Siapkan '+fs.length+' foto</div><div class="pb-ftp-minis">'+mini+'</div>'
+    +(fs.length?'<div class="pb-ftp-bahan">Foto referensi</div><div class="pb-ftp-minis">'+mini+'</div>'
       +'<div class="pb-ftp-urut"><p class="pb-ftp-urut-j">Urutan foto wajib</p><p class="pb-ftp-urut-i">'+esc(urut)+'</p></div>':'')
     +'</div>'
     +'<button type="button" class="btn pb-ftp-pakai pb-gen" data-pakai-pop>Generate prompt</button></div></div></div>';

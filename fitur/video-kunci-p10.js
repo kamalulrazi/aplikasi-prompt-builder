@@ -25,7 +25,7 @@
         if(b.textContent!==teks)b.textContent=teks;
         b.setAttribute('data-kunci-p10','1');b.setAttribute('aria-disabled','true');b.style.opacity='.6';b.style.fontVariantNumeric='tabular-nums';
       }else if(b.hasAttribute('data-kunci-p10')){
-        b.textContent='Pakai';
+        b.textContent='Pakai promptnya';
         b.removeAttribute('data-kunci-p10');b.removeAttribute('aria-disabled');b.style.opacity='';
       }
     });
