@@ -24,35 +24,37 @@ function _vbHeartbeat(){try{if(VAI&&VAI._isGenerating)VAI._lastGenTime=Date.now(
 // (~40 token/dtk, laju yang masih wajar), maksimal 6 menit. Stream yang MACET (tanpa data) tetap dipotong idle-timeout
 // 45/60 dtk, jadi batas ini hanya jaring pengaman untuk aliran yang terus jalan tapi tak pernah selesai (mis. cuma ping).
 function _vbHardCapMs(maxTok){var t=Number(maxTok)||0;return Math.min(360000,Math.max(180000,t*25));}
-// FIX (Sept 2026 — laporan user "Status 403: Request not allowed"): pesan ini
-// dibalas API Claude (diteruskan apa adanya oleh Worker proxy) dan sifatnya
-// sementara/acak — bukan kuota (kuota pakai type quota_exceeded/login_required
-// dari Worker sendiri) dan bukan token login (401). Dicoba ulang otomatis
-// maks _VB_403_MAX_RETRY kali sebelum dianggap gagal beneran.
-var _VB_403_MAX_RETRY=3;
-function _vbIsRegionBlock403(status,rawText){
-  if(status!==403)return false;
+// FIX (Sept 2026, 1 Okt 2026, lalu 1 Jan 2027 — "skrip dibantu AI bisa lewat WiFi rumah tapi gagal lewat hotspot data
+// seluler"): penyedia AI menolak panggilan berdasarkan LOKASI server perantara, bukan karena kuota, login, atau isi
+// permintaan. Worker proxy jalan di data center Cloudflare tempat jaringan user masuk. Kalau jalur internet user (mis.
+// data seluler di Indonesia) masuk lewat Hong Kong (HKG), panggilan keluar dari Worker terbaca berasal dari Hong Kong
+// dan ditolak:
+//   Claude : 403 "Request not allowed"
+//   Gemini : 400 "User location is not supported for the API use."   (model utama user biasa)
+//   Groq   : 403 "Access denied. Please check your network settings."
+//   format OpenAI umumnya: 403 unsupported_country_region_territory
+// PERBAIKAN PERMANENNYA DI WORKER (bukan di file ini): Placement region aws:us-east-1. Dicek 1 Jan 2027: setelan itu
+// SUDAH AKTIF di Worker "promptbuilder", dan log 7 hari terakhir tidak berisi satu pun penolakan wilayah. Jadi kalau ada
+// keluhan "gagal lewat data seluler" lagi, jangan langsung menyalahkan wilayah: tekan "Tes koneksi AI" (pbTesKoneksiAi)
+// dan buka alamat Worker di jaringan itu. Kode di bawah adalah pengaman kalau setelan itu suatu saat hilang.
+// Rute yang sama biasanya kena data center yang sama, jadi cukup dicoba ulang 1x.
+var _VB_REGION_MAX_RETRY=1;
+var _VB_REGION_SINGKAT='Server AI menolak lokasi jaringan ini (bukan soal kuota). Ganti jaringan (WiFi ↔ data seluler), lalu coba lagi.';
+function _vbIsRegionBlock(status,rawText){
   var t=String(rawText||'');
-  if(/quota_exceeded|login_required|invalid_token/i.test(t))return false;
-  return /request not allowed/i.test(t);
+  if(!(status>=400)||/quota_exceeded|login_required|invalid_token|model_not_allowed/i.test(t))return false;
+  if(/user location is not supported|unsupported_country_region_territory/i.test(t))return true;
+  return status===403&&/request not allowed|check your network settings/i.test(t);
 }
-// FIX (1 Okt 2026 — akar masalah 403 "Request not allowed" yang terus berulang):
-// pesan ini BUKAN acak murni, melainkan blokir WILAYAH dari Anthropic. Worker
-// proxy jalan di data center Cloudflare terdekat dari user; kalau jalur
-// internet user (mis. data seluler di Indonesia) kebetulan diarahkan ke data
-// center Hong Kong (HKG), request keluar Worker ke api.anthropic.com terlihat
-// berasal dari Hong Kong -> ditolak 403 dalam hitungan milidetik. Koneksi yang
-// sama biasanya terus kena data center yang sama, jadi retry otomatis di sisi
-// app sering SIA-SIA (ini sebabnya 3x retry singkat tetap gagal).
-// PERBAIKAN PERMANEN ADA DI WORKER (bukan di file ini): di wrangler.toml
-// Worker "promptbuilder" tambahkan
-//   [placement]
-//   region = "aws:us-east-1"
-// lalu deploy ulang, supaya Worker selalu jalan dekat server Anthropic (AS)
-// dan tidak pernah di HKG. Fungsi ini cuma memberi pesan yang akurat & bisa
-// ditindaklanjuti user (pesan lama "tunggu beberapa detik" menyesatkan).
-function _vbRegionBlockMsg(){
-  return 'Koneksi ke server kami ditolak (403) — bukan karena kuota atau tools kamu. Kemungkinan jalur internet HP kamu sedang melewati jaringan di wilayah yang tidak didukung server, jadi menunggu saja belum tentu membantu. Coba ganti jaringan (WiFi ↔ data seluler) atau nyalakan-matikan mode pesawat, lalu tekan Lanjutkan (produk yang sudah jadi tidak hilang).';
+// Pesan lengkap untuk user. aksi = yang dilakukan sesudah ganti jaringan (mis. 'tekan Lanjutkan').
+async function _vbRegionBlockMsg(aksi){
+  var colo=await _pbCfColo(4000);
+  var m='Server AI menolak permintaan dari lokasi jaringan ini. Ini bukan karena kuota, foto, atau HP kamu.';
+  if(colo==='HKG')m+=' Jaringan yang sedang dipakai masuk lewat server di Hong Kong, wilayah yang tidak dilayani penyedia AI.';
+  else if(colo)m+=' (Kode lokasi server: '+colo+'.)';
+  m+=' Ganti jaringan (WiFi ↔ data seluler) atau nyalakan-matikan mode pesawat, lalu '+(aksi||'coba lagi')+'.';
+  if(pbIsAdmin())m+=' (Admin: cek Placement Worker "promptbuilder" masih aws:us-east-1.)';
+  return m;
 }
 function vaiDoneCard(id,ansId,text){var c=document.getElementById(id);if(c)c.classList.add('done');var a=document.getElementById(ansId);if(a)a.innerHTML='<svg class="icon"><use href="#ic-check"></use></svg> '+esc(text);}
 

@@ -24,7 +24,7 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
   if(cacheSystem===undefined)cacheSystem=true;
   const MAX_TOTAL_WAIT_MS=maxTotalWaitMs||3*60*1000; // opsional: panggilan tambahan (perbaikan skrip) pakai batas lebih pendek
   let totalWaited=0;
-  let blocked403Retries=0;
+  let regionRetries=0;
   let serverErrRetries=0;
   const _loopStart=Date.now(); // audit Okt 2026: durasi REQUEST ikut dihitung, bukan cuma jeda tidur
   const MAX_TOTAL_ELAPSED_MS=maxTotalWaitMs?maxTotalWaitMs*2:4*60*1000;
@@ -404,11 +404,12 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
     // dibatasi jaring pengaman MAX_TOTAL_WAIT_MS yang sama (~3 menit)
     // supaya kalau internetnya memang benar-benar mati, tidak dicoba
     // selamanya. Status 529 = kode resmi Anthropic untuk server overload.
-    let isBlocked403=_vbIsRegionBlock403(status,rawText)&&blocked403Retries<_VB_403_MAX_RETRY;
-    if(isBlocked403)blocked403Retries++;
-    let isServerErr=(status===500||status===502||status===504)&&serverErrRetries<2; // audit Okt 2026: 5xx Worker/Cloudflare ikut di-retry (maks 2x)
+    let isRegion=_vbIsRegionBlock(status,rawText); // ditolak karena lokasi server (generate-layar-tunggu.js)
+    let retryRegion=isRegion&&regionRetries<_VB_REGION_MAX_RETRY;
+    if(retryRegion)regionRetries++;
+    let isServerErr=!isRegion&&(status===500||status===502||status===504)&&serverErrRetries<2; // audit Okt 2026: 5xx Worker/Cloudflare ikut di-retry (maks 2x)
     if(isServerErr)serverErrRetries++;
-    let isTransient=status===503||status===429||status===529||status===0||isBlocked403||isServerErr;
+    let isTransient=status===503||status===429||status===529||status===0||retryRegion||isServerErr;
     if(!isTransient||failFast||totalWaited>=MAX_TOTAL_WAIT_MS||(Date.now()-_loopStart)>=MAX_TOTAL_ELAPSED_MS){
       // Kalau fetch gagal total (status 0, resp null) dan belum ada rawText,
       // selipkan pesan error jaringan asli (netErrMsg) supaya pemanggil bisa
@@ -417,8 +418,8 @@ async function _vbStreamClaudeJSONWithRetryModel(model,promptParts,onPartial,onW
       return{resp:resp||{ok:false,status:0},rawText,netDown:netDown};
     }
     let waitMs;
-    if(isBlocked403){
-      waitMs=1500*blocked403Retries;
+    if(retryRegion){
+      waitMs=1500;
     }else if(status===429){
       let suggested=_vbParseRetryDelayMs(rawText,retryAfterHeader);
       waitMs=suggested?Math.min(suggested,45000):Math.min(9000*(attempt+1),45000);
@@ -556,7 +557,7 @@ async function _vbGenerateWithFallback(promptParts,onPartial,onWait,systemText,c
     return await _vbStreamClaudeJSONWithRetry(promptParts,onPartial,onWait,systemText,cacheSystem,maxOutputTokens);
   }
   const keys=[mainKey].concat(fallbackModels);
-  let out=null;
+  let out=null,regionOut=null;
   for(let i=0;i<keys.length;i++){
     const m=PB_AI_MODELS[keys[i]];
     if(!m)continue;
@@ -566,13 +567,25 @@ async function _vbGenerateWithFallback(promptParts,onPartial,onWait,systemText,c
       return out;
     }
     try{_vbLogFailedAttempt(keys[i],out,(i<keys.length-1&&!_vbGenNoFallback(out))?keys[i+1]:'');}catch(eLog){}
-    if(i===keys.length-1||_vbGenNoFallback(out))return out;
+    if(out&&out.resp&&_vbIsRegionBlock(out.resp.status,out.rawText))regionOut=out;
+    if(_vbGenNoFallback(out))return out;
+    if(i===keys.length-1)break;
     var nextM=PB_AI_MODELS[keys[i+1]];
     console.warn('[_vbGenerateWithFallback] '+m.label+' gagal (status '+(out&&out.resp?out.resp.status:'?')+'), dialihkan ke '+(nextM?nextM.label:'?'));
     try{genLogoEvent('retry',{from:(m&&m.label)||'',to:(nextM&&nextM.label)||''});}catch(eGl){} // loader skrip: adegan "ganti model" (no-op kalau tidak ada loader)
     try{if(typeof showToast==='function'&&nextM)showToast(i===0?'Server utama gagal merespons, mengalihkan ke server lain...':'Server cadangan juga gagal merespons, mencoba server lain...');}catch(e){}
   }
-  return out;
+  // Semua model gagal. Kalau ada yang ditolak karena lokasi, itu sebab yang ditampilkan (bukan error cadangan terakhir).
+  return regionOut||out;
+}
+// Hasil panggilan AI yang gagal -> Error berisi sebab yang sebenarnya (1 Jan 2027). Dipakai dialog template yang dulu
+// selalu bilang "Server belum bisa menjawab" apa pun sebabnya.
+function _vbAiError(out){
+  var st=(out&&out.resp&&out.resp.status)||0,raw=(out&&out.rawText)||'',j=null;
+  try{j=JSON.parse(raw);}catch(e){}
+  if(_vbIsRegionBlock(st,raw))return new Error(_VB_REGION_SINGKAT);
+  if(!st)return new Error('Tidak ada balasan dari server. Cek internet atau ganti jaringan (WiFi ↔ data seluler), lalu coba lagi.');
+  return new Error(_pbWorkerAuthQuotaMsg(st,j)||('Server belum bisa menjawab (kode '+st+'), coba lagi.'));
 }
 
 // (v11.67, 9 Okt 2026: _vbFetchWithTimeout dihapus — hanya dipakai jalur non-stream lama yang sudah tidak punya pemanggil.)

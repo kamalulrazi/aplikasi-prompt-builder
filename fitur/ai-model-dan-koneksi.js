@@ -352,6 +352,72 @@ function pbResetAiModelToDefault(){
 }
 document.addEventListener('DOMContentLoaded',pbRenderAiModelPicker);
 try{pbRenderAiModelPicker();}catch(e){}
+// ── CEK JARINGAN & TES KONEKSI AI (1 Jan 2027) ───────────────────────────
+// Dibuat setelah laporan "skrip dibantu AI gagal lewat hotspot data seluler": sekali tekan langsung kelihatan apakah
+// jaringan yang sedang dipakai bisa menjangkau Worker, lewat server Cloudflare mana, dan penyedia AI mana yang menjawab.
+
+// Kode server Cloudflare yang melayani jaringan ini ('SIN', 'HKG', ...), dibaca dari header X-Colo milik Worker. Yang
+// dikirim POST kosong: Worker menolaknya ("Body bukan JSON") SEBELUM menyentuh kuota atau penyedia AI.
+// '' kalau Worker tidak terjangkau.
+async function _pbCfColo(ms){
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},ms||4000);
+  try{
+    var r=await fetch(ANTHROPIC_ENDPOINT,{method:'POST',body:'',cache:'no-store',signal:c.signal});
+    return r.headers.get('X-Colo')||'';
+  }catch(e){return'';}
+  finally{clearTimeout(t);}
+}
+// Kirim data seukuran permintaan skrip berfoto (200 KB). Jaringan bisa saja lolos untuk data kecil tapi macet saat
+// mengirim data besar. Isinya sengaja bukan JSON: Worker membaca sampai habis lalu menolak ("Body bukan JSON") tanpa
+// menyentuh kuota atau penyedia AI. Hasil: lama kirim dalam milidetik, atau -1 kalau tidak dibalas.
+async function _pbTesKirimBesar(ms){
+  var c=new AbortController(),t=setTimeout(function(){c.abort();},ms||20000),mulai=Date.now();
+  try{
+    var r=await fetch(ANTHROPIC_ENDPOINT,{method:'POST',body:'x'.repeat(200*1024),cache:'no-store',signal:c.signal});
+    await r.text();
+    return Date.now()-mulai;
+  }catch(e){return -1;}
+  finally{clearTimeout(t);}
+}
+// Tombol "Tes koneksi AI" (khusus admin, di bawah pilihan model). Memakai 3 panggilan AI yang sangat pendek.
+var _pbTesSedang=false;
+async function pbTesKoneksiAi(){
+  if(!pbIsAdmin()||_pbTesSedang)return;
+  if(VAI._isGenerating){showToast('Tunggu proses AI sebelumnya selesai dulu.','error');return;}
+  var box=document.getElementById('pb-tes-koneksi-hasil'),btn=document.getElementById('pb-tes-koneksi-btn');
+  if(!box||!btn)return;
+  var baris=[];
+  var tulis=function(s){baris.push(s);box.textContent=baris.join('\n');};
+  _pbTesSedang=true;btn.disabled=true;box.style.display='';box.textContent='Mengetes...';
+  try{
+    var colo=await _pbCfColo(8000);
+    if(colo)tulis('Server perantara: terjangkau (lewat Cloudflare '+colo+').');
+    else{
+      var r=await Promise.all([_pbProbeReach(ANTHROPIC_ENDPOINT,6000),_pbProbeReach('https://www.gstatic.com/generate_204',6000)]);
+      if(!r[0]){
+        tulis('Server perantara: TIDAK terjangkau dari jaringan ini.');
+        tulis(r[1]?'Internet lain jalan, jadi jaringan ini tidak bisa mencapai server perantara (kemungkinan diblokir), atau server sedang mati.':'Situs pembanding juga tidak menjawab: koneksi internet sedang putus atau sangat lemah.');
+        return;
+      }
+      tulis('Server perantara: terjangkau, tapi jawabannya tidak terbaca aplikasi.');
+    }
+    var lama=await _pbTesKirimBesar(20000);
+    tulis(lama>=0?'Kirim data besar (seperti skrip berfoto): OK ('+(lama/1000).toFixed(1).replace('.',',')+' detik).':'Kirim data besar (seperti skrip berfoto): GAGAL, tidak ada balasan. Jaringan ini bisa menjangkau server tapi macet saat mengirim data besar.');
+    _vbStartUsageSession('Tes koneksi AI',1);
+    var daftar=['gemini','haiku','groq'];
+    for(var i=0;i<daftar.length;i++){
+      var m=PB_AI_MODELS[daftar[i]];
+      var o=await _vbStreamClaudeJSONWithRetryModel(m.id,[{text:'Balas dengan satu kata: OK'}],null,null,'Balas hanya dengan: ["OK"]',false,256,20000,true);
+      if(o.resp.ok){tulis(m.label+': OK');continue;}
+      var st=o.resp.status,j=null;try{j=JSON.parse(o.rawText);}catch(e){}
+      var er=j&&(j.error||(j[0]&&j[0].error));
+      var pesan=String((er&&er.message)||o.rawText||'').slice(0,140);
+      tulis(m.label+': GAGAL. '+(!st?'Tidak ada balasan':(_vbIsRegionBlock(st,o.rawText)?'Ditolak karena lokasi (kode '+st+')':'Kode '+st))+(pesan?': '+pesan:''));
+    }
+    tulis('Selesai.');
+  }catch(e){tulis('Tes berhenti: '+((e&&e.message)||e));}
+  finally{_pbTesSedang=false;btn.disabled=false;}
+}
 // Sonnet 5.5 menyalakan adaptive thinking secara DEFAULT (effort 'high', token
 // thinking ditagih sebagai output) kalau field 'thinking' tidak dikirim, dan
 // MENOLAK thinking:{type:'disabled'} (400). Cara resmi mematikan thinking di

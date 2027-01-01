@@ -2880,7 +2880,7 @@ async function buatSkripP10(tombol){
       +'\n'+[0,1,2,3,4,5].map(function(i){return 'Baris '+(i+1)+(i>3?' (opsional)':'')+' (di kedua prompt) diucapkan '+suara(p10Role(i));}).join('\n');
     pesan+='\n'+nadaAturan('karakter di foto','orang di balik kamera');
     var out=await _vbGenerateWithFallback(berfoto(pesan,P10AI.foto),undefined,undefined,sistem,false,2048);
-    if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+    if(!out||!out.resp||!out.resp.ok)throw _vbAiError(out);
     var data=JSON.parse(out.rawText),t=data.candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
     var K=[j.prompt1,j.prompt2].map(function(a){
@@ -3745,7 +3745,7 @@ function berfoto(teks,foto){
 }
 async function duoTulis(konteks,tambahan,foto){
   var out=await _vbGenerateWithFallback(berfoto(konteks+(tambahan||''),foto),undefined,undefined,duoSistem(),false,2048);
-  if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+  if(!out||!out.resp||!out.resp.ok)throw _vbAiError(out);
   var t=JSON.parse(out.rawText).candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
   var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
   function klip(a){

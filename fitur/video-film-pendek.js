@@ -196,6 +196,12 @@
   // bentuk balikannya sama dengan _vbStreamClaudeJSONWithRetryModel: {resp:{ok,status}, rawText}
   // Semua pemakaian AI (lewat Worker maupun key milik user) dicatat di statistik biaya dan cache.
   var aiJalan=0, aiLama=null; // panggilan bersamaan: label lama dipulihkan setelah yang terakhir selesai
+  // Pesan gagal panggilan AI lewat Worker. Penolakan karena lokasi jaringan dijelaskan, bukan cuma angka (1 Jan 2027).
+  function gagalAI(r){
+    var st=(r&&r.resp&&r.resp.status)||0;
+    if(_vbIsRegionBlock(st,r&&r.rawText))return new Error(_VB_REGION_SINGKAT);
+    return new Error('AI gagal ('+(st||'jaringan')+'), coba lagi.');
+  }
   async function panggilAI(bagian,sistem,maks,ms){
     if(!aiJalan++)aiLama=[_vbCurrentSessionId,_vbCurrentSessionLabel,_vbCurrentSessionTotal,_vbCurrentCallMode,_vbCurrentCallProdukCount,_vbCurrentCallFotoCount];
     _vbStartUsageSession('Film Pendek',1);_vbCurrentCallMode='film';_vbCurrentCallProdukCount=1;
@@ -634,7 +640,7 @@
     var out=null, cadangan=null;
     for(var c=0;c<3&&!out;c++){
       var r=await panggilAI(bagian,sistem,16384,120000);
-      if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
+      if(!r||!r.resp||!r.resp.ok){if(cadangan)break;throw gagalAI(r);}
       var h=bacaAlur(r.rawText,pn.length);
       if(!h)continue;
       if(h.lengkap)out=h.a;
@@ -901,7 +907,7 @@
       var hasil='', tambahan='', lebih=false;
       for(var coba=0;coba<2&&!hasil;coba++){
         var r=await panggilAI([{text:isi+tambahan}],sistem,1024,40000);
-        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        if(!r||!r.resp||!r.resp.ok)throw gagalAI(r);
         var tk='';
         try{
           var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
@@ -1038,7 +1044,7 @@
     var rapat=function(t){return String(t||'').replace(/\([^)]*\)?/g,'').replace(/[^\p{L}\p{N}]+/gu,'').toLowerCase();};
     for(var c=0;c<4&&!out;c++){
       var r=await panggilAI([{text:isi+ulang}],sistem,8192,90000);
-      if(!r||!r.resp||!r.resp.ok){if(cadangan||sebagian)break;throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');}
+      if(!r||!r.resp||!r.resp.ok){if(cadangan||sebagian)break;throw gagalAI(r);}
       var j=null;try{j=JSON.parse(JSON.parse(r.rawText).candidates[0].content.parts[0].text.match(/\{[\s\S]*\}/)[0]);}catch(e){}
       ulang='\n\nPENTING: ikuti format JSON, pakai nama pemain yang diberikan, total ucapan harus tepat '+MAKS_KATA+' kata.';
       if(!j)continue;
@@ -1868,7 +1874,7 @@
       var hasil='';
       for(var coba=0;coba<2&&!hasil;coba++){
         var r=await panggilAI(bagian,sistem,2048,45000);
-        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        if(!r||!r.resp||!r.resp.ok)throw gagalAI(r);
         try{
           var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
           hasil=String(JSON.parse(m[0]).deskripsi||'');
@@ -1946,7 +1952,7 @@
       var hasil='';
       for(var coba=0;coba<2&&!hasil;coba++){
         var r=await panggilAI(bagian,sistem,1024,40000);
-        if(!r||!r.resp||!r.resp.ok)throw new Error('AI gagal ('+((r&&r.resp&&r.resp.status)||'jaringan')+'), coba lagi.');
+        if(!r||!r.resp||!r.resp.ok)throw gagalAI(r);
         try{
           var t=JSON.parse(r.rawText).candidates[0].content.parts[0].text, m=t.match(/\{[\s\S]*\}/);
           hasil=String(JSON.parse(m[0]).suara||'');

@@ -197,7 +197,7 @@ async function _vbCallBulkBatch(batch,targetAudience,extraNote,onWait,onPartial,
     if(resp.status===503||resp.status===529)throw new Error('Server sedang padat (kode '+resp.status+'). Aplikasi sudah mencoba ulang otomatis'+(_pbFallbackActive()?' (termasuk ke server cadangan)':'')+' tapi belum berhasil. Coba lagi beberapa saat lagi.');
     if(resp.status===429)throw new Error('Server menolak karena terlalu banyak permintaan (kode 429). Aplikasi sudah mencoba ulang otomatis'+(_pbFallbackActive()?' (termasuk ke server cadangan)':'')+' tapi masih ditolak. Aplikasi tidak bisa memastikan apakah ini batas sesaat atau batas harian. Coba lagi nanti.');
     if(resp.status===0)throw new Error(await _pbExplainStatus0(rawText,netDown));
-    if(_vbIsRegionBlock403(resp.status,rawText)){var _e403=new Error(_vbRegionBlockMsg());_e403.toastMsg='Koneksi ke server ditolak (403). Ganti jaringan (WiFi ↔ data seluler), lalu tekan Lanjutkan.';throw _e403;}
+    if(_vbIsRegionBlock(resp.status,rawText)){var _eReg=new Error(await _vbRegionBlockMsg('tekan Lanjutkan'));_eReg.toastMsg='Server AI menolak lokasi jaringan ini. Ganti jaringan (WiFi ↔ data seluler), lalu tekan Lanjutkan.';throw _eReg;}
     var _authQuotaMsg=_pbWorkerAuthQuotaMsg(resp.status,errJson);
     if(_authQuotaMsg)throw new Error(_authQuotaMsg);
     console.warn('[_vbCallBulkBatch] error dari server (status '+resp.status+'): '+(errJson?.error?.message||rawText.substring(0,150)||'(kosong)'));throw new Error('Terjadi kendala di server kami (kode '+resp.status+'). Coba lagi sebentar lagi.');
