@@ -828,26 +828,38 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p19')return promptOutfitDuet(h);
   if(T().key==='asset_p20')return promptOutfitTutup(h);
   if(!adminPrompt())return enOutfitPov(h);
-  /* Asset p_8 (27 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
-  var ar=rapikanIsian(S.arahan),lok=lokasiVid();
+  /* Stroll / asset_p8 (1 Jan 2027): teks dari user. Dengan foto lokasi: foto 1 = lokasi, foto 2 = outfit.
+     Tanpa foto lokasi: foto 1 = outfit, lokasinya dari teks lokasi. */
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=[
-    'TUGAS:\nBuat video POV selfie vlog. Dari video dimulai sampai selesai, karakter selalu memegang kameranya (lensa adalah sudut pandang kita).',
-    'OUTFIT:\nFoto 1 adalah outfitnya.',
-    'KAMERA:\nPOV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat. Artinya wajahnya tidak terlihat karena fokus pada outfitnya. Kamera dipegang dengan tangan kanan. Lengan kanan boleh terlihat terjulur ke arah lensa, tetapi telapak tangan dan jarinya berada di luar frame.',
-    'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera dengan tangan kanan. Guncangan halus mengikuti langkah kaki. Posisi lengan kanan dan kamera tetap sama dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
+    'TUGAS:\nBuat video dimana karakter(wajah tidak terlihat) memakai outfit '+o+' dan memegang kamera(kita) dan memperlihatkan outfitnya sambil terus berjalan sampai vidio selesai. jangan ada pose apapun dalam vidio, cukup berjalan biasa aja.',
+    'OUTFIT:\n'+(f?'Foto 1 adalah lokasinya.\n':'')+'Foto '+o+' adalah outfitnya. wajib 100% outfit yang dipakai adalah outfit foto '+o+'.',
+    'KAMERA(kita):\nhigh angle.',
+    'GERAKAN:\ndetik 0-vidio selesai: vidio langsung dimulai dengan karakter terus berjalan dengan jalan biasa dengan memegang kamera(kita) yang memperlihatkan outfit ke bawah, yang artinya wajahnya tidak terlihat. dari vidio dimulai sampai vidio selesai wajah karakter tidak ada dalam vidio, artinya nanti vidionya dari leher sampai kebawah. karakter akan terus memegang kamera(kita) sampai vidionya selesai tanpa melepaskannya.'
   ];
-  return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.';
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\n'+(f?'lokasi ada di foto 1, suasana dan pencahayaan ambil dari foto 1.'
+    :lokasiVid()+'. suasana dan pencahayaan sesuaikan dengan lokasi ini, jangan pakai latar dari foto 1.'));
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.');
+  return p.join('\n\n');
 }
 function enOutfitPov(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=[
-    'TASK:\nCreate a POV selfie vlog video. From the start of the video to the end, the character keeps holding their camera (the lens is our point of view).',
-    'OUTFIT:\nPhoto 1 is the outfit.',
-    'CAMERA:\nPOV selfie vlog. The viewer sees directly from the lens of the camera held by the character. The top of the frame is cut off at the chin. The whole body down to the shoes is visible. This means the face is not visible, because the focus is on the outfit. The camera is held with the right hand. The right arm may be seen reaching toward the lens, but the palm and fingers stay out of frame.',
-    'MOVEMENT:\nThe character walks casually forward while still holding the camera with the right hand. A gentle shake follows the footsteps. The position of the right arm and the camera stays the same from start to finish. The left hand is empty, swinging casually at the side.'
+    'TASK:\nCreate a video where the character (face not visible) wears outfit '+o+', holds the camera (our point of view), and shows the outfit while walking continuously until the video ends. No posing of any kind in the video, just normal walking.',
+    'OUTFIT:\n'+(f?'Photo 1 is the location.\n':'')+'Photo '+o+' is the outfit. The outfit worn must be 100% the outfit from photo '+o+'.',
+    'CAMERA (our view):\nhigh angle.',
+    'MOVEMENT:\nSecond 0 to the end of the video: the video starts right away with the character walking continuously at a normal pace while holding the camera (our view), which shows the outfit downward, meaning the face is not visible. From the start to the end of the video the character\'s face never appears, so the video shows the character from the neck down. The character keeps holding the camera (our view) until the video ends without letting go of it.'
   ];
-  return enRakitOutfit(p,rapikanIsian(S.arahan),enLokasiVid(),h,true)+'\n\nAVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.';
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+(f?'The location is in photo 1, take the atmosphere and lighting from photo 1.'
+    :enLokasiVid()+'. Match the atmosphere and lighting to this location, do not use the background from photo 1.'));
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.');
+  return p.join('\n\n');
 }
-/* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
+/* Bagian akhir prompt Asset p_7: arahan, lokasi, teks hook, HINDARI, dan geser nomor foto kalau ada foto lokasi. */
 function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(ar)p.push('arahan: '+ar+'.');
   p.push('LOKASI:\n'+lok+'.');
@@ -855,8 +867,7 @@ function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(!tanpaHindari)p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
   var out=p.join('\n\n');
   if(!pakaiFotoLok())return out;
-  var p8=T().key==='asset_p8'; // 27 Des 2026: kalimat foto lokasi p_8 dari user
-  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\n'+(p8?'Foto 1 adalah lokasinya.':'Foto 1 adalah lokasi.')+'\n').replace('LOKASI:\n'+lok+'.','LOKASI:\n'+(p8?'Pakai lokasi pada foto 1.':'Pakai lokasi pada foto 1.'));
+  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
 }
 function enTeksHook(h){return 'HOOK TEXT:\nAt seconds 0-'+durHook()+', an aesthetic text appears as a visual hook without covering the outfit. The text reads: "'+h+'"';}
 function enRakitOutfit(p,ar,lok,h,tanpaHindari){
