@@ -584,7 +584,7 @@ function _vbAiError(out){
   var st=(out&&out.resp&&out.resp.status)||0,raw=(out&&out.rawText)||'',j=null;
   try{j=JSON.parse(raw);}catch(e){}
   if(_vbIsRegionBlock(st,raw))return new Error(_VB_REGION_SINGKAT);
-  if(!st)return new Error('Tidak ada balasan dari server. Cek internet atau ganti jaringan (WiFi ↔ data seluler), lalu coba lagi.');
+  if(!st)return new Error('Tidak ada balasan dari server. Cek internetmu. '+_pbSaranDns()+' Atau ganti jaringan (WiFi ↔ data seluler).');
   return new Error(_pbWorkerAuthQuotaMsg(st,j)||('Server belum bisa menjawab (kode '+st+'), coba lagi.'));
 }
 

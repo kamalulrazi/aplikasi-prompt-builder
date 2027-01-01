@@ -200,7 +200,8 @@
   function gagalAI(r){
     var st=(r&&r.resp&&r.resp.status)||0;
     if(_vbIsRegionBlock(st,r&&r.rawText))return new Error(_VB_REGION_SINGKAT);
-    return new Error('AI gagal ('+(st||'jaringan')+'), coba lagi.');
+    if(!st)return new Error('AI tidak bisa dijangkau dari jaringan ini. '+_pbSaranDns());
+    return new Error('AI gagal ('+st+'), coba lagi.');
   }
   async function panggilAI(bagian,sistem,maks,ms){
     if(!aiJalan++)aiLama=[_vbCurrentSessionId,_vbCurrentSessionLabel,_vbCurrentSessionTotal,_vbCurrentCallMode,_vbCurrentCallProdukCount,_vbCurrentCallFotoCount];

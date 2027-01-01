@@ -396,7 +396,7 @@ async function pbTesKoneksiAi(){
       var r=await Promise.all([_pbProbeReach(ANTHROPIC_ENDPOINT,6000),_pbProbeReach('https://www.gstatic.com/generate_204',6000)]);
       if(!r[0]){
         tulis('Server perantara: TIDAK terjangkau dari jaringan ini.');
-        tulis(r[1]?'Internet lain jalan, jadi jaringan ini tidak bisa mencapai server perantara (kemungkinan diblokir), atau server sedang mati.':'Situs pembanding juga tidak menjawab: koneksi internet sedang putus atau sangat lemah.');
+        tulis(r[1]?'Internet lain jalan, jadi jaringan ini tidak bisa mencapai server perantara (sering karena DNS operator), atau server sedang mati. '+_pbSaranDns():'Situs pembanding juga tidak menjawab: koneksi internet sedang putus atau sangat lemah.');
         return;
       }
       tulis('Server perantara: terjangkau, tapi jawabannya tidak terbaca aplikasi.');

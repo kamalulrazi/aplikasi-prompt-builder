@@ -1114,6 +1114,13 @@ function _pbProbeReach(url,ms){
       .catch(function(){if(!done){done=true;clearTimeout(t);resolve(false);}});
   });
 }
+// Saran ganti DNS (1 Jan 2027). Kejadian nyata di data XL: aplikasi tidak bisa menjangkau Worker dengan DNS bawaan
+// operator (permintaannya tidak pernah sampai), lalu langsung jalan setelah DNS pribadi HP diganti.
+function _pbSaranDns(){
+  return /Android/i.test((typeof navigator!=='undefined'&&navigator.userAgent)||'')
+    ?'Coba ganti DNS: Setelan HP → DNS pribadi (Private DNS) → isi one.one.one.one → Simpan.'
+    :'Coba ganti DNS ke 1.1.1.1 (di Chrome: Setelan → Privasi dan keamanan → Keamanan → Gunakan DNS aman).';
+}
 async function _pbExplainStatus0(rawText,netDown){
   var raw=String(rawText||'').substring(0,150);
   if(/^timeout/i.test(raw)){
@@ -1135,7 +1142,8 @@ async function _pbExplainStatus0(rawText,netDown){
     return head+' Pengecekan: server kami BISA dijangkau dari HP ini, jadi ini bukan tanda internet HP mati. Yang gagal adalah permintaan generate-nya sendiri. Penyebab yang mungkin (aplikasi tidak bisa memastikan mana): data yang dikirim terlalu besar (mis. banyak/berat foto), atau server menolak permintaan dari aplikasi ini (pengaturan CORS di Worker). Kalau terus terulang walau ganti jaringan, periksa sisi server.';
   }
   if(webOk){
-    return head+' Pengecekan: situs pembanding bisa dijangkau (internet HP jalan), tapi server kami tidak menjawab dalam 6 detik dari jaringan ini. Bisa karena server sedang bermasalah atau jaringan ini memblokirnya; aplikasi tidak bisa memastikan mana. Coba ganti jaringan (WiFi ↔ data seluler) lalu tekan Lanjutkan. Kalau gagal di kedua jaringan, kemungkinan masalahnya ada di sisi server.';
+    // saran yang bisa langsung dikerjakan ditaruh paling depan: di layar HP bagian bawah kotak pesan sering terpotong
+    return 'Server AI tidak bisa dijangkau dari jaringan ini, padahal internetmu jalan. Sering penyebabnya DNS dari operator. '+_pbSaranDns()+' Lalu coba lagi. Masih gagal: ganti jaringan (WiFi ↔ data seluler).'+(raw?' (Detail: '+raw+')':'');
   }
   return head+' Pengecekan: server kami maupun situs pembanding sama-sama tidak menjawab dalam 6 detik, jadi koneksi internet HP kemungkinan sedang putus atau sangat lemah. Cek WiFi/data seluler (kalau memakai VPN atau pemblokir iklan, coba matikan dulu), lalu tekan Lanjutkan.';
 }
