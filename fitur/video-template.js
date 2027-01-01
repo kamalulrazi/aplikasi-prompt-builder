@@ -105,8 +105,6 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
 /* 28 Des 2026 (permintaan user): p_1 Asset pakai video pratinjau dan foto produk baru; FOTO_A2 lama tetap dipakai p_2 */
 var FOTO_P1_PRODUK='media/asset-p1-foto2-v2.jpg';
 var VIDEO_A1='media/asset-p1-video-v2.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
-/* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
-var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_3 = video pratinjau, foto karakter, foto produk (tas anyaman). */
 /* 1 Jan 2027 (permintaan user): Muse (p_3) pakai video pratinjau + 3 foto referensi baru. */
 var FOTO_MUSE1='media/asset-p3-foto1-v2.jpg',FOTO_MUSE2='media/asset-p3-foto2-v2.jpg',FOTO_MUSE3='media/asset-p3-foto3.jpg';
@@ -269,17 +267,6 @@ var TEMPLATES=[
           {src:FOTO_P1_PRODUK,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
    catatan:'',
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:true,banyak:true},
-  /* 11 Des 2026 (permintaan user): Asset p_2 = Asset p_1 + foto 3 (lokasi). Tidak ada langkah Lokasi (tanpaLokasi:true), karena lokasinya dari foto 3.
-     Catatan efek sama dengan p_1 (semua mati). Teks prompt lewat promptAsset() cabang p_2. */
-  {key:'asset_p2',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya diambil dari foto 3.',nama:'Venue',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A2,lencana:['Cocok semua produk'],
-   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
-   bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
-          {src:FOTO_A3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
-   catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
