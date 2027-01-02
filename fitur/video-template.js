@@ -2784,7 +2784,6 @@ function isianBantuIsi(){
   var h=bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'));
   // aksen dipilih DI AWAL, sebelum AI menulis skrip (setelah skrip jadi, ikon pensil tidak punya pilihan aksen lagi)
   if(T().rumah)h+=bidang('accent','Bahasa',pilihan('accent',AKSEN_PENSIL,2)+'<input class="inp pb-tp-in" data-bahasa maxlength="40" aria-label="Bahasa lain" placeholder="Bahasa lain, misalnya Sunda" value="'+esc(AKSEN_PENSIL.some(function(o){return o[0]===S.aksenAI;})?'':S.aksenAI)+'">');
-  h='<div class="pb-tp-deret" data-deret-foto hidden></div>'+h;
   var sapa=[];try{sapa=VB_SAPAAN_BY_LOGAT[S.accent]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}
   h+='<details class="pb-tp-lanjut pb-tp-adv"'+(S.lanjutan?' open':'')+'><summary><span>Lanjutan<small data-ringkas-l></small></span><em></em></summary><div class="pb-tp-adv-isi">'
     +'<label class="pb-tp-lbl" for="pb-tp-sapaan">Sapaan</label><div class="pb-tp-grid pb-tp-g3" data-sapa-grid>'
@@ -3376,7 +3375,8 @@ function ikonRef(ket){
   I['Outfit karakter 1']=I['Outfit karakter 2']=I['Outfit'];
   return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
 }
-var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M12 11.500v6M9 14.500h6"/></svg>';
+/* 2 Jan 2027: ikon panah ulang + tulisan "Mulai lagi" (ikon berkas-plus lama banyak tidak dipahami user) */
+var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg><span>Mulai lagi</span>';
 /* 1 Jan 2027 (permintaan user): "Buat baru" di semua layar hasil = kosongkan isian & prompt template ini, mulai dari awal.
    Kalau ada skrip buatan AI, user diperingatkan dulu. Menggantikan ikon bulat "Buat dialog baru". */
 function buatBaru(){
@@ -3396,7 +3396,7 @@ function buatBaru(){
     S=isianUntuk(key);
     if(LEMBAR||T().rumah)bukaLembar();else ke('form');
   }
-  if(adaAI&&typeof showConfirm==='function')showConfirm('Prompt dan skrip AI yang sudah dibuat akan dihapus.',mulai,null,'Ya, buat baru');
+  if(adaAI&&typeof showConfirm==='function')showConfirm('Prompt dan skrip AI yang sudah dibuat akan dihapus.',mulai,null,'Ya, mulai lagi');
   else mulai();
 }
 // keterangan di bawah ikon referensi (23 Des 2026, permintaan user): "Foto karakter", "Foto produk", dst.
@@ -3453,7 +3453,7 @@ function tampilHasil(){
   var aksi='';
   if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
   /* 23 Des 2026 (permintaan user): "Edit skrip" dibuang (skrip diedit langsung di kolomnya), "Buat skrip baru" jadi ikon di sebelah "Ubah isian". */
-  if(!LEMBAR)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="baru" aria-label="Buat baru" title="Buat baru">'+IKON_BARU+'</button>';
+  if(!LEMBAR)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="baru" aria-label="Mulai lagi" title="Mulai lagi">'+IKON_BARU+'</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   return h;
 }
@@ -3504,17 +3504,11 @@ function segarIsian(){
   [].forEach.call(pg.querySelectorAll('[data-item]'),function(w){
     var i=+w.getAttribute('data-item'),it=S.items[i],h=w.querySelector('[data-judul-item]');if(!it)return;
     if(h){
-      var isi=fotoMini(it)+(banyak||it.foto?'<span>'+esc(judulProduk(i))+'</span>':'');
+      var isi=banyak?'<span>'+esc(judulProduk(i))+'</span>':''; // 2 Jan 2027: step Dialog tanpa foto produk
       h.hidden=!isi;
-      if(h.pbIsi!==isi){h.pbIsi=isi;h.innerHTML=isi;} // tidak digambar ulang tiap ketikan supaya foto tidak berkedip
+      if(h.pbIsi!==isi){h.pbIsi=isi;h.innerHTML=isi;} // tidak digambar ulang tiap ketikan
     }
   });
-  var deret=pg.querySelector('[data-deret-foto]');
-  if(deret){
-    var kartu=S.items.map(function(it,i){return it.foto?'<figure>'+fotoMini(it)+'<figcaption>'+esc(judulProduk(i))+'</figcaption></figure>':'';}).join('');
-    deret.hidden=!kartu;
-    if(deret.pbIsi!==kartu){deret.pbIsi=kartu;deret.innerHTML=kartu;}
-  }
   segarLanjutan(pg);
   [].forEach.call(pg.querySelectorAll('.pb-tp-salah'),function(b){if(!kosong(b.getAttribute('data-bid')))b.classList.remove('pb-tp-salah');});
   var wajib=daftarWajib(),sisa=wajib.filter(kosong),terisi=wajib.length-sisa.length;
@@ -4373,7 +4367,7 @@ function $page(sel){var p=document.getElementById('pb-tp-page');return p?(sel?p.
 var HALUS_LAMA=300,HALUS_KURVA='cubic-bezier(.4,0,.2,1)',HALUS_POTRET=null,HALUS_JALAN=[];
 var HALUS_KOTAK='.pb-tp-sek,.pb-tp-efek,.pb-tp-lanjut,.pb-tp-kepala,.pb-tp-out,.pb-tp-galat';
 var HALUS_LIPAT='.pb-tp-pre,.pb-tp-pensil-panel,.pb-tp-revisi-panel'; // panel ber-atribut hidden: saat ditutup isinya tetap tampak sambil mengempis
-var HALUS_MUNCUL=HALUS_LIPAT+',[data-area],input[data-f],.pb-tp-err,.pb-tp-galat,.pb-tp-up-hapus,[data-deret-foto],[data-skrip]';
+var HALUS_MUNCUL=HALUS_LIPAT+',[data-area],input[data-f],.pb-tp-err,.pb-tp-galat,.pb-tp-up-hapus,[data-skrip]';
 function halusBisa(){return !!(LEMBAR&&LEMBAR.siap&&!LEMBAR.tutup&&LEMBAR.sec.animate&&!kurangiGerak());}
 function halusTampak(el){return el.getClientRects().length>0;}
 function halusAsli(el){return !el.closest('.pb-tp-hantu');} // salinan tampilan lama (halusHantu) tidak ikut dihitung
@@ -4637,7 +4631,7 @@ function bukaLembar(){
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
-    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="baru" aria-label="Buat baru" title="Buat baru">'+IKON_BARU+'</button>'
+    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="baru" aria-label="Mulai lagi" title="Mulai lagi">'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'<div class="pbi-laci-scrim" data-laci-tutup></div></section>';
   document.body.appendChild(el);
@@ -5330,7 +5324,7 @@ function css(){
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:none;}}',
     /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
     '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr;grid-auto-flow:column;grid-auto-columns:auto;gap:10px;}',
-    '#pb-tp-isi-lembar .btn.pb-tp-baru,.pb-tp-aksi .btn.pb-tp-baru{display:flex;align-items:center;justify-content:center;width:56px;min-width:56px;padding:0;color:#E9CB8B;border:1px solid rgba(227,194,126,.45);background:rgba(227,194,126,.08);}',
+    '#pb-tp-isi-lembar .btn.pbi-act.pb-tp-baru,.pb-tp-aksi .btn.pb-tp-baru{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:56px;padding:0 16px;white-space:nowrap;color:#E9CB8B;border:1px solid rgba(227,194,126,.45);background:rgba(227,194,126,.08);}',
     '#pb-tp-isi-lembar .btn.pb-tp-baru[hidden]{display:none;}',
     '.pb-tp-baru svg{width:22px;height:22px;flex:none;}',
     '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="salin-semua"]{display:none;}',
