@@ -81,13 +81,13 @@
    Skrip "Isi sendiri" tidak berubah: aksen bawaan Jakarta, bisa diubah lewat ikon pensil di layar Hasil.
 
    EFEK VIDEO BISA DIATUR (8 Des 2026, permintaan user; p_1, p_2, dan Produk Editorial): Tulisan Estetik, Sound Effect, dan Emotikon
-   bisa dinyalakan/dimatikan di isian (S.efek, bawaan per template di EFEK_AWAL, berlaku untuk semua produk di template itu). Sama seperti wizard,
+   bisa dinyalakan/dimatikan di isian (S.efek, bawaannya mati semua, berlaku untuk semua produk di template itu). Sama seperti wizard,
    Tulisan Estetik membawa Sound Effect (kalimat sound effect mengacu ke tulisan estetik). Tidak mengubah skrip, jadi tidak memakai jatah.
    Template yang punya video pratinjau diberi keterangan bahwa videonya dibuat dengan ketiganya aktif.
 
    BAGIAN ASSET (11 Des 2026, permintaan user): tab "Asset" (sejak 23 Des 2026 urutan pertama) di layar pilihan ikon Video (GRUP_VIDEO). Template p_1 (key 'asset_p1',
    flag asset:true): foto 1 karakter + foto 2 produk, isian sama dengan Frame ditambah kartu Lokasi (data-sek 4, urutan URUT_SEK) yang
-   bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) mati bawaannya (EFEK_AWAL).
+   bawaannya "AI sesuaikan". Teks prompt dari user di promptAsset(); efek video (tulisan estetik, sound effect, emotikon) mati bawaannya (efekAwal).
 
    Kolom isian sengaja TIDAK diberi atribut id (umum-draft-otomatis.js menyimpan field berdasarkan id).
    Semua kelas berawalan pb-tp-.
@@ -105,10 +105,10 @@ var VIDEO='media/vbkp-video.mp4',FOTO1='media/vbkp-foto1.jpg',FOTO2='media/vbkp-
 /* 28 Des 2026 (permintaan user): p_1 Asset pakai video pratinjau dan foto produk baru; FOTO_A2 lama tetap dipakai p_2 */
 var FOTO_P1_PRODUK='media/asset-p1-foto2-v2.jpg';
 var VIDEO_A1='media/asset-p1-video-v2.mp4',FOTO_A1='media/asset-p1-foto1.jpg',FOTO_A2='media/asset-p1-foto2.jpg';
-/* 11 Des 2026 (permintaan user): Asset p_2 = 3 foto (karakter, produk, lokasi). Foto 1 dan 2 memakai file Asset p_1; yang baru: foto lokasi dan video pratinjau. */
-var VIDEO_A2='media/asset-p2-video.mp4',FOTO_A3='media/asset-p2-foto3.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_3 = video pratinjau, foto karakter, foto produk (tas anyaman). */
-var VIDEO_A3='media/asset-p3-video.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
+/* 1 Jan 2027 (permintaan user): Muse (p_3) pakai video pratinjau + 3 foto referensi baru. */
+var FOTO_MUSE1='media/asset-p3-foto1-v2.jpg',FOTO_MUSE2='media/asset-p3-foto2-v2.jpg',FOTO_MUSE3='media/asset-p3-foto3.jpg';
+var VIDEO_A3='media/asset-p3-video-v2.mp4',FOTO_P3A='media/asset-p3-foto1.jpg',FOTO_P3B='media/asset-p3-foto2.jpg';
 /* 22 Des 2026 (permintaan user): Asset p_4 (video pratinjau, lokasi, produk; karakter sama dengan p_3). Asset p_5: video pratinjau + foto produk dari user, karakter sama dengan p_3. */
 var VIDEO_A4='media/asset-p4-video.mp4',FOTO_P4L='media/asset-p4-foto2.jpg',FOTO_P4P='media/asset-p4-foto3.jpg';
 var VIDEO_A5='media/asset-p5-video.mp4',FOTO_P5P='media/asset-p5-foto2.jpg';
@@ -121,7 +121,7 @@ var VIDEO_A7='media/asset-p7-video-v2.mp4',VIDEO_A8='media/asset-p8-video-v2.mp4
 /* 25 Des 2026 (permintaan user): video pratinjau, foto, dan prompt Asset p_7 diganti. Foto p_8 tetap FOTO_A7. */
 var FOTO_A7V2='media/asset-p7-foto1-v2.jpg';
 /* 24 Des 2026 (permintaan user): Asset p_11 = video outfit dari 2 foto (karakter + outfit). */
-var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4',VIDEO_A16='media/asset-p16-video.mp4',VIDEO_A17='media/asset-p17-video.mp4';
+var VIDEO_A11='media/asset-p11-video-v2.mp4',VIDEO_A12='media/asset-p12-video.mp4',VIDEO_A13='media/asset-p13-video-v2.mp4',VIDEO_A14='media/asset-p14-video.mp4',VIDEO_A15='media/asset-p15-video.mp4',VIDEO_A16='media/asset-p16-video.mp4',VIDEO_A17='media/asset-p17-video.mp4',VIDEO_A19='media/asset-p19-video.mp4',VIDEO_A20='media/asset-p20-video.mp4',VIDEO_A21='media/asset-p21-video.mp4',VIDEO_A22='media/asset-p22-video.mp4',VIDEO_A23='media/asset-p23-video.mp4';
 /* 23 Des 2026 (permintaan user): Asset p_9 = promosi fokus produk (tanpa wajah). Foto 1 lokasi, foto 2 produk (cukup satu). */
 var VIDEO_A9='media/asset-p9-video.mp4';
 /* 26 Des 2026 (permintaan user): p_11 (Frame) = video outfit berjalan dari 1 foto. */
@@ -139,6 +139,8 @@ var MAKS=10; // batas produk per sesi di template yang boleh banyak produk
    rumah      = tampil di layar pilihan ikon Video; bagian = judul bagiannya di layar itu.
    multicut   = gerakan kamera Multi Cut (pergantian scene) selalu aktif.
    banyak     = boleh banyak produk sekaligus.  editorial = alur Produk Editorial (Hook + CTA, suara narator bisa diatur, tanpa wajah, teks prompt sendiri lewat promptEditorial). */
+/* 30 Des 2026 (permintaan user): nama tampil template galeri bukan p_1, p_2, ... lagi (lihat properti nama). Komentar lama di file ini
+   masih menyebut p_N; padanannya ada di PETA-FITUR.md bagian 8. */
 var TEMPLATES=[
   {key:'raw',nama:'Raw Asset Cepat',mode:'kp',video:VIDEO,
    desk:'Cara tercepat, tidak perlu bikin foto AI dulu.',
@@ -148,7 +150,7 @@ var TEMPLATES=[
    unggah:'Di Google Flow, unggah <b>Foto 1 (Karakter Sheet)</b> lalu <b>Foto 2 (Produk)</b>. Setelah itu salin dan tempel prompt satu per satu, mulai dari nomor 1.',
    awal:{dur:24,pitch:'ramah',accent:'casual Jakarta accent'},
    suasana:true,pilihSkrip:false,banyak:false},
-  {key:'start',atas:'Karakter akan mempromosikan produk tanpa ada transisi atau pergantian angle kamera.',nama:'p_1',rumah:true,arahan:true,demoEfek:['Tulisan estetik','Sound effect'],bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
+  {key:'start',atas:'Karakter akan mempromosikan produk tanpa ada transisi atau pergantian angle kamera.',nama:'Classic',rumah:true,arahan:true,bagian:'Frame',mode:'satu',video:VIDEO_P1,lencana:['Cocok semua produk'],
    desk:'Pastikan foto yang kamu siapkan menampilkan wajah dan produk yang ingin kamu promosikan, untuk mendapatkan hasil yang sesuai.',
    bahan:[{src:FOTO_P1,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
@@ -157,14 +159,14 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:true,banyak:true},
   /* 7 Des 2026 (permintaan user): p_2 = Start Frame persis sama (bahan, isian, nilai bawaan), bedanya hanya multicut:true
      (gerakan kamera Multi Cut selalu aktif, lihat pinjamState). */
-  {key:'p_2',atas:'Karakter akan mempromosikan produk dengan gaya pergantian angle kamera tiap 2 detik.',nama:'p_2',rumah:true,arahan:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
+  {key:'p_2',atas:'Karakter akan mempromosikan produk dengan gaya pergantian angle kamera tiap 2 detik.',nama:'Dynamic',rumah:true,arahan:true,bagian:'Frame',mode:'satu',multicut:true,video:VIDEO_P2,lencana:['Cocok semua produk'],
    desk:'Video yang dihasilkan nanti bakalan mulai dari foto bahan, pastikan produk yang ingin kamu promosikan ada dalam foto tersebut.',
    bahan:[{src:FOTO_P2,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'Foto AI harus sudah jadi dulu: karakter bersama produknya, di tempat yang kamu mau.',
    unggah:'Di Google Flow, upload <b>Foto AI</b>, tahan fotonya, pilih <b>Tambahkan ke perintah</b>, lalu tempel prompt. Pakai Foto AI yang sama untuk tiap nomor (Video, 9:16, 8 detik).',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  {key:'editorial',atas:'Prompt ini bakalan membuat video promosi yang berfokus ke produk aja, dengan gaya pergantian scene tiap 2 detik.',nama:'p_3',rumah:true,arahan:true,demoEfek:['Tulisan estetik'],bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
+  {key:'editorial',atas:'Prompt ini bakalan membuat video promosi yang berfokus ke produk aja, dengan gaya pergantian scene tiap 2 detik.',nama:'Editorial',rumah:true,arahan:true,bagian:'Frame',mode:'satu',editorial:true,video:VIDEO_EDIT,lencana:['Cocok semua produk'],
    desk:'Video promosi dari satu foto produk, dengan beberapa pergantian adegan. Tanpa wajah, narasinya terdengar dari luar layar. Suara bisa diatur (jenis kelamin dan usia). Tiap produk jadi 2 prompt (hook dan CTA).',
    bahan:[{src:FOTO_EDIT,mini:'Produk',judul:'Foto Produk',ket:'Foto referensi',kelas:''}],
    catatan:'',
@@ -175,7 +177,7 @@ var TEMPLATES=[
      prompt tetap bahasa Inggris lewat promptSelfie(). Tanpa suara, tanpa nama produk, tanpa karakter/skrip.
      12 Des 2026 (permintaan user): p_4 sekarang punya 2 pilihan Panjang video, 8 detik (bawaan) dan 10 detik (lihat durasiSelfie
      di bawah dan cabang 8 detik di promptSelfie()). Durasi lain (p_5–p_7) tetap tunggal 10 detik, tidak berubah. */
-  {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_4',rumah:true,bagian:'Frame',mode:'satu',selfie:true,
+  {key:'selfie',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'Lounge',rumah:true,bagian:'Frame',mode:'satu',selfie:true,
    durasiSelfie:[['8','8 detik'],['10','10 detik']],video:VIDEO_SELFIE,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 8 atau 10 detik: karakter duduk, HP menutupi wajah, sambil memperlihatkan outfit. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_SELFIE,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
@@ -185,7 +187,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_5 = p_4 Mirror Selfie persis sama (isian, alur, Teks hook opsional),
      bedanya hanya teks prompt: karakter BERDIRI (lihat promptSelfie, cabang berdiri). */
-  {key:'selfie_berdiri',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_5',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,video:VIDEO_P5,lencana:['Khusus fashion'],
+  {key:'selfie_berdiri',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'Poise',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,video:VIDEO_P5,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 10 detik: karakter berdiri, HP menutupi wajah, sambil memperlihatkan outfit dari atas sampai bawah. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P5,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -193,7 +195,7 @@ var TEMPLATES=[
    awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_6 = p_4/p_5 Mirror Selfie persis sama, bedanya hanya gerakan di teks prompt (gerak:'p6'). */
-  {key:'selfie_samping',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_6',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p6',video:VIDEO_P6,lencana:['Khusus fashion'],
+  {key:'selfie_samping',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'Silhouette',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p6',video:VIDEO_P6,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 10 detik: karakter berdiri, HP menutupi wajah, memperlihatkan outfit dari depan dan samping. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P6,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -201,7 +203,7 @@ var TEMPLATES=[
    awal:{dur:10,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 10 Des 2026 (permintaan user): p_7 = p_4/p_5/p_6 Mirror Selfie persis sama, bedanya hanya gerakan di teks prompt (gerak:'p7'). */
-  {key:'selfie_mundur',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_7',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p7',video:VIDEO_P7,lencana:['Khusus fashion'],
+  {key:'selfie_mundur',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'Full Look',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p7',video:VIDEO_P7,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 10 detik: karakter berdiri, HP menutupi wajah, mendekat lalu mundur sampai outfit terlihat dari kepala sampai kaki. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P7,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -211,7 +213,7 @@ var TEMPLATES=[
   /* 13 Des 2026 (permintaan user): p_8 = p_6/p_7 (layar tunggal Mirror Selfie, Teks hook opsional, Panjang video 8 atau 10 detik seperti p_4),
      bedanya: WAJIB mengisi Jenis outfit (outfit:true; misalnya gamis, tunik, abaya). Jenis outfit masuk ke teks prompt (promptP8).
      Alurnya: outfit di hanger diperlihatkan dulu, karakter merapikan, mengibaskan, lalu (10 detik) berpose. Prompt tidak bisa disalin sebelum Jenis outfit terisi. */
-  {key:'selfie_outfit',atas:'Prompt ini akan membuat video yang memperlihatkan outfit dari foto referensi, dimulai dari outfit di hanger lalu dipakai karakter. Isi jenis outfit-nya dan pastikan fotonya sesuai agar hasilnya memuaskan.',nama:'p_8',rumah:true,bagian:'Frame',mode:'satu',selfie:true,outfit:true,gerak:'p8',
+  {key:'selfie_outfit',atas:'Prompt ini akan membuat video yang memperlihatkan outfit dari foto referensi, dimulai dari outfit di hanger lalu dipakai karakter. Isi jenis outfit-nya dan pastikan fotonya sesuai agar hasilnya memuaskan.',nama:'Reveal',rumah:true,bagian:'Frame',mode:'satu',selfie:true,outfit:true,gerak:'p8',
    durasiSelfie:[['8','8 detik'],['10','10 detik']],video:VIDEO_P8,lencana:['Khusus fashion'],
    desk:'Video 8 atau 10 detik: outfit di hanger diperlihatkan dulu, lalu karakter merapikan dan mengibaskan outfit. Jenis outfit wajib diisi. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P8,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
@@ -221,7 +223,7 @@ var TEMPLATES=[
    suasana:false,pilihSkrip:false,banyak:false},
   /* 13 Des 2026 (permintaan user): p_9 = p_6/p_7 Mirror Selfie persis sama (layar tunggal, Teks hook opsional), bedanya hanya gerakan di teks prompt
      (gerak:'p9', promptP9) dan durasinya tunggal 8 detik. Tidak ada isian wajib (tanpa jenis outfit). */
-  {key:'selfie_p9',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'p_9',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p9',video:VIDEO_P9,lencana:['Khusus fashion'],
+  {key:'selfie_p9',atas:'Prompt ini akan membuat video dengan gaya mirror selfie faceless (wajah tertutup). Pastikan kamu mempersiapkan foto yang sesuai untuk hasil yang memuaskan.',nama:'Grace',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p9',video:VIDEO_P9,lencana:['Khusus fashion'],
    desk:'Video mirror selfie 8 detik: karakter berdiri, bingkai dari atas hidung sampai kaki sehingga wajah tidak terlihat, merapikan outfit lalu memperlihatkan outfit dari depan. Tanpa bicara dan tanpa musik.',
    bahan:[{src:FOTO_P9,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -233,7 +235,7 @@ var TEMPLATES=[
      suara luar layar otomatis kebalikannya). Layar tunggal Mirror Selfie (selfie:true); dua:true mengganti langkah Durasi dan Teks hook dengan
      langkah Dialog dan Suara (lihat langkahP10).
      19 Des 2026 (permintaan user): suara luar layar bisa dipilih sendiri, laki-laki atau perempuan (P10.off). Bawaannya tetap kebalikan karakter di foto. */
-  {key:'frame_p10',atas:'Di sini akan ada dua suara yang dihasilkan: yang pertama suara karakter di dalam foto, dan yang kedua suara karakter di luar layar. Tanpa ada pergantian angle kamera.',nama:'p_10',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
+  {key:'frame_p10',atas:'Di sini akan ada dua suara yang dihasilkan: yang pertama suara karakter di dalam foto, dan yang kedua suara karakter di luar layar. Tanpa ada pergantian angle kamera.',nama:'Dialog',rumah:true,bagian:'Frame',mode:'satu',selfie:true,dua:true,gerak:'p10',video:VIDEO_P10,lencana:['Cocok untuk semua produk'],
    desk:'Video percakapan 16 detik (2 prompt): satu karakter terlihat memegang produk dan satu suara remaja (laki-laki atau perempuan) dari balik kamera, bergantian bicara.',
    bahan:[{src:FOTO_P10,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + produk',kelas:''}],
    catatan:'',
@@ -241,7 +243,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 26 Des 2026 (permintaan user): p_11 = layar tunggal seperti p_9 (8 detik, Teks hook dan Arahan opsional), satu foto. Teks prompt dari user (promptP11). */
-  {key:'frame_p11',atas:'Prompt ini akan membuat video outfit: karakter berjalan anggun ke arah kamera dan berpose tanpa melihat kamera, dengan slow motion.',nama:'p_11',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p11',video:VIDEO_P11,lencana:['Khusus fashion'],
+  {key:'frame_p11',atas:'Prompt ini akan membuat video outfit: karakter berjalan anggun ke arah kamera dan berpose tanpa melihat kamera, dengan slow motion.',nama:'Cinematic',rumah:true,bagian:'Frame',mode:'satu',selfie:true,berdiri:true,gerak:'p11',video:VIDEO_P11,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik: karakter berjalan anggun ke arah kamera sambil berpose dan merapikan outfit, dengan slow motion.',
    bahan:[{src:FOTO_P11,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
    catatan:'',
@@ -249,7 +251,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 28 Des 2026 (permintaan user): p_12 = layar tunggal seperti p_11 (8 detik, Teks hook dan Arahan opsional), satu foto. Teks prompt dari user (promptP12). */
-  {key:'frame_p12',atas:'Prompt ini akan membuat video POV selfie vlog: karakter berjalan santai sambil memegang kamera sendiri, outfit terlihat sampai sepatu.',nama:'p_12',rumah:true,bagian:'Frame',mode:'satu',selfie:true,gerak:'p12',video:VIDEO_P12,lencana:['Khusus fashion'],
+  {key:'frame_p12',atas:'Prompt ini akan membuat video POV selfie vlog: karakter berjalan santai sambil memegang kamera sendiri, outfit terlihat sampai sepatu.',nama:'Vlog',rumah:true,bagian:'Frame',mode:'satu',selfie:true,gerak:'p12',video:VIDEO_P12,lencana:['Khusus fashion'],
     desk:'Video outfit 8 detik gaya POV selfie vlog sambil berjalan, wajah tidak terlihat.',
     bahan:[{src:FOTO_P12,mini:'Foto AI',judul:'Foto AI',ket:'Karakter + outfit',kelas:''}],
     catatan:'',
@@ -259,7 +261,7 @@ var TEMPLATES=[
   /* 11 Des 2026 (permintaan user): bagian baru "Asset", template p_1. Dua foto (1 karakter utama, 2 produk), langkah isian sama dengan
      Frame (nama produk, karakter, skrip isi sendiri / dibantu AI, efek video) ditambah langkah Lokasi (bawaannya "AI sesuaikan", di prompt
      ditulis "Lokasi: kamu aja yang sesuaikan."). Teks prompt dari user apa adanya lewat promptAsset(), tidak lewat _vbBuildFlowText. */
-  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya bisa kamu atur.',nama:'p_1',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A1,lencana:['Cocok semua produk'],
+  {key:'asset_p1',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya bisa kamu atur.',nama:'Signature',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A1,lencana:['Cocok semua produk'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
    bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P1_PRODUK,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -267,29 +269,19 @@ var TEMPLATES=[
    unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
-  /* 11 Des 2026 (permintaan user): Asset p_2 = Asset p_1 + foto 3 (lokasi). Tidak ada langkah Lokasi (tanpaLokasi:true), karena lokasinya dari foto 3.
-     Catatan efek sama dengan p_1 (semua mati). Teks prompt lewat promptAsset() cabang p_2. */
-  {key:'asset_p2',atas:'Prompt ini akan membuat karakter di foto 1 berbicara dan mempromosikan produk di foto 2. Lokasinya diambil dari foto 3.',nama:'p_2',rumah:true,demoEfek:['Tulisan estetik','Sound effect','Emotikon'],demoMati:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A2,lencana:['Cocok semua produk'],
-   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
-   bahan:[{src:FOTO_A1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_A2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
-          {src:FOTO_A3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
-   catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_3 = karakter + produk (tas), 16 detik = 2 prompt, suara voice over. Tanpa langkah Lokasi.
      Teks prompt dari user lewat promptAssetP3(). Video pratinjau & foto dari user (media/asset-p3-*). */
-  {key:'asset_p3',atas:'Prompt ini akan membuat karakter di foto 1 memakai produk di foto 2 dengan gaya anak Instagram estetik. Suaranya dari luar layar.',nama:'p_3',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
-   desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan.',
-   bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
-          {src:FOTO_P3B,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
+  {key:'asset_p3',atas:'Unboxing lalu dipakai: karakter di foto 1, produk di foto 2, lokasinya dari foto 3. Suaranya dari luar layar.',nama:'Muse',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,tanpaLokasi:true,video:VIDEO_A3,lencana:['Cocok semua produk','Gaya video voice over'],
+   desk:'Siapkan tiga foto: foto 1 karakter utama, foto 2 produk yang ingin kamu promosikan, foto 3 lokasinya.',
+   bahan:[{src:FOTO_MUSE1,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
+          {src:FOTO_MUSE2,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''},
+          {src:FOTO_MUSE3,mini:'Lokasi',judul:'Foto 3',ket:'Lokasi',kelas:''}],
    catatan:'',
-   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b> lalu <b>Foto 2 (Produk)</b>, tambahkan keduanya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai dua foto yang sama untuk tiap nomor.',
-   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   unggah:'Di Google Flow, upload <b>Foto 1 (Karakter)</b>, <b>Foto 2 (Produk)</b>, lalu <b>Foto 3 (Lokasi)</b>, tambahkan ketiganya ke perintah dengan urutan itu, lalu tempel prompt (Video, 9:16, 8 detik). Pakai tiga foto yang sama untuk tiap nomor.',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent',nada:'bisik'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 22 Des 2026 (permintaan user): Asset p_5 = karakter berbisik, teks lewat promptAssetBisik() (p_4 dihapus 27 Des 2026) */
-  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'p_4',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
+  {key:'asset_p5',atas:'Karakter akan berbisik dekat ke kamera sambil memperlihatkan produk. Lokasinya bisa kamu atur.',nama:'Whisper',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A5,lencana:['Cocok untuk semua produk dengan ukuran segenggam tangan','Gaya video berbisik ke kamera'],
    desk:'Siapkan dua foto: foto 1 karakter utama, foto 2 produk.',
    bahan:[{src:FOTO_P3A,mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:FOTO_P5P,mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -298,7 +290,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_6, teks lewat promptAssetVlog() */
-  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'p_5',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk','Gaya video karakter 1 bicara dan karakter 2 memakai/menampilkan produk'],
+  {key:'asset_p6',atas:'Vlog selfie: karakter 1 bicara, karakter 2 pakai produk.',nama:'Duo Demo',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,video:VIDEO_A6,lencana:['Cocok semua produk','Gaya video karakter 1 bicara dan karakter 2 memakai/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang bicara, foto 2 karakter yang memakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p6-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter yang bicara',kelas:''},
           {src:'media/asset-p6-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter pemakai produk',kelas:''},
@@ -308,14 +300,14 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 23 Des 2026 (permintaan user): Asset p_7 & p_8, teks lewat promptVidOutfit(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p7',atas:'Mirror selfie di depan cermin, outfit terlihat sampai kaki.',nama:'p_6',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar pas sempit, dinding putih, pintu abu-abu di belakang, lantai kayu, keranjang hitam terpotong di kiri bawah',video:VIDEO_A7,lencana:['Khusus fashion'],
+  {key:'asset_p7',atas:'Mirror selfie di depan cermin, outfit terlihat sampai kaki.',nama:'Fitting',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar pas sempit, dinding putih, pintu abu-abu di belakang, lantai kayu, keranjang hitam terpotong di kiri bawah',video:VIDEO_A7,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
    bahan:[{src:FOTO_A7V2,mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
-  {key:'asset_p8',atas:'POV selfie vlog sambil berjalan, outfit terlihat sampai sepatu.',nama:'p_7',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
+  {key:'asset_p8',atas:'POV selfie vlog sambil berjalan, outfit terlihat sampai sepatu.',nama:'Stroll',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Trotoar batu abu-abu di luar ruangan',video:VIDEO_A8,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya selfie sambil berjalan dari 1 foto outfit.',
    bahan:[{src:'media/asset-p8-foto1-v2.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -323,7 +315,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* 23 Des 2026 (permintaan user): Asset p_9, teks lewat promptAssetP9(); ada langkah Arahan */
-  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'p_8',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk','Gaya video yang berfokus pada produk dengan berbagai transisi'],
+  {key:'asset_p9',atas:'Video fokus produk, hanya tangan yang terlihat. Lokasinya dari foto 1.',nama:'Hands-On',rumah:true,bagian:'Asset',mode:'satu',asset:true,tanpaLokasi:true,arahan:true,video:VIDEO_A9,lencana:['Cocok semua produk','Gaya video yang berfokus pada produk dengan berbagai transisi'],
    desk:'Siapkan foto 1 lokasi dan foto 2 produk.',
    bahan:[{src:'media/asset-p9-foto1.jpg',mini:'Lokasi',judul:'Foto 1',ket:'Lokasi',kelas:''},
           {src:'media/asset-p9-foto2.jpg',mini:'Produk',judul:'Foto 2',ket:'Produk',kelas:''}],
@@ -332,7 +324,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:true},
   /* 24 Des 2026 (permintaan user): Asset p_10 = vlog 2 karakter yang sama-sama bicara, teks lewat promptAssetDuo() */
-  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'p_9',rumah:true,demoEfek:['Tulisan estetik'],bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk','Gaya video karakter 1 dan karakter 2 bicara, dan karakter 2 yang memegang/menampilkan produk'],
+  {key:'asset_p10',atas:'Vlog selfie: dua karakter ngobrol sambil memperlihatkan produk.',nama:'Duo Talk',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,video:'media/asset-p10-video.mp4',lencana:['Cocok semua produk','Gaya video karakter 1 dan karakter 2 bicara, dan karakter 2 yang memegang/menampilkan produk'],
    desk:'Siapkan foto 1 karakter yang membuka vlog, foto 2 karakter pemakai produk, dan foto 3 produk.',
    bahan:[{src:'media/asset-p10-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:''},
           {src:'media/asset-p10-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter 2',kelas:''},
@@ -342,7 +334,7 @@ var TEMPLATES=[
    awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:true,banyak:false},
   /* Asset p_11: teks lewat promptOutfitKarakter(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'p_10',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah. semuanya blur total dibelakang(bokeh)',video:VIDEO_A11,lencana:['Khusus fashion'],
+  {key:'asset_p11',atas:'Karakter berjalan anggun memakai outfit, direkam dari bawah.',nama:'Runway',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Jalan aspal abu-abu, tembok putih rendah, pohon hijau besar, bangunan beratap hijau, cahaya matahari cerah. semuanya blur total dibelakang(bokeh)',video:VIDEO_A11,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p11-foto1-v2.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
           {src:'media/asset-p11-foto2-v2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -351,7 +343,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_12 (24 Des 2026): teks lewat promptOutfitLempar(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p12',atas:'Karakter melempar outfit ke kamera, lalu muncul sudah memakainya.',nama:'p_11',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan dinding abu tua dan krem, hiasan dinding logam, cermin berdiri di kiri, karpet abu-abu',video:VIDEO_A12,lencana:['Khusus fashion'],
+  {key:'asset_p12',atas:'Karakter melempar outfit ke kamera, lalu muncul sudah memakainya.',nama:'Magic',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan dinding abu tua dan krem, hiasan dinding logam, cermin berdiri di kiri, karpet abu-abu',video:VIDEO_A12,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p11-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:'media/asset-p12-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -360,7 +352,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_13 (24 Des 2026): teks lewat promptOutfitFlash(); step Teks hook, Arahan, Lokasi */
-  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'p_12',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan kamar estetik yang lampunya sedikit redup, dan terlihat bayangan karakter dibelakangnya',video:VIDEO_A13,lencana:['Khusus fashion'],
+  {key:'asset_p13',atas:'Mirror selfie dengan flash menyala, outfit terlihat sampai kaki.',nama:'Flash',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan kamar estetik yang lampunya sedikit redup, dan terlihat bayangan karakter dibelakangnya',video:VIDEO_A13,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik gaya mirror selfie dari 1 foto outfit.',
    bahan:[{src:'media/asset-p13-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -368,7 +360,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_14 (25 Des 2026): video outfit fokus bawahan, teks lewat promptOutfitBawahan(); step Teks hook, Arahan, Lokasi (bisa foto) */
-  {key:'asset_p14',atas:'Fokus bawahan dari sudut rendah, ganti pose tiap 2 detik.',nama:'p_13',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Halaman luar dengan paving abu-abu pola zig-zag, garis kerikil putih, tembok abu-abu, jendela kayu gelap, dan kursi hitam di belakang',video:VIDEO_A14,lencana:['Khusus fashion'],
+  {key:'asset_p14',atas:'Fokus bawahan dari sudut rendah, ganti pose tiap 2 detik.',nama:'Hemline',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Halaman luar dengan paving abu-abu pola zig-zag, garis kerikil putih, tembok abu-abu, jendela kayu gelap, dan kursi hitam di belakang',video:VIDEO_A14,lencana:['Khusus fashion'],
    desk:'Video outfit bawahan 8 detik dari 1 foto outfit.',
    bahan:[{src:'media/asset-p14-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
@@ -376,7 +368,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_15 (25 Des 2026): foto 1 karakter, 2 outfit, 3 lokasi (tanpa langkah Lokasi), teks lewat promptOutfitAdegan() */
-  {key:'asset_p15',atas:'Video fashion 8 adegan, ganti pose tiap detik. Lokasinya dari foto 3.',nama:'p_14',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,tanpaLokasi:true,lokasiAwal:'',video:VIDEO_A15,lencana:['Khusus fashion'],
+  {key:'asset_p15',atas:'Video fashion 8 adegan, ganti pose tiap detik. Lokasinya dari foto 3.',nama:'Lookbook',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,tanpaLokasi:true,lokasiAwal:'',video:VIDEO_A15,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter, foto 2 outfit, dan foto 3 lokasi.',
    bahan:[{src:'media/asset-p15-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:''},
           {src:'media/asset-p15-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''},
@@ -386,7 +378,7 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_16 (30 Des 2026): foto 1 karakter, 2 outfit (digantung di hanger lalu dipakai), teks lewat promptOutfitHanger(); step Teks hook, Arahan, Lokasi (bisa foto = foto 3) */
-  {key:'asset_p16',atas:'Outfit diperlihatkan di hanger, lalu karakter muncul sudah memakainya dengan pose anggun.',nama:'p_15',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruang makan klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A16,lencana:['Khusus fashion'],
+  {key:'asset_p16',atas:'Outfit diperlihatkan di hanger, lalu karakter muncul sudah memakainya dengan pose anggun.',nama:'Atelier',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A16,lencana:['Khusus fashion'],
    desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
    bahan:[{src:'media/asset-p16-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
           {src:'media/asset-p16-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
@@ -395,13 +387,74 @@ var TEMPLATES=[
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
    suasana:false,pilihSkrip:false,banyak:false},
   /* Asset p_17 (30 Des 2026): 1 foto outfit, wajah di luar frame, teks lewat promptOutfitDagu(); step Teks hook, Arahan, Lokasi (bisa foto = foto 2) */
-  {key:'asset_p17',atas:'Video outfit tanpa wajah: berganti dari seluruh badan ke detail outfit dengan pose anggun.',nama:'p_16',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruang makan klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A17,lencana:['Khusus fashion'],
+  {key:'asset_p17',atas:'Video outfit tanpa wajah: berganti dari seluruh badan ke detail outfit dengan pose anggun.',nama:'Couture',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',video:VIDEO_A17,lencana:['Khusus fashion'],
    desk:'Video outfit 8 detik dari 1 foto outfit.',
    bahan:[{src:'media/asset-p17-foto1.jpg',mini:'Outfit',judul:'Foto 1',ket:'Outfit',kelas:''}],
    catatan:'',
    unggah:'Upload Foto 1 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
    awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
-   suasana:false,pilihSkrip:false,banyak:false}
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_19 (31 Des 2026): duet transisi outfit. Foto 1 & 2 karakter, 3 & 4 outfit, lokasi bisa foto = foto 5; teks lewat promptOutfitDuet() */
+  {key:'asset_p19',atas:'Dua karakter saling mengomentari outfit, lompat, lalu outfitnya berganti lewat transisi cut.',nama:'Duet',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Kamar tidur modern minimalis yang luas dengan dinding panel hitam bergaris vertikal, plafon putih bertingkat, kipas angin hitam, AC putih, lantai abu-abu gelap, tempat tidur berseprai biru keabu-abuan dengan boneka, meja samping gelap dengan lampu meja krem, pencahayaan alami yang lembut, suasana rumahan yang rapi dan nyaman',video:VIDEO_A19,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 & 2 karakter, foto 3 & 4 outfit.',
+   bahan:[{src:'media/asset-p19-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter pertama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p19-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter kedua',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p19-foto3.jpg',mini:'Outfit 1',judul:'Foto 3',ket:'Outfit karakter 1',kelas:''},
+          {src:'media/asset-p19-foto4.jpg',mini:'Outfit 2',judul:'Foto 4',ket:'Outfit karakter 2',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), Foto 3 (Outfit Karakter 1), lalu Foto 4 (Outfit Karakter 2), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_20 (31 Des 2026): selfie, kamera ditutup tangan, lalu outfit berganti. Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitTutup() */
+  {key:'asset_p20',atas:'Selfie dari sudut atas, kamera ditutup tangan, lalu muncul memakai outfit baru.',nama:'Eclipse',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Interior kabin mobil modern dan mewah dengan plafon abu-abu, sunroof kaca lebar, jok kulit hitam, pepohonan hijau rindang terlihat dari jendela dan atap, cahaya alami siang hari yang lembut',video:VIDEO_A20,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p20-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p20-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_21 (2 Jan 2027): outfit di hanger didekatkan ke kamera sampai gelap, transisi cut, ditutup mirror selfie. Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitReveal() */
+  {key:'asset_p21',atas:'Outfit di hanger didekatkan ke kamera, lalu karakter muncul memakainya dan mirror selfie.',nama:'Reveal',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan latar tirai satin cokelat marun yang jatuh berlipat-lipat, bagian atasnya dihiasi valance bergelombang senada dengan pinggiran anyaman emas tembaga dan deretan rumbai. Plafon putih berprofil, di sudut kiri bawah ada furnitur berukir warna emas dengan sedikit rumput pampas kering. Pencahayaan hangat dan lembut dari depan, suasana elegan klasik',video:VIDEO_A21,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p21-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p21-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_22 (2 Jan 2027): lensa ditutup telapak tangan, transisi cut di detik 3,5. Durasi 8/10/14 detik (step Durasi). Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitTelapak() */
+  {key:'asset_p22',atas:'Telapak tangan menutup lensa, lalu karakter muncul memakai outfit baru sambil membawa tas.',nama:'Switch',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Ruangan dengan latar tirai satin cokelat marun yang jatuh berlipat-lipat, bagian atasnya dihiasi valance bergelombang senada dengan pinggiran anyaman emas tembaga dan deretan rumbai. Plafon putih berprofil, di sudut kiri bawah ada furnitur berukir warna emas dengan sedikit rumput pampas kering. Pencahayaan hangat dan lembut dari depan, suasana elegan klasik',durasiSelfie:[['8','8 detik'],['10','10 detik'],['14','14 detik']],video:VIDEO_A22,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p22-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p22-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, durasi sesuai pilihan).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* Asset p_23 (2 Jan 2027): transisi kipas di detik 4,5. Durasi 8/10/14 detik. Foto 1 karakter, 2 outfit, lokasi bisa foto = foto 3; teks lewat promptOutfitKipas() */
+  {key:'asset_p23',atas:'Kipas dibuka di samping wajah, dan seketika karakter sudah memakai outfit baru.',nama:'Bloom',rumah:true,bagian:'Asset',mode:'satu',selfie:true,vidOutfit:true,lokasiAwal:'Gazebo kayu berwarna gelap di alam terbuka dengan rangka atap kayu, tiang cokelat kehitaman, pagar kayu bilah horizontal di belakang, dan lantai panggung dari papan kayu tua, di depannya tanah berumput dengan daun kering. Di belakangnya hamparan rumput hijau, pepohonan rindang, saung kecil beratap putih di kejauhan, dan langit mendung kebiruan. Cahaya alami siang hari yang lembut, suasana sejuk dan tenang',durasiSelfie:[['8','8 detik'],['10','10 detik'],['14','14 detik']],video:VIDEO_A23,lencana:['Khusus fashion'],
+   desk:'Siapkan foto 1 karakter dan foto 2 outfit.',
+   bahan:[{src:'media/asset-p23-foto1.jpg',mini:'Karakter',judul:'Foto 1',ket:'Karakter utama',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p23-foto2.jpg',mini:'Outfit',judul:'Foto 2',ket:'Outfit',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter) lalu Foto 2 (Outfit), lalu tempel prompt (Video, 9:16, durasi sesuai pilihan).',
+   awal:{dur:8,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:false,banyak:false},
+  /* 30 Des 2026 (permintaan user): Asset semua produk, karakter 1 merekam karakter 2 (8 detik). Step & 2 prompt sama seperti Duo Talk, teks lewat promptAssetDuo() */
+  {key:'asset_p18',atas:'Karakter 1 merekam karakter 2 yang memperlihatkan produk, kamera bergantian ke yang sedang bicara.',nama:'Candid',rumah:true,bagian:'Asset',mode:'satu',asset:true,arahan:true,duo:true,rekam:true,
+   /* 30 Des 2026 (permintaan user): lokasi bawaan Candid tetap, bukan "AI sesuaikan" */
+   lokasiBawaan:'Di dalam rumah klasik mewah bernuansa emas, cokelat tua, dan krem. Di kiri ada lemari gantung berukir emas berpintu kaca gelap berisi peralatan saji, serta bufet panjang berukir emas dengan permukaan marmer cokelat mengilap. Di atas bufet ada kotak hias putih dan botol pompa. Latar belakang berupa pintu tinggi berbingkai emas dengan pilar ukir, di kanan sebagian sofa kulit klasik, lantai krem terang',
+   lokasiBawaanEn:'inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
+   video:'media/asset-p18-video.mp4',lencana:['Cocok semua produk'],
+   desk:'Siapkan foto 1 karakter yang merekam, foto 2 karakter pemakai produk, dan foto 3 produk.',
+   bahan:[{src:'media/asset-p18-foto1.jpg',mini:'Karakter 1',judul:'Foto 1',ket:'Karakter 1',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p18-foto2.jpg',mini:'Karakter 2',judul:'Foto 2',ket:'Karakter 2',kelas:'pb-tp-sheet'},
+          {src:'media/asset-p18-foto3.jpg',mini:'Produk',judul:'Foto 3',ket:'Produk',kelas:''}],
+   catatan:'',
+   unggah:'Upload Foto 1 (Karakter 1), Foto 2 (Karakter 2), lalu Foto 3 (Produk) sesuai urutan itu, lalu tempel prompt (Video, 9:16, 8 detik).',
+   awal:{dur:16,pitch:'teman',accent:'casual Jakarta accent'},
+   suasana:false,pilihSkrip:true,banyak:false}
 ];
 /* 29 Des 2026: daftar video galeri, dipakai pengunduh otomatis (fitur/panduan-tur-pertama-kali.js) supaya video
    Asset & Frame ikut tersimpan di HP. Template baru otomatis ikut. Urutan = Asset dulu (yang pertama dilihat). */
@@ -429,34 +482,39 @@ var HOOK_GAYA=[['psikologis','Hook Psikologis'],['murah','Hook Harga Murah'],['h
 
 /* ── isian wajib: nama pendek (di bar bawah), pesan kalau kosong, dan pembagian per bagian ──
    Kunci isian per produk ditulis 'nama.indeks' (mis. 'produk.0', 'hook.1'); kunci bersama tanpa titik. */
-var NAMA={produk:'Nama produk',lokasiAset:'Lokasi',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi dialog',target:'Target penonton',hook:'Dialog hook',story:'Dialog cerita',cta:'Dialog CTA',narasi:'Narasi'};
-var PESAN={produk:'Isi nama produknya dulu ya',lokasiAset:'Tulis lokasinya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih target penonton, atau tulis sendiri',hook:'Dialog hook belum diisi',story:'Dialog cerita belum diisi',cta:'Dialog CTA belum diisi',narasi:'Narasi belum diisi'};
-var BAGIAN={1:['produk'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta','narasi']};
+var NAMA={foto:'Foto produk',produk:'Nama produk',lokasiAset:'Lokasi',gender:'Jenis kelamin',age:'Usia',lokasi:'Lokasi',lighting:'Cahaya',cara:'Cara isi dialog',target:'Target penonton',hook:'Dialog hook',story:'Dialog cerita',cta:'Dialog CTA',narasi:'Narasi'};
+var PESAN={foto:'Tambahkan foto produk dulu ya',produk:'Isi nama produknya dulu ya',lokasiAset:'Tulis lokasinya dulu ya',gender:'Pilih jenis kelamin karakter',age:'Pilih usia karakter',lokasi:'Pilih lokasi, atau tulis sendiri',lighting:'Pilih cahaya, atau tulis sendiri',cara:'Pilih dulu: isi sendiri atau dibantu AI',target:'Pilih target penonton, atau tulis sendiri',hook:'Dialog hook belum diisi',story:'Dialog cerita belum diisi',cta:'Dialog CTA belum diisi',narasi:'Narasi belum diisi'};
+var BAGIAN={1:['produk','foto'],2:['gender','age','lokasi','lighting'],3:['cara','target','hook','story','cta','narasi']};
 var KOLOM_ITEM=['produk','hook','story','cta','narasi','keunggulan','topik','hookCustom']; // isian yang disimpan per produk
 
 /* ── state: tiap template punya isian sendiri, jadi pindah template tidak saling menimpa ── */
+// simpan isian yang sudah jadi prompt (foto tidak ikut, terlalu besar)
+function awet(){
+  try{if(!S||!S.tpl)return;var n='pb_tpl_hasil_'+S.tpl;
+    if(!S.diHasil){localStorage.removeItem(n);return;}
+    localStorage.setItem(n,JSON.stringify({S:S,p10:T().dua?P10:null},function(k,v){return typeof v==='string'&&v.length>2000&&v.indexOf('data:')===0?'':v;}));
+  }catch(e){}
+}
+var AWET_T;['input','click'].forEach(function(j){document.addEventListener(j,function(){clearTimeout(AWET_T);AWET_T=setTimeout(function(){if(S&&S.diHasil)awet();},400);},true);});
 var SIMPAN={},SIBUK=false; // SIBUK = "Dibantu AI" sedang berjalan
 function dataTemplate(key){for(var i=0;i<TEMPLATES.length;i++)if(TEMPLATES[i].key===key)return TEMPLATES[i];return TEMPLATES[0];}
 function itemBaru(){return {produk:'',hook:'',story:'',cta:'',narasi:'',keunggulan:'',topik:'',hookType:'',hookCustom:'',foto:null,fotoKe:0,ai:null,lama:'',charOvr:{},revisiBackup:null};}
-/* 11 Des 2026 (permintaan user): bawaan efek video per template (bisa diubah user di isian).
-   Frame p_1 = emotikon mati; Frame p_2 & p_3 = hanya tulisan estetik; Asset p_1 = semua mati. Template lain: aktif semua. */
-var EFEK_AWAL={start:{aesthetic:true,sfx:true,vis:false},p_2:{aesthetic:true,sfx:false,vis:false},
-  editorial:{aesthetic:true,sfx:false,vis:false},asset_p1:{aesthetic:false,sfx:false,vis:false},asset_p2:{aesthetic:false,sfx:false,vis:false},
-  asset_p3:{aesthetic:true,sfx:false,vis:false},
-  asset_p4:{aesthetic:true,sfx:false,vis:false},asset_p5:{aesthetic:true,sfx:false,vis:false},
-  asset_p6:{aesthetic:true,sfx:false,vis:false},asset_p10:{aesthetic:true,sfx:false,vis:false},asset_p9:{aesthetic:true,sfx:false,vis:false}};
-function efekAwal(key){var e=EFEK_AWAL[key]||{aesthetic:true,sfx:true,vis:true};return {aesthetic:e.aesthetic,sfx:e.sfx,vis:e.vis};}
+/* 1 Jan 2027 (permintaan user): semua efek video (tulisan estetik, sound effect, emotikon) MATI di semua template; user yang
+   mau memakainya menyalakan sendiri di isian. */
+function efekAwal(){return {aesthetic:false,sfx:false,vis:false};}
 // Asset p_10: tiap klip 4-6 baris bergantian (karakter 1, karakter 2, dst); "-" = baris dikosongkan
-var DUO_NASKAH='gua syok banget pas liat temen gua pake tas ini.\nguys, lu kalo mau dikatain kekinian, pake tas ini dong\ncek dulu deh harganya dibawah';
 var DUO_LABEL=['Dialog 1','Dialog 2','Dialog 3','Dialog 4','Dialog 5 (opsional)','Dialog 6 (opsional)'];
-function baru(t){var d=isianAwal(t);if(t.duo){d.gender=d.gender2='female';d.age=d.age2=USIA[2][0];d.items[0].hook=d.items[0].cta=DUO_NASKAH;}return d;}
-function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,
+function baru(t){CV={};var d=isianAwal(t);if(t.duo)d.cara='manual';return d;} // 30 Des 2026 (permintaan user): Duo Talk & Candid mulai kosong, user isi sendiri
+function isianAwal(t){return {tpl:t.key,items:[itemBaru()],dur:t.awal.dur,hookDur:HOOK_DUR_AWAL,outfit:'',arahan:'',lokTeks:t.lokasiAwal||'',gender:'',age:'',lokasi:'',lighting:'',pitch:t.awal.pitch,accent:t.awal.accent,nada:t.awal.nada||'',
   sendiri:{lokasi:false,lighting:false,target:false,lokasiAset:false},teks:{lokasi:'',lighting:'',target:'',lokasiAset:''},
-  efek:efekAwal(t.key),lokasiAset:'ai',
+  efek:efekAwal(),efekManual:true,lokasiAset:'ai',
   cara:t.pilihSkrip?'ai':'',aksenAI:'',target:'',sapaan:'',lanjutan:false,idRiwayat:'',namaRiwayat:'',
   hasil:[],sudah:[],sudahAI:[],dariAI:false};}
 function isianUntuk(key){
-  var t=dataTemplate(key),d=SIMPAN[key]||(SIMPAN[key]=baru(t));
+  var t=dataTemplate(key),d=SIMPAN[key];
+  if(!d){d=baru(t); // app dibuka ulang: pulihkan template yang prompt-nya sudah jadi
+    try{var v=JSON.parse(localStorage.getItem('pb_tpl_hasil_'+key));if(v&&v.S&&v.S.diHasil){Object.assign(d,v.S);if(!v.S.efekManual)d.efek=efekAwal(); /* simpanan lama: efek ikut dimatikan */if(v.p10)Object.assign(P10,v.p10);}}catch(e){}
+    SIMPAN[key]=d;}
   if(t.rumah){d.pitch=t.awal.pitch;selarasAksen(d);} // gaya bicara terkunci di template rumah; aksen: lihat selarasAksen
   return d;
 }
@@ -498,21 +556,39 @@ function enEfek(pendek,produkSaja){
 }
 function enJk(g){return g==='male'?'Male':'Female';}
 var EN_USIA=['child','teenager','young adult','adult','middle-aged adult']; // urutan sama dengan USIA
-function enUsia(age,awal){
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return EN_USIA[q]+', around '+USIA[q][2].replace(/\s*th\s*$/,'')+' years old';
-  return awal;
-}
-function enAksen(a){return a==='light Malaysian accent'?'casual Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':'casual Indonesian');}
-var EN_NADA='- Tone: casual, like chatting with a close friend\n';
+function enUsia(age){return umurN(age,20)+' years old';}
+// Umur = angka pertama dari rentang usia (20–30 th -> 20)
+function umurN(age,awal){for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return parseInt(USIA[q][2],10);return awal;}
+// Nada suara: [id, label, kalimat Indonesia, kalimat Inggris]; yang pertama bawaan
+var NADA=[
+  ['santai','Santai','santai, kesannya kayak ngobrol sama teman sendiri.','relaxed, like chatting with your own friend.'],
+  ['marah','Marah','teriak-teriak, kesannya marah-marah.','shouting, sounding angry.'],
+  ['heboh','Heboh','heboh dan antusias, kesannya kayak baru nemu barang yang keren banget.','hyped and enthusiastic, like having just found something really cool.'],
+  ['bisik','Berbisik','berbisik pelan, kesannya lagi membocorkan rahasia.','whispering softly, like leaking a secret.'],
+  ['panik','Panik','bicara cepat dan panik, kesannya takut kehabisan.','talking fast and panicky, afraid it will sell out.']
+];
+function nadaPilih(no){var v=no===2?S.nada2:S.nada;for(var i=1;i<NADA.length;i++)if(NADA[i][0]===v)return NADA[i];return NADA[0];}
+// gaya kalimat tiap nada untuk AI penulis dialog
+var NADA_GAYA={santai:'ngobrol biasa antar teman',marah:'ngegas dan protes, kalimat pendek, tanpa kata kasar',heboh:'antusias, banyak seruan',bisik:'seperti membocorkan rahasia',panik:'buru-buru dan cemas, tanpa mengarang soal stok atau diskon'};
+function nadaAturan(a,b){return 'NADA (wajib terasa di pilihan kata dan tanda baca, diutamakan di atas gaya contoh, tetap dipertahankan saat diperbaiki): '+a+' = '+nadaPilih(1)[1]+' ('+NADA_GAYA[nadaPilih(1)[0]]+'); '+b+' = '+nadaPilih(2)[1]+' ('+NADA_GAYA[nadaPilih(2)[0]]+').';}
+function nadaId(no){return nadaPilih(no)[2];}
+function nadaEn(no){return nadaPilih(no)[3];}
+function enNada(no){return '- Tone: '+nadaEn(no)+'\n';}
+function enAksen(a){return a==='light Malaysian accent'?'Malaysian Malay':(a==='light Medan accent'?'Medan accent (Indonesian)':(!a||/jakarta|neutral/i.test(a)?'Indonesian':a));}
 var EN_LOKASI_AWAL={ // terjemahan lokasiAwal template; lokasi yang diubah user dipakai apa adanya
+  asset_p23:'A dark wooden gazebo outdoors with a timber roof frame, blackish-brown posts, a horizontal slatted wooden railing at the back, and a raised deck of weathered planks, with grassy ground and dry leaves in front. Behind it are a stretch of green grass, lush trees, a small white-roofed hut in the distance, and a bluish overcast sky. Soft natural daylight, a cool and calm mood',
+  asset_p22:'A room with a maroon-brown satin curtain backdrop falling in deep folds, topped by a matching scalloped valance with copper-gold braided trim and a row of tassels. White moulded ceiling, gold carved furniture with a few dried pampas grass stems in the lower left corner. Warm, soft light from the front, an elegant classic mood',
+  asset_p21:'A room with a maroon-brown satin curtain backdrop falling in deep folds, topped by a matching scalloped valance with copper-gold braided trim and a row of tassels. White moulded ceiling, gold carved furniture with a few dried pampas grass stems in the lower left corner. Warm, soft light from the front, an elegant classic mood',
+  asset_p20:'Modern luxury car cabin interior with a grey headliner, a wide glass sunroof, black leather seats, lush green trees visible through the windows and roof, soft natural daylight',
+  asset_p19:'Spacious modern minimalist bedroom with black vertically striped wall panels, a white tiered ceiling, a black ceiling fan, a white air conditioner, a dark grey floor, a bed with blue-grey sheets and stuffed toys, a dark side table with a cream table lamp, soft natural lighting, a tidy and comfortable home atmosphere',
   asset_p7:'Cramped fitting room, white walls, a grey door at the back, wooden floor, a black basket partly cut off at the bottom left',
   asset_p8:'Outdoor grey stone sidewalk',
   asset_p11:'Grey asphalt road, low white wall, large green tree, green-roofed building, bright sunlight. Everything totally blurred in the background (bokeh)',
   asset_p12:'Room with dark grey and cream walls, metal wall decor, a standing mirror on the left, grey carpet',
   asset_p13:'Aesthetic bedroom with slightly dim light, with the character\'s shadow visible behind them',
   asset_p14:'Outdoor yard with grey zig-zag paving, a line of white gravel, grey wall, dark wooden window, and a black chair at the back',
-  asset_p16:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
-  asset_p17:'Classic luxury dining room in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor'
+  asset_p16:'Inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor',
+  asset_p17:'Inside a classic luxury house in gold, dark brown, and cream tones. On the left there is a gold-carved wall cabinet with dark glass doors holding serving ware, and a long gold-carved buffet with a glossy brown marble top. On the buffet there is a white decorative box and a pump bottle. The background is a tall gold-framed door with carved pillars, part of a classic leather sofa on the right, and a light cream floor'
 };
 function enLokasiVid(){
   var l=lokasiVid(),k=T().key;
@@ -606,6 +682,8 @@ function p10Klip(d){return P10.baris.slice(d*6,d*6+6);}
 function p10Isi(L){return [0,1,2,3,4,5].filter(function(i){return !!L[i];});}
 function p10Hitung(d){return p10Klip(d).reduce(function(a,t){return a+p10Kata(t);},0);}
 function p10Lebih(){return p10Hitung(0)>P10_MAK||p10Hitung(1)>P10_MAK;}
+// 30 Des 2026 (permintaan user): target penonton (mis. bunda) tidak boleh dipakai kedua karakter untuk saling memanggil.
+var DUO_SAPA='SAPAAN ANTAR KARAKTER: Target penonton adalah orang yang MENONTON video, bukan salah satu dari dua orang yang ngobrol. Keduanya berteman dan DILARANG saling memanggil dengan sebutan target penonton (bunda, bun, ibu, buibu, mama, mom, moms, emak, dan sejenisnya). Panggil tanpa sebutan, atau cukup "eh" atau "kak". Hanya kalau ada isian Sapaan, sapaan itu boleh dipakai di baris yang jelas bicara ke penonton.';
 /* Contoh percakapan 2 orang dari user (28 Des 2026), dipakai Frame p_10 dan Asset p_9. Satu-satunya contoh di instruksi percakapan. */
 var DUO_CONTOH=[
  'CONTOH (hanya untuk alur dan gaya, jangan disalin kalimatnya; produk di contoh bukan produkmu; jumlah baris dan kata TETAP ikut aturan di atas, bukan ikut contoh).',
@@ -640,6 +718,7 @@ var P10_INSTRUKSI=[
  'ALUR Prompt 1: pancingan, balasan, rasa penasaran, lalu satu bukti produk. Belum ada ajakan beli.',
  'ALUR Prompt 2: langsung menyambung Prompt 1 tanpa salam atau perkenalan ulang, tambah satu keunggulan, mulai tertarik, tutup dengan ajakan cek keranjang bawah.',
  'Tiap baris menanggapi baris sebelumnya. Jangan mengarang harga, diskon, atau klaim.',
+ DUO_SAPA,
  DUO_CONTOH,
  'Di contoh: karakter 1 = teman di balik kamera, karakter 2 = karakter di foto. Jangan tulis label itu di dalam baris.',
  'Jawab HANYA JSON: {"prompt1":["","","",""],"prompt2":["","","",""]} (tiap prompt berisi 4 sampai 6 baris)'
@@ -648,7 +727,7 @@ function p10Role(i){return (i%2===0)?P10.mulai:(P10.mulai==='on'?'off':'on');}
 function p10Nama(i){return p10Role(i)==='off'?'Luar layar':'Karakter utama';}
 function p10Kata(t){return String(t==null?'':t).replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(function(w){return /[a-z0-9]/i.test(w);}).length;} // isi kurung tidak diucapkan
 function p10Total(){return P10.baris.reduce(function(a,t){return a+p10Kata(t);},0);}
-function p10Kosong(){return P10.baris.some(function(t,i){return i%6<4&&!String(t||'').trim();});}
+function p10Kosong(){return [0,1].some(function(d){return p10Isi(p10Klip(d)).length<2;});}
 function p10Fmt(sec){var t=Math.round(Math.max(0,sec)*10)/10,m=Math.floor(t/60),d=Math.round((t-m*60)*10)/10;return '0'+m+':'+(d<10?'0':'')+d;}
 function p10Slot(d){
   var w=p10Klip(d).filter(function(t){return !!String(t||'').trim();}).map(function(t){return Math.max(1,p10Kata(t));}),sum=w.reduce(function(a,b){return a+b;},0);
@@ -674,14 +753,14 @@ function promptP10(d){
     "visible_characters": "HANYA 1 orang di dalam frame: Karakter 1. Dilarang menambah orang lain, wajah lain, atau tangan orang lain di dalam frame.",
     "character_1": {
       "role": "Karakter 1 - ON-SCREEN (terlihat di kamera)",
-      "appearance": "Sesuai foto referensi, "+mw+", usia sekitar 20-30 tahun",
-      "voice": cowok?"Suara laki-laki, nada ceria, ramah, sedang-rendah, aksen santai":"Suara perempuan muda, nada ceria, ramah, tinggi-sedang, aksen santai",
+      "appearance": "Sesuai foto referensi, "+mw+", umur 20 tahun",
+      "voice": (cowok?"Suara laki-laki, sedang-rendah":"Suara perempuan muda, tinggi-sedang")+", aksen Indonesia. Nada: "+nadaId(1),
       "behavior": "Bibir bergerak (lip-sync) HANYA saat dialog miliknya. Saat Karakter 2 bicara, mulut Karakter 1 TERTUTUP/diam, ia menyimak sambil menoleh sedikit ke arah kamera, tersenyum, menunjukkan produk."
     },
     "character_2": {
       "role": "Karakter 2 - OFF-SCREEN VOICE ONLY (suara di balik kamera, seperti orang yang merekam)",
       "appearance": "TIDAK TAMPIL di frame sama sekali. Tidak ada wajah, tubuh, bayangan, atau pantulan.",
-      "voice": "Suara "+ow+" remaja usia 15 tahun, "+(sama?"warna suara lebih muda dan lebih ringan":(cowok?"nada lebih tinggi dan lebih ringan":"nada lebih berat dan lebih rendah"))+" dari Karakter 1, antusias, aksen santai. Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
+      "voice": "Suara "+ow+" remaja usia 15 tahun, "+(sama?"warna suara lebih muda dan lebih ringan":(cowok?"nada lebih tinggi dan lebih ringan":"nada lebih berat dan lebih rendah"))+" dari Karakter 1, aksen Indonesia. Nada: "+nadaId(2)+"  Suara terdengar dari arah kamera dengan jarak dekat, natural seperti orang yang sedang merekam.",
       "behavior": "Hanya audio. Tidak ada gerakan bibir di frame yang cocok dengan suaranya."
     },
     "audio_rules": [
@@ -721,14 +800,14 @@ function enP10(d){
     "visible_characters": "ONLY 1 person in the frame: Character 1. Do not add other people, other faces, or other people's hands to the frame.",
     "character_1": {
       "role": "Character 1 - ON-SCREEN (visible on camera)",
-      "appearance": "As in the reference photo, "+mw+", around 20-30 years old",
-      "voice": cowok?"Male voice, cheerful and friendly, medium-low pitch, casual Indonesian accent":"Young female voice, cheerful and friendly, medium-high pitch, casual Indonesian accent",
+      "appearance": "As in the reference photo, "+mw+", 20 years old",
+      "voice": (cowok?"Male voice, medium-low pitch":"Young female voice, medium-high pitch")+", casual Indonesian accent. Tone: "+nadaEn(1),
       "behavior": "Lips move (lip-sync) ONLY during their own lines. While Character 2 is speaking, Character 1's mouth stays CLOSED and still; Character 1 listens while turning slightly toward the camera, smiling, and showing the product."
     },
     "character_2": {
       "role": "Character 2 - OFF-SCREEN VOICE ONLY (a voice from behind the camera, like the person recording)",
       "appearance": "Does NOT appear in the frame at all. No face, body, shadow, or reflection.",
-      "voice": "Teenage "+ow+" voice, 15 years old, "+(sama?"a younger and lighter voice":(cowok?"a higher and lighter tone":"a deeper and lower tone"))+" than Character 1, enthusiastic, casual Indonesian accent. The voice comes from the direction of the camera at close range, natural, like someone who is recording.",
+      "voice": "Teenage "+ow+" voice, 15 years old, "+(sama?"a younger and lighter voice":(cowok?"a higher and lighter tone":"a deeper and lower tone"))+" than Character 1, casual Indonesian accent. Tone: "+nadaEn(2)+"  The voice comes from the direction of the camera at close range, natural, like someone who is recording.",
       "behavior": "Audio only. No lip movement in the frame matches this voice."
     },
     "audio_rules": [
@@ -766,27 +845,44 @@ function promptVidOutfit(hook){
   if(T().key==='asset_p15')return promptOutfitAdegan(h);
   if(T().key==='asset_p16')return promptOutfitHanger(h);
   if(T().key==='asset_p17')return promptOutfitDagu(h);
+  if(T().key==='asset_p19')return promptOutfitDuet(h);
+  if(T().key==='asset_p20')return promptOutfitTutup(h);
+  if(T().key==='asset_p21')return promptOutfitReveal(h);
+  if(T().key==='asset_p22')return promptOutfitTelapak(h);
+  if(T().key==='asset_p23')return promptOutfitKipas(h);
   if(!adminPrompt())return enOutfitPov(h);
-  /* Asset p_8 (27 Des 2026): teks dari user apa adanya, gaya POV selfie vlog. HINDARI ditulis sendiri di bawah. */
-  var ar=rapikanIsian(S.arahan),lok=lokasiVid();
+  /* Stroll / asset_p8 (1 Jan 2027): teks dari user. Dengan foto lokasi: foto 1 = lokasi, foto 2 = outfit.
+     Tanpa foto lokasi: foto 1 = outfit, lokasinya dari teks lokasi. */
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=[
-    'TUGAS:\nBuat video POV selfie vlog. Dari video dimulai sampai selesai, karakter selalu memegang kameranya (lensa adalah sudut pandang kita).',
-    'OUTFIT:\nFoto 1 adalah outfitnya.',
-    'KAMERA:\nPOV selfie vlog. Penonton melihat langsung dari lensa kamera yang digenggam karakter itu sendiri. Bagian atas frame terpotong di dagu. Seluruh badan sampai sepatu terlihat. Artinya wajahnya tidak terlihat karena fokus pada outfitnya. Kamera dipegang dengan tangan kanan. Lengan kanan boleh terlihat terjulur ke arah lensa, tetapi telapak tangan dan jarinya berada di luar frame.',
-    'GERAKAN:\nKarakter berjalan santai ke depan sambil terus memegang kamera dengan tangan kanan. Guncangan halus mengikuti langkah kaki. Posisi lengan kanan dan kamera tetap sama dari awal sampai akhir. Tangan kiri kosong, berayun santai di samping badan.'
+    'TUGAS:\nBuat video dimana karakter(wajah tidak terlihat) memakai outfit '+o+' dan memegang kamera(kita) dan memperlihatkan outfitnya sambil terus berjalan sampai vidio selesai. jangan ada pose apapun dalam vidio, cukup berjalan biasa aja.',
+    'OUTFIT:\n'+(f?'Foto 1 adalah lokasinya.\n':'')+'Foto '+o+' adalah outfitnya. wajib 100% outfit yang dipakai adalah outfit foto '+o+'.',
+    'KAMERA(kita):\nhigh angle.',
+    'GERAKAN:\ndetik 0-vidio selesai: vidio langsung dimulai dengan karakter terus berjalan dengan jalan biasa dengan memegang kamera(kita) yang memperlihatkan outfit ke bawah, yang artinya wajahnya tidak terlihat. dari vidio dimulai sampai vidio selesai wajah karakter tidak ada dalam vidio, artinya nanti vidionya dari leher sampai kebawah. karakter akan terus memegang kamera(kita) sampai vidionya selesai tanpa melepaskannya.'
   ];
-  return rakitOutfit(p,ar,lok,h,true)+'\n\nHINDARI:\nSudut pandang orang ketiga, '+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.';
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\n'+(f?'lokasi ada di foto 1, suasana dan pencahayaan ambil dari foto 1.'
+    :lokasiVid()+'. suasana dan pencahayaan sesuaikan dengan lokasi ini, jangan pakai latar dari foto 1.'));
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('HINDARI:\n'+(h?'teks selain teks hook':'teks')+', watermark, logo, outfit berubah. Tidak ada karakter tambahan di dalam video, hanya ada satu karakter sebagai tokoh utama.');
+  return p.join('\n\n');
 }
 function enOutfitPov(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),o=f?2:1;
   var p=[
-    'TASK:\nCreate a POV selfie vlog video. From the start of the video to the end, the character keeps holding their camera (the lens is our point of view).',
-    'OUTFIT:\nPhoto 1 is the outfit.',
-    'CAMERA:\nPOV selfie vlog. The viewer sees directly from the lens of the camera held by the character. The top of the frame is cut off at the chin. The whole body down to the shoes is visible. This means the face is not visible, because the focus is on the outfit. The camera is held with the right hand. The right arm may be seen reaching toward the lens, but the palm and fingers stay out of frame.',
-    'MOVEMENT:\nThe character walks casually forward while still holding the camera with the right hand. A gentle shake follows the footsteps. The position of the right arm and the camera stays the same from start to finish. The left hand is empty, swinging casually at the side.'
+    'TASK:\nCreate a video where the character (face not visible) wears outfit '+o+', holds the camera (our point of view), and shows the outfit while walking continuously until the video ends. No posing of any kind in the video, just normal walking.',
+    'OUTFIT:\n'+(f?'Photo 1 is the location.\n':'')+'Photo '+o+' is the outfit. The outfit worn must be 100% the outfit from photo '+o+'.',
+    'CAMERA (our view):\nhigh angle.',
+    'MOVEMENT:\nSecond 0 to the end of the video: the video starts right away with the character walking continuously at a normal pace while holding the camera (our view), which shows the outfit downward, meaning the face is not visible. From the start to the end of the video the character\'s face never appears, so the video shows the character from the neck down. The character keeps holding the camera (our view) until the video ends without letting go of it.'
   ];
-  return enRakitOutfit(p,rapikanIsian(S.arahan),enLokasiVid(),h,true)+'\n\nAVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.';
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+(f?'The location is in photo 1, take the atmosphere and lighting from photo 1.'
+    :enLokasiVid()+'. Match the atmosphere and lighting to this location, do not use the background from photo 1.'));
+  if(h)p.push(enTeksHook(h));
+  p.push('AVOID:\n'+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.');
+  return p.join('\n\n');
 }
-/* Bagian akhir prompt Asset p_7 & p_8: arahan, lokasi, teks hook (p_8 juga HINDARI), dan geser nomor foto kalau ada foto lokasi. */
+/* Bagian akhir prompt Asset p_7: arahan, lokasi, teks hook, HINDARI, dan geser nomor foto kalau ada foto lokasi. */
 function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(ar)p.push('arahan: '+ar+'.');
   p.push('LOKASI:\n'+lok+'.');
@@ -794,8 +890,7 @@ function rakitOutfit(p,ar,lok,h,tanpaHindari){
   if(!tanpaHindari)p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, logo, outfit berubah, tangan atau kaki cacat.');
   var out=p.join('\n\n');
   if(!pakaiFotoLok())return out;
-  var p8=T().key==='asset_p8'; // 27 Des 2026: kalimat foto lokasi p_8 dari user
-  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\n'+(p8?'Foto 1 adalah lokasinya.':'Foto 1 adalah lokasi.')+'\n').replace('LOKASI:\n'+lok+'.','LOKASI:\n'+(p8?'Pakai lokasi pada foto 1.':'Pakai lokasi pada foto 1.'));
+  return geserFoto(out).replace('OUTFIT:\n','OUTFIT:\nFoto 1 adalah lokasi.\n').replace('LOKASI:\n'+lok+'.','LOKASI:\nPakai lokasi pada foto 1.');
 }
 function enTeksHook(h){return 'HOOK TEXT:\nAt seconds 0-'+durHook()+', an aesthetic text appears as a visual hook without covering the outfit. The text reads: "'+h+'"';}
 function enRakitOutfit(p,ar,lok,h,tanpaHindari){
@@ -979,7 +1074,7 @@ function promptOutfitHanger(h){
     'Buat video outfit realistis vertikal dari '+(f?3:2)+' foto referensi.',
     'KARAKTER:\nFoto 1 : karakter.',
     'OUTFIT:\nFoto 2: outfit yang akan dipromosikan. Di detik 0-4 outfitnya belum dipakai, digantung di hanger kayu dan hangernya dipegang di depan badan.',
-    'GERAKAN DAN KAMERA:\nDetik 0-4: medium shot dari kepala sampai lutut. Satu tangan mengangkat hanger setinggi bahu, tangan lain memegang sisi outfit. Karakter tersenyum lembut, melihat ke kamera lalu ke outfit.\ntangan yang bebas menarik ujung bawahan ke samping untuk memperlihatkan lebar dan motifnya.\ntangan pindah memegang lengan baju dan memperlihatkannya ke kamera.\noutfit didekatkan ke kamera. Close-up berurutan: ke detail outfit.',
+    'GERAKAN DAN KAMERA:\nDetik 0-4: medium shot dari kepala sampai lutut. Satu tangan mengangkat hanger setinggi bahu, tangan lain memegang sisi outfit.\nPada detik ke-2, tangan memegang lengan baju dan memperlihatkannya ke kamera secara dekat sampai kameranya gelap total. Camera: diam.',
     'Detik 4 sampai videonya selesai: langsung dimulai dengan transisi cut karakter yang sudah memakai outfit Foto 2. lakukan 3 pergantian pose yang sesuai dengan outfitnya, kamu sesuaikan aja pokoknya posenya harus anggun.'
   ];
   if(ar)p.push('arahan: '+ar+'.');
@@ -995,7 +1090,7 @@ function enOutfitHanger(h){
     'Create a realistic vertical outfit video from '+(f?3:2)+' reference photos.',
     'CHARACTER:\nPhoto 1: the character.',
     'OUTFIT:\nPhoto 2: the outfit to be promoted. In seconds 0-4 the outfit is not worn yet, it hangs on a wooden hanger and the hanger is held in front of the body.',
-    'MOVEMENT AND CAMERA:\nSeconds 0-4: medium shot from head to knees. One hand raises the hanger to shoulder height, the other hand holds the side of the outfit. The character smiles softly, looking at the camera and then at the outfit.\nthe free hand pulls the hem of the bottom part to the side to show its width and pattern.\nthe hand moves to hold the sleeve and shows it to the camera.\nthe outfit is brought closer to the camera. Sequential close-ups of the outfit details.',
+    'MOVEMENT AND CAMERA:\nSeconds 0-4: medium shot from head to knees. One hand raises the hanger to shoulder height, the other hand holds the side of the outfit.\nAt second 2, the hand holds the sleeve and shows it up close to the camera until the camera goes completely dark. Camera: static.',
     'Second 4 until the end of the video: starts right away with a cut transition to the character already wearing the outfit from Photo 2. Do 3 pose changes that suit the outfit, you choose them, the poses just have to be graceful.'
   ];
   if(ar)p.push('direction: '+ar+'.');
@@ -1044,6 +1139,217 @@ function enOutfitDagu(h){
   if(h)p.push(enTeksHook(h));
   p.push('STYLE:\nGraceful, elegant, and professional.');
   p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, visible face, changes to the outfit, deformed hands, extra fingers, choppy movements. no music and no talking character.');
+  return p.join('\n\n');
+}
+/* Asset p_19: teks dari user apa adanya (salah ketik dirapikan). Dengan foto lokasi: foto 5 = lokasi (paling akhir, jadi
+   nomor foto lain tidak bergeser). Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function promptOutfitDuet(h){
+  if(!adminPrompt())return enOutfitDuet(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TUGAS:\nBuat video outfit transisi.\nyang dimana karakter foto 1 akan transisi memakai outfit foto 3 dan karakter foto 2 akan transisi memakai outfit foto 4'+(f?' dan mereka berada di lokasi foto 5':'')+'.',
+    'OUTFIT:\nfoto 3: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4.\nfoto 4: outfit yang akan dipakai oleh karakter foto 2 pada detik ke 4.',
+    'GERAKAN DAN KAMERA:\ndetik 0-3: karakter 1 dan karakter 2 saling memandang dan saling menunjuk outfit satu sama lain seakan mereka saling ngomong kalo outfit kamu kok norak sih (tapi tidak berbicara)',
+    'detik 3-4: kedua karakter langsung melompat di tempat, dan di detik ke 4 outfit mereka langsung berganti (transisi cut outfit), yang dimana karakter foto 1 memakai outfit foto 3 dan karakter 2 memakai outfit foto 4.',
+    'setelah itu mereka sibuk merapikan outfit mereka sendiri seakan akan sangat puas dengan outfitnya, dan setelahnya kedua karakter bakalan melihat outfit satu sama lain dan memberi isyarat kalo outfit nya cocok sama lu (jangan berbicara) dan keduanya berpose yang sesuai dengan gender masing-masing dan sesuai dengan outfitnya'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\n'+(f?'foto 5 adalah lokasinya, pencahayaan dan suasana ambil dari foto ini':lokasiVid())+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit profesional.');
+  p.push('kamera: diam.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara. jangan ada hp atau kamera terlihat dalam video.');
+  return p.join('\n\n');
+}
+function enOutfitDuet(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TASK:\nCreate an outfit transition video.\nThe character in photo 1 transitions into the outfit in photo 3 and the character in photo 2 transitions into the outfit in photo 4'+(f?', and they are at the location in photo 5':'')+'.',
+    'OUTFIT:\nphoto 3: the outfit worn by the character in photo 1 at second 4.\nphoto 4: the outfit worn by the character in photo 2 at second 4.',
+    'MOVEMENT AND CAMERA:\nseconds 0-3: character 1 and character 2 look at each other and point at each other\'s outfit as if they are saying why is your outfit so tacky (but without speaking)',
+    'seconds 3-4: both characters jump in place, and at second 4 their outfits change instantly (outfit cut transition): the character in photo 1 wears the outfit in photo 3 and character 2 wears the outfit in photo 4.',
+    'after that they are busy tidying their own outfits as if very pleased with them, then both characters look at each other\'s outfit and gesture that the outfit suits you (no speaking), and both pose in a way that fits their own gender and their outfit'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+(f?'photo 5 is the location, take the lighting and atmosphere from this photo':enLokasiVid())+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\nprofessional outfit cut transition.');
+  p.push('camera: static.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character. no phone or camera visible in the video.');
+  return p.join('\n\n');
+}
+/* Asset p_20: teks dari user (1 Jan 2027, salah ketik dirapikan). Dengan foto lokasi: foto 3 = lokasi. Tanpa foto lokasi: lokasi dari teks pilihan,
+   "duduk didalam mobil" hanya dipakai selama lokasinya masih bawaan (mobil). Arahan dan teks hook hanya ditambahkan kalau diisi. */
+function mobilTutup(){return pakaiFotoLok()||rapikanIsian(lokasiVid())===rapikanIsian(T().lokasiAwal);}
+function promptOutfitTutup(h){
+  if(!adminPrompt())return enOutfitTutup(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TUGAS:\nBuat video outfit transisi'+(mobilTutup()?' yang dimana karakter duduk didalam mobil':'')+'.\nyang dimana videonya langsung dimulai dengan karakter foto 1 memegang kamera dengan tangan kanan dan akan transisi memakai outfit foto 2, transisinya adalah transisi cut dengan kamera ditutup dengan tangan kiri karakter sampai videonya gelap total pada detik 4.'+(f?' dan lokasinya ada di foto 3.':''),
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4. pastikan benar-benar 100% outfit foto 2 yang dipakai.',
+    'GERAKAN DAN KAMERA:\ndetik 0-4: video langsung dimulai dengan karakter memegang kamera dengan tangan kanan dari sudut high angle yang memperlihatkan dirinya, dan pada detik 3,5 karakter langsung menutup kameranya dengan tangan kiri sampai kamera gelap total.',
+    'detik 4: video dimulai dari karakter sudah memakai outfit foto 2, dan kameranya tetap dipegang oleh karakter dengan tangan kanan yang memperlihatkan dirinya sendiri. lakukan beberapa pose yang anggun dimana dimulai dari pose tangan kirinya berada di bawah dagunya dengan jari-jarinya digerakkan dengan anggun.'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  p.push('LOKASI:\n'+(f?'foto 3 adalah lokasinya, pencahayaan dan suasana ambil dari foto ini':lokasiVid())+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit profesional.');
+  p.push('kamera: bergerak sesuai tangan karakter, karena kameranya (kita) dipegang oleh karakter.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara. jangan ada hp atau kamera terlihat dalam video.');
+  return p.join('\n\n');
+}
+function enOutfitTutup(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TASK:\nCreate an outfit transition video'+(mobilTutup()?' where the character is sitting inside a car':'')+'.\nThe video starts right away with the character in photo 1 holding the camera with their right hand, then transitions into the outfit in photo 2. The transition is a cut transition where the camera is covered by the character\'s left hand until the video is completely dark at second 4.'+(f?' The location is in photo 3.':''),
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 at second 4. make sure it is truly 100% the outfit in photo 2.',
+    'MOVEMENT AND CAMERA:\nseconds 0-4: the video starts right away with the character holding the camera with their right hand from a high angle that shows themselves, and at second 3.5 the character immediately covers the camera with their left hand until the camera is completely dark.',
+    'second 4: the video starts with the character already wearing the outfit in photo 2, and the camera is still held by the character with their right hand, showing themselves. do several graceful poses, starting with the left hand under the chin with its fingers moving gracefully.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  p.push('LOCATION:\n'+(f?'photo 3 is the location, take the lighting and atmosphere from this photo':enLokasiVid())+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\nprofessional outfit cut transition.');
+  p.push('camera: moves with the character\'s hand, because the camera (us) is held by the character.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character. no phone or camera visible in the video.');
+  return p.join('\n\n');
+}
+/* Asset p_21: teks dari user (2 Jan 2027, salah ketik dirapikan). Dengan foto lokasi: foto 3 = lokasi. */
+function promptOutfitReveal(h){
+  if(!adminPrompt())return enOutfitReveal(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TUGAS:\nBuat video outfit transisi yang dimana karakter berdiri dengan memegang hanger dan di hangernya sudah terpasang outfit foto 2.\nPada detik ke 4, lakukan transisi cut dimana karakternya memakai outfit foto 2.',
+    'LOKASI:\n'+(f?'foto 3 adalah lokasinya, suasana dan pencahayaannya ambil dari foto 3':lokasiVid())+'.',
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 pada detik ke 4. pastikan benar-benar 100% outfit foto 2 yang dipakai.',
+    'GERAKAN DAN KAMERA:\ndetik 0-4: video langsung dimulai dengan karakter memegang hanger (outfit foto 2 sudah terpasang di hangernya), gerakan karakter mengisyaratkan seakan mengatakan: "kita pakai ini (outfit) sekarang??". Lalu pada detik ke 3 karakter langsung mendekatkan outfit di hanger ke kamera sampai kamera gelap total pada detik ke 4. Disini kamera diam total.',
+    'detik 4-5: video dimulai dari karakter sudah memakai outfit foto 2 dan gerakan karakter menyentuh dagunya dengan anggun. Kamera: close up karakter dari perut sampai kepala.',
+    'Detik 5-6: video dimulai dengan karakter sudah memakai outfit foto 2. Kamera: close up bagian detail dari outfit.',
+    'Detik 6-7: video langsung dimulai dengan karakter sudah memakai outfit foto 2 dan posenya adalah mirror selfie, dengan memperlihatkan bagian depan outfit.',
+    'Detik 7-8: video langsung dimulai dengan karakter sudah memakai outfit foto 2 dan posenya adalah mirror selfie, dengan memperlihatkan bagian samping outfit dengan pose yang anggun.'
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit profesional.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara.');
+  return p.join('\n\n');
+}
+function enOutfitReveal(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok();
+  var p=[
+    'TASK:\nCreate an outfit transition video where the character stands holding a hanger with the outfit from photo 2 already on it.\nAt second 4, do a cut transition to the character wearing the outfit from photo 2.',
+    'LOCATION:\n'+(f?'photo 3 is the location, take the atmosphere and lighting from photo 3':enLokasiVid())+'.',
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 at second 4. make sure it is truly 100% the outfit in photo 2.',
+    'MOVEMENT AND CAMERA:\nseconds 0-4: the video starts right away with the character holding the hanger (the outfit from photo 2 is already on it), and the character\'s gesture suggests they are saying: "shall we wear this (outfit) now??". Then at second 3 the character immediately brings the outfit on the hanger close to the camera until the camera is completely dark at second 4. The camera stays completely still here.',
+    'seconds 4-5: the video starts with the character already wearing the outfit from photo 2, gracefully touching their chin. Camera: close up of the character from stomach to head.',
+    'Seconds 5-6: the video starts with the character already wearing the outfit from photo 2. Camera: close up of the outfit details.',
+    'Seconds 6-7: the video starts right away with the character already wearing the outfit from photo 2 in a mirror selfie pose, showing the front of the outfit.',
+    'Seconds 7-8: the video starts right away with the character already wearing the outfit from photo 2 in a mirror selfie pose, showing the side of the outfit with a graceful pose.'
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\nprofessional outfit cut transition.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character.');
+  return p.join('\n\n');
+}
+/* Asset p_22: teks dari user (2 Jan 2027, salah ketik dirapikan). Adegan dipotong sesuai durasi: 8 detik = 8 adegan, 10 = 10, 14 = 12. */
+var ADEGAN_TELAPAK=[ // [detik selesai, Indonesia, Inggris]
+  [0.5,'0–0,5 dtk: video langsung dimulai dengan karakter berdiri santai, menunduk sambil tersenyum, tangan berayun ringan.','0–0.5 s: the video starts right away with the character standing relaxed, looking down and smiling, hands swinging lightly.'],
+  [2,'0,5–2 dtk: maju mendekati kamera, tangan kanan membentuk gestur telepon di dekat pipi, sambil menyapa ke kamera.','0.5–2 s: steps toward the camera, right hand making a phone gesture near the cheek, while greeting the camera.'],
+  [2.5,'2–2,5 dtk: menurunkan tangan lalu tersenyum.','2–2.5 s: lowers the hand and smiles.'],
+  [3.5,'2,5–3,5 dtk: telapak tangan maju sampai lensa gelap total karena ditutup, lalu ditarik (transisi cut).','2.5–3.5 s: the palm moves forward until the lens is covered and completely dark, then pulls away (cut transition).'],
+  [4,'3,5–4 dtk: mundur menjauh (di sini karakter sudah memakai outfit foto 2), tangan kanan membawa tas.','3.5–4 s: steps back (the character is now wearing the outfit from photo 2), right hand carrying a bag.'],
+  [5,'4–5 dtk: memegang tas dengan dua tangan di depan pinggang, senyum ke kamera.','4–5 s: holds the bag with both hands in front of the waist, smiling at the camera.'],
+  [6.5,'5–6,5 dtk: tas pindah ke tangan kanan di samping badan. Tangan kiri direntangkan ke samping, kepala miring, pandangan ke bawah.','5–6.5 s: the bag moves to the right hand beside the body. Left arm stretched out to the side, head tilted, eyes looking down.'],
+  [8,'6,5–8 dtk: tangan kiri kembali memegang tas di depan, kaki melangkah kecil.','6.5–8 s: the left hand holds the bag in front again, small steps.'],
+  [9.5,'8–9,5 dtk: tas di tangan kanan, kedua lengan berayun santai, badan bergoyang pelan.','8–9.5 s: bag in the right hand, both arms swinging casually, body swaying gently.'],
+  [10,'9,5–10 dtk: badan menyamping ke kiri, wajah tetap ke kamera, tas di depan.','9.5–10 s: body turned sideways to the left, face still toward the camera, bag in front.'],
+  [11,'10–11 dtk: berjalan mendekati kamera, lalu memegang tas dengan dua tangan.','10–11 s: walks toward the camera, then holds the bag with both hands.'],
+  [14,'11–14 dtk: tetap memegang tas, kepala sedikit miring sambil tersenyum ke kamera sampai video selesai.','11–14 s: keeps holding the bag, head slightly tilted, smiling at the camera until the video ends.']
+];
+function adeganTelapak(i){var d=+S.dur||8;return ADEGAN_TELAPAK.filter(function(a){return a[0]<=d;}).map(function(a){return '• '+a[i];}).join('\n');}
+function promptOutfitTelapak(h){
+  if(!adminPrompt())return enOutfitTelapak(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),d=+S.dur||8;
+  var p=[
+    'TUGAS:\nBuat video outfit transisi berdurasi '+d+' detik.\nPada detik ke 3,5, lakukan transisi cut dimana karakternya memakai outfit foto 2.',
+    'LOKASI:\n'+(f?'foto 3 adalah lokasinya, suasana dan pencahayaannya ambil dari foto 3':lokasiVid())+'.',
+    'KARAKTER:\nfoto 1: karakter utama. detik 0-3,5: karakter memakai outfit foto 1 dulu.',
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 mulai detik ke 3,5. pastikan benar-benar 100% outfit foto 2 yang dipakai.',
+    'GERAKAN DAN KAMERA:\n'+adeganTelapak(1)
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit.');
+  p.push('kamera: diam.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara.');
+  return p.join('\n\n');
+}
+function enOutfitTelapak(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),d=+S.dur||8;
+  var p=[
+    'TASK:\nCreate a '+d+'-second outfit transition video.\nAt second 3.5, do a cut transition to the character wearing the outfit from photo 2.',
+    'LOCATION:\n'+(f?'photo 3 is the location, take the atmosphere and lighting from photo 3':enLokasiVid())+'.',
+    'CHARACTER:\nphoto 1: the main character. seconds 0-3.5: the character first wears the outfit from photo 1.',
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 from second 3.5. make sure it is truly 100% the outfit in photo 2.',
+    'MOVEMENT AND CAMERA:\n'+adeganTelapak(2)
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\noutfit cut transition.');
+  p.push('camera: still.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character.');
+  return p.join('\n\n');
+}
+/* Asset p_23: teks dari user (2 Jan 2027, salah ketik dirapikan). Adegan dipotong/diperpanjang sesuai durasi. */
+var ADEGAN_KIPAS=[ // [mulai, selesai, Indonesia, Inggris]
+  [0,1.5,'berdiri santai, tangan kanan memegang kipas tertutup di samping badan, tangan kiri di pinggang. Senyum, kepala miring, badan bergoyang pelan.','stands relaxed, right hand holding the closed fan beside the body, left hand on the waist. Smiling, head tilted, body swaying gently.'],
+  [1.5,2.5,'tangan kiri lepas dari pinggang, kedua lengan berayun mengikuti goyangan badan.','the left hand leaves the waist, both arms swing along with the sway of the body.'],
+  [2.5,3.5,'kipas tertutup diangkat ke dekat pipi, kepala miring manja, senyum ke kamera.','the closed fan is raised near the cheek, head tilted sweetly, smiling at the camera.'],
+  [3.5,4.5,'kipas diayunkan ke bawah lalu ke atas dengan lebar (momen transisi).','the fan swings down then up in a wide motion (transition moment).'],
+  [4.5,6.5,'begitu kipas sudah terbuka di samping wajah dan menutupi sebagian pipi, karakter sudah memakai outfit foto 2. Tangan kiri memegang tas kecil, kepala miring.','as soon as the fan is open beside the face, covering part of the cheek, the character is already wearing the outfit from photo 2. Left hand holding a small bag, head tilted.'],
+  [6.5,7,'kipas diayunkan ke samping luar.','the fan swings outward to the side.'],
+  [7,8,'kipas dibawa ke depan dada, tepat di bawah dagu, sambil senyum.','the fan is brought in front of the chest, just below the chin, while smiling.'],
+  [8,9.5,'kipas diturunkan ke samping paha, badan bergoyang pelan.','the fan is lowered beside the thigh, body swaying gently.'],
+  [9.5,11,'kipas naik lagi ke samping wajah, mata sesekali terpejam sambil senyum lebar.','the fan rises beside the face again, eyes closing now and then with a wide smile.'],
+  [11,12.5,'berjalan pelan mendekati kamera, kipas tetap di samping wajah.','walks slowly toward the camera, the fan still beside the face.'],
+  [12.5,14,'berhenti dekat kamera, badan agak menyerong, kepala miring, senyum lebar ke kamera.','stops close to the camera, body slightly angled, head tilted, smiling widely at the camera.']
+];
+function adeganKipas(en){
+  var d=+S.dur||8,angka=function(n){return en?String(n):String(n).replace('.',',');};
+  return ADEGAN_KIPAS.filter(function(a){return a[0]<d;}).map(function(a){return '• '+angka(a[0])+'–'+angka(Math.min(a[1],d))+(en?' s: ':' dtk: ')+a[en?3:2];}).join('\n');
+}
+function promptOutfitKipas(h){
+  if(!adminPrompt())return enOutfitKipas(h);
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),d=+S.dur||8;
+  var p=[
+    'TUGAS:\nBuat video outfit transisi berdurasi '+d+' detik.\nPada detik ke 4,5, lakukan transisi cut dengan kipas dimana karakternya langsung sudah memakai outfit foto 2.\nMomen transisinya pas ketika kipasnya terbuka di detik 4,5.',
+    'LOKASI:\n'+(f?'foto 3 adalah lokasinya, suasana dan pencahayaannya ambil dari foto 3':lokasiVid())+'.',
+    'KARAKTER:\nfoto 1: karakter utama. detik 0-4,5: karakter memakai outfit foto 1 dulu.',
+    'OUTFIT:\nfoto 2: outfit yang akan dipakai oleh karakter foto 1 mulai detik ke 4,5. pastikan benar-benar 100% outfit foto 2 yang dipakai.',
+    'GERAKAN DAN KAMERA:\n'+adeganKipas(false)
+  ];
+  if(ar)p.push('arahan: '+ar+'.');
+  if(h)p.push('TEKS HOOK:\nDi detik 0-'+durHook()+' muncul tulisan estetik sebagai visual hook, tidak menutupi outfit. Tulisannya: "'+h+'"');
+  p.push('GAYA:\ntransisi cut outfit.');
+  p.push('kamera: diam.');
+  p.push('HINDARI:\n'+(h?'Teks selain teks hook':'Teks')+', watermark, outfit berubah, tangan cacat, jari berlebih. jangan ada musik atau karakter yang berbicara.');
+  return p.join('\n\n');
+}
+function enOutfitKipas(h){
+  var ar=rapikanIsian(S.arahan),f=pakaiFotoLok(),d=+S.dur||8;
+  var p=[
+    'TASK:\nCreate a '+d+'-second outfit transition video.\nAt second 4.5, do a cut transition with a hand fan, where the character is instantly wearing the outfit from photo 2.\nThe transition happens exactly when the fan opens at second 4.5.',
+    'LOCATION:\n'+(f?'photo 3 is the location, take the atmosphere and lighting from photo 3':enLokasiVid())+'.',
+    'CHARACTER:\nphoto 1: the main character. seconds 0-4.5: the character first wears the outfit from photo 1.',
+    'OUTFIT:\nphoto 2: the outfit worn by the character in photo 1 from second 4.5. make sure it is truly 100% the outfit in photo 2.',
+    'MOVEMENT AND CAMERA:\n'+adeganKipas(true)
+  ];
+  if(ar)p.push('direction: '+ar+'.');
+  if(h)p.push(enTeksHook(h));
+  p.push('STYLE:\noutfit cut transition.');
+  p.push('camera: still.');
+  p.push('AVOID:\n'+(h?'Text other than the hook text':'Text')+', watermarks, changes to the outfit, deformed hands, extra fingers. no music and no talking character.');
   return p.join('\n\n');
 }
 /* Asset p_15: teks dari user apa adanya (hanya "outfit dari foto 1" di adegan hanger dibetulkan jadi foto 2). */
@@ -1150,6 +1456,12 @@ function enP12(h){
   p.push('AVOID:\nThird-person point of view, '+(h?'text other than the hook text':'text')+', watermarks, logos, changes to the outfit. No extra characters in the video, there is only one character as the main subject.');
   return p.join('\n\n');
 }
+// pilihan khusus Dialog (p_10 Frame): nada per karakter
+function pilRk(k,label){
+  var g=k.indexOf('gender')===0,now=S[k]||(g?'female':'santai');
+  return '<div class="pb-tp-sf-f"><span class="pb-tp-lbl">'+label+'</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="'+esc(label)+'">'
+    +(g?[['female','Perempuan'],['male','Laki-laki']]:NADA).map(function(o){return '<button type="button" class="pb-tp-pil" data-rks="'+k+':'+o[0]+'" aria-pressed="'+(now===o[0])+'"><span>'+o[1]+'</span></button>';}).join('')+'</div></div>';
+}
 function promptSelfie(hook){
   if(T()&&T().vidOutfit)return promptVidOutfit(hook);
   var h=String(hook||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
@@ -1246,8 +1558,7 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20-30 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'').replace('\u2013','-')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   // efek video: kalimatnya sama dengan template Frame/wizard (video-edit-karakter.js)
   var efek=[];
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
@@ -1260,9 +1571,9 @@ function promptEditorial(produk,ucapan,label,gender,age,accent){
     'Tidak ada logo tambahan, dan tidak ada musik yang berlirik.',
     'Produk yang dipromosikan adalah '+String(produk||'').trim()+' yang terlihat di foto referensi.',
     'Suara narator (off-screen):\n'
-    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um.replace(/(\d)-(\d)/,'$1\u2013$2')+'.\n' // 22 Des 2026 (permintaan user)
-    +'Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +(accent==='light Malaysian accent'?'Aksen: Malaysia santai':'Aksen: casual indonesia'),
+    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'.\n' // 22 Des 2026 (permintaan user)
+    +'Nada: '+nadaId()+'\n'
+    +'Aksen: '+aksenAsset(accent),
     'Naskah narasi: "'+n+'"',
     'Suasana (ambient): suara karakter seperti direkam dari HP biasa, ada suara ruangan atau angin yang tipis, santai dan tidak terlalu sempurna seperti rekaman studio.'
   ].concat(barisArahan(),efek).join('\n\n');
@@ -1277,8 +1588,8 @@ function enEditorial(produk,ucapan,label,gender,age,accent){
     'The product being promoted is '+String(produk||'').trim()+', which is visible in the reference photo.',
     'Narrator voice (off-screen):\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'.\n'
-    +'Tone: casual, like chatting with a close friend\n'
-    +'Accent: '+(accent==='light Malaysian accent'?'casual Malaysian Malay':'casual Indonesian'),
+    +'Tone: '+nadaEn()+'\n'
+    +'Accent: '+enAksen(accent),
     'Narration script: "'+n+'"',
     'Ambience: the character\'s voice sounds like it was recorded on an ordinary phone, with faint room or wind noise, relaxed and not too perfect like a studio recording.'
   ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
@@ -1293,15 +1604,11 @@ function kalimatLokasiAsset(){
   return l?'Lokasi: '+l+'.':'Lokasi: kamu aja yang sesuaikan.';
 }
 // baris aksen di semua template Asset (22 Des 2026, permintaan user: aksen Medan tertulis "Medan" saja)
-function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia santai':(a==='light Medan accent'?'Medan':'santai');}
+function aksenAsset(a){return a==='light Malaysian accent'?'Malaysia':(a==='light Medan accent'?'Medan':(!a||/jakarta|neutral/i.test(a)?'Indonesia':a));}
 // Arahan (opsional) di template Asset: kosong = tidak ada baris tambahan
 function barisArahan(){var a=rapikanIsian(S.arahan);return a?[(adminPrompt()?'arahan: ':'direction: ')+a+'.']:[];}
 /* Asset p_10 (permintaan user, 24 Des 2026): teks dari user apa adanya; prompt 1 dan 2 sama, bedanya hanya naskah yang diisi */
-function umurDuo(age,awal){
-  if(age===USIA[2][0])return awal;
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age)return USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';
-  return awal;
-}
+function umurDuo(age){return 'umur '+umurN(age,20)+' tahun';}
 function promptAssetDuo(produk,ucapan,gender,age,accent){
   if(!adminPrompt())return enAssetDuo(produk,ucapan,gender,age,accent);
   var p=String(produk||'').trim();
@@ -1312,11 +1619,13 @@ function promptAssetDuo(produk,ucapan,gender,age,accent){
   }).filter(Boolean).join('\n');
   function suara(no,g,u){
     return 'Suara karakter dalam foto '+no+':\n- Usia: '+(g==='male'?'Laki-laki':'Perempuan')+'(foto '+no+', jadi sesuaikan suarannya biar pas), '+u+'\n'
-      +'- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: '+aksenAsset(accent);
+      +'- Nada: '+nadaId(no)+'\n- Aksen: '+aksenAsset(accent);
   }
   var bagian=[
-    'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).',
-    pakaiFotoLok()?'lokasi: foto § adalah lokasi, pakai tempat itu.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
+    T().rekam
+      ?'Bikin satu vidio, dimana vidionya dimulai dari memperlihatkan karakter 2 menampilkan atau memakai produk di foto 3 dan seterusnya (kalo ada) dan situasi nya adalah karakter 1 sedang merekam karakter 2.\nDan setiap karakter 1 berbicara maka kamera nya bakalan diarahkan ke dirinya sendiri dan kembali lagi di arahkan ke karakter 2 ketika karakter 2 berbicara.\n\nProduk nya adalah '+p+'\nDari vidio dimulai sampai vidionya selesai, produk nya akan selalu ada di karakter 2, baik itu dipakai, digunakan, atau diperlihatkan.'
+      :'Bikin satu vidio vlog, dimana vidionya dimulai dari karakter 1 memegang hp ala selfie ala vloger. Terus kemudian bakalan diarahkan ke karakter 2, yang dimana karakter 2 sedang menggunakan produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).',
+    pakaiFotoLok()?'lokasi: foto § adalah lokasi, pakai tempat itu.':'lokasi: '+(l||T().lokasiBawaan||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\n'+suara(1,gender,umurDuo(age,'dewasa muda, sekitar 20\u201330 tahun')),
     suara(2,S.gender2,umurDuo(S.age2,'dewasa muda, sekitar 20 tahun')),
     '-naskah:\n'+naskah
@@ -1337,12 +1646,14 @@ function enAssetDuo(produk,ucapan,gender,age,accent){
   }).filter(Boolean).join('\n');
   function suara(no,g,u){
     return 'Voice of the character in photo '+no+':\n- Age: '+enJk(g)+' (photo '+no+', so match the voice to it), '+u+'\n'
-      +EN_NADA+'- Accent: '+enAksen(accent);
+      +enNada(no)+'- Accent: '+enAksen(accent);
   }
-  function umur(a,awal){return a===USIA[2][0]?awal:enUsia(a,awal);}
+  function umur(a){return enUsia(a);}
   var bagian=[
-    'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).',
-    pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
+    T().rekam
+      ?'Make one video that starts by showing character 2 presenting or wearing the product in photo 3 and any later photos (if any). The situation is that character 1 is filming character 2.\nEvery time character 1 speaks, the camera turns to character 1, and it goes back to character 2 when character 2 speaks.\n\nThe product is: '+p+'\nFrom the start of the video to the end, the product is always with character 2, whether worn, used, or shown.'
+      :'Make a vlog video that starts with character 1 holding the phone selfie-style, like a vlogger. Then the camera moves to character 2, who is using the product; the product is '+p+', shown in photo 3 and any later photos (if any).',
+    pakaiFotoLok()?'location: photo § is the location, use that place.':'location: '+(l||T().lokasiBawaanEn||'you choose; the place just has to fit the context of the video')+'.',
     'Dialogue:\n'+suara(1,gender,umur(age,'young adult, around 20–30 years old')),
     suara(2,S.gender2,umur(S.age2,'young adult, around 20 years old')),
     '-script:\n'+naskah
@@ -1357,7 +1668,7 @@ function promptAsset(produk,ucapan,label,gender,age,accent){
 }
 function promptAssetDasar(produk,ucapan,label,gender,age,accent){
   if(T().key==='asset_p1')return promptAssetP1(produk,ucapan,label,gender,age,accent);
-  if(T().key==='asset_p10')return promptAssetDuo(produk,ucapan,gender,age,accent);
+  if(T().key==='asset_p10'||T().rekam)return promptAssetDuo(produk,ucapan,gender,age,accent);
   if(T().key==='asset_p3')return promptAssetP3(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p4'||T().key==='asset_p5')return promptAssetBisik(produk,ucapan,label,gender,age,accent);
   if(T().key==='asset_p9')return promptAssetP9(produk,ucapan,label,gender,age,accent);
@@ -1366,8 +1677,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim();
   var cta=(label==='CTA');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var efek=[];
   if(S.efek.aesthetic&&typeof VB_AESTHETIC_TEXT!=='undefined')efek.push((cta?VB_AESTHETIC_TEXT_SHORT:VB_AESTHETIC_TEXT)+' '+VB_AESTHETIC_ID);
   if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')efek.push(VB_SFX_TEXT);
@@ -1377,7 +1687,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
     +'Dialog:\n'
     +'Suara karakter:\n'
     +'- Usia: '+jk+', '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ].concat(barisArahan(),efek).join('\n\n');
@@ -1386,8 +1696,7 @@ function promptAssetDasar(produk,ucapan,label,gender,age,accent){
 function promptAssetP1(produk,ucapan,label,gender,age,accent){
   var id=adminPrompt(),n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim(),f=pakaiFotoLok(),nama=String(produk||'').trim();
   var l=S.sendiri.lokasiAset?rapikanIsian(S.teks.lokasiAset):'';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var baris=id?[
     'bikin satu vidio, foto 1 adalah karakter utama, dan foto 2 adalah produk yang akan dipromosikan nama produknya adalah '+nama+'. '+(f?'foto § adalah lokasinya. Pencahayaan: ikutin pencahayaan dari lokasi. ':'')+'jangan kamu merusak produk ketika membuat vidio.',
     'aku ingin vidionya punya 4 pergantian scane yang sangat menarik.'
@@ -1399,9 +1708,9 @@ function promptAssetP1(produk,ucapan,label,gender,age,accent){
     ?'kafe taman outdoor bernuansa hutan pada malam hari, pepohonan rimbun berdaun lebar, batang pohon besar bertekstur di sisi kanan, kursi besi bergaris dan lampu hangat di belakang, cahaya lembut dari depan dengan latar gelap'
     :'outdoor forest-style garden cafe at night, dense trees with broad leaves, a large textured tree trunk on the right, striped metal chairs and warm lights in the background, soft front light against a dark backdrop'))+'.');
   baris=baris.concat(id?[
-    'Dialog:\nSuara karakter:\n- Usia: '+(gender==='male'?'Laki-laki':'Perempuan')+', '+um+'\n- Nada: santai, seperti ngobrol sama teman sendiri\n- Aksen: '+aksenAsset(accent)+'\n-naskah: "'+n+'".'
+    'Dialog:\nSuara karakter:\n- Usia: '+(gender==='male'?'Laki-laki':'Perempuan')+', '+um+'\n- Nada: '+nadaId()+'\n- Aksen: '+aksenAsset(accent)+'\n-naskah: "'+n+'".'
   ]:[
-    'Dialogue:\nCharacter voice:\n- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'+EN_NADA+'- Accent: '+enAksen(accent)+'\n-script: "'+n+'".'
+    'Dialogue:\nCharacter voice:\n- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'+enNada()+'- Accent: '+enAksen(accent)+'\n-script: "'+n+'".'
   ]);
   if(label!=='CTA')baris.push(id?'detik 0-2 berikan satu visual hook yang bisa bikin penonton penasaran.':'Seconds 0-2: give one visual hook that makes viewers curious.');
   return baris.concat(barisArahan(),id?efekAsset(label==='CTA'):enEfek(label==='CTA')).join('\n\n');
@@ -1421,59 +1730,60 @@ function enAssetDasar(produk,ucapan,label,gender,age,accent){
     +'Dialogue:\n'
     +'Character voice:\n'
     +'- Age: '+enJk(gender)+', '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
 }
 
-/* Asset p_3 (permintaan user, 22 Des 2026): teks dari user apa adanya. Yang berubah hanya nama produk, jenis kelamin + usia, aksen
-   (kalau Malaysia), dan naskah. Visual hook detik 0-3 hanya di prompt 1. Sakelar Tulisan Estetik mengatur paragraf tulisan. */
+/* Asset p_3 Muse (permintaan user, 1 Jan 2027): teks dari user apa adanya. Prompt 1 = unboxing (dengan visual hook), prompt 2 dst =
+   karakter puas. Yang berubah hanya nama produk, jenis kelamin + usia, nada, aksen, dan naskah. */
 function promptAssetP3(produk,ucapan,label,gender,age,accent){
   if(!adminPrompt())return enAssetP3(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
-  var bagian=[
-    'aku ingin kamu bikin satu vidio promosi dengan sangat menarik, dan satuhal yang perlu kamu ingat, kita akan bikin promosi produk, jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
-    'foto 1 adalah karakter.\nfoto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
-    'Dialog:\nSuara karakter:\n'
-    +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
-    +'- Aksen: '+aksenAsset(accent)+'\n'
-    +'-naskah: "'+n+'".',
-    'visual:\n'
-    +(label==='CTA'?'':'-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.\n')
-    +'-karakter: didalam vidio ini, karakter tidak boleh berbicara sedikitpun(artinya adalah dialog harus dari luar layar atau voice over)\n'
-    +'-yang dilakukan oleh karakter : peran karakter dalam vidionya nanti adalah memperlihatkan kegiatan karakter memakai produk, bebas mau ngapain pokonya jangan sampai karakter melihat ke arah kamera didalam vidio, aku mau vidio ala-ala anak instagram estetik yang lagi memakai produk untuk kesehariannya.\n'
-    +'scane: lakukan 4 pergantian scane yang menarik dan sesuai dengan vidio ala anak-anak estetik. bebas, mau scane close-up produk, atau kesehariannya, pokoknya terserah kamu yang penting produknya jangan sampai berbeda dengan foto 2 dan seterusnya(kalo ada).'
+  var um='umur '+umurN(age,20)+' tahun';
+  var awal=label==='Hook';
+  var baris=[
+    'tugas:',
+    awal?'buatkan vidio voice over, dimana vidio dimulai dengan unboxing produk yang menarik, memperlihatkan produk, dan memakai produk.'
+        :'buatkan vidio voice over, dimana vidio dimulai dengan scane dimana karakter sangat puas dengan produknya, dan memperlihatkan lagi produknya kekamera, pokoknya kamu sesuaikan aja.',
+    'foto 1 adalah karakter.',
+    'foto 2 adalah produknya yaitu '+String(produk||'').trim()+'.',
+    'foto 3 adalah lokasinya, suasana dan pencahayan ambil dari foto lokasi.',
+    'Dialog:',
+    'Suara karakter:',
+    '- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um,
+    '- Nada: '+nadaId(),
+    '- Aksen: '+aksenAsset(accent),
+    '-naskah: "'+n+'".'
   ];
-  bagian.push.apply(bagian,barisArahan());
-  if(S.efek.aesthetic)bagian.push('Muncul beberapa tulisan estetik yang bikin visual vidio jadi lebih menarik dan tulisan pas vidio dimulai berupa tulisan hook yang menarik yang sesuai dengan produk dan isi skrip. Pastikan tulisannya jangan menutupi produk dan karakter. Tulisannya dalam bahasa Indonesia.');
-  if(S.efek.sfx&&typeof VB_SFX_TEXT!=='undefined')bagian.push(VB_SFX_TEXT);
-  if(S.efek.vis&&typeof VB_VISUAL_TEXT!=='undefined')bagian.push(VB_VISUAL_TEXT);
-  return bagian.join('\n\n');
+  if(awal)baris.push('visual:','-hook: dari detik 0-3 wajib ada visual hook yang sangat menarik dan cocok dengan konteks vidio.');
+  baris.push('-karakter: didalam vidio ini, karakter tidak boleh berbicara sedikitpun(artinya adalah dialog harus dari luar layar atau voice over)',
+    'scane: lakukan 4 pergantian scane, saat pergantian scane, gunakan transisi cut.');
+  return [baris.join('\n')].concat(barisArahan(),efekAsset(label==='CTA')).join('\n\n');
 }
 function enAssetP3(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
-  var bagian=[
-    'I want you to make a very engaging promo video, and one thing you need to remember: we are making a product promotion, so make sure the product you create is 100% identical to photo 2 and any later photos (if there are any).',
-    'photo 1 is the character.\nphoto 2 is the product, namely '+String(produk||'').trim()+'.',
-    'Dialogue:\nCharacter voice:\n'
-    +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
-    +'- Accent: '+enAksen(accent)+'\n'
-    +'-script: "'+n+'".',
-    'visuals:\n'
-    +(label==='CTA'?'':'-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.\n')
-    +'-character: in this video the character must not speak at all (meaning the dialogue must come from off-screen, as a voice-over)\n'
-    +'-what the character does: the character\'s role in the video is to show themselves using the product in their activities; anything is fine as long as the character never looks at the camera in the video. I want the video to feel like an aesthetic Instagram-style clip of someone using the product in their daily life.\n'
-    +'scenes: use 4 engaging scene changes that fit an aesthetic-style video. Product close-ups or daily moments, your choice, as long as the product never differs from photo 2 and any later photos (if any).'
+  var awal=label==='Hook';
+  var baris=[
+    'task:',
+    awal?'make a voice-over video that opens with an engaging unboxing of the product, shows the product, and shows the product being used.'
+        :'make a voice-over video that opens with a scene where the character is very satisfied with the product, and shows the product to the camera again; just adjust it as you see fit.',
+    'photo 1 is the character.',
+    'photo 2 is the product, namely '+String(produk||'').trim()+'.',
+    'photo 3 is the location; take the atmosphere and lighting from the location photo.',
+    'Dialogue:',
+    'Character voice:',
+    '- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old'),
+    '- Tone: '+nadaEn(),
+    '- Accent: '+enAksen(accent),
+    '-script: "'+n+'".'
   ];
-  bagian.push.apply(bagian,barisArahan());
-  bagian.push.apply(bagian,enEfek(false));
-  return bagian.join('\n\n');
+  if(awal)baris.push('visuals:','-hook: from second 0-3 there must be a very eye-catching visual hook that fits the context of the video.');
+  baris.push('-character: in this video the character must not speak at all (meaning the dialogue must come from off-screen, as a voice-over)',
+    'scenes: use 4 scene changes, with a cut transition between scenes.');
+  return [baris.join('\n')].concat(barisArahan(),enEfek(label==='CTA')).join('\n\n');
 }
 
 /* Asset p_4 & p_5 (permintaan user, 22 Des 2026): teks dari user apa adanya. p_4: foto 2 lokasi, foto 3 produk. p_5: foto 2 produk,
@@ -1483,8 +1793,7 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
   var p4=T().key==='asset_p4',no=p4?3:2;
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var lok='';
   if(pakaiFotoLok())lok='\n-lokasi: pakai lokasi pada foto §.';
   else if(!p4){
@@ -1496,7 +1805,7 @@ function promptAssetBisik(produk,ucapan,label,gender,age,accent){
     'foto 1 adalah karakter.\n'+(p4?'foto 2 adalah lokasi.\n':(pakaiFotoLok()?'foto § adalah lokasi.\n':''))+'foto '+no+' dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara karakter:\n-suara: wajib berbisik kekamera secara dekat.\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".',
     'visual:\n'
@@ -1525,7 +1834,7 @@ function enAssetBisik(produk,ucapan,label,gender,age,accent){
     'photo 1 is the character.\n'+(p4?'photo 2 is the location.\n':(pakaiFotoLok()?'photo § is the location.\n':''))+'photo '+no+' and any later photos are the product, namely '+String(produk||'').trim()+'.',
     'Dialogue:\nCharacter voice:\n-voice: must whisper into the camera up close.\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".',
     'visuals:\n'
@@ -1546,8 +1855,7 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var p=String(produk||'').trim();
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='dewasa muda, sekitar 20\u201330 tahun';
-  for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var l=S.sendiri.lokasiAset?String(S.teks.lokasiAset||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/[.\s]+$/,''):'';
   var adegan=label==='CTA'
     ?'Dan disamping nya ada karakter 2 sedang memegang atau memakai produk, produk nya adalah '+p+' yang ada dalam foto 3 dan seterusnya(kalo ada).'
@@ -1558,7 +1866,7 @@ function promptAssetVlog(produk,ucapan,label,gender,age,accent){
     pakaiFotoLok()?'lokasi: pakai lokasi pada foto §.':'lokasi: '+(l||'kamu aja yang sesuaikan, pokoknya tempatnya harus sesuai dengan konteks vidio')+'.',
     'Dialog:\nSuara karakter dalam foto 1:\n'
     +'- Usia: '+jk+'(foto 1, jadi sesuaikan suarannya biar pas), '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ];
@@ -1581,7 +1889,7 @@ function enAssetVlog(produk,ucapan,label,gender,age,accent){
     pakaiFotoLok()?'location: use the location in photo §.':'location: '+(l||'you choose; the place just has to fit the context of the video')+'.',
     'Dialogue:\nVoice of the character in photo 1:\n'
     +'- Age: '+enJk(gender)+' (photo 1, so match the voice to it), '+enUsia(age,'young adult, around 20–30 years old')+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ];
@@ -1595,15 +1903,14 @@ function promptAssetP9(produk,ucapan,label,gender,age,accent){
   if(!adminPrompt())return enAssetP9(produk,ucapan,label,gender,age,accent);
   var n=String(ucapan||'').replace(/\s+/g,' ').replace(/"/g,"'").trim().replace(/\.+$/,'');
   var jk=gender==='male'?'Laki-laki':'Perempuan';
-  var um='muda, sekitar 20\u201330 tahun';
-  if(age&&age.indexOf('young adult')!==0)for(var q=0;q<USIA.length;q++)if(USIA[q][0]===age){um=USIA[q][1].toLowerCase()+', sekitar '+USIA[q][2].replace(/\s*th\s*$/,'')+' tahun';break;}
+  var um='umur '+umurN(age,20)+' tahun';
   var ar=rapikanIsian(S.arahan);
   var bagian=[
     'aku ingin kamu bikin satu vidio promosi yang berfokus pada produk aja, jangan pernah menampilkan wajah manusia, cukup tangan aja. lakukan 4 pergantian scane, scane harus scane yang yang gak membuat produk jadi berbeda dengan foto 2 dan seterusnya (kalo ada),artinya aku gak mau kamu MENGARANG detail apapun yang tidak ada dalam produk di foto 2 dan seterusnya (kalo ada). jadi pastikan produk yang kamu bikin wajib 100% sesuai dengan foto 2 dan seterusnya(kalo memang ada).',
     'Foto 1 adalah lokasi.\nfoto 2 dan seterusnya(kalo ada) adalah produknya yaitu '+String(produk||'').trim()+'.',
     'Dialog:\nSuara dialog manusia, bukan robot ai:\n'
-    +'-suara: '+jk+' '+um+'\n'
-    +'- Nada: santai, seperti ngobrol sama teman sendiri\n'
+    +'-suara: '+jk+', '+um+'\n'
+    +'- Nada: '+nadaId()+'\n'
     +'- Aksen: '+aksenAsset(accent)+'\n'
     +'-naskah: "'+n+'".'
   ];
@@ -1624,7 +1931,7 @@ function enAssetP9(produk,ucapan,label,gender,age,accent){
     'Photo 1 is the location.\nphoto 2 and any later photos are the product, namely '+String(produk||'').trim()+'.',
     'Dialogue:\nThe dialogue voice sounds like a real human, not an AI robot:\n'
     +'-voice: '+enJk(gender)+', '+um+'\n'
-    +EN_NADA
+    +enNada()
     +'- Accent: '+enAksen(accent)+'\n'
     +'-script: "'+n+'".'
   ];
@@ -1648,7 +1955,7 @@ function pinjamState(nama,i){
       mode3Lighting:t.suasana?S.lighting:'',mode3LightingLabel:'',bulkTargetAudience:'',
       produkFotoBase64:'',produkFotoMime:'',produkFotoExtra:[],hookType:'',hookTypeLabel:'',durasi:S.dur};
   /* 8 Des 2026 (permintaan user): di template Frame (Start Frame dan p_2) Tulisan Estetik, Sound Effect, dan Emotikon mengikuti
-     pilihan user (S.efek, bawaan per template di EFEK_AWAL; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
+     pilihan user (S.efek, bawaannya mati semua; mesin prompt membacanya lewat _vbCharVal). p_2 juga selalu memakai gerakan kamera Multi Cut. */
   if(t.rumah&&!t.editorial){VB.aesthetic=S.efek.aesthetic?'1':'';VB.sfx=S.efek.sfx?'1':'';VB.vis=S.efek.vis?'1':'';}
   if(t.multicut)VB.camMove='satu_cuts';
   VB_CHAR_OVR={};VB_HOOK_OVERLAY={};VB_CARD_TAMPIL={};VB_CARD_LOKASI={};VB_PRODUCT_FOTOCOUNT={};
@@ -1743,7 +2050,14 @@ function bahasaFlow(teks){
       return id?'Produk yang dipromosikan adalah '+nama+' yang terlihat di dalam foto referensi.':semua;
     });
   }
-  return ubah(m[1])+m[2]+ubah(m[3]);
+  function suaraBaru(x){
+    x=x.replace(/(child|teenager|young adult|middle-aged adult|adult), approximately (\d+)-\d+ years old/g,'$2 years old')
+      .replace(/(anak-anak|remaja|dewasa muda|paruh baya|dewasa), sekitar (\d+)-\d+ tahun/g,'umur $2 tahun')
+      .replace(/,(aksen|accent):(Malaysia santai|casual Malaysian Malay),/g,',$1:Malaysia,')
+      .replace(/,(aksen|accent):(santai|casual Indonesian),/g,',$1:Indonesia,');
+    return x.replace(/,(nada|tone):(santai dan rileks, seperti ngobrol sama teman dekat|casual and relaxed, like chatting with a close friend)/g,function(z,k){return ','+k+':'+(k==='nada'?nadaId():nadaEn()).replace(/\.$/,'');});
+  }
+  return suaraBaru(ubah(m[1]))+m[2]+suaraBaru(ubah(m[3]));
 }
 /* 10 Des 2026 (permintaan user): prompt template berskrip (p_1, p_2) diringkas. tone dan accent dipotong jadi 2 bagian pertama, baris delivery dibuang,
    dan khusus p_1 (Start Frame tanpa Multi Cut) ditambah "kamera: diam." di akhir. Hanya berlaku di template ini, wizard tidak berubah. */
@@ -1829,8 +2143,9 @@ function skripAI(){pakaiAI();return T().pilihSkrip&&S.cara==='ai';}
 function daftarWajib(){
   var t=T(),d=[];
   if(t.selfie)return []; // p_4–p_7: tidak ada isian wajib (layar tunggal, lihat tampilSelfie)
-  S.items.forEach(function(x,i){d.push('produk.'+i);});
+  S.items.forEach(function(x,i){d.push('produk.'+i);if(skripAI())d.push('foto.'+i);});
   d.push('gender','age');
+  if(t.duo)d.push('gender2','age2');
   if(t.suasana)d.push('lokasi','lighting');
   if(t.asset&&!t.tanpaLokasi&&S.sendiri.lokasiAset)d.push('lokasiAset'); // Asset p_1: lokasi tulis sendiri wajib diisi
   if(t.pilihSkrip)d.push('cara');
@@ -1859,6 +2174,7 @@ function adaSkripAI(){return S.items.every(itemAIAda);}
 // rentang kata sama dengan kartu skrip di wizard (VB_FIXED_WORD_RANGE); isi dalam kurung tidak dihitung
 function rentang(){try{if(VB_FIXED_WORD_RANGE&&VB_FIXED_WORD_RANGE.min)return VB_FIXED_WORD_RANGE;}catch(e){}return {min:24,max:27};}
 function infoKata(t){
+  t=String(t||'').replace(/^-$/gm,''); // '-' = penanda baris kosong, bukan kata
   var n=typeof _vbWcNoParen==='function'?_vbWcNoParen(t):String(t||'').replace(/\([^()]*\)/g,' ').trim().split(/\s+/).filter(Boolean).length;
   var r=rentang();
   if(!n)return {teks:'0 kata',nada:''};
@@ -1946,6 +2262,7 @@ function pilihan(grup,daftar,kolom,akhir){
     +daftar.map(function(o){return tombolPil(grup,o);}).join('')+(akhir||'')+'</div>';
 }
 function pilihanSendiri(k,daftar,ph,ket){
+  if(k==='target')return pilihan(k,daftar,2)+'<input class="inp pb-tp-in pb-tp-sendiri" data-f="target" enterkeyhint="done" maxlength="120" aria-label="Target penonton (tulis sendiri)" placeholder="Atau tulis sendiri" value="'+esc(S.teks.target)+'">';
   return pilihan(k,daftar,2,tombolPil(k,[SENDIRI,'Tulis sendiri',ket||''],'pb-tp-pil-sendiri'))
     +'<input class="inp pb-tp-in pb-tp-sendiri" data-f="'+k+'" maxlength="120" aria-label="'+esc(NAMA[k])+' (tulis sendiri)" placeholder="'+esc(ph)+'" value="'+esc(S.teks[k])+'" hidden>';
 }
@@ -1961,14 +2278,13 @@ function bidangSkrip(k,i){
 }
 /* ── efek video (template rumah): tombol nyala/mati ── */
 var EFEK=[['aesthetic','Tulisan estetik'],['sfx','Sound effect'],['vis','Emotikon']];
-var KET_PRATINJAU='Video pratinjau ini dibuat dengan tulisan estetik, sound effect, dan emotikon aktif semua.';
 var EFEK_BUKA=false; // Efek video tertutup dulu tiap lembar dibuka; baru kelihatan setelah user mengetuk judulnya
 function isianEfek(){
   return '<div class="pb-tp-efek'+(EFEK_BUKA?' open':'')+'" role="group" aria-label="Efek video">'
     +'<button type="button" class="pb-tp-efek-kepala" data-efek-buka aria-expanded="'+EFEK_BUKA+'"><span class="pb-tp-efek-judul">Efek video</span><span class="pb-tp-efek-chev" aria-hidden="true">&#8250;</span></button>'
     +'<div class="pb-tp-efek-isi">'
     +EFEK.map(function(o){return '<button type="button" class="pb-tp-sakelar" role="switch" data-efek="'+o[0]+'" aria-checked="'+!!S.efek[o[0]]+'"><span>'+o[1]+'</span><i aria-hidden="true"></i></button>';}).join('')
-    +(T().video?'<p class="pb-tp-efek-ket">'+KET_PRATINJAU+'</p>':'')+'</div></div>';
+    +'</div></div>';
 }
 function segarEfek(pg){
   [].forEach.call(pg.querySelectorAll('[data-efek]'),function(b){b.setAttribute('aria-checked',String(!!S.efek[b.getAttribute('data-efek')]));});
@@ -1986,10 +2302,10 @@ var NAMA_KARTU={1:'Nama produk',2:'Suara karakter',3:'Dialog',4:'Lokasi',5:'Arah
 var URUT_SEK=[1,2,4,3,5];
 // Asset p_1: pilihan Lokasi. Bawaan 'ai' = di prompt ditulis "Lokasi: kamu aja yang sesuaikan."; "Tulis sendiri" (11 Des 2026) = "Lokasi: <tulisan user>."
 var LOKASI_ASET=[['ai','AI sesuaikan','AI pilih tempat yang cocok'],['foto','Tambahkan foto lokasi','Lokasi ikut fotomu']];
-function lokasiPilihan(){return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
+function lokasiPilihan(){if(T().lokasiBawaan)return [['ai','Rumah klasik mewah','Lokasi bawaan'],LOKASI_ASET[1]];return T().key==='asset_p1'?[['ai','Kafe taman malam','Lokasi bawaan'],LOKASI_ASET[1]]:LOKASI_ASET;}
 /* 24 Des 2026 (permintaan user): foto lokasi opsional di template Asset. Nomornya tepat sebelum foto produk; nomor sesudahnya mundur satu. */
 function pakaiFotoLok(){var t=T();return !!t&&t.bagian==='Asset'&&!t.tanpaLokasi&&S.lokasiAset==='foto'&&!S.sendiri.lokasiAset;}
-function noFotoLok(){var t=T();if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
+function noFotoLok(){var t=T();if(t.key==='asset_p19')return 5;if(t.key==='asset_p20'||t.key==='asset_p21'||t.key==='asset_p22'||t.key==='asset_p23')return 3;if(t.rekam)return 3;if(t.key==='asset_p16')return 3;if(t.key==='asset_p17')return 2;if(t.key==='asset_p11'||t.key==='asset_p12')return 2;return t.vidOutfit?1:(t.key==='asset_p6'||t.key==='asset_p10'||t.key==='asset_p1'?3:2);} // p_1: urutan karakter, produk, lokasi
 /* § = nomor foto lokasi (tidak ikut digeser). Naskah dalam tanda kutip dan baris arahan tidak diubah. */
 function geserFoto(teks){
   if(!pakaiFotoLok())return teks;
@@ -2039,15 +2355,10 @@ function kartuSatu(t,rumah){
     +'<div class="pb-tp-kartu-isi">'+(rumah?'':'<h3 class="pb-tp-nama">'+esc(t.nama)+'</h3>')
     +(rumah?'':'<p class="pb-tp-desk">'+esc(t.desk)+'</p>')
     +(rumah&&t.atas?'<p class="pb-tp-desk pb-tp-desk-foto">'+esc(t.atas)+'</p>':'')
-    +'<div class="pb-tp-bahan">Siapkan '+bahanWajib(t).length+' foto</div>'
-    +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+'">'+miniBahan(t)
+    +'<div class="pb-tp-bahan">Foto referensi</div>'
+    +'<div class="pb-tp-minis'+(rumah?' pb-tp-minis-ket':'')+(rumah&&t.bahan.length>1?' pb-tp-minis-2':'')+(t.bahan.length>3?' pb-tp-minis-4':'')+'">'+miniBahan(t)
     +(rumah&&!t.asset?'<p class="pb-tp-wajib">'+(t.editorial?'Bebas foto apa saja, asalkan produk yang ingin kamu promosikan ada di foto.':(t.vidOutfit&&t.bahan.length<2?'Dalam foto wajib menampilkan outfit yang kamu inginkan.':(t.vidOutfit||t.selfie&&!t.dua)?'Dalam foto wajib menampilkan karakter dan outfit yang kamu inginkan.':'Dalam foto wajib menampilkan karakter dan produk.'))+'</p>':'')+'</div>'
-    /* 10 Des 2026 (permintaan user): catatan efek yang sudah aktif di video pratinjau (p_1, p_2, p_3), tepat di atas tombol */
-    /* 11 Des 2026 (permintaan user): Frame menampilkan ketiga efek; yang ada di demoEfek dicentang, sisanya diberi palang (seperti Asset) */
-    +(t.demoEfek&&t.demoEfek.length?'<div class="pb-tp-demo"><p class="pb-tp-demo-j"><b>Catatan:</b> dalam video pratinjau yang kamu lihat '+(t.demoMati?'tidak mengaktifkan':'efek yang aktif dan tidak aktif')+'</p><ul>'
-      +(t.demoMati?t.demoEfek.map(function(e){return [e,false];}):EFEK.map(function(o){return [o[1],t.demoEfek.indexOf(o[1])>-1];}))
-        .map(function(x){return '<li><span class="pb-tp-demo-cek'+(x[1]?'':' pb-tp-demo-silang')+'" aria-hidden="true">'+(x[1]?'&#10003;':'&#10005;')+'</span>'+esc(x[0])+'<span class="pb-tp-demo-sr">'+(x[1]?' (aktif)':' (tidak aktif)')+'</span></li>';}).join('')+'</ul></div>':'')
-    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai</button></div>'
+    +'<button type="button" class="btn pb-tp-pakai pb-gen" data-pakai="'+esc(t.key)+'">Pakai promptnya</button></div>'
     +(rumah||!t.catatan?'':'<p class="pb-tp-cat">'+esc(t.catatan)+'</p>')+'</article>';
 }
 function kartuTemplate(rumah){
@@ -2058,20 +2369,22 @@ function tampilGaleri(){
 }
 /* layar pertama ikon Video: Frame dan Produk Editorial dipisah dengan tab di atas; tiap template jadi kotak kecil, 4 per baris */
 var GRUP_KEY='asset',TPL_PILIH=null;
-/* 30 Des 2026 (permintaan user): di tab Asset dan Frame ada 2 sampul, Semua Produk dan Fashion (template berlencana 'Khusus fashion'), dipisah garis emas */
+/* 30 Des 2026 (permintaan user): di tab Asset dan Frame ada 2 sampul, Semua Produk dan Fashion (template berlencana 'Khusus fashion'). Sampulnya ada di panel 'Jenis produk' (Tampilan A), lalu judul 'Pilih template' */
 var ASET_JENIS='semua'; // dipakai bersama oleh tab Asset dan Frame
 function khususFashion(t){return [].concat(t.lencana||[]).indexOf('Khusus fashion')>-1;}
 function sampulAset(semua){
   return '<div class="pb-tp-sampul" role="group" aria-label="Jenis template">'
-    +[['semua','Semua Jenis Produk','Termasuk fashion'],['fashion','Khusus Fashion']].map(function(j){
-      var on=ASET_JENIS===j[0],foto=semua.filter(function(t){return khususFashion(t)===(j[0]==='fashion');}).slice(0,3);
+    +[['semua','Semua produk'],['fashion','Khusus fashion']].map(function(j){
+      var on=ASET_JENIS===j[0],foto=semua.filter(function(t){return khususFashion(t)===(j[0]==='fashion');}).slice(0,1);
       return '<button type="button" class="pb-tp-sampul-b'+(on?' on':'')+'" data-jenis="'+j[0]+'" aria-pressed="'+on+'">'
         +foto.map(function(t){return '<img src="'+esc(t.video.replace(/\.mp4$/,'-awal.jpg'))+'" alt="">';}).join('')
-        +'<b>'+j[1]+'</b>'+(j[2]?'<small>'+j[2]+'</small>':'')+'</button>';
-    }).join('')+'</div><div class="pb-tp-garis" aria-hidden="true"></div>';
+        +'<b>'+j[1]+'</b></button>';
+    }).join('')+'</div>';
 }
 var KOLOM_TILE=2; // harus sama dengan repeat(2,...) di .pb-tp-tiles (13 Des 2026: 4 -> 2 kotak per baris karena di HP kekecilan)
-var GRUP_VIDEO=[{id:'asset',nama:'Asset'},{id:'frame',nama:'Frame'}]; // 11 Des 2026: bagian Asset; 23 Des 2026: Asset jadi urutan pertama dan terbuka bawaannya (permintaan user)
+/* 30 Des 2026 (permintaan user): ikon tab Asset & Frame gaya Medali emas. */
+var GRUP_VIDEO=[{id:'asset',nama:'Asset',ikon:'<rect x="4" y="10" width="18" height="18" rx="4"/><path d="M10 10V8a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4h-2M5 25l6-5 4 3 3-2 4 3"/><circle cx="10" cy="16" r="1.5"/>'},
+  {id:'frame',nama:'Frame',ikon:'<rect x="4" y="4" width="24" height="24" rx="4"/><rect x="8.5" y="8.5" width="15" height="15" rx="1.5"/><path d="M14 12.5v7l6-3.5z"/>'}]; // 11 Des 2026: bagian Asset; 23 Des 2026: Asset jadi urutan pertama dan terbuka bawaannya (permintaan user)
 /* 10 Des 2026 (permintaan user): kotak pilihan template dibuat seperti kartu template video, bukan album foto: rasio 9:16, tombol putar,
    label gerakan kamera, nama + jumlah foto di kaki kartu. Kontrak DOM untuk animasi tetap: .pb-tp-tile > .pb-tp-tile-gambar */
 var IKON_PUTAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15a1 1 0 0 0 1.5.86l12-7.5a1 1 0 0 0 0-1.72l-12-7.5A1 1 0 0 0 7 4.5z"/></svg>';
@@ -2090,17 +2403,71 @@ function labelBawah(t){
   }).join('');
   return h?'<span class="pb-tp-tile-labels">'+h+'</span>':'';
 }
+/* 2 Jan 2027 (permintaan user): Opsi B, kolom cari + ikon bintang + rak favorit di paling atas */
+var CARI_TPL='',FAV_TPL=[],FAV_KETUK=0,CARI_JEDA=0;
+// favorit disimpan per akun, supaya ganti akun di HP yang sama tidak tercampur
+function kunciFav(){
+  // sebelum login selesai dibaca, pakai akun terakhir di perangkat ini
+  var u=window.pbCloudUid;
+  if(!u){try{u=localStorage.getItem('pb_last_cloud_uid');}catch(e){}}
+  return 'pb_fav_video'+(u?'_'+u:'');
+}
+function muatFav(){
+  try{var a=JSON.parse(localStorage.getItem(kunciFav())||'[]');FAV_TPL=Array.isArray(a)?a:[];}catch(e){}
+}
+function ubahFav(k){
+  muatFav();
+  var ada=FAV_TPL.indexOf(k)>-1;
+  FAV_TPL=ada?FAV_TPL.filter(function(x){return x!==k;}):[k].concat(FAV_TPL);
+  try{localStorage.setItem(kunciFav(),JSON.stringify(FAV_TPL));}catch(e){}
+  toast(ada?'Dihapus dari Favorit':'Masuk Favorit, disematkan di paling atas','success');
+}
+function tileVideo(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';}
+function tileFav(t,cari){
+  var on=FAV_TPL.indexOf(t.key)>-1;
+  return '<div class="pb-fv-w'+(on?' fav':'')+'">'+tileVideo(t)
+    +'<button type="button" class="pb-fv-b" data-fav="'+esc(t.key)+'" aria-pressed="'+on+'" aria-label="'+(on?'Hapus dari favorit ':'Jadikan favorit ')+esc(t.nama)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z"/></svg></button>'
+    +(cari?'<span class="pb-fv-asal">'+esc(t.bagian)+'</span>':'')+'</div>';
+}
+function judulFav(teks,n,emas){return '<h3 class="pb-tp-hd pb-fv-hd'+(emas?' emas':'')+'">'+teks+'<span>'+n+'</span></h3>';}
+function isiPilihan(){
+  muatFav();
+  var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
+  var q=CARI_TPL.trim().toLowerCase();
+  // saat mencari: Asset dan Frame, semua jenis produk
+  var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&(q?String(t.nama).toLowerCase().indexOf(q)>-1:t.bagian===g.nama);});
+  var fav=FAV_TPL.map(function(k){return daftar.filter(function(t){return t.key===k;})[0];}).filter(Boolean);
+  var lain=daftar.filter(function(t){return FAV_TPL.indexOf(t.key)<0&&(q||khususFashion(t)===(ASET_JENIS==='fashion'));});
+  var h='';
+  if(fav.length)h+=judulFav('Favorit',fav.length,true)+'<div class="pb-fv-rail">'+fav.map(function(t){return tileFav(t,q);}).join('')+'</div>';
+  if(lain.length)h+=judulFav(q?'Hasil pencarian':'Pilih template',lain.length)+'<div class="pb-tp-tiles">'+lain.map(function(t){return tileFav(t,q);}).join('')+'</div>';
+  if(q&&!daftar.length)h='<div class="pb-fv-kosong">Template tidak ditemukan.<br><button type="button" data-cari-hapus>Lihat semua template</button></div>';
+  return h;
+}
+function segarPilihan(){
+  var el=$page('.pb-fv-isi');if(!el)return;
+  var q=!!CARI_TPL.trim(),sm=$page('.pb-tp-sampul'),x=$page('.pb-fv-x'),rl=$page('.pb-fv-rail'),geser=rl?rl.scrollLeft:0;
+  if(sm)sm.hidden=q;if(x)x.hidden=!CARI_TPL;
+  var h=isiPilihan();
+  if(el._h===h)return; // hasil sama: video tidak perlu dimuat ulang
+  el._h=h;el.innerHTML=h;
+  rl=$page('.pb-fv-rail');if(rl)rl.scrollLeft=geser;
+  siapVideo();
+}
+function kolomCari(){
+  return '<div class="pb-fv-cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
+    +'<input type="text" class="pb-fv-q" enterkeyhint="search" autocomplete="off" placeholder="Cari nama template" aria-label="Cari nama template" value="'+esc(CARI_TPL)+'">'
+    +'<button type="button" class="pb-fv-x" data-cari-hapus aria-label="Hapus pencarian"'+(CARI_TPL?'':' hidden')+'>&times;</button></div>';
+}
 function tampilPilihan(){
   var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
   var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&t.bagian===g.nama;});
   var semua=daftar;
   daftar=daftar.filter(function(t){return khususFashion(t)===(ASET_JENIS==='fashion');});
-  var h='<div class="pb-tp-galeri"><div class="pb-tp-grup" role="tablist">'
+  /* 1 Jan 2027 (permintaan user): Opsi 1, semua pilihan di satu panel atas yang ringkas */
+  var h='<div class="pb-tp-galeri"><div class="pb-tp-panel"><h2 class="pb-tp-panel-judul">Prompt Video</h2><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
-    +'</div>'+sampulAset(semua)+'<div class="pb-tp-tiles">'
-    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
-      return item.join('');})()
-    +'</div>';
+    +'</div>'+kolomCari()+(CARI_TPL.trim()?sampulAset(semua).replace('class="pb-tp-sampul"','class="pb-tp-sampul" hidden'):sampulAset(semua))+'</div><div class="pb-fv-isi">'+isiPilihan()+'</div>';
   return h+tampilPintu()+'</div>';
 }
 // baris "Foto 1 + Foto 2 = Hasilnya" (jumlah fotonya mengikuti template)
@@ -2114,7 +2481,7 @@ function tampilAlur(){
 /* daftar nama produk: satu baris per produk, tombol hapus kalau lebih dari satu, tombol tambah kalau template boleh banyak produk */
 // tombol foto kecil di samping nama produk (hanya template yang punya "Dibantu AI"; fotonya dikirim ke AI)
 function fotoProduk(i){
-  return '<div class="pb-tp-up pb-tp-fp" data-i="'+i+'"><label class="pb-tp-up-pilih" title="Foto produk">'
+  return '<div class="pb-tp-up pb-tp-fp" data-i="'+i+'" data-bid="foto.'+i+'"><label class="pb-tp-up-pilih" title="Foto produk">'
     +'<img class="pb-tp-up-img" alt="Foto produk '+(i+1)+'" hidden>'+IKON_FOTO
     +'<input type="file" accept="image/*" data-file="foto" data-i="'+i+'" aria-label="Foto produk '+(i+1)+'"></label>'
     +'<button type="button" class="pb-tp-up-hapus" data-aksi="hapus-foto" data-i="'+i+'" aria-label="Hapus foto produk '+(i+1)+'" hidden>\u2715</button></div>';
@@ -2128,11 +2495,11 @@ function bidangProduk(){
   var t=T(),n=S.items.length,h='<div class="pb-tp-bid"><div class="pb-tp-lbl">Nama produk</div>';
   if(t.banyak)h+='<p class="pb-tp-ket pb-tp-ket-foto">Boleh lebih dari satu produk. Tiap produk dapat dialog dan prompt sendiri.</p>';
   S.items.forEach(function(it,i){
-    h+='<div class="pb-tp-bid pb-tp-prow-w" data-bid="produk.'+i+'">'+(t.pilihSkrip?'<p class="pb-tp-fp-ket">Isi foto produk</p>':'')+'<div class="pb-tp-prow">'
+    h+='<div class="pb-tp-bid pb-tp-prow-w" data-bid="produk.'+i+'">'+(t.pilihSkrip?'<p class="pb-tp-fp-ket">Foto produk · wajib kalau dibantu AI</p>':'')+'<div class="pb-tp-prow">'
       +(t.pilihSkrip?fotoProduk(i):'')
       +'<input class="inp pb-tp-in" data-f="produk" data-i="'+i+'" maxlength="80" aria-label="Nama produk'+(n>1?' '+(i+1):'')+'" placeholder="'+(t.editorial?'Contoh: Celana anak katun':'Contoh: Cover kulkas anti debu')+'" value="'+esc(it.produk)+'">'
       +(n>1?'<button type="button" class="pb-tp-hapusp" data-aksi="hapus-produk" data-i="'+i+'" aria-label="Hapus produk '+(i+1)+'">\u2715</button>':'')
-      +'</div>'+pesan('produk')+'</div>';
+      +'</div>'+pesan('produk')+(t.pilihSkrip?'<div class="pb-tp-err-foto" role="alert">'+PESAN.foto+'</div>':'')+'</div>';
   });
   if(t.banyak)h+='<div class="pb-tp-jml" role="group" aria-label="Atur jumlah produk"><span class="pb-tp-jml-l">Atur jumlah produk</span>'
     +'<span class="pb-tp-jml-k"><button type="button" class="pb-tp-jml-b" data-aksi="jumlah-kurang" aria-label="Kurangi jumlah produk"'+(n<=1?' disabled':'')+'>\u2212</button>'
@@ -2141,46 +2508,260 @@ function bidangProduk(){
   return h+'</div>';
 }
 // Tampilan obrolan (28 Des 2026, preview A): dipakai Asset duo dan Frame percakapan 2 suara. n = indeks foto bahan, -1 = suara luar layar.
-function obAv(n){
-  var b=n>=0&&T().bahan&&T().bahan[n];
-  return b?'<img class="pb-ob-av" alt="" src="'+esc(b.src)+'">'
-    :'<span class="pb-ob-av" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 10v4M9 6v12M14 8v8M19 10v4"/></svg></span>';
+// Tampilan obrolan versi A: meter 8 detik, gelembung (ganti suara / hapus), kolom kirim.
+// Kunci: 'm' = isi sendiri Asset duo, 'r<i>' = kartu hasil Asset duo, 'p<d>' = Frame 2 suara.
+var CV={};
+var CV_IC=['<svg viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM17 8q4 4 0 8"/></svg>','<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-6 15-6 16 0"/></svg>'];
+function cvSt(k){return CV[k]||(CV[k]={tab:0,who:0,draf:''});}
+function cvKl(k){return k==='m'?['hook','cta'][cvSt(k).tab]:+k.slice(1);}
+function cvPeran(k,i){return k.charAt(0)==='p'?(p10Role(cvKl(k)*6+i)==='off'?0:1):i%2;}
+function cvNama(k,w){return k.charAt(0)==='p'?['Suara luar layar','Karakter di foto'][w]:'Karakter '+(w+1);}
+function cvUkuran(k){return k.charAt(0)==='p'?6:10;}
+function cvTa(k){return $page('.pb-tp-wz-ta[data-wz="'+cvKl(k)+'"]');}
+function cvBaca(k){
+  if(k.charAt(0)==='p')return p10Klip(cvKl(k)).slice();
+  var v=k==='m'?S.items[0][cvKl(k)]:(cvTa(k)||{}).value;
+  return String(v||'').split('\n').map(function(x){return x==='-'?'':x;});
 }
-function obBaris(kanan,foto,nama,attr,isi,label){
-  return '<label class="pb-ob'+(kanan?' r':'')+'">'+obAv(foto)+'<span class="pb-ob-col"><span class="pb-ob-nm">'+nama+'</span>'
-    +'<textarea class="pb-ob-bb" rows="1" '+attr+' aria-label="'+esc(label)+'" placeholder="Ketik di sini">'+esc(isi)+'</textarea></span></label>';
+function cvTulis(k,a){
+  if(k.charAt(0)==='p'){var d=cvKl(k);for(var i=0;i<6;i++)P10.baris[d*6+i]=a[i]||'';tulisUlangP10();
+    var h=$page('[data-p10hit="'+d+'"]');if(h)h.textContent=p10Teks(d);return;}
+  var v=Array.from(a,function(x){return x||'-';}).join('\n').replace(/(\n?-)+$/,'');
+  if(!/[^-\n]/.test(v))v='';
+  if(k==='m'){S.items[0][cvKl(k)]=v;segarIsian();}
+  else{var t=cvTa(k);if(t){t.value=v;ubahUcapan(cvKl(k),v);}}
 }
-function obHasil(a){
-  var kotak=a.querySelector('.pb-ob-chat'),ta=a.querySelector('.pb-tp-wz-ta');if(!kotak||!ta)return;
-  if(!kotak.contains(document.activeElement)){
-    var b=String(ta.value||'').split('\n');while(b.length<4)b.push('');
-    kotak.innerHTML=b.map(function(x,n){var j=n%2;return obBaris(j===1,j,'Karakter '+(j+1),'data-ob="'+n+'"',x==='-'?'':x,'Dialog '+(n+1));}).join('');
+function cvDaftar(k){return cvBaca(k).map(function(t,i){return {t:t,i:i,w:cvPeran(k,i)};}).filter(function(l){return String(l.t||'').trim();});}
+// susun ulang daftar ke slot sesuai peran; slot dilewati bila suara yang sama bicara dua kali
+function cvSusun(k,L){
+  var a=[],p=0;
+  for(var n=0;n<L.length;n++){while(p<cvUkuran(k)&&cvPeran(k,p)!==L[n].w)p++;if(p>=cvUkuran(k))return false;a[p++]=L[n].t;}
+  cvTulis(k,Array.from(a,function(x){return x||'';}));return true;
+}
+function cvJumlah(k){return cvBaca(k).reduce(function(a,t){return a+p10Kata(t);},0);}
+// 1 Jan 2027: gaya naskah (preview Opsi A). Satu baris = foto, nama, detik, ucapan. Detik hanya di tiap baris.
+var NK_AV=["data:image/jpeg;base64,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", "data:image/jpeg;base64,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"];
+function nkDtk(a,b){function f(x){return (x*8/P10_MAK).toFixed(1).replace('.',',');}return f(a)+'–'+f(b)+' dtk';}
+function nkBaris(w,nama,foto,av,ta,del){
+  return '<div class="nk-row w'+w+'"><button type="button" class="nk-av" '+av+' aria-label="'+nama+', ketuk untuk ganti">'+foto+'</button><div class="nk-isi"><div class="nk-meta"><b>'+nama+'</b><time></time></div>'+ta+'</div>'+del+'</div>';
+}
+function cvIsi(k){
+  var st=cvSt(k),L=cvDaftar(k),p=k.charAt(0)==='p';
+  function baris(w,i,t){
+    var baru=i<0;
+    return nkBaris(w,cvNama(k,w),p?CV_IC[w]:'<img src="'+NK_AV[w]+'" alt="">','data-cva="'+(baru?'who':'swap')+'" data-n="'+(baru?1-w:i)+'"',
+      '<textarea class="nk-ta" rows="1" '+(baru?'data-cvc':'data-cvt="'+i+'"')+' aria-label="'+cvNama(k,w)+'" placeholder="Tulis ucapannya">'+esc(t)+'</textarea>',
+      '<button type="button" class="nk-del" data-cva="del" data-n="'+i+'" aria-label="Hapus baris">×</button>');
   }
-  [].forEach.call(kotak.querySelectorAll('textarea'),function(t){pasTinggi(t);requestAnimationFrame(function(){pasTinggi(t);});});
+  if(!st.tambah)st.who=L.length?1-L[L.length-1].w:cvPeran(k,0);
+  var h=L.map(function(l){return baris(l.w,l.i,l.t);}).join('');
+  if(!L.length||st.tambah)h+=baris(st.who,-1,st.draf);
+  return '<div class="nk-klip">'+h+'<div class="nk-kaki"><button type="button" class="nk-add" data-cva="tambah">+ Tambah baris</button><span data-cvn></span></div></div>';
 }
-function ubahObrolan(el){
-  var a=el.closest('.pb-tp-out'),ta=a.querySelector('.pb-tp-wz-ta');
-  var b=[].map.call(a.querySelectorAll('[data-ob]'),function(t){return t.value.replace(/\s+/g,' ').trim();});
-  ta.value=b.some(Boolean)?b.map(function(x){return x||'-';}).join('\n'):'';
-  pasTinggi(el);
-  ubahUcapan(+a.getAttribute('data-i'),ta.value);
+function cvMeter(box){
+  var k=box.getAttribute('data-cv'),n=0;
+  cvDaftar(k).forEach(function(l){var e=box.querySelector('[data-cvt="'+l.i+'"]'),a=n;n+=p10Kata(l.t);
+    if(e)e.parentNode.querySelector('time').textContent=nkDtk(a,n);});
+  var c=box.querySelector('[data-cvn]');c.textContent=n+'/'+P10_MAK+' kata';c.className=n>P10_MAK?'lebih':'';
+  box.querySelector('[data-cva="tambah"]').hidden=n>=P10_MAK||!!box.querySelector('[data-cvc]');
 }
-function isianDuo(){
-  var h='<p class="pb-tp-ket">Dua karakter bergantian bicara. Tiap prompt satu klip 8 detik.</p>';
-  [['hook','Prompt 1 (detik 0–8)'],['cta','Prompt 2 (detik 8–16)']].forEach(function(k){
-    var b=String(S.items[0][k[0]]||'').split('\n');
-    h+='<div class="pb-tp-item"><h4 class="pb-tp-itemh">'+k[1]+'</h4>'+DUO_LABEL.map(function(l,n){
-      return obBaris(n%2===1,n%2,'Karakter '+(n%2+1)+(n>3?' (opsional)':''),'data-duo="'+k[0]+'" data-n="'+n+'"',b[n]==='-'?'':b[n]||'',l);
-    }).join('')+'</div>';
+var CV_RO=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){if(e.target.offsetWidth)requestAnimationFrame(function(){[].forEach.call(e.target.querySelectorAll('textarea'),pasTinggi);});});}):null;
+function cvPas(box){if(CV_RO)CV_RO.observe(box);requestAnimationFrame(function(){[].forEach.call(box.querySelectorAll('textarea'),pasTinggi);cvMeter(box);});}
+function cvGambar(box){box.innerHTML=cvIsi(box.getAttribute('data-cv'));cvPas(box);}
+function cvHTML(k){requestAnimationFrame(function(){var b=$page('[data-cv="'+k+'"]');if(b)cvPas(b);});return '<div class="cv" data-cv="'+k+'">'+cvIsi(k)+'</div>';}
+// baris baru langsung tersimpan saat diketik (tanpa tombol Kirim)
+function cvBaru(box,t){
+  var k=box.getAttribute('data-cv'),st=cvSt(k);st.draf=t.value;
+  if(!p10Kata(st.draf))return;
+  if(cvJumlah(k)+p10Kata(st.draf)>P10_MAK){t.value=st.draf='';toast('Batas '+P10_MAK+' kata = 8 detik','error');return;}
+  if(!cvSusun(k,cvDaftar(k).concat({t:st.draf,w:st.who}))){toast('Baris percakapan sudah penuh','error');return;}
+  st.draf='';st.tambah=false;t.removeAttribute('data-cvc');t.setAttribute('data-cvt','');
+  var L=cvDaftar(k);
+  [].forEach.call(box.querySelectorAll('.nk-row'),function(r,x){if(!L[x])return;var i=L[x].i,av=r.querySelector('.nk-av');
+    r.querySelector('textarea').setAttribute('data-cvt',i);av.setAttribute('data-cva','swap');av.setAttribute('data-n',i);r.querySelector('.nk-del').setAttribute('data-n',i);});
+}
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-cva]');if(!b)return;
+  e.stopPropagation();
+  var box=b.closest('[data-cv]'),k=box.getAttribute('data-cv'),st=cvSt(k),a=b.getAttribute('data-cva'),n=+b.getAttribute('data-n');
+  if(a==='tambah'){st.tambah=true;st.draf='';cvGambar(box);var f=box.querySelector('[data-cvc]');if(f)f.focus();return;}
+  if(a==='who'){st.tambah=true;st.who=n;}
+  else{var L=cvDaftar(k);
+    if(a==='del'){if(n<0){st.tambah=false;st.draf='';}else L=L.filter(function(l){return l.i!==n;});}else L.forEach(function(l){if(l.i===n)l.w=1-l.w;});
+    if(!(a==='del'&&n<0)&&!cvSusun(k,L))toast('Baris percakapan sudah penuh','error');}
+  cvGambar(box);
+},true);
+document.addEventListener('input',function(e){
+  var t=e.target,box=t.closest&&t.closest('[data-cv]');if(!box)return;
+  e.stopPropagation();
+  var k=box.getAttribute('data-cv'),st=cvSt(k);
+  if(t.hasAttribute('data-cvc'))cvBaru(box,t);
+  else{var i=+t.getAttribute('data-cvt'),a=cvBaca(k),lama=a[i]||'',baru=t.value.replace(/\n/g,' ');
+    var total=cvJumlah(k)-p10Kata(lama)+p10Kata(baru);
+    if(total>P10_MAK&&p10Kata(baru)>p10Kata(lama)){t.value=lama;toast('Batas '+P10_MAK+' kata = 8 detik','error');return;}
+    a[i]=baru;cvTulis(k,a);}
+  pasTinggi(t);cvMeter(box);
+},true);
+document.addEventListener('keydown',function(e){
+  var t=e.target;if(e.key!=='Enter'||e.isComposing||!t.closest||!t.closest('[data-cv]'))return;
+  e.preventDefault();t.blur();
+},true);
+(function(){var c=document.createElement('style');c.textContent=[
+ '.cv{display:flex;flex-direction:column;gap:12px;margin-top:10px;text-transform:none;letter-spacing:normal;font-weight:400}',
+ '.cv .w0{--c:#8FB6EE}.cv .w1{--c:#D9B876}',
+ '.cv button{font:inherit;background:none;border:0;color:inherit;cursor:pointer}.cv button:disabled{opacity:.35}',
+ '.cv-seg{display:flex;gap:4px;background:#121215;border:1px solid #ffffff18;border-radius:14px;padding:4px}',
+ '.cv .cv-seg button{flex:1;padding:8px 4px;border-radius:10px;color:#94919C;font-weight:600;font-size:13px}',
+ '.cv .cv-seg [aria-pressed=true]{background:#222228;color:var(--c,#F2F0EC)}',
+ '.cv-top{display:flex;align-items:baseline;gap:6px;margin-bottom:8px;color:#94919C}.cv-top b{font:500 36px/1 Georgia,serif;color:#D9B876}.cv-top em{margin-left:auto;font-style:normal;font-weight:600;color:#F2F0EC}',
+ '.cv-tape{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;text-align:center;font-size:10px;color:#94919C}.cv-tape p{display:flex;gap:2px;margin:0 0 3px}',
+ '.cv-tape i{flex:1;height:22px;border-radius:3px;background:#ffffff14}.cv-tape i[class]:not([class=""]){background:var(--c)}.cv-tape i.draf{opacity:.45}',
+ '.cv-ln{width:84%}.cv-ln.w1{align-self:flex-end}',
+ '.cv-hd{display:flex;align-items:center;gap:8px;font-size:12px;color:#94919C}.cv .cv-who{display:flex;align-items:center;gap:5px;color:var(--c);font-weight:700;padding:4px 0}.cv .cv-x{margin-left:auto;font-size:20px;padding:0 6px}',
+ '.cv svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}',
+ '.cv textarea{display:block;width:100%;min-height:44px;box-sizing:border-box;margin:0;resize:none;overflow:hidden;font:inherit;font-size:15px;color:#F2F0EC;border:0;padding:11px 14px}',
+ '.cv-ln textarea{background:color-mix(in srgb,var(--c) 14%,#121215);border-radius:4px 18px 18px}.cv-ln.w1 textarea{border-radius:18px 4px 18px 18px}',
+ '.cv-row{display:flex;gap:8px;align-items:flex-end}.cv-row textarea{background:#121215;border:1px solid #ffffff18;border-radius:22px}',
+ '.cv .cv-row button{background:#D9B876;color:#17130a;font-weight:700;border-radius:22px;padding:11px 18px}',
+ '.cv-kosong{text-align:center;color:#94919C;margin:0;padding:12px}'].join('');document.head.appendChild(c);})();
+/* Step Dialog: Opsi B (tab geser + panel rapi) */
+(function(){var L='#pb-tp-isi-lembar#pb-tp-isi-lembar ',G='linear-gradient(180deg,#F4E0AA,#D2AD69)';
+var SEG=[L+'[data-bid="cara"] .pb-tp-grid',L+'[data-p10-isi] .pb-tp-grid[aria-label="Cara isi dialog"]'];
+function s(a,t){return SEG.map(function(x){return x+a;}).join(',')+'{'+t+'}';}
+var ik=function(d){return "url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22black%22 stroke-width=%221.8%22%3E%3Cpath d=%22"+d+"%22/%3E%3C/svg%3E') center/contain no-repeat";};
+var pena=ik('M4 20l1-4.5L16 4.5a2 2 0 013.5 3L8.5 19z'),ai=ik('M11 3q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7z');
+var c=document.createElement('style');c.textContent=[
+ L+'[data-bid="cara"]>.pb-tp-lbl,'+L+'[data-p10-isi] .pb-tp-sf-f:first-child>.pb-tp-lbl{display:none}',
+ s('','position:relative;display:grid;grid-template-columns:1fr 1fr;gap:0;padding:5px;border-radius:21px;background:#0E0E12;border:1px solid #ffffff17'),
+ s('::before','content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc(50% - 5px);border-radius:16px;background:'+G+';transition:transform .32s cubic-bezier(.3,.9,.3,1)'),
+ s(':has([data-v="ai"][aria-pressed="true"])::before',''),
+ SEG[0]+':has([data-v="ai"][aria-pressed="true"])::before,'+SEG[1]+':has([data-p10c="ai"][aria-pressed="true"])::before{transform:translateX(100%)}',
+ s(' .pb-tp-pil','position:relative;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;min-height:48px;border:0;background:none;box-shadow:none;color:#9C98A3;font-weight:700'),
+ s(' .pb-tp-pil[aria-pressed="true"]','background:none;color:#17130A;box-shadow:none;border:0'),
+ s(' .pb-tp-pil small','display:none'),
+ s(' .pb-tp-pil::after','display:none'),
+ s(' .pb-tp-pil::before','content:"";position:static;width:19px;height:19px;border-radius:0;background:currentColor;-webkit-mask:'+pena+';mask:'+pena),
+ SEG[0]+' [data-v="ai"]::before,'+SEG[1]+' [data-p10c="ai"]::before{-webkit-mask:'+ai+';mask:'+ai+'}',
+ /* panel */
+ L+'[data-bid="target"],'+L+'[data-bid="accent"],'+L+'.pb-tp-adv{margin-top:11px;border-radius:22px;border:1px solid #ffffff17;background:#101014;overflow:hidden}',
+ L+'[data-bid="target"]>.pb-tp-lbl,'+L+'[data-bid="accent"]>.pb-tp-lbl{margin:0;padding:13px 15px 10px;font-size:15px;font-weight:700;color:#F2F0EC;text-transform:none;letter-spacing:0}',
+ L+'[data-bid="target"] .pb-tp-grid{display:flex;flex-wrap:wrap;gap:8px;padding:0 15px 12px}',
+ L+'[data-bid="target"] .pb-tp-pil,'+L+'.pb-tp-adv .pb-tp-pil{width:auto;min-height:42px;padding:8px 16px;border-radius:99px}',
+ L+'[data-bid="target"] .pb-tp-pil small{display:none}',
+ L+'[data-bid="target"] .pb-tp-sendiri{margin:0 15px 12px;width:calc(100% - 30px)}',
+ L+'[data-bid="accent"] .pb-tp-grid{display:block}',
+ L+'[data-bid="accent"] .pb-tp-pil{display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:12px;width:100%;min-height:52px;margin:0;padding:0 15px;border:0;border-top:1px solid #ffffff17;border-radius:0;box-shadow:none;text-align:left}',
+ L+'[data-bid="accent"] .pb-tp-pil::before{content:"";position:static;flex:none;width:26px;height:26px;border-radius:50%;background:linear-gradient(#CE1126 50%,#fff 0)}',
+ L+'[data-bid="accent"] .pb-tp-pil[data-v="light Malaysian accent"]::before{background:linear-gradient(#010066,#010066) 0 0/62% 55% no-repeat,repeating-linear-gradient(#CC0001 0 3px,#fff 3px 6px)}',
+ L+'[data-bid="accent"] .pb-tp-pil::after{content:"";position:static;margin-left:auto;order:3;width:22px;height:22px;box-sizing:border-box;border-radius:50%;border:2px solid #ffffff2b;transform:none}',
+ L+'[data-bid="accent"] .pb-tp-pil[aria-pressed="true"]::after{border:7px solid #F0D9A0}',
+ L+'.pb-tp-adv>summary{padding:15px;font-weight:700}',
+ L+'.pb-tp-adv-isi{padding:4px 15px 16px;border-top:1px solid #ffffff17}',
+ /* kolom isi sendiri */
+ L+'[data-skrip] .pb-tp-skrip{display:block;padding:11px 14px 4px;border-radius:16px;border:1px solid #ffffff17;background:#0E0E12}',
+ L+'[data-skrip] .pb-tp-skrip:focus-within{border-color:#D9B876}',
+ L+'[data-skrip] .pb-tp-ta{border:0;background:none;box-shadow:none;padding:8px 0}',
+ L+'.cv-ln textarea{border:1px solid #ffffff17;border-radius:16px;background:#0E0E12}',
+ L+'.cv-ln textarea:focus{border-color:var(--c);outline:0}',
+ /* Simpan emas */
+ L+'.pb-tp-sek:has([data-bid="cara"],.cv) .pbi-simpan,'+L+'.pbi-laci:has([data-p10-isi]) .pbi-simpan{background:'+G+';color:#17130A;border:0;border-radius:18px;font-weight:700}'
+,
+ /* isi sendiri: kepala Prompt n + meteran */
+ L+'[data-item]{counter-reset:klip}',L+'[data-skrip]:not([hidden]){counter-increment:klip}',
+ L+'[data-skrip] .pb-tp-lbl{display:flex;align-items:baseline;gap:9px;text-transform:none;letter-spacing:0}',
+ L+'[data-skrip] [data-judul]{font-size:0}',L+'[data-skrip] [data-judul]::before{content:"Prompt " counter(klip);font:500 20px/1.2 Newsreader,Georgia,serif;color:#F2F0EC}',
+ L+'[data-skrip] [data-waktu]{font-size:12.5px;text-transform:lowercase;color:#9C98A3}',
+ L+'[data-skrip] .pb-tp-bawah{position:relative;padding-top:9px}',
+ L+'[data-skrip] .pb-tp-bawah::before{content:"";position:absolute;left:0;right:0;top:3px;height:3px;border-radius:9px;background:linear-gradient(90deg,#D9B876 var(--m,0%),#ffffff17 0)}',
+ /* percakapan: avatar bernomor, meteran garis */
+ L+'.cv-top b{font-size:20px}',L+'.cv-tape{font-size:0;gap:0}',L+'.cv-tape p{gap:0;margin:0}',L+'.cv-tape i{height:3px;border-radius:0}',
+ L+'.cv{counter-reset:none}',L+'.cv-ln{position:relative;width:auto;align-self:stretch;margin-left:55px}',
+ L+'.cv-ln::before{position:absolute;left:-55px;top:5px;width:44px;height:44px;box-sizing:border-box;border-radius:50%;border:2px solid var(--c);display:grid;place-items:center;font-weight:700;color:var(--c)}',
+ L+'.cv-ln.w0::before{content:"1"}',L+'.cv-ln.w1::before{content:"2"}',L+'.cv-ln.w1 textarea,'+L+'.cv-ln textarea{border-radius:16px}',
+ /* p_10: panel seperti opsi B */
+ L+'[data-p10-isi] .pb-tp-sf-f:has([data-p10m]),'+L+'[data-p10-isi] .pb-tp-sf-f:has(input){margin-top:11px;padding:13px 15px;border-radius:22px;border:1px solid #ffffff17;background:#101014}',
+ L+'[data-p10-isi] .pb-tp-sf-f .pb-tp-lbl{text-transform:none;letter-spacing:0;font-size:15px;font-weight:700;color:#F2F0EC}',
+ L+'[data-p10-isi] .pb-tp-grid:has([data-p10m],[data-p10t]){display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}',
+ L+'[data-p10m],'+L+'[data-p10t]{width:auto;min-height:42px;padding:8px 16px;border-radius:99px}',
+ L+'[data-p10buat]{min-height:52px;border:0;border-radius:18px;background:'+G+';color:#17130A;font-weight:700}'
+,
+ L+'[data-p10-isi] .pb-tp-sf-f:has(+.pb-tp-grid [data-p10t]){margin-bottom:0;border-bottom:0;border-radius:22px 22px 0 0;padding-bottom:4px}',
+ L+'[data-p10-isi] .pb-tp-grid:has([data-p10t]){margin:0;padding:6px 15px 13px;border:1px solid #ffffff17;border-top:0;border-radius:0 0 22px 22px;background:#101014}'
+,
+ '@media(max-width:360px){'+L+'.cv-ln{margin-left:38px}'+L+'.cv-ln::before{left:-38px;width:30px;height:30px}'+L+'.cv-hd{gap:5px;font-size:11px}'+L+'.cv-who{white-space:nowrap}'+L+'.cv-hd time{white-space:nowrap}}'
+].join('');document.head.appendChild(c);})();
+function obHasil(a){
+  var box=a.querySelector('.pb-ob-chat');if(!box||!a.querySelector('.pb-tp-wz-ta'))return;
+  var k='r'+a.getAttribute('data-i');
+  if(box.contains(document.activeElement))return;
+  box.className='pb-ob-chat cv';box.setAttribute('data-cv',k);cvGambar(box);
+}
+/* Isi sendiri 2 karakter, gaya Opsi B: Prompt 1 dan 2 tampil sekaligus, baris langsung diisi.
+   Disimpan sama seperti editor lama: posisi genap = Karakter 1, ganjil = Karakter 2, '-' = slot kosong. */
+var OB_K=['hook','cta'];
+function obBaris(p){
+  var st=cvSt('ob'),v=S.items[0][OB_K[p]]||'';st.r=st.r||[];st.v=st.v||[];
+  if(!st.r[p]||st.v[p]!==v){
+    st.r[p]=v.split('\n').map(function(t,i){return {w:i%2,t:t==='-'?'':t};}).filter(function(l){return l.t.trim();});
+    while(st.r[p].length<2)st.r[p].push({w:st.r[p].length?1-st.r[p][0].w:0,t:''});
+    st.v[p]=v;
+  }
+  return st.r[p];
+}
+function obSlot(L){var n=0;L.forEach(function(l){if(n%2!==l.w)n++;n++;});return n;}
+function obSimpan(p){
+  var a=[],n=0;
+  obBaris(p).forEach(function(l){if(n%2!==l.w)n++;a[n++]=l.t.replace(/\s+/g,' ').trim();});
+  var v=Array.from(a,function(x){return x||'-';}).join('\n').replace(/(\n?-)+$/,'');
+  if(!/[^-\n]/.test(v))v='';
+  S.items[0][OB_K[p]]=v;cvSt('ob').v[p]=v;segarIsian();
+}
+function obIsi(){
+  return [0,1].map(function(p){
+    var L=obBaris(p);
+    return '<div class="nk-klip" data-obp="'+p+'"><div class="nk-kepala"><b>Prompt '+(p+1)+'</b><span></span></div>'
+      +L.map(function(l,i){var nama='Karakter '+(l.w+1);return nkBaris(l.w,nama,'<img src="'+NK_AV[l.w]+'" alt="">','data-ob="tukar" data-n="'+i+'"',
+        '<textarea class="nk-ta" rows="1" enterkeyhint="next" data-obt="'+i+'" aria-label="Ucapan '+nama+'" placeholder="Tulis ucapannya">'+esc(l.t)+'</textarea>',
+        L.length>2?'<button type="button" class="nk-del" data-ob="hapus" data-n="'+i+'" aria-label="Hapus baris">×</button>':'');}).join('')
+      +(L.length<6&&obSlot(L)<9?'<div class="nk-kaki"><button type="button" class="nk-add" data-ob="tambah">+ Tambah baris</button></div>':'')+'</div>';
+  }).join('');
+}
+function obPas(box){
+  [].forEach.call(box.querySelectorAll('[data-obp]'),function(k){
+    var n=0,el=k.querySelectorAll('time');
+    obBaris(+k.getAttribute('data-obp')).forEach(function(l,i){var a=n,j=p10Kata(l.t);n+=j;if(el[i])el[i].textContent=j?nkDtk(a,n):'';});
+    var c=k.querySelector('.nk-kepala span');c.textContent=n+'/25 kata';c.className=n>25?'lebih':'';
   });
-  return h;
+  if(window.CSS&&CSS.supports&&CSS.supports('field-sizing','content'))return; // browser meninggikan kolom sendiri
+  var w=box.closest('.pbi-laci'),y=w?w.scrollTop:0;
+  [].forEach.call(box.querySelectorAll('textarea'),function(t){if(t.offsetParent){t.style.height='auto';t.style.height=t.scrollHeight+'px';}});
+  if(w)w.scrollTop=y; // posisi gulir dijaga supaya tidak loncat saat mengetik
 }
-function ubahDuo(el){
-  var k=el.getAttribute('data-duo'),b=String(S.items[0][k]||'').split('\n');
-  b[+el.getAttribute('data-n')]=el.value.replace(/\s+/g,' ').trim()||'-';
-  S.items[0][k]=[0,1,2,3,4,5].map(function(n){return b[n]||'-';}).join('\n').replace(/(\n-)+$/,'');
-  if(!/[^-\n]/.test(S.items[0][k]))S.items[0][k]=''; // semua kotak kosong = skrip kosong (supaya tidak bisa disalin)
-  segarIsian();
+var OB_RO=window.ResizeObserver?new ResizeObserver(function(es){es.forEach(function(e){if(e.target.offsetWidth)requestAnimationFrame(function(){obPas(e.target);});});}):null;
+document.addEventListener('click',function(e){
+  var b=e.target.closest&&e.target.closest('[data-ob]');if(!b)return;
+  var k=b.closest('[data-obp]'),box=k.parentNode,p=+k.getAttribute('data-obp'),L=obBaris(p),n=+b.getAttribute('data-n'),a=b.getAttribute('data-ob');
+  if(a==='tambah')L.push({w:1-L[L.length-1].w,t:''});
+  else if(a==='hapus')L.splice(n,1);
+  else{L[n].w=1-L[n].w;if(obSlot(L)>10){L[n].w=1-L[n].w;toast('Baris percakapan sudah penuh','error');return;}}
+  obSimpan(p);box.innerHTML=obIsi();obPas(box);
+  if(a==='tambah')box.querySelector('[data-obp="'+p+'"] [data-obt="'+(L.length-1)+'"]').focus();
+});
+document.addEventListener('input',function(e){
+  var t=e.target;if(!t.hasAttribute||!t.hasAttribute('data-obt'))return;
+  var k=t.closest('[data-obp]'),p=+k.getAttribute('data-obp');
+  obBaris(p)[+t.getAttribute('data-obt')].t=t.value;obSimpan(p);obPas(k.parentNode);
+});
+// Enter pindah ke ucapan berikutnya, keyboard tetap terbuka (tidak tutup-buka)
+document.addEventListener('keydown',function(e){
+  var t=e.target;if(e.key!=='Enter'||e.isComposing||!t.hasAttribute||!t.hasAttribute('data-obt'))return;
+  e.preventDefault();e.stopPropagation();
+  var a=[].slice.call(t.closest('[data-obp]').parentNode.querySelectorAll('textarea[data-obt]')),n=a[a.indexOf(t)+1];
+  if(n)n.focus();else t.blur();
+},true);
+function isianDuo(){
+  requestAnimationFrame(function(){var b=$page('.ob');if(b){obPas(b);if(OB_RO)OB_RO.observe(b);}});
+  return '<div class="ob">'+obIsi()+'</div>';
 }
 function isianSkripSendiri(){
   var r=rentang(),t=T(),h;
@@ -2202,7 +2783,7 @@ function isianTeks(f,i,label,ph,maks){
 function isianBantuIsi(){
   var h=bidang('target','Target penonton',pilihanSendiri('target',TARGET,'Contoh: perempuan 20-30 tahun yang suka belanja online'));
   // aksen dipilih DI AWAL, sebelum AI menulis skrip (setelah skrip jadi, ikon pensil tidak punya pilihan aksen lagi)
-  if(T().rumah)h+=bidang('accent','Aksen',pilihan('accent',AKSEN_PENSIL,2));
+  if(T().rumah)h+=bidang('accent','Bahasa',pilihan('accent',AKSEN_PENSIL,2)+'<input class="inp pb-tp-in" data-bahasa maxlength="40" aria-label="Bahasa lain" placeholder="Bahasa lain, misalnya Sunda" value="'+esc(AKSEN_PENSIL.some(function(o){return o[0]===S.aksenAI;})?'':S.aksenAI)+'">');
   h='<div class="pb-tp-deret" data-deret-foto hidden></div>'+h;
   var sapa=[];try{sapa=VB_SAPAAN_BY_LOGAT[S.accent]||VB_SAPAAN_BY_LOGAT['neutral standard accent'];}catch(e){}
   h+='<details class="pb-tp-lanjut pb-tp-adv"'+(S.lanjutan?' open':'')+'><summary><span>Lanjutan<small data-ringkas-l></small></span><em></em></summary><div class="pb-tp-adv-isi">'
@@ -2275,6 +2856,9 @@ function tampilForm(){
         ?bidang('gender',t.duo?'Jenis Kelamin Karakter 1':'Jenis Kelamin',pilihanBulat())+bidang('age',t.duo?'Usia Karakter 1':'Usia Karakter',skalaUsia())
         :bidang('gender','Jenis kelamin karakter',pilihan('gender',GENDER,2))+bidang('age','Usia karakter',pilihan('age',USIA,3)))
       +(t.duo?bidang('gender2','Jenis Kelamin Karakter 2',pilihanBulat('gender2'))+bidang('age2','Usia Karakter 2',skalaUsia('age2')):'')
+      +'<details class="pb-tp-nada"><summary aria-label="Atur nada suara" title="Atur nada suara"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg></summary>'
+      +bidang('nada',t.duo?'Nada Karakter 1':'Nada suara',pilihan('nada',NADA.map(function(o){return o.slice(0,2);}),2))
+      +(t.duo?bidang('nada2','Nada Karakter 2',pilihan('nada2',NADA.map(function(o){return o.slice(0,2);}),2)):'')+'</details>'
       +(t.suasana
         ?bidang('lokasi','Lokasi',pilihanSendiri('lokasi',LOKASI,'Contoh: balkon apartemen sore hari'))
          +bidang('lighting','Cahaya',pilihanSendiri('lighting',LIGHTING,'Contoh: cahaya redup dari lampu meja'))
@@ -2330,13 +2914,22 @@ function panelRevisi(i){
     +(sudahRevisi?'<button type="button" class="btn ghost sm" data-aksi="revisi-undo" data-i="'+i+'">Kembalikan versi awal</button>':'')
     +'</div></div>';
 }
+/* Baris "8 detik + 8 detik = 16 detik" (2 Jan 2027): jadi satu baris dengan tombol Revisi / Aksen supaya hemat tempat */
+function barisDetik(pi){
+  if(!frame()||T().duo)return '';
+  var grup=[];S.hasil.forEach(function(x,j){if(x.pi===pi)grup.push(j);});
+  if(grup.length<2)return '';
+  return '<div class="pb-tp-eq">'+grup.map(function(j){var sd=!!pernahSalin(j);return '<b data-eqn="'+j+'"'+(sd?' class="pb-tp-eq-ok"':'')+'>'+(sd?'\u2713 ':'')+'8 detik</b>';}).join('<span>+</span>')+'<span>=</span><b class="pb-tp-eq-total">'+(grup.length*8)+' detik</b></div>';
+}
 function blokKepalaProduk(pi,banyak){
   var it=S.items[pi],bisaPensil=!S.dariAI,h=''; // 8 Des 2026: skrip dari AI = aksen sudah dipilih di isian, pensil tidak punya aksen lagi
-  var judul=banyak||it.foto?'<span class="pb-tp-prod-nama">'+fotoMini(it)+'<span>'+esc(judulProduk(pi))+'</span></span>':'<span></span>';
+  var judul=banyak||it.foto?'<span class="pb-tp-prod-nama">'+fotoMini(it)+'<span>'+esc(judulProduk(pi))+'</span></span>':'';
   var tombol='';
   if(bisaPensil)tombol+='<button type="button" class="pb-tp-pensil'+(frame()?' pb-tp-ikon':'')+(charHasOvr(pi)?' pb-tp-pensil-on':'')+'" data-aksi="pensil" data-i="'+pi+'" aria-label="Atur aksen produk ini">'+IKON_PENSIL+(frame()?'':'<span>Aksen</span>')+'</button>';
   if(S.dariAI)tombol+='<button type="button" class="pb-tp-revisi" data-aksi="revisi-buka" data-i="'+pi+'">Revisi</button>';
-  if(tombol||judul!=='<span></span>')h='<div class="pb-tp-prodh">'+judul+'<div class="pb-tp-prodh-aksi">'+tombol+'</div></div>';
+  var aksi=tombol?'<div class="pb-tp-prodh-aksi">'+tombol+'</div>':'',detik=barisDetik(pi);
+  if(detik)h=(judul?'<div class="pb-tp-prodh">'+judul+'</div>':'')+'<div class="pb-tp-detik">'+detik+aksi+'</div>';
+  else if(judul||aksi)h='<div class="pb-tp-prodh">'+judul+aksi+'</div>';
   if(bisaPensil)h+=panelPensil(pi);
   if(S.dariAI)h+=panelRevisi(pi);
   return '<div class="pb-tp-kepala" data-kepala="'+pi+'">'+h+'</div>';
@@ -2400,6 +2993,7 @@ function terapkanUcapanBaru(i){
 async function revisiKirim(i,tombol){
   if(SIBUK)return;
   var it=S.items[i];if(!it||!it.ai){toast('Belum ada dialog AI untuk produk ini','error');return;}
+  if(!it.foto){toast(PESAN.foto,'error');return;}
   if(!mesinSkripSiap()){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
   var jatah=dlCheckBeforeCall(1);
@@ -2417,7 +3011,7 @@ async function revisiKirim(i,tombol){
       var baris=function(t){return String(t||'').split('\n').filter(function(x){return x.trim()&&x.trim()!=='-';});};
       var pesan=duoPesan(it)+(catatan?'\nCatatan revisi: '+catatan:'');
       var baru=await duoTulis(pesan,'\nINI REVISI. Tetap percakapan dua karakter dengan format yang sama. '+(catatan?'Ikuti catatan revisi, pertahankan yang tidak diminta diubah.':'Buat versi baru yang jelas berbeda.')
-        +'\nSKRIP LAMA:\n'+JSON.stringify({klip1:baris(it.ai.skrip.hook),klip2:baris(it.ai.skrip.cta)}));
+        +'\nSKRIP LAMA:\n'+JSON.stringify({klip1:baris(it.ai.skrip.hook),klip2:baris(it.ai.skrip.cta)}),it.foto);
       it.ai={tanda:tandaItem(it),skrip:baru};
       dlIncrement(1); // jatah dipotong hanya kalau revisinya jadi
     }else{
@@ -2497,7 +3091,7 @@ function ketDialogP10(){
 }
 /* p_10 langkah Skrip (21 Des 2026, permintaan user): "Isi sendiri" / "Dibantu AI" seperti p_1. Isian manual dan hasil AI disimpan
    terpisah (P10.manual / P10.ai); P10.baris selalu berisi yang sedang tampil. */
-var P10AI={cara:'ai',produk:'',target:'',unggul:'',sibuk:false};
+var P10AI={cara:'ai',foto:null,produk:'',target:'',unggul:'',sibuk:false};
 function p10Cara(v){
   if((v!=='manual'&&v!=='ai')||v===P10AI.cara||P10AI.sibuk)return;
   if(v==='ai'){P10.manual=P10.baris.slice();P10.baris=(P10.ai||['','','','','','','','','','','','']).slice();}
@@ -2510,6 +3104,7 @@ async function buatSkripP10(tombol){
   if(P10AI.sibuk)return;
   var produk=P10AI.produk.trim(),target=P10AI.target.trim();
   if(!produk){toast('Isi nama produknya dulu ya','error');return;}
+  if(!P10AI.foto){toast(PESAN.foto,'error');return;}
   if(!target){toast('Pilih target penonton, atau tulis sendiri','error');return;}
   if(typeof _vbGenerateWithFallback!=='function'||typeof dlCheckBeforeCall!=='function'||typeof dlIncrement!=='function'||typeof startGenLogoBtn!=='function'){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   if(_vbGuardGenerating()){toast('Tunggu proses sebelumnya selesai dulu ya','error');return;}
@@ -2519,13 +3114,14 @@ async function buatSkripP10(tombol){
   P10AI.sibuk=true;VAI._isGenerating=true;VAI._lastGenTime=Date.now();
   try{
     layar=startGenLogoBtn(tombol,'Menulis dialog...');
-    if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template p_10 — 1 produk',1);
+    if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template Dialog — 1 produk',1);
     var suara=function(r){return r==='off'?'orang di balik kamera (remaja)':'karakter di foto (memegang tas)';};
     var sistem=P10_INSTRUKSI;
     var pesan='Produk: '+produk+'\nTarget penonton: '+target+(P10AI.unggul.trim()?'\nKeunggulan: '+P10AI.unggul.trim():'')
       +'\n'+[0,1,2,3,4,5].map(function(i){return 'Baris '+(i+1)+(i>3?' (opsional)':'')+' (di kedua prompt) diucapkan '+suara(p10Role(i));}).join('\n');
-    var out=await _vbGenerateWithFallback([{text:pesan}],undefined,undefined,sistem,false,2048);
-    if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+    pesan+='\n'+nadaAturan('karakter di foto','orang di balik kamera');
+    var out=await _vbGenerateWithFallback(berfoto(pesan,P10AI.foto),undefined,undefined,sistem,false,2048);
+    if(!out||!out.resp||!out.resp.ok)throw _vbAiError(out);
     var data=JSON.parse(out.rawText),t=data.candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
     var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
     var K=[j.prompt1,j.prompt2].map(function(a){
@@ -2545,6 +3141,13 @@ async function buatSkripP10(tombol){
   }
   if(ok){gambarSkripP10();tulisUlangP10();var hasilAI=$page('[data-p10-isi]');if(hasilAI&&halusBisa())halusMuncul(hasilAI);}
 }
+function fotoNamaP10(){
+  var a=P10AI.foto;
+  return '<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Nama produk <small>· foto wajib</small></span><div class="pb-tp-prow"><div class="pb-tp-fp'+(a?' ada':'')+'"><label class="pb-tp-up-pilih" title="Foto produk">'
+    +(a?'<img class="pb-tp-up-img" alt="Foto produk" src="data:'+a.mime+';base64,'+a.base64+'">':'')+IKON_FOTO
+    +'<input type="file" accept="image/*" data-file="fotop10" aria-label="Foto produk"></label></div>'
+    +'<input class="inp pb-tp-in" type="text" data-p10in="produk" maxlength="80" aria-label="Nama produk" value="'+esc(P10AI.produk)+'" placeholder="Contoh: tas selempang wanita"></div></div>';
+}
 function isiSkripP10(){
   var ai=P10AI.cara==='ai';
   var h='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Cara isi dialog</span><div class="pb-tp-grid pb-tp-g2" role="group" aria-label="Cara isi dialog">'
@@ -2555,7 +3158,7 @@ function isiSkripP10(){
     +'</div></div>';
   if(ai){
     var f=function(k,label,ph,maks){return '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">'+label+'</span><input class="inp pb-tp-in" type="text" data-p10in="'+k+'" maxlength="'+maks+'" value="'+esc(P10AI[k])+'" placeholder="'+ph+'"></label>';};
-    h+=f('produk','Nama produk','Contoh: tas selempang wanita',80)
+    h+=fotoNamaP10()
       +f('target','Target penonton','Contoh: ibu muda yang suka belanja online',120)
       +'<div class="pb-tp-grid pb-tp-g2">'+TARGET.map(function(o){return '<button type="button" class="pb-tp-pil" data-p10t="'+o[0]+'" aria-pressed="'+(P10AI.target===o[0]?'true':'false')+'"><span>'+o[1]+'</span></button>';}).join('')+'</div>'
       +f('unggul','Keunggulan produk <small>· boleh dikosongkan</small>','Contoh: muat banyak, talinya bisa diatur',300)
@@ -2564,9 +3167,7 @@ function isiSkripP10(){
   }
   h+=[0,1].map(function(d){
     return '<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Prompt '+(d+1)+' · 8 detik <small data-p10hit="'+d+'">'+esc(p10Teks(d))+'</small></span></div>'
-      +[0,1,2,3,4,5].map(function(j){var i=d*6+j;
-      var off=p10Role(i)==='off';
-      return obBaris(!off,off?-1:0,'<span data-p10nama="'+i+'">'+(j+1)+'. '+esc(p10Nama(i))+(j>3?' (opsional)':'')+'</span>','data-p10="'+i+'"',P10.baris[i],'Prompt '+(d+1)+', dialog '+(j+1));}).join('');
+      +cvHTML('p'+d);
   }).join('');
   return h;
 }
@@ -2575,6 +3176,7 @@ function langkahP10(){
   var dialog='<div data-p10-isi>'+isiSkripP10()+'</div>';
   var suara='<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Karakter di foto</span>'+pilSuaraP10('data-p10g',P10.gender,'Suara karakter di foto')+'</div>'
     +'<div class="pb-tp-sf-f"><span class="pb-tp-lbl">Suara luar layar <small>· remaja usia 15 tahun</small></span>'+pilSuaraP10('data-p10o',P10.off,'Suara luar layar')+'</div>'
+    +pilRk('nada','Nada karakter di foto')+pilRk('nada2','Nada suara luar layar')
     +'<p class="pb-tp-sf-ket" data-p10-ketsuara>'+esc(ketSuaraP10())+'</p>';
   return langkahSelfie(1,'Dialog',p10Ringkas(),dialog)+langkahSelfie(2,'Suara',ringkasSuaraP10(),suara);
 }
@@ -2620,6 +3222,7 @@ function ubahSuaraP10(g){
 function ubahMulaiP10(v){
   if(v!=='on'&&v!=='off')return;
   P10.mulai=v;
+  gambarSkripP10();
   segarTombolP10();
   tulisUlangP10();
 }
@@ -2635,15 +3238,15 @@ function ringkasArahan(){var a=rapikanIsian(S.arahan);return a||'Kosong';}
 // kolom dikosongkan = kembali ke lokasi bawaan template
 function lokasiVid(){return rapikanIsian(S.lokTeks)||T().lokasiAwal;}
 function ringkasLokasiVid(){return pakaiFotoLok()?'Dari foto lokasi':lokasiVid();}
-function langkahVidOutfit(hook){
+function langkahVidOutfit(hook,durasi){
   var arahan='<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Arahan tambahan</span>'
     +'<input class="inp pb-tp-in" type="text" data-arahan autocomplete="off" maxlength="200" value="'+esc(S.arahan)+'" placeholder="Contoh: memakai jilbab"></label>';
   var foto=pakaiFotoLok();
   var tombol='<button type="button" class="pb-tp-pil pb-tp-pil-sendiri" data-fotolok aria-pressed="'+foto+'">Tambahkan foto lokasi</button>';
-  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
+  var lokasi=foto?tombol+'<small class="pb-tp-lbl">'+(T().key==='asset_p19'?'Foto 1 & 2 karakter, foto 3 & 4 outfit, foto 5 lokasi.':T().key==='asset_p17'?'Foto 1 outfit, foto 2 lokasi.':T().key==='asset_p16'||T().key==='asset_p20'||T().key==='asset_p21'||T().key==='asset_p22'||T().key==='asset_p23'?'Foto 1 karakter, foto 2 outfit, foto 3 lokasi.':T().bahan.length>1?'Foto 1 karakter, foto 2 lokasi, foto 3 outfit.':'Foto 1 lokasi, foto 2 outfit.')+' Ketuk lagi untuk batal.</small>'
     :tombol+'<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Atau tulis lokasinya</span>'
     +'<textarea class="inp pb-tp-ta pb-tp-ta-pendek" rows="3" data-vlokteks maxlength="'+Math.max(200,T().lokasiAwal.length+100)+'" placeholder="'+esc(T().lokasiAwal)+'">'+esc(lokasiVid())+'</textarea></label>';
-  return langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
+  return (T().durasiSelfie?langkahSelfie(4,'Durasi',(+S.dur||10)+' detik',durasi):'')+langkahSelfie(1,'Teks hook',ringkasHook(),hook)+langkahSelfie(2,'Arahan',ringkasArahan(),arahan)+(T().tanpaLokasi?'':langkahSelfie(3,'Lokasi',ringkasLokasiVid(),lokasi));
 }
 // isian arahan / lokasi berubah: tulis ulang prompt tanpa menggambar ulang layar
 function tulisUlangVid(){
@@ -2674,7 +3277,7 @@ function tampilSelfie(refs){
       +'<input class="inp pb-tp-in" type="text" data-outfit autocomplete="off" maxlength="40" value="'+esc(S.outfit)+'" aria-label="Jenis outfit" placeholder="Contoh: gamis, abaya, tunik"></label>'
       +'<p class="pb-tp-sf-ket">Jenis outfit ini masuk ke prompt, jadi isi sesuai baju di foto.</p>');
   }
-  var langkah=T().vidOutfit?langkahVidOutfit(hook):T().dua?langkahP10():langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: langkah Dialog + Suara (percakapan 2 suara)
+  var langkah=T().vidOutfit?langkahVidOutfit(hook,durasi):T().dua?langkahP10():langkahSelfie(1,'Durasi',mak+' detik',durasi)+langkahSelfie(2,'Teks hook',ringkasHook(),hook); // p_10: langkah Dialog + Suara (percakapan 2 suara)
   // p_4–p_10 (Frame): langkah Arahan. p_7 & p_8 Asset sudah punya di langkahVidOutfit
   if(!T().vidOutfit)langkah+=langkahSelfie(4,'Arahan',ringkasArahan(),
     '<label class="pb-tp-sf-f"><span class="pb-tp-lbl">Arahan tambahan</span>'
@@ -2742,9 +3345,9 @@ function ubahOutfit(v){
 function tolakOutfitKosong(){
   if(T()&&T().dua&&!p10Kosong()&&p10Lebih()){toast('Maksimal '+P10_MAK+' kata per prompt, pendekkan dulu ya','error');if(LEMBAR){LEMBAR.buka=1;segarCek();}return true;}
   if(T()&&T().dua&&p10Kosong()){ // p_10: dialog 1-4 tiap prompt wajib terisi
-    toast(P10AI.cara==='ai'?'Buat dialognya dulu ya':'Isi dialog 1 sampai 4 di tiap prompt dulu ya','error');
+    toast(P10AI.cara==='ai'?'Buat dialognya dulu ya':'Isi minimal 2 baris di tiap prompt dulu ya','error');
     if(LEMBAR){LEMBAR.buka=1;segarCek();}
-    var di=$page('[data-p10]')||$page('[data-p10in]');if(di)try{di.focus();}catch(e){}
+    var di=$page('[data-cvc]')||$page('[data-p10in]');if(di)try{di.focus();}catch(e){}
     return true;
   }
   if(!outfitKosong())return false;
@@ -2769,9 +3372,34 @@ function ikonRef(ket){
     'Outfit':'<path d="M16 9V8a2.500 2.500 0 1 0-2.500-2.500M16 9l-5 3.500h10z"/><path d="M11 12.500 13 18l-6 10h18l-6-10 2-5.500"'+F+'/><path d="M13 18h6"/>'
   };
   I['Karakter pemakai produk']=I['Karakter + produk'];
+  I['Karakter pertama']=I['Karakter kedua']=orang; // Duet
+  I['Outfit karakter 1']=I['Outfit karakter 2']=I['Outfit'];
   return '<span class="pb-tp-ref-ikon" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">'+(I[ket]||I['Produk'])+'</svg></span>';
 }
-var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.3-4.900L4 8M4 3.500V8h4.500M4 13a8 8 0 0 0 14.300 4.900L20 16M20 20.500V16h-4.500"/><path d="M12 8.500l1 2.500 2.500 1-2.500 1-1 2.500-1-2.500-2.500-1 2.500-1z"/></svg>';
+/* 2 Jan 2027: ikon panah ulang + tulisan "Mulai lagi" (ikon berkas-plus lama banyak tidak dipahami user) */
+var IKON_BARU='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12a8 8 0 1 0 2.4-5.7L4 8.5M4 4v4.5h4.5"/></svg><span>Mulai lagi</span>';
+/* 1 Jan 2027 (permintaan user): "Buat baru" di semua layar hasil = kosongkan isian & prompt template ini, mulai dari awal.
+   Kalau ada skrip buatan AI, user diperingatkan dulu. Menggantikan ikon bulat "Buat dialog baru". */
+function buatBaru(){
+  if(SIBUK)return;
+  var duo=!!T().dua;
+  var adaAI=S.dariAI||S.items.some(function(it){return !!it.ai;})
+    ||(duo&&(!!P10.ai||(P10AI.cara==='ai'&&P10.baris.some(function(x){return x.trim();}))));
+  function mulai(){
+    var key=S.tpl;
+    try{localStorage.removeItem('pb_tpl_hasil_'+key);}catch(e){}
+    delete SIMPAN[key];
+    if(duo){
+      P10.baris=['','','','','','','','','','','',''];P10.manual=P10.baris.slice();P10.ai=null;
+      P10.gender='female';P10.off='male';P10.offAuto=true;P10.mulai='off';
+      P10AI.cara='ai';P10AI.foto=null;P10AI.produk=P10AI.target=P10AI.unggul='';
+    }
+    S=isianUntuk(key);
+    if(LEMBAR||T().rumah)bukaLembar();else ke('form');
+  }
+  if(adaAI&&typeof showConfirm==='function')showConfirm('Prompt dan skrip AI yang sudah dibuat akan dihapus.',mulai,null,'Ya, mulai lagi');
+  else mulai();
+}
 // keterangan di bawah ikon referensi (23 Des 2026, permintaan user): "Foto karakter", "Foto produk", dst.
 function ketRef(ket){
   if(ket==='Karakter utama')return 'Foto karakter';
@@ -2802,16 +3430,15 @@ function tampilHasil(){
       var grup=[];S.hasil.forEach(function(x,j){if(x.pi===k.pi)grup.push(j);});
       var ke=grup.indexOf(i),no=ke+1,atas='';
       if(ke>0)atas='<div class="pb-tp-join" aria-hidden="true"><i>+</i></div>';
-      else if(grup.length>1)atas='<div class="pb-tp-eq">'+grup.map(function(j){return '<b data-eqn="'+j+'">8 detik</b>';}).join('<span>+</span>')+'<span>=</span><b class="pb-tp-eq-total">'+(grup.length*8)+' detik</b></div>';
       var urut='<p class="pb-tp-urut-judul">Foto referensi</p><ol class="pb-tp-urut">'+refs.map(function(b,r){
         var nama=b.ket==='Karakter utama'?'Karakter':(b.ket==='Foto referensi'?'Produk':b.ket);
         return '<li'+(b.opsional?' class="pb-tp-urut-ops"':'')+'>'+(r?'<svg class="pb-tp-urut-ke" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg>':'')
           +'<b>'+(r+1)+'</b>'+ikonRef(b.ket)+'<span class="pb-tp-urut-nama">'+esc(nama)+'</span>'+(b.opsional?'<small>opsional</small>':'')+'</li>';
       }).join('')+'</ol>';
       return kepala+atas+'<article class="pb-tp-out pb-tp-wz pb-tp-a'+(ke===grup.length-1?' pb-tp-a-akhir':'')+'" data-i="'+i+'">'
-        +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt '+no+'</b><small>detik '+(ke*8)+'–'+(no*8)+'</small></div>'
+        +'<div class="pb-tp-rk-head"><div class="pb-tp-rk-judul"><b>Prompt '+no+'</b>'+(t.duo?'':'<small>detik '+(ke*8)+'–'+(no*8)+'</small>')+'</div>'
         +'<button type="button" class="pb-tp-salin pb-tp-rk-salin" data-salin="'+i+'" aria-label="Salin prompt '+no+'">'+IKON_SALIN+'<span>Salin prompt</span></button></div>'
-        +urut
+        +(t.duo&&ke>0?'':urut)
         +'<textarea class="pb-tp-wz-ta" rows="1" data-wz="'+i+'" aria-label="Dialog prompt '+no+'"'+(t.duo?' hidden':'')+'></textarea>'+(t.duo?'<div class="pb-ob-chat"></div>':'')
         +'<div class="pb-tp-a-bawah"><button type="button" class="pb-tp-rk-lihat" data-lihat aria-expanded="false">'+IKON_PANAH+'<span>Lihat prompt</span></button><span class="pb-tp-wz-wc"></span></div>'
         +'<pre class="pb-tp-pre pb-tp-wz-json" hidden></pre></article>';
@@ -2827,7 +3454,7 @@ function tampilHasil(){
   var aksi='';
   if(!LEMBAR)aksi+='<button type="button" class="btn ghost" data-aksi="ubah">Ubah isian</button>';
   /* 23 Des 2026 (permintaan user): "Edit skrip" dibuang (skrip diedit langsung di kolomnya), "Buat skrip baru" jadi ikon di sebelah "Ubah isian". */
-  if(!LEMBAR&&S.dariAI)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru">'+IKON_BARU+'</button>';
+  if(!LEMBAR)aksi+='<button type="button" class="btn ghost pb-tp-baru" data-aksi="baru" aria-label="Mulai lagi" title="Mulai lagi">'+IKON_BARU+'</button>';
   if(aksi)h+='<div class="pb-tp-aksi">'+aksi+'</div>';
   return h;
 }
@@ -2840,10 +3467,13 @@ function segarFoto(pg){
     img.hidden=!src;
     if(src&&img.getAttribute('src')!==src)img.src=src;
     w.classList.toggle('ada',!!src);
+    if(src||!skripAI())w.classList.remove('pb-tp-salah');
     w.querySelector('.pb-tp-up-hapus').hidden=!src;
   });
 }
 function segarIsian(){
+  if(!S.nada)S.nada='santai';
+  if(!S.nada2)S.nada2='santai';
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='form')return;
   halusSiap();
   var banyak=S.items.length>1;
@@ -2853,7 +3483,7 @@ function segarIsian(){
     else on=String(S[g])===v;
     b.setAttribute('aria-pressed',on?'true':'false');
   });
-  Object.keys(S.sendiri).forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=!S.sendiri[k];});
+  Object.keys(S.sendiri).forEach(function(k){var i=pg.querySelector('input[data-f="'+k+'"]');if(i)i.hidden=k!=='target'&&!S.sendiri[k];});
   segarBulat(pg);
   segarEfek(pg);
   // template dengan pilihan skrip: kolom mengikuti pilihan "Isi sendiri / Dibantu AI"
@@ -2869,7 +3499,7 @@ function segarIsian(){
     b.querySelector('[data-judul]').textContent=i.judul;
     b.querySelector('[data-waktu]').textContent=i.waktu;
     ta.placeholder=i.ph;
-    w.textContent=n.teks;w.setAttribute('data-nada',n.nada);
+    w.textContent=n.teks;w.setAttribute('data-nada',n.nada);b.style.setProperty('--m',Math.min(100,p10Kata(it[k])/rentang().max*100)+'%');
   });
   // judul "Produk 1 · nama" per blok hanya kalau produknya lebih dari satu; keadaan "Lanjutan"
   [].forEach.call(pg.querySelectorAll('[data-item]'),function(w){
@@ -2900,8 +3530,44 @@ function segarIsian(){
   if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Generate prompt';
   var rk2=pg.querySelector('[data-ringkas]');if(rk2)rk2.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
+/* Lipat per produk (1 Jan 2027, permintaan user): kalau produknya lebih dari satu, prompt tiap produk dibungkus satu baris yang bisa dibuka-tutup. */
+function lipatProduk(pg){
+  if(!S.items||S.items.length<2||T().selfie)return;
+  if(!document.getElementById('pb-lipat-css')){var c=document.createElement('style');c.id='pb-lipat-css';
+    c.textContent='.pb-lipat{margin:0 0 9px;border:1px solid rgba(255,255,255,.09);border-radius:18px;background:#14161b}.pb-lipat.buka{border-color:rgba(217,184,118,.45)}'
+    +'.pb-lipat>button{display:flex;align-items:center;gap:12px;width:100%;padding:10px 12px;background:none;border:0;color:#f2f4f7;font:inherit;text-align:left;cursor:pointer}'
+    +'.pb-lipat>button img,.pb-lipat>button i{flex:none;width:42px;height:42px;border-radius:12px;object-fit:cover;display:grid;place-items:center;background:#262a32;font-style:normal}'
+    +'.pb-lipat>button>span{flex:1;min-width:0}.pb-lipat b,.pb-lipat small{display:block;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.pb-lipat small{font-size:12px;color:#8b93a1}'
+    +'.pb-lipat em{font-style:normal;font-size:12px;color:#8b93a1;border:1px solid rgba(255,255,255,.12);border-radius:99px;padding:2px 9px}.pb-lipat em.beres{color:#34d399;border-color:rgba(52,211,153,.45)}'
+    +'.pb-lipat>button svg{width:18px;height:18px;flex:none;fill:none;stroke:#8b93a1;stroke-width:2;transition:transform .2s}.pb-lipat.buka>button svg{transform:rotate(180deg)}'
+    +'.pb-lipat-isi{padding:0 8px}.pb-lipat-isi[hidden]{display:none}.pb-lipat .pb-tp-prod-nama{display:none}.pb-lipat .pb-tp-prodh+.pb-tp-detik{margin-top:0}';
+    document.head.appendChild(c);}
+  if(S.lipat===undefined)S.lipat=0;
+  [].forEach.call(pg.querySelectorAll('.pb-tp-kepala'),function(k){
+    if(k.parentNode.classList.contains('pb-lipat-isi'))return;
+    var pi=+k.getAttribute('data-kepala'),it=S.items[pi],box=document.createElement('section'),isi=document.createElement('div'),h=document.createElement('button');
+    box.className='pb-lipat';box.setAttribute('data-lipat',pi);isi.className='pb-lipat-isi';h.type='button';
+    k.parentNode.insertBefore(box,k);
+    var x=k,n;do{n=x.nextElementSibling;isi.appendChild(x);x=n;}while(x&&(x.matches('.pb-tp-out,.pb-tp-join,.pb-tp-eq')));
+    var jml=isi.querySelectorAll('.pb-tp-out').length;
+    h.innerHTML=(fotoMini(it)||'<i>'+(pi+1)+'</i>')+'<span><b>'+esc(it.produk.trim()||'Produk '+(pi+1))+'</b><small>'+(T().duo?jml+' prompt':(jml*8)+' detik')+'</small></span><em></em>'+IKON_PANAH;
+    h.onclick=function(e){e.stopPropagation();S.lipat=S.lipat===pi?-1:pi;aturLipat(pg);if(S.lipat===pi)box.scrollIntoView({block:'nearest'});};
+    box.appendChild(h);box.appendChild(isi);
+  });
+  aturLipat(pg);
+}
+function aturLipat(pg){
+  [].forEach.call(pg.querySelectorAll('.pb-lipat'),function(box){
+    var buka=+box.getAttribute('data-lipat')===S.lipat,arts=box.querySelectorAll('.pb-tp-out'),ok=0,em=box.querySelector('em');
+    [].forEach.call(arts,function(a){if(pernahSalin(+a.getAttribute('data-i')))ok++;});
+    box.classList.toggle('buka',buka);box.firstChild.setAttribute('aria-expanded',buka);box.lastChild.hidden=!buka;
+    em.className=ok===arts.length?'beres':'';em.textContent=ok===arts.length?'\u2713 Selesai':ok+'/'+arts.length;
+    if(buka)[].forEach.call(box.querySelectorAll('.pb-tp-wz-ta'),pasTinggi);
+  });
+}
 function segarHasil(){
   var pg=$page();if(!pg||pg.getAttribute('data-view')!=='hasil')return;
+  lipatProduk(pg);
   var berikut=-1;for(var i=0;i<S.hasil.length;i++){if(!S.sudah[i]&&!pernahSalin(i)){berikut=i;break;}}
   [].forEach.call(pg.querySelectorAll('.pb-tp-out'),function(a){
     var n=+a.getAttribute('data-i'),b=a.querySelector('.pb-tp-salin'),ok=!!S.sudah[n];
@@ -2909,11 +3575,11 @@ function segarHasil(){
     var no=a.querySelector('.pb-tp-no,.pb-tp-rk-no');
     if(no){var dulu=pernahSalin(n);no.classList.toggle('pb-tp-beres',dulu);no.title=dulu?'Sudah pernah disalin':'';}
     if(a.classList.contains('pb-tp-wz')){b.classList.toggle('pb-tp-next',!!T().selfie||n===berikut);
-      if(a.classList.contains('pb-tp-a')){ // tanda Tersalin menetap sampai isi prompt berubah
-        var sd=!!pernahSalin(n),eq=pg.querySelector('[data-eqn="'+n+'"]');a.classList.toggle('pb-tp-sudah',sd);
+      if(a.classList.contains('pb-tp-a')){ // tombol: Tersalin 2 detik lalu kembali; tanda di angka 8 detik tetap
+        var sd=!!pernahSalin(n),eq=pg.querySelector('[data-eqn="'+n+'"]');
         if(eq){eq.classList.toggle('pb-tp-eq-ok',sd);eq.textContent=(sd?'\u2713 ':'')+'8 detik';}
-        b.innerHTML=sd?IKON_CEK+'<span>Tersalin</span>':IKON_SALIN+'<span>Salin prompt</span>';
-        b.setAttribute('aria-label',sd?'Tersalin, salin lagi':'Salin prompt');return;
+        b.innerHTML=ok?IKON_CEK+'<span>Tersalin</span>':IKON_SALIN+'<span>Salin prompt</span>';
+        b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin prompt');return;
       }
       b.innerHTML=ok?IKON_CEK:IKON_SALIN;b.setAttribute('aria-label',ok?'Tersalin, salin lagi':'Salin');return;}
     b.classList.toggle('ghost',n!==berikut); // hanya tombol yang harus ditekan berikutnya yang disorot
@@ -2932,7 +3598,7 @@ function gambar(){
   desk.hidden=v==='form'&&!!T().rumah; // isian template rumah: tanpa deskripsi
   judul.hidden=v==='form'&&!!T().rumah; // Start Frame & Produk Editorial: tanpa judul, sama seperti Frame
   judul.style.marginBottom=''; // reset: hanya galeri video rumah yang memberi jarak sendiri (di bawah)
-  if(v==='galeri'&&rumah){judul.textContent='Prompt Video';desk.textContent='';desk.hidden=true;judul.style.marginBottom='16px';isi.innerHTML=tampilPilihan();}
+  if(v==='galeri'&&rumah){desk.textContent='';desk.hidden=true;judul.hidden=true;isi.innerHTML=tampilPilihan();}
   else if(v==='galeri'){judul.textContent='Template video';desk.textContent='Pilih mode video. Tonton contohnya dulu.';isi.innerHTML=tampilGaleri();}
   else if(v==='form'){judul.textContent=T().nama;desk.textContent='Siapkan '+bahanWajib(T()).length+' foto, isi 3 bagian, lalu salin prompt-nya.';isi.innerHTML=tampilForm();segarIsian();}
   else{
@@ -2979,6 +3645,7 @@ function segarPintu(){
 }
 function ke(v){
   var pg=$page();if(!pg)return;
+  if(v==='hasil'&&!T().selfie){S.diHasil=true;awet();}
   halusSiap(); // catat tampilan lama sebelum diganti (isian <-> hasil)
   /* 7 Des 2026 (permintaan user): selama lembar terbuka, isian DAN hasil sama-sama tampil di dalam lembar. Tidak ada lompat ke halaman lain;
      hanya data-view halaman yang berganti, lalu bar bawah dan judul lembar menyesuaikan (modeLembar). */
@@ -3093,6 +3760,11 @@ var SIAP_FOTO={
   frame_p12:{foto:['media/template-outfit-foto1-v2-kecil.jpg'],ket:'Cukup 1 foto outfit',
     kartu:[['media/template-outfit-p1.jpg','ChatGPT'],['media/template-outfit-p2-v2.jpg','Nano Banana']],prompt:'pbPromptOutfitSaja',unggah:'foto outfit'}
 };
+/* 30 Des 2026 (permintaan user): p_5, p_6, p_7 Frame = p_5 kelompok Karakter+Outfit+Lokasi */
+['selfie_berdiri','selfie_samping','selfie_mundur'].forEach(function(k){
+  SIAP_FOTO[k]={foto:[1,2,3].map(function(n){return 'media/template-karakter-outfit-lokasi-p1-foto'+n+'-kecil.jpg';}),ket:'3 foto: karakter + outfit + lokasi',
+    kartu:[['media/template-karakter-outfit-lokasi-p5.jpg','Nano Banana']],prompt:'pbPromptOutfitLokasiBerdiri',unggah:'foto karakter, outfit, lalu lokasi'};
+});
 function pasangSiapFoto(el,data){
   if(!document.getElementById('pb-sf-css')){
     var c=document.createElement('style');c.id='pb-sf-css';
@@ -3118,24 +3790,27 @@ function pasangSiapFoto(el,data){
     document.head.appendChild(c);
   }
   var isi=el.querySelector('.pb-tp-kartu-isi'),buka=document.createElement('button'),pnl=document.createElement('div');
-  buka.type='button';buka.className='pb-sf-buka';buka.textContent='Siapkan foto';
+  buka.type='button';buka.className='pb-sf-buka';buka.textContent='Foto referensi';
   isi.classList.add('pb-sf-induk');
   isi.insertBefore(buka,isi.querySelector('.pb-tp-pakai'));
   pnl.className='pb-sf';
-  pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>Pilih gaya foto</div>'
+  pnl.innerHTML='<div class="pb-sf-atas"><button type="button" aria-label="Kembali">\u2039</button>'+(data.kartu.length>1?'Pilih gaya foto':'Prompt foto')+'</div>'
     +'<div class="pb-sf-alur">'+data.foto.map(function(s){return '<img data-src="'+s+'" alt="">';}).join('')+data.ket+'</div>'
     +'<div class="pb-sf-grid">'+data.kartu.map(function(d){
       return '<button type="button" class="pb-sf-k" data-model="'+d[1]+'"><span class="pb-sf-g"><img data-src="'+d[0]+'" alt="Contoh hasil '+d[1]+'"><b>'+d[1]+'</b></span><span class="pb-sf-salin">Salin prompt</span></button>';
     }).join('')+'</div><p class="pb-sf-info" role="status"></p>';
+  if(data.kartu.length===1)pnl.querySelector('.pb-sf-grid').style.gridTemplateColumns='minmax(0,1fr)';
   isi.appendChild(pnl);
   buka.onclick=function(){[].forEach.call(pnl.querySelectorAll('img[data-src]'),function(i){i.src=i.getAttribute('data-src');i.removeAttribute('data-src');});pnl.classList.add('on');};
   pnl.querySelector('.pb-sf-atas button').onclick=function(){pnl.classList.remove('on');};
-  var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info');
+  var kartu=[].slice.call(pnl.querySelectorAll('.pb-sf-k')),info=pnl.querySelector('.pb-sf-info'),jamSalin;
   kartu.forEach(function(k){k.onclick=function(){
     var teks=typeof window[data.prompt]==='function'?window[data.prompt]():'';
     if(!teks){info.textContent='Prompt belum siap, muat ulang aplikasi';return;}
     function hasil(ok){
       kartu.forEach(function(o){var y=ok&&o===k;o.classList.toggle('ok',y);o.querySelector('.pb-sf-salin').textContent=y?'Tersalin \u2713':'Salin prompt';});
+      clearTimeout(jamSalin); // tanda Tersalin cuma 2 detik, lalu tombol kembali
+      if(ok)jamSalin=setTimeout(function(){k.classList.remove('ok');k.querySelector('.pb-sf-salin').textContent='Salin prompt';},2000);
       info.textContent=ok?'Tempel di '+k.getAttribute('data-model')+', lalu unggah '+data.unggah:'Gagal menyalin, ketuk lagi';
     }
     function cara2(){var t=document.createElement('textarea');t.value=teks;t.readOnly=true;document.body.appendChild(t);t.select();var ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();hasil(ok);}
@@ -3156,6 +3831,7 @@ function bukaPop(tile){
   teks.className='pb-tp-pop-teks';
   while(isiK.firstChild&&isiK.firstChild!==tbl)teks.appendChild(isiK.firstChild);
   isiK.insertBefore(teks,tbl);
+  teks.insertAdjacentHTML('afterbegin','<h3 class="pb-tp-nama">'+esc(dataTemplate(key).nama)+'</h3>'); /* 1 Jan 2027 (permintaan user): judul template di popup */
   if(SIAP_FOTO[key])pasangSiapFoto(el,SIAP_FOTO[key]); /* 28 Des 2026 (permintaan user): Siapkan foto = panel geser p_1 & p_2 Prompt Foto */
   document.body.appendChild(el);
   POP=el;
@@ -3170,7 +3846,7 @@ function bukaPop(tile){
     var vid=e.target.closest('.pb-tp-vid');
     if(vid){bunyikan(vid);return;}
     var b=e.target.closest('[data-pakai]');
-    if(b&&!SIBUK){var k=b.getAttribute('data-pakai');tutupPop();S=isianUntuk(k);if(T().rumah)bukaLembar();else ke('form');} // popup memudar selagi lembar naik
+    if(b&&!SIBUK){var k=b.getAttribute('data-pakai');tutupPop();S=isianUntuk(k);if(T().rumah)bukaLembar();else if(S.diHasil)tampilkanHasil(!!S.dariAI);else ke('form');} // popup memudar selagi lembar naik
   });
   el.addEventListener('keydown',function(e){ // Enter/Spasi pada video = bunyi, sama seperti di galeri
     if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('pb-tp-vid')){e.preventDefault();bunyikan(e.target);}
@@ -3291,6 +3967,7 @@ function mesinSkripSiap(){
 // semua = true: tulis ulang skrip SEMUA produk ("Buat skrip baru"); false: hanya produk yang skripnya belum jadi
 async function buatSkripAI(tombol,semua){
   if(SIBUK)return;
+  if(S.items.some(function(it){return !it.foto;})){toast(PESAN.foto,'error');return;}
   if(!mesinSkripSiap()){toast('Mesin dialog belum siap, muat ulang halaman','error');return;}
   var antre='Tunggu proses sebelumnya selesai dulu ya';
   if(_vbGuardGenerating()){toast(antre,'error');return;}
@@ -3336,7 +4013,7 @@ async function duoRapikan(klip,min,mak,konteks){
   function data(){return konteks+'\n\nSKRIP SEKARANG:\n'+JSON.stringify({prompt1:klip[0],prompt2:klip[1]})+'\nJumlah kata: prompt1 = '+kata(klip[0])+', prompt2 = '+kata(klip[1])+'.';}
   var aturan='Jumlah baris tiap prompt dan urutan siapa bicara TIDAK berubah. Tiap prompt '+min+'-'+mak+' kata (semua baris digabung), TIDAK BOLEH lebih dari '+mak+'. '
     +'Prompt 2 adalah lanjutan langsung prompt 1: baris pertamanya menanggapi baris terakhir prompt 1, tanpa salam, perkenalan ulang, atau pindah topik. '
-    +'Jangan mengarang harga, diskon, stok, atau klaim. Tanpa label nama dan emoji. Ajakan cek keranjang bawah yang sudah ada tetap ada. '
+    +'Jangan mengarang harga, diskon, stok, atau klaim. Tanpa label nama dan emoji. Ajakan cek keranjang bawah yang sudah ada tetap ada. '+DUO_SAPA+' '
     +'Jawab HANYA JSON {"prompt1":[...],"prompt2":[...]} berisi SEMUA baris.';
   var kreatif=await duoPanggil('Kamu tim kreatif video pendek TikTok Shop. Periksa percakapan 2 orang ini: alurnya nyambung, terdengar seperti teman ngobrol (tidak kaku atau seperti iklan), tiap baris menanggapi baris sebelumnya, dan pembukanya menarik. Perbaiki hanya yang kurang, pertahankan yang sudah bagus, gaya bahasa dan aksen tetap. '+aturan,data(),'cek',klip);
   if(kreatif)klip=klip.map(function(L,d){return jarak(kreatif[d])<=jarak(L)?kreatif[d]:L;});
@@ -3352,20 +4029,24 @@ function duoSistem(){
   return 'Kamu penulis skrip vlog pendek TikTok Shop berbahasa Indonesia santai. Tulis percakapan dua karakter untuk 2 klip, masing-masing 8 detik. '
     +'Tiap klip 4 sampai 6 baris bergantian, mulai dari karakter 1, lalu karakter 2 (memakai produk, menjawab), dan seterusnya. Pilih jumlah baris sesuai alur obrolan; baris boleh sangat pendek. Total 22 sampai 25 kata per klip, TIDAK BOLEH lebih dari 25. Hitung sendiri sebelum menjawab. '
     +'Klip 1 = bagian "hook", klip 2 = bagian "cta". Kedua klip adalah SATU percakapan yang bersambung: baris pertama klip 2 langsung menanggapi baris terakhir klip 1, topik dan suasananya sama, tanpa salam, perkenalan ulang, atau pindah topik. Jangan mengarang harga, diskon, atau klaim yang tidak disebutkan. Tanpa label nama di dalam baris. '
-    +'Klip 2 ditutup ajakan singkat cek harga di keranjang bawah; jangan pernah menyebut keranjang kuning.\n'+DUO_CONTOH+'\n'
+    +'Klip 2 ditutup ajakan singkat cek harga di keranjang bawah; jangan pernah menyebut keranjang kuning.\n'+DUO_SAPA+'\n'+DUO_CONTOH+'\n'
     +'Jawab HANYA JSON: {"klip1":["","","",""],"klip2":["","","",""]} (tiap klip berisi 4 sampai 6 baris)';
 }
 function duoPesan(it){
   function orang(g,u){return (g==='male'?'laki-laki':'perempuan')+', '+labelDari(USIA,u).toLowerCase();}
-  return ['Produk: '+it.produk.trim(),'Target penonton: '+S.target.trim(),
+  return ['Produk: '+it.produk.trim(),T().rekam&&'Situasi: karakter 1 sedang merekam temannya (karakter 2) yang memakai produk. Ini bukan vlog selfie.','Target penonton: '+S.target.trim(),
     'Karakter 1: '+orang(S.gender,S.age),'Karakter 2: '+orang(S.gender2,S.age2),'Aksen: '+aksenAsset(S.accent),
     it.keunggulan.trim()&&'Keunggulan: '+it.keunggulan.trim(),it.topik.trim()&&'Arah pembahasan: '+it.topik.trim(),
-    S.sapaan.trim()&&'Sapaan: '+S.sapaan.trim(),it.hookType&&'Gaya hook: '+(it.hookType==='custom'?it.hookCustom.trim():it.hookType)].filter(Boolean).join('\n');
+    S.sapaan.trim()&&'Sapaan: '+S.sapaan.trim(),nadaAturan('karakter 1','karakter 2'),it.hookType&&'Gaya hook: '+(it.hookType==='custom'?it.hookCustom.trim():it.hookType)].filter(Boolean).join('\n');
 }
 // tambahan = skrip lama + catatan (khusus revisi); konteks = data yang ikut ke tim kreatif dan editor kata (tanpa skrip lama)
-async function duoTulis(konteks,tambahan){
-  var out=await _vbGenerateWithFallback([{text:konteks+(tambahan||'')}],undefined,undefined,duoSistem(),false,2048);
-  if(!out||!out.resp||!out.resp.ok)throw new Error('Server belum bisa menjawab, coba lagi.');
+// foto produk ikut dikirim ke AI (Duo Talk, Candid, Dialog)
+function berfoto(teks,foto){
+  return foto?[{text:teks+'\nKalau foto produk terlampir, kenali jenis produknya dari foto itu dan jangan mengarang detail yang tidak terlihat.'},{inline_data:{mime_type:foto.mime,data:foto.base64}}]:[{text:teks}];
+}
+async function duoTulis(konteks,tambahan,foto){
+  var out=await _vbGenerateWithFallback(berfoto(konteks+(tambahan||''),foto),undefined,undefined,duoSistem(),false,2048);
+  if(!out||!out.resp||!out.resp.ok)throw _vbAiError(out);
   var t=JSON.parse(out.rawText).candidates[0].content.parts.map(function(x){return x.text||'';}).join('');
   var j=JSON.parse(t.substring(t.indexOf('{'),t.lastIndexOf('}')+1));
   function klip(a){
@@ -3384,7 +4065,7 @@ async function mintaSkripDuo(tombol){
   try{
     layar=startGenLogoBtn(tombol,'Menulis dialog...');
     if(typeof _vbStartUsageSession==='function')_vbStartUsageSession('Template '+T().nama+' — 1 produk',1);
-    var skrip=await duoTulis(duoPesan(it));
+    var skrip=await duoTulis(duoPesan(it),'',it.foto);
     it.ai={tanda:tanda,skrip:skrip};it.revisiBackup=null;
     dlIncrement(1); // jatah dipotong hanya kalau skripnya jadi
   }catch(e){
@@ -3514,11 +4195,12 @@ function pilih(g,v){
       if(k){k.waktu='detik 0\u2013'+durHook();k.text=promptSelfie(String(k.ucapan||'').trim());}
     }
   }
-  else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;}
-  else if(g==='gender'||g==='age'||g==='gender2'||g==='age2'||g==='pitch'||g==='accent'||g==='cara')S[g]=v;
+  else if(S.sendiri.hasOwnProperty(g)){S.sendiri[g]=v===SENDIRI;S[g]=S.sendiri[g]?S.teks[g].trim():v;
+    if(g==='target'){S.teks.target='';var ti=$page('input[data-f="target"]');if(ti)ti.value='';}}
+  else if(g==='gender'||g==='age'||g==='gender2'||g==='age2'||g==='pitch'||g==='accent'||g==='cara'||g==='nada'||g==='nada2')S[g]=v;
   else return;
   if(T().rumah&&(g==='accent'||g==='cara')){
-    if(g==='accent')S.aksenAI=v;
+    if(g==='accent'){S.aksenAI=v;var bl=$page('[data-bahasa]');if(bl)bl.value='';}
     selarasAksen(S); // template rumah: aksen dihitung ulang dari pilihan terbaru (AI = pilihan user, Isi sendiri = bawaan)
     if(S.accent!==aksenLama)gantiSapaanAksen(aksenLama);
   }
@@ -3545,7 +4227,7 @@ function pasangEvent(pg){
     var b=t.closest('button');
     if(!b||!pg.contains(b)||SIBUK)return;
     if(b.hasAttribute('data-grup')){
-      var grup=b.getAttribute('data-grup'),pindah=grup!==GRUP_KEY;GRUP_KEY=grup;gambar();
+      var grup=b.getAttribute('data-grup'),pindah=grup!==GRUP_KEY;if(pindah)CARI_TPL='';GRUP_KEY=grup;gambar();
       var deretTile=pindah&&pg.querySelector('.pb-tp-tiles'); // Frame <-> Asset: kotaknya memudar masuk
       if(deretTile&&deretTile.animate&&!kurangiGerak())deretTile.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
@@ -3557,7 +4239,9 @@ function pasangEvent(pg){
       if(deretJenis&&deretJenis.animate&&!kurangiGerak())deretJenis.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
     }
-    if(b.hasAttribute('data-tpl')){bukaPop(b);return;}
+    if(b.hasAttribute('data-fav')){if(Date.now()-FAV_KETUK<400)return;FAV_KETUK=Date.now();ubahFav(b.getAttribute('data-fav'));segarPilihan();return;}
+    if(b.hasAttribute('data-cari-hapus')){CARI_TPL='';var iq=$page('.pb-fv-q');if(iq)iq.value='';segarPilihan();return;}
+    if(b.hasAttribute('data-tpl')){var kk=b.getAttribute('data-tpl');if(!isianUntuk(kk).diHasil){bukaPop(b);return;}S=isianUntuk(kk);if(T().rumah)bukaLembar();else tampilkanHasil(!!S.dariAI);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
       var cur=pg.getAttribute('data-view');
@@ -3565,7 +4249,7 @@ function pasangEvent(pg){
     }
     else if(b.hasAttribute('data-mode'))bukaMode(b.getAttribute('data-mode'));
     else if(aksi==='ke-wizard'){var n2=document.getElementById('ntab-video');if(n2)switchPage('video',n2);}
-    else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));if(T().rumah)bukaLembar();else ke('form');}
+    else if(b.hasAttribute('data-pakai')){S=isianUntuk(b.getAttribute('data-pakai'));if(T().rumah)bukaLembar();else if(S.diHasil)tampilkanHasil(!!S.dariAI);else ke('form');}
     else if(aksi==='pensil'){togglePanel('[data-pensil="'+b.getAttribute('data-i')+'"]');}
     else if(aksi==='pensil-reset'){var piR=+b.getAttribute('data-i');charReset(piR);segarPensilPanel(piR);terapkanCharUlang(piR);gambarKepalaProduk(piR);}
     else if(b.hasAttribute('data-pset')){
@@ -3581,6 +4265,11 @@ function pasangEvent(pg){
     else if(b.hasAttribute('data-p10c'))p10Cara(b.getAttribute('data-p10c'));
     else if(b.hasAttribute('data-p10t')){P10AI.target=b.getAttribute('data-p10t');gambarSkripP10();}
     else if(b.hasAttribute('data-p10buat'))buatSkripP10(b);
+    else if(b.hasAttribute('data-rks')){
+      var kv=b.getAttribute('data-rks').split(':');S[kv[0]]=kv[1];
+      [].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b);});
+      if(T().dua)tulisUlangP10();else tulisUlangVid();
+    }
     else if(b.hasAttribute('data-p10g'))ubahSuaraP10(b.getAttribute('data-p10g'));
     else if(b.hasAttribute('data-p10o'))ubahOffP10(b.getAttribute('data-p10o'));
     else if(b.hasAttribute('data-p10m'))ubahMulaiP10(b.getAttribute('data-p10m'));
@@ -3599,8 +4288,8 @@ function pasangEvent(pg){
     else if(aksi==='tambah-produk'){if(S.items.length<MAKS){S.items.push(itemBaru());gambarForm();}}
     else if(aksi==='hapus-produk'){var hi=+b.getAttribute('data-i');if(S.items.length>1&&hi>=0&&hi<S.items.length){S.items.splice(hi,1);gambarForm();}}
     else if(aksi==='hapus-foto'){var fi=S.items[+b.getAttribute('data-i')];if(fi){fi.foto=null;segarIsian();}}
-    else if(aksi==='ubah')ke('form');
-    else if(aksi==='skrip-baru')buatSkripAI(b,true);
+    else if(aksi==='ubah'){S.diHasil=false;ke('form');}
+    else if(aksi==='baru')buatBaru();
     else if(aksi==='salin-semua')salinSemua(b);
     else if(b.hasAttribute('data-lihat')){
       var pr=b.closest('.pb-tp-out').querySelector('.pb-tp-pre'),buka=pr.hidden;pr.hidden=!buka;b.setAttribute('aria-expanded',String(buka));
@@ -3621,19 +4310,19 @@ function pasangEvent(pg){
     gambar();
   });
   pg.addEventListener('input',function(e){
+    if(e.target.classList.contains('pb-fv-q')){CARI_TPL=e.target.value;clearTimeout(CARI_JEDA);CARI_JEDA=setTimeout(segarPilihan,250);return;}
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,false);return;}
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
-    if(el.hasAttribute&&el.hasAttribute('data-duo')){ubahDuo(el);return;}
     if(el.hasAttribute&&el.hasAttribute('data-arahan')){S.arahan=el.value;if(T().selfie)tulisUlangVid();else segarIsian();return;}
     if(el.hasAttribute&&el.hasAttribute('data-vlokteks')){S.lokTeks=el.value;tulisUlangVid();return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10in')){P10AI[el.getAttribute('data-p10in')]=el.value;return;}
     if(el.hasAttribute&&el.hasAttribute('data-p10')){ubahBarisP10(+el.getAttribute('data-p10'),el.value,el);return;}
-    if(el.hasAttribute&&el.hasAttribute('data-ob')){ubahObrolan(el);return;}
     if(wz!==null&&wz!==undefined){ubahUcapan(+wz,el.value);return;}
     if(el.hasAttribute&&el.hasAttribute('data-sapaan')){S.sapaan=el.value;segarIsian();return;}
+    if(el.hasAttribute&&el.hasAttribute('data-bahasa')){var bLama=S.accent;S.aksenAI=el.value.trim();selarasAksen(S);if(S.accent!==bLama)gantiSapaanAksen(bLama);segarIsian();return;}
     var f=el.getAttribute&&el.getAttribute('data-f');if(!f)return;
-    if(S.sendiri.hasOwnProperty(f)){S.teks[f]=el.value;S[f]=el.value.trim();}
+    if(S.sendiri.hasOwnProperty(f)){S.teks[f]=el.value;S[f]=el.value.trim();if(f==='target')S.sendiri.target=!!S[f];}
     else if(KOLOM_ITEM.indexOf(f)>-1){var it=S.items[+el.getAttribute('data-i')];if(it)it[f]=el.value;}
     segarIsian();
   });
@@ -3642,6 +4331,12 @@ function pasangEvent(pg){
   pg.addEventListener('change',function(e){
     var el=e.target;
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,true);return;}
+    if(el.getAttribute&&el.getAttribute('data-file')==='fotop10'){
+      var f10=el.files&&el.files[0];el.value='';
+      if(f10&&typeof _vbCompressImageFile==='function')_vbCompressImageFile(f10).then(function(r){P10AI.foto=r;gambarSkripP10();})
+        .catch(function(err){toast(err&&err.message?err.message:'Gagal memuat foto','error');});
+      return;
+    }
     if(!el.getAttribute||el.getAttribute('data-file')!=='foto')return;
     var file=el.files&&el.files[0],isian=S.items[+el.getAttribute('data-i')];if(!file||!isian)return;
     el.value='';
@@ -3703,6 +4398,8 @@ function halusPotret(){
 }
 // dipanggil SEBELUM isi lembar diubah. Aman dipanggil berkali-kali: sampai layar digambar lagi hanya catatan pertama yang dipakai.
 function halusSiap(){
+  // mengetik huruf tidak perlu dipotret: mengukur seluruh lembar di tiap ketukan bikin tersendat
+  var ev=window.event;if(ev&&ev.type==='input'&&ev.target&&ev.target.matches&&ev.target.matches('textarea,input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=range])'))return;
   if(HALUS_POTRET||!halusBisa())return;
   HALUS_POTRET=halusPotret();
   halusSelesaikan(); // gerakan yang masih jalan dituntaskan dulu (posisinya sudah ikut tercatat di atas)
@@ -3850,8 +4547,8 @@ function skripBeres(){
 // kartu n (1 produk, 2 karakter, 3 skrip) ada di form ini?
 function sekAda(n){return !!(LEMBAR&&LEMBAR.pg.querySelector('[data-sek="'+n+'"]'));}
 function sekSelesai(n){
-  if(n===1)return S.items.every(function(it){return it.produk.trim();});
-  if(n===2)return !kosong('gender')&&!kosong('age');
+  if(n===1)return S.items.every(function(it){return it.produk.trim()&&(it.foto||!skripAI());});
+  if(n===2)return !kosong('gender')&&!kosong('age')&&(!T().duo||(!kosong('gender2')&&!kosong('age2')));
   if(n===4)return !S.sendiri.lokasiAset||!kosong('lokasiAset'); // Lokasi Asset: bawaan "AI sesuaikan" selalu beres; tulis sendiri wajib diisi
   if(n===5)return true; // Arahan opsional
   return skripAI()?!kosong('target'):skripBeres();
@@ -3862,7 +4559,7 @@ function sekBelumLengkap(){
   return null;
 }
 function nilaiKartu(n){
-  if(n===1){var p=sekSelesai(1);return {ok:p,t:p?S.items.map(function(it){return it.produk.trim();}).join(', '):'Perlu diisi'};}
+  if(n===1){var p=sekSelesai(1);return {ok:p,t:p?S.items.map(function(it){return it.produk.trim();}).join(', '):(S.items.every(function(it){return it.produk.trim();})?'Perlu foto produk':'Perlu diisi')};}
   if(n===4){if(!S.sendiri.lokasiAset)return {ok:true,t:labelDari(lokasiPilihan(),S.lokasiAset)||'AI sesuaikan'};var l=sekSelesai(4);return {ok:l,t:l?S.lokasiAset:'Perlu diisi'};}
   if(n===2){var k=sekSelesai(2);return {ok:k,t:k?labelDari(GENDER,S.gender)+', '+labelDari(USIA,S.age).toLowerCase():'Perlu diisi'};}
   if(n===5)return {ok:true,t:rapikanIsian(S.arahan)||'Opsional'};
@@ -3876,7 +4573,6 @@ function segarCek(){
   if(LEMBAR.buka!==LEMBAR.laciLama){LEMBAR.laciLama=LEMBAR.buka;[].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sek'),function(x){x.classList.toggle('masuk',+x.getAttribute('data-sek')===LEMBAR.buka);});}
   if(LEMBAR.pg.getAttribute('data-view')==='hasil'){
     LEMBAR.cek.innerHTML=T().selfie&&!S.lihat?'':'<b>'+S.hasil.length+'</b> prompt siap'; // belum "Bikin prompt" = belum ada prompt
-    var baru=LEMBAR.el.querySelector('[data-lb="skrip-baru"]');if(baru)baru.hidden=!S.dariAI||!!T().selfie; // ikon bikin baru hanya untuk skrip dari AI
     if(T().selfie)[1,2,3,4].forEach(function(n){ // p_4–p_8: langkah lipat (p_8 ditambah Jenis outfit = langkah 3), tertutup sampai user membukanya
       var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
       var buka=LEMBAR.buka===n,kep=sek.querySelector('.pbi-kepala');
@@ -3925,7 +4621,7 @@ function kunciLembar(e){
   if(!LEMBAR)return;
   var laci=LEMBAR.buka&&LEMBAR.pg.getAttribute('data-view')==='form';
   if(e.key==='Escape'){e.preventDefault();e.stopPropagation();if(laci){LEMBAR.buka=null;segarCek();}else batalLembar();}
-  else if(laci&&e.key==='Enter'&&e.target.matches('input.pb-tp-in')){e.preventDefault();LEMBAR.buka=null;segarCek();}
+  else if(laci&&e.key==='Enter'&&e.target.matches('input.pb-tp-in')&&!e.target.closest('[data-sek="3"]')){e.preventDefault();LEMBAR.buka=null;segarCek();}
 }
 function bukaLembar(){
   var pg=halaman();if(!pg||!pg.parentNode)return;
@@ -3942,7 +4638,7 @@ function bukaLembar(){
     +'<div class="pbi-bawah"><p class="pbi-hint" aria-live="polite"></p><button type="button" class="btn pbi-go pb-gen" data-go>Generate prompt</button>'
     +'<div class="pbi-adsnote" style="text-align:center;margin-top:5px;font-size:11px;color:var(--muted2,#858190);">Ads sehari sekali</div>'
     +'<div class="pbi-bawah-hasil"><button type="button" class="btn ghost pbi-act" data-lb="ubah">Ubah isian</button>'
-    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="skrip-baru" aria-label="Buat dialog baru" title="Buat dialog baru" hidden>'+IKON_BARU+'</button>'
+    +'<button type="button" class="btn ghost pbi-act pb-tp-baru" data-lb="baru" aria-label="Mulai lagi" title="Mulai lagi">'+IKON_BARU+'</button>'
     +'<button type="button" class="btn pbi-act pbi-act-main" data-lb="salin-semua">Salin semua</button></div></div>'
     +'<div class="pbi-laci-scrim" data-laci-tutup></div></section>';
   document.body.appendChild(el);
@@ -3958,10 +4654,10 @@ function bukaLembar(){
     if(lb){ // tombol bar bawah saat hasil tampil
       if(SIBUK)return;
       var al=lb.getAttribute('data-lb');
-      if(al==='ubah'){if(T().selfie)tutupPrompt();else{ke('form');bukaKartu(3);}}
+      if(al==='ubah'){if(T().selfie)tutupPrompt();else{S.diHasil=false;ke('form');}}
       else if(al==='salin-semua')salinSemua(lb);
       else if(al==='bikin')bikinPrompt();
-      else if(al==='skrip-baru')buatSkripAI(lb,true);
+      else if(al==='baru')buatBaru();
       return;
     }
     if(e.target.closest('[data-go]')){
@@ -3994,14 +4690,14 @@ function bukaLembar(){
   if(t.selfie){ // p_4–p_7: tidak ada isian wajib, langsung layar tunggal (langkah tertutup + prompt terlihat)
     el.setAttribute('data-selfie','1');
     if(t.outfit&&!String(S.outfit||'').trim())LEMBAR.buka=3; // p_8: Jenis outfit wajib, langkahnya langsung terbuka
-    S.lihat=false; // prompt baru tampil setelah "Bikin prompt"
+    S.lihat=!!S.diHasil; // prompt baru tampil setelah "Bikin prompt", kecuali sudah pernah dibuat
     var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent='Generate prompt';bk.classList.add('pb-gen');
-    try{tampilkanHasil(false);}
+    if(S.lihat)el.setAttribute('data-lihat','1');
+    try{tampilkanHasil(false);if(S.lihat)[].forEach.call(pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=false;});}
     catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
   }else{
-    pg.setAttribute('data-view','form');
-    gambar();
-    modeLembar();
+    if(S.diHasil)tampilkanHasil(!!S.dariAI);
+    else{pg.setAttribute('data-view','form');gambar();modeLembar();}
   }
   LEMBAR.sec.scrollTop=0;
   LEMBAR.siap=true; // gambar pertama tidak dianimasikan (lembarnya sendiri sudah naik pelan); perubahan sesudahnya baru
@@ -4017,7 +4713,7 @@ function bikinPrompt(){
   setTimeout(function(){
     muat.remove();
     if(LEMBAR!==L)return; // lembar sudah ditutup
-    S.lihat=true;
+    S.lihat=true;S.diHasil=true;awet();
     [].forEach.call(L.pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=false;});
     L.el.setAttribute('data-lihat','1');
     if(T().dua)segarPraP10();
@@ -4025,7 +4721,7 @@ function bikinPrompt(){
   },2000);
 }
 function tutupPrompt(){ // "Ubah isian" di layar tunggal: kembali ke step, lalu generate lagi
-  S.lihat=false;
+  S.lihat=false;S.diHasil=false;awet();
   [].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=true;});
   LEMBAR.el.removeAttribute('data-lihat');
   segarCek();LEMBAR.el.querySelector('.pbi-badan').scrollTop=0;
@@ -4198,43 +4894,55 @@ function css(){
     '.pb-tp-minis-ket.pb-tp-minis-2 .pb-tp-wajib{flex:1 1 100%;}',
     /* galeri */
     '.pb-tp-galeri{display:flex;flex-direction:column;gap:14px;}',
-    '.pb-tp-sampul{display:grid;grid-template-columns:1fr 1fr;gap:10px;}',
-    '.pb-tp-sampul-b{position:relative;height:166px;overflow:hidden;border-radius:18px;border:1.5px solid var(--border-hi);background:var(--surface);color:var(--text);font:inherit;cursor:pointer;opacity:.55;transition:opacity .25s,border-color .25s;}',
-    '.pb-tp-sampul-b.on{opacity:1;border-color:var(--accent);box-shadow:0 0 22px var(--accent-glow);}',
-    '.pb-tp-sampul-b img{position:absolute;top:14px;left:calc(50% - 28px);width:56px;height:92px;object-fit:cover;border-radius:9px;box-shadow:0 6px 16px rgba(0,0,0,.6);}',
-    '.pb-tp-sampul-b img:nth-child(1){transform:translateX(-36px) rotate(-10deg);}',
-    '.pb-tp-sampul-b img:nth-child(2){transform:translateX(36px) rotate(10deg);}',
-    '.pb-tp-sampul-b img:nth-child(3){top:10px;}',
-    '.pb-tp-sampul-b b{position:absolute;left:0;right:0;bottom:28px;font-size:13.5px;white-space:nowrap;}',
-    '.pb-tp-sampul-b small{position:absolute;left:0;right:0;bottom:10px;font-size:11.5px;color:var(--muted);}',
-    '.pb-tp-sampul-b.on b{color:var(--accent);}',
-    '.pb-tp-garis{flex:none;height:2px;background:linear-gradient(90deg,transparent,var(--accent) 18%,var(--accent) 82%,transparent);}',
-    '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px;background:var(--surface);border:1px solid var(--border-hi);border-radius:14px;}',
-    '.pb-tp-grup-b{background:none;border:0;border-radius:10px;padding:10px 6px;color:var(--muted);font:inherit;font-size:14px;cursor:pointer;}',
-    '.pb-tp-grup-b:only-child{grid-column:1/-1;flex:1;}',
-    '.pb-tp-grup-b.on{background:var(--accent-dim-bg);color:var(--accent-2);font-weight:600;box-shadow:inset 0 0 0 1px var(--accent-dim);}',
+    '.pb-tp-panel{margin:calc(var(--space-8) * -1) calc(var(--space-7) * -1) 8px;padding:16px var(--space-7);background:#1c1e27;border-bottom:2px solid var(--accent-dim);border-radius:0 0 24px 24px;box-shadow:0 12px 24px rgba(0,0,0,.6);}',
+    '.pb-tp-panel-judul{margin:0 0 10px;font-size:19px;font-weight:700;text-transform:none;letter-spacing:-.2px;color:var(--text);}',
+    '.pb-tp-grup{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:3px;background:var(--bg);border:1px solid var(--border-hi);border-radius:13px;}',
+    '.pb-tp-grup-b{min-height:40px;border:0;border-radius:10px;background:none;color:var(--muted);font:inherit;font-weight:700;cursor:pointer;-webkit-tap-highlight-color:transparent;}',
+    '.pb-tp-grup-b:only-child{grid-column:1/-1;}',
+    '.pb-tp-grup-b.on{background:var(--accent);color:var(--bg);}',
+    '.pb-tp-sampul{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}',
+    '.pb-tp-sampul-b{display:flex;align-items:center;gap:8px;min-width:0;padding:6px;text-align:left;border-radius:13px;border:1.5px solid var(--border-hi);background:var(--bg);color:var(--muted);font:inherit;font-size:12.5px;line-height:1.2;cursor:pointer;}',
+    '.pb-tp-sampul-b img{flex:none;width:30px;height:40px;object-fit:cover;border-radius:6px;}',
+    '.pb-tp-sampul-b.on{border-color:var(--accent);color:var(--text);}',
+    '.pb-tp-grup-b:focus-visible,.pb-tp-sampul-b:focus-visible{outline:2px solid var(--accent-2);outline-offset:2px;}',
+    '.pb-tp-hd{display:flex;align-items:center;gap:12px;margin:12px 0 -2px;font-size:15px;font-weight:700;}',
+    '.pb-tp-hd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent-dim),transparent);}',
     '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}',
+    '.pb-fv-cari{margin-top:8px;display:flex;align-items:center;gap:10px;min-height:46px;padding:0 6px 0 15px;border:1px solid var(--border-hi);border-radius:999px;color:var(--muted);}',
+    '.pb-fv-cari:focus-within{border-color:var(--accent,#D9B876);color:var(--accent,#D9B876);}',
+    '.pb-fv-cari svg,.pb-fv-b svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;}',
+    '.pb-fv-cari input.pb-fv-q{flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;background:none;box-shadow:none;color:var(--text);font:inherit;font-size:16px;}',
+    '.pb-fv-x{width:36px;height:36px;border:0;background:none;color:inherit;font-size:20px;}.pb-fv-x[hidden],.pb-tp-sampul[hidden]{display:none!important;}',
+    '.pb-fv-isi{display:flex;flex-direction:column;gap:12px;}',
+    '.pb-fv-hd{display:flex;justify-content:space-between;}.pb-fv-hd span{color:var(--muted);font-weight:400;}.pb-fv-hd.emas{color:var(--accent-2,#E8CD94);}',
+    '.pb-fv-w{position:relative;display:flex;flex-direction:column;min-width:0;}.pb-fv-w>.pb-tp-tile{flex:1;}',
+    '.pb-fv-w.fav>.pb-tp-tile{border-color:var(--accent,#D9B876);}',
+    '.pb-fv-b{position:absolute;top:40px;right:10px;z-index:4;width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(9,9,11,.65);color:#fff;cursor:pointer;}',
+    '.pb-fv-w.fav .pb-fv-b{color:var(--accent,#D9B876);}.pb-fv-w.fav .pb-fv-b svg{fill:currentColor;}',
+    '.pb-fv-asal{position:absolute;top:10px;left:10px;z-index:4;padding:3px 8px;border-radius:99px;background:rgba(9,9,11,.7);color:#fff;font-size:10px;pointer-events:none;}',
+    '.pb-fv-rail{display:flex;gap:10px;overflow-x:auto;padding:10px;border-radius:18px;border:1px solid rgba(217,184,118,.25);background:linear-gradient(rgba(217,184,118,.12),rgba(217,184,118,.03));}',
+    '.pb-fv-rail>.pb-fv-w{flex:0 0 112px;}.pb-fv-rail .pb-tp-tile-labels,.pb-fv-rail .pb-tp-tile-jml,.pb-fv-rail .pb-fv-asal{display:none;}',
+    '.pb-fv-rail .pb-siap::after{content:"✓"!important;white-space:nowrap;}',
+    '.pb-fv-rail .pb-fv-b{top:34px;right:7px;width:32px;height:32px;}',
+    '.pb-fv-kosong{padding:40px 10px;text-align:center;color:var(--muted);}.pb-fv-kosong button{margin-top:14px;padding:10px 18px;border:1px solid var(--accent,#D9B876);border-radius:99px;background:none;color:var(--accent,#D9B876);font:inherit;}',
     '#pb-tp-pop{position:fixed;inset:0;z-index:8900;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text);}',
     '#pb-tp-pop .pb-tp-pop-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbTpPopGelap .2s ease both;}',
     '#pb-tp-pop .pb-tp-pop-kotak{position:relative;width:100%;max-width:380px;animation:pbTpPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;outline:none;}',
     '#pb-tp-pop .pb-tp-pop-isi{max-height:calc(100vh - 128px);max-height:calc(100dvh - 128px);overflow-y:auto;overscroll-behavior:contain;border-radius:16px;background:var(--bg);}',
     '#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{margin:0;height:344px;height:min(344px,calc(100dvh - 128px));grid-template-rows:minmax(0,1fr);grid-template-columns:42% minmax(0,1fr);}',
-    '@media (max-width:380px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:39% minmax(0,1fr);height:min(352px,calc(100dvh - 128px));}#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{font-size:10.5px;line-height:1.3;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:5px 0 4px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:5px;padding:5px 7px;}#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:40px;}}',
     '@media (max-width:340px){#pb-tp-pop .pb-tp-pop-isi>.pb-tp-kartu{grid-template-columns:34% minmax(0,1fr);height:min(384px,calc(100dvh - 128px));}}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-kartu-isi{min-height:0;padding:10px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-pop-teks{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-nama{margin:0 0 6px;font-size:16px;line-height:1.3;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-desk{margin-top:0;font-size:11.5px;line-height:1.45;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-bahan{margin:8px 0 5px;padding:0;font-size:11.5px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figure{max-width:46px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis figcaption{margin-top:2px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket{gap:8px;}',
     '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket .pb-tp-wajib{font-size:11px;line-height:1.4;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo{margin-top:8px;padding:7px 8px;border-radius:10px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-j{display:none;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo::before{content:"Efek di video contoh";display:block;font-size:10.5px;color:var(--muted);}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo ul{margin-top:5px;gap:4px 8px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo li{gap:4px;font-size:10.5px;}',
-    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-demo-cek{width:13px;height:13px;font-size:8px;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-ket.pb-tp-minis-4{gap:5px;}', /* 4 foto (Duet): sebaris, supaya keterangan di bawahnya tidak terpotong */
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-4 figure{width:calc((100% - 15px) / 4);min-width:0;}',
+    '#pb-tp-pop .pb-tp-pop-isi .pb-tp-minis-4 figure img{width:100%;height:auto;}',
     '#pb-tp-pop .pb-tp-pop-isi .btn.pb-tp-pakai{flex:none;min-height:42px;margin-top:8px;font-size:13px;}',
     '#pb-tp-pop .pb-tp-pop-x{position:absolute;top:-48px;right:0;z-index:3;width:40px;height:40px;margin:0;padding:0;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.6);color:#fff;font:inherit;font-size:16px;cursor:pointer;}',
     '#pb-tp-pop.keluar{opacity:0;pointer-events:none;transition:opacity .18s ease;}',
@@ -4279,15 +4987,8 @@ function css(){
     '.pb-tp-desk{margin-top:6px;font-size:var(--fs-sm);color:var(--muted);line-height:1.55;}',
     '.pb-tp-desk-foto{margin-top:0;}',
     '.pb-tp-bahan{margin:auto 0 8px;padding-top:12px;font-size:var(--fs-sm);font-weight:500;}',
+    '.btn.pb-tp-pakai[data-pakai]::before{display:none!important;}', /* 1 Jan 2027 (permintaan user): tombol Pakai promptnya tanpa logo P */
     '.pb-tp-kartu .btn.pb-tp-pakai{width:100%;min-height:46px;margin-top:12px;padding:10px 6px;font-weight:600;}',
-    '.pb-tp-demo{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--accent-dim-bg);border:1px solid var(--border-hi);}',
-    '.pb-tp-demo-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}',
-    '.pb-tp-demo-j{margin:0;font-size:var(--fs-sm);line-height:1.5;color:var(--text);}',
-    '.pb-tp-demo ul{list-style:none;margin:7px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 14px;}',
-    '.pb-tp-demo li{display:flex;align-items:center;gap:6px;font-size:var(--fs-sm);font-weight:600;color:var(--text);}',
-    /* 11 Des 2026 (permintaan user): Asset p_1, ketiga efek MATI di video pratinjau, jadi diberi palang (bukan centang) */
-    '.pb-tp-demo-cek.pb-tp-demo-silang{background:rgba(224,108,108,.18);color:#E06C6C;box-shadow:inset 0 0 0 1px rgba(224,108,108,.45);}',
-    '.pb-tp-demo-cek{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;flex:none;border-radius:50%;background:var(--accent);color:var(--bg);font-size:11px;font-weight:700;line-height:1;}',
     '.pb-tp-cat{grid-column:1/-1;padding:11px 14px;border-top:1px solid var(--border);font-size:var(--fs-2xs);color:var(--muted2);line-height:1.55;}',
     '.pb-tp-segera{text-align:center;font-size:var(--fs-sm);color:var(--muted2);}',
     /* Foto 1 + Foto 2 = Hasilnya */
@@ -4344,6 +5045,8 @@ function css(){
     '.pb-tp-lanjut{margin-top:18px;background:var(--surface);border:1px solid var(--border-hi);border-radius:12px;}',
     '.pb-tp-lanjut summary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:56px;padding:9px 14px;list-style:none;cursor:pointer;font-size:var(--fs-base);font-weight:500;}',
     '.pb-tp-lanjut summary::-webkit-details-marker{display:none;}',
+    '.pb-tp-nada{margin-top:14px;}.pb-tp-nada summary{width:44px;height:44px;display:flex;align-items:center;justify-content:center;list-style:none;cursor:pointer;border:1px solid var(--border-hi);border-radius:12px;background:var(--surface);}',
+    '.pb-tp-nada summary::-webkit-details-marker{display:none;}.pb-tp-nada[open] summary{color:var(--accent-2);border-color:var(--accent-2);}',
     '.pb-tp-lanjut summary small{display:block;margin-top:3px;font-size:var(--fs-sm);font-weight:400;color:var(--muted);}',
     '.pb-tp-lanjut summary em{font-style:normal;font-size:var(--fs-sm);color:var(--accent-2);}',
     '.pb-tp-lanjut summary em::after{content:"Ubah";}',
@@ -4417,7 +5120,7 @@ function css(){
     '.pb-tp-isiprompt{margin-top:6px;}',
     '.pb-tp-isiprompt summary{display:flex;align-items:center;min-height:38px;cursor:pointer;font-size:var(--fs-sm);color:var(--muted);}',
     '#pb-tp-page .pb-tp-pre{max-height:260px;overflow:auto;padding:12px;border-radius:10px;background:var(--bg);border:1px solid var(--border);font-family:\'JetBrains Mono\',ui-monospace,monospace;font-size:var(--fs-xs);line-height:1.65;color:var(--muted);white-space:pre-wrap;word-break:break-word;-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;}',
-    '.pb-tp-aksi{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px;}',
+    '.pb-tp-aksi{display:grid;grid-template-columns:1fr auto;gap:10px;margin-top:6px;}',
     '.pb-tp-aksi .btn{min-height:48px;margin:0;}',
     '.pb-tp-out .pb-tp-ucap.pb-tp-penuh{display:block;-webkit-line-clamp:unset;color:var(--text);}',
     '.pb-tp-info{margin-top:12px;line-height:1.6;}',
@@ -4492,7 +5195,11 @@ function css(){
     '.pb-tp-kepala:first-child{margin-top:0;}',
     '.pb-tp-prodh{display:flex;align-items:center;justify-content:space-between;gap:10px;}',
     '.pb-tp-prod-nama{font-size:var(--fs-md2);font-weight:600;letter-spacing:-.2px;}',
-    '.pb-tp-prodh-aksi{display:flex;align-items:center;gap:8px;flex-shrink:0;}',
+    '.pb-tp-prodh-aksi{display:flex;align-items:center;gap:8px;flex-shrink:0;margin-left:auto;}',
+    '.pb-tp-detik{display:flex;align-items:center;gap:6px;}',
+    '.pb-tp-prodh+.pb-tp-detik{margin-top:10px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-detik .pb-tp-eq{flex:1;min-width:0;justify-content:flex-start;gap:5px;margin:0;font-size:12px;}',
+    ':is(#pb-tp-page,#pb-tp-isi-lembar) .pb-tp-detik .pb-tp-eq b{padding:4px 8px;white-space:nowrap;}',
     '.pb-tp-mini{width:64px;height:64px;flex:none;object-fit:cover;border-radius:12px;display:block;}',
     '.pb-tp-itemh,.pb-tp-prod-nama{display:flex;align-items:center;gap:10px;min-width:0;}',
     '.pb-tp-itemh[hidden],.pb-tp-deret[hidden]{display:none;}',
@@ -4524,11 +5231,10 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sakelar i::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted,#8B8892);transition:transform .2s,background .2s;}',
     '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i{background:var(--accent,#D9B876);border-color:var(--accent,#D9B876);}',
     '#pb-tp-isi-lembar .pb-tp-sakelar[aria-checked="true"] i::after{transform:translateX(18px);background:#17130B;}',
-    '#pb-tp-isi-lembar .pb-tp-efek-ket{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted,#8B8892);}',
     /* lembar isian Frame & Produk Editorial: kartu lipat */
     '#pb-tp-isi-lembar{position:fixed;inset:0;z-index:9000;color:var(--text,#F2F0EC);}',
     '#pb-tp-isi-lembar .pbi-scrim{position:absolute;inset:0;background:rgba(0,0,0,.58);animation:pbiFade .2s ease both;}',
-    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.14));border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
+    '#pb-tp-isi-lembar .pbi-sec{position:absolute;left:0;right:0;bottom:0;margin:0 auto;max-width:480px;max-height:90vh;max-height:90dvh;display:flex;flex-direction:column;overflow:hidden;overflow:clip;background:var(--surface,#121215);border:1px solid var(--border-hi,rgba(255,255,255,.14));border-bottom:0;border-radius:28px 28px 0 0;animation:pbiUp .35s cubic-bezier(.2,.8,.2,1) both;}',
     '#pb-tp-isi-lembar .pbi-grab{flex:none;width:40px;height:4px;margin:10px auto 12px;border-radius:9px;background:var(--border-hi,rgba(255,255,255,.14));}',
     '#pb-tp-isi-lembar .pbi-atas{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 20px;}',
     '#pb-tp-isi-lembar h2{margin:0;font-family:Newsreader,Georgia,serif;font-size:26px;font-weight:500;letter-spacing:-.3px;text-transform:none;color:var(--text,#F2F0EC);}',
@@ -4601,6 +5307,9 @@ function css(){
     '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.open{padding-bottom:0;}',
     '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.open>.pbi-laci{position:absolute;left:0;right:0;bottom:0;z-index:6;max-height:92%;overflow-y:auto;overscroll-behavior:contain;padding:20px 16px calc(16px + var(--safe-b,0px));background:#18181D;border-top:1px solid rgba(217,184,118,.5);border-radius:24px 24px 0 0;}',
     '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek.masuk>.pbi-laci{animation:pbiUp .25s ease-out;}',
+    /* laci Dialog dipatok dari atas: keyboard muncul/tutup hanya memendekkan bagian bawah, isinya tidak bergeser */
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-sec.laci:has(.pb-tp-sek.open[data-sek="3"]){top:calc(env(safe-area-inset-top,0px) + 8px);min-height:0;max-height:none;}',
+    '#pb-tp-isi-lembar[data-mode="form"] .pbi-sec.laci .pb-tp-sek.open[data-sek="3"]>.pbi-laci{top:40px;max-height:none;will-change:transform;}',
     '#pb-tp-isi-lembar[data-mode="form"] .pbi-laci .pbi-laci-judul{display:block;margin:0 2px 14px;font-size:22px;}',
     '#pb-tp-isi-lembar[data-mode="form"] .pbi-laci .pbi-simpan{display:block;width:100%;min-height:52px;margin:16px 0 0;border-radius:16px;border:1px solid #A98A52;background:#1E1911;color:#F0D9A0;font:inherit;font-size:16px;font-weight:600;cursor:pointer;}',
     '#pb-tp-isi-lembar[data-mode="form"] .pb-tp-sek[data-sek="2"] .pbi-laci .pcs-sc{display:grid;grid-template-columns:repeat(3,1fr);}',
@@ -4622,10 +5331,11 @@ function css(){
     '@media (prefers-reduced-motion:reduce){#pb-tp-isi-lembar .pb-tp-sek.nx .pbi-nilai i{animation:none;}}',
     /* hasil di dalam lembar (7 Des 2026): bar bawah berganti jadi "Ubah isian" + "Salin semua" */
     '#pb-tp-isi-lembar .pbi-bawah-hasil{display:none;grid-template-columns:1fr;grid-auto-flow:column;grid-auto-columns:auto;gap:10px;}',
-    '#pb-tp-isi-lembar .btn.pb-tp-baru,.pb-tp-aksi .btn.pb-tp-baru{display:flex;align-items:center;justify-content:center;width:56px;min-width:56px;padding:0;color:#E9CB8B;border:1px solid rgba(227,194,126,.45);background:rgba(227,194,126,.08);}',
+    '#pb-tp-isi-lembar .btn.pbi-act.pb-tp-baru,.pb-tp-aksi .btn.pb-tp-baru{display:flex;align-items:center;justify-content:center;gap:8px;width:auto;min-width:56px;padding:0 16px;white-space:nowrap;color:#E9CB8B;border:1px solid rgba(227,194,126,.45);background:rgba(227,194,126,.08);}',
     '#pb-tp-isi-lembar .btn.pb-tp-baru[hidden]{display:none;}',
     '.pb-tp-baru svg{width:22px;height:22px;flex:none;}',
     '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="salin-semua"]{display:none;}',
+    '#pb-tp-isi-lembar:not([data-selfie]) .btn[data-lb="baru"]{display:flex;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-bawah-hasil{display:grid;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .btn.pbi-go{display:none;}',
     '#pb-tp-isi-lembar[data-mode="hasil"] .pbi-adsnote{display:none;}',
@@ -4640,6 +5350,9 @@ function css(){
     '#pb-tp-page .pb-tp-fp svg{width:22px;height:22px;fill:none;stroke:var(--accent-2);stroke-width:1.6;stroke-linejoin:round;}',
     '#pb-tp-page .pb-tp-fp .pb-tp-up-img{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;object-fit:cover;}',
     '#pb-tp-page .pb-tp-fp [hidden]{display:none!important;}',
+    '.pb-tp-err-foto{display:none;margin-top:7px;font-size:var(--fs-sm);color:var(--red);}',
+    '.pb-tp-prow-w:has(.pb-tp-fp.pb-tp-salah) .pb-tp-err-foto{display:block;}',
+    '#pb-tp-page .pb-tp-fp.pb-tp-salah .pb-tp-up-pilih{border-color:var(--red);}',
     '#pb-tp-page .pb-tp-fp.ada svg{display:none;}',
     '#pb-tp-page .pb-tp-fp .pb-tp-up-hapus{position:absolute;top:-7px;right:-7px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;background:var(--surface,#121215);color:var(--red);font-size:11px;line-height:1;}',
     /* HP sempit: kolom nama produk tetap lega di antara foto dan tombol hapus */
@@ -4665,6 +5378,8 @@ function css(){
     '#pb-tp-isi-lembar .pb-tp-sf-pr pre.pb-tp-wz-json{max-height:min(46vh,380px);}',
     '#pb-tp-isi-lembar[data-selfie] .pbi-bawah-hasil{grid-template-columns:1fr;}',
     '#pb-tp-isi-lembar[data-selfie] [data-lb="ubah"]{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie] .btn[data-lb="baru"]{display:none;}',
+    '#pb-tp-isi-lembar[data-selfie][data-lihat="1"] .btn[data-lb="baru"]{display:flex;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="muat"] #pb-tp-page{display:none!important;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="muat"] :is(.pbi-bawah,#pb-tp-page,.pbi-info){display:none;}',
     '#pb-tp-isi-lembar[data-selfie][data-lihat="1"] :is(.pb-tp-petunjuk,.pb-tp-sek,.pb-tp-efek,.pbi-info,[data-lb="bikin"]){display:none;}',
@@ -4716,3 +5431,121 @@ function css(){
 }
 css();
 })();
+
+/* Step Dialog: pelengkap Opsi B (ikon judul kotak, bendera, avatar) */
+(function(){var L='#pb-tp-isi-lembar#pb-tp-isi-lembar ';
+function u(x){return 'url("data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">'+x+'</svg>')+'")';}
+function garis(d){return u('<g fill="none" stroke="#F0D9A0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+d+'</g>')+' center/19px no-repeat';}
+function ikon(sel,d){return sel+'::before{content:"";display:inline-block;width:30px;height:30px;margin-right:11px;vertical-align:middle;border-radius:10px;border:1px solid #D9B87640;background:'+garis(d)+',#D9B8761c}';}
+var i,y='';for(i=0;i<14;i++)y+='<rect y="'+(i*24/14)+'" width="24" height="1.8" fill="'+(i%2?'#fff':'#CC0001')+'"/>';
+var my=u(y+'<rect width="15" height="13.7" fill="#010066"/><circle cx="6" cy="6.9" r="4" fill="#FC0"/><circle cx="7.3" cy="6.9" r="3.5" fill="#010066"/><circle cx="10.5" cy="6.9" r="2" fill="#FC0"/>');
+var c=document.createElement('style');c.textContent=[
+ ikon(L+'[data-bid="target"]>.pb-tp-lbl','<circle cx="9" cy="8" r="3.5"/><path d="M3 20c0-8 12-8 12 0M16 5a3.5 3.5 0 010 6M18 15c2 1 3 3 3 5"/>'),
+ ikon(L+'[data-bid="accent"]>.pb-tp-lbl','<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17-5-5-5-12 0-17"/>'),
+ ikon(L+'.pb-tp-adv>summary>span','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'),
+ L+'[data-bid="accent"] .pb-tp-pil::before{background:'+u('<path fill="#CE1126" d="M0 0h24v12H0z"/><path fill="#fff" d="M0 12h24v12H0z"/>')+' center/cover;box-shadow:0 0 0 1px #ffffff3d}',
+ L+'[data-bid="accent"] .pb-tp-pil[data-v="light Malaysian accent"]::before{background:'+my+' center/cover}',
+ L+'[data-bid="accent"] [data-bahasa]{display:block;width:100%;margin:0;min-height:52px;padding:0 15px;border:0;border-top:1px solid #ffffff17;border-radius:0;background:none}',
+ L+'[data-bid="accent"] [data-bahasa]:not(:placeholder-shown){background:#D9B87618}',
+ L+'.cv-ln.w0::before,'+L+'.cv-ln.w1::before{content:"";background-size:cover}',
+ L+'.cv-ln.w0::before{background-image:url(data:image/jpeg;base64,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)}',
+ L+'.cv-ln.w1::before{background-image:url(data:image/jpeg;base64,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)}',
+ '.ob-klip{margin-top:18px}.ob-kepala{display:flex;align-items:baseline;gap:9px;margin-bottom:8px}.ob-kepala b{font:500 20px/1.2 Newsreader,Georgia,serif}.ob-kepala span,.ob-kepala em{font-size:12.5px;font-style:normal;color:#9C98A3}.ob-kepala em{margin-left:auto;font-weight:600}',
+ '.ob-meter{height:3px;border-radius:9px;background:#ffffff17;overflow:hidden}.ob-meter i{display:block;height:100%;width:0;background:#D9B876}.ob-klip.lebih em{color:#FBBF24}.ob-klip.lebih .ob-meter i{background:#FBBF24}',
+ '.ob-baris{display:flex;gap:11px;align-items:flex-start;margin-top:11px}.ob-baris.w0{--c:#9DC0F0}.ob-baris.w1{--c:#E2BF7C}',
+ L+'.ob-av{flex:none;width:44px;height:44px;margin-top:5px;padding:0;border-radius:50%;border:2px solid var(--c);background:center/cover}',
+ L+'.w0 .ob-av{background-image:url(data:image/jpeg;base64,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)}',
+ L+'.w1 .ob-av{background-image:url(data:image/jpeg;base64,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)}',
+ '.ob-sel{flex:1;min-width:0;padding:9px 8px 3px 14px;border-radius:16px;border:1px solid #ffffff17;background:#0E0E12}.ob-sel:focus-within{border-color:var(--c)}.ob-atas{display:flex;justify-content:space-between;font-size:12.5px;font-weight:700;color:var(--c)}',
+ L+'.ob-atas button{border:0;background:none;color:#9C98A3;font-size:18px;line-height:1;padding:0 6px}',
+ L+'.ob-sel textarea{field-sizing:content;display:block;width:100%;box-sizing:border-box;padding:4px 0 7px;border:0;outline:0;resize:none;overflow:hidden;background:none;color:#F2F0EC;font:inherit;font-size:16px;line-height:1.45}',
+ L+'.ob-tambah{min-height:40px;margin:10px 0 0 55px;padding:0 15px;border-radius:99px;border:1px dashed #ffffff2b;background:none;color:#CFCBD4;font-size:13.5px;font-weight:600}'
+].join('');document.head.appendChild(c);})();
+
+/* Opsi C "Ubin Ikon" (31 Des 2026, permintaan user): isi step selain Dialog senada dengan step Dialog. Hanya tampilan (CSS). */
+(function(){var L='#pb-tp-isi-lembar#pb-tp-isi-lembar ',G='linear-gradient(180deg,#F4E0AA,#D2AD69)';
+function m(d){return "url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>')+"')";}
+var I={box:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',clock:'M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2',user:'M12 4a4 4 0 100 8 4 4 0 000-8zM4 21c1-7 15-7 16 0',
+male:'M10 9a6 6 0 100 12 6 6 0 000-12zM14 11l6-7M14 4h6v6',female:'M12 3a6 6 0 100 12 6 6 0 000-12zM12 15v7M8.5 19h7',smile:'M12 3a9 9 0 100 18 9 9 0 000-18zM8 14q4 4 8 0M9 9v1M15 9v1',
+flame:'M12 3c1 5 7 6 7 12a7 7 0 01-14 0c0-3 2-5 3-6 0 2 1 3 2 3-1-4 0-7 2-9z',star:'M11 3q1 6 7 7-6 1-7 7-1-6-7-7 6-1 7-7zM18 16v5M15.5 18.5h5',low:'M4 9h4l5-4v14l-5-4H4zM17 9q3 3 0 6',bolt:'M13 2L4 14h7l-1 8 9-12h-7z',
+mic:'M12 3a3 3 0 00-3 3v5a3 3 0 006 0V6a3 3 0 00-3-3zM5 11a7 7 0 0014 0M12 18v3',pin:'M12 21s7-6 7-12a7 7 0 00-14 0c0 6 7 12 7 12zM12 7a2 2 0 100 4 2 2 0 000-4z',cam:'M4 8h4l2-3h4l2 3h4v11H4zM12 10a3.5 3.5 0 100 7 3.5 3.5 0 000-7z',pen:'M4 20l1-5L16 4a2 2 0 013 3L9 19z'};
+var css=[];function r(s,t){css.push(s.split(',').map(function(x){return L+x;}).join(',')+'{'+t+'}');}
+function mask(d){return '-webkit-mask:'+m(d)+' center/21px no-repeat;mask:'+m(d)+' center/21px no-repeat';}
+/* panel + judul berikon */
+var P=[['.pb-tp-sek[data-sek="1"] .pb-tp-bid:not([data-bid])','box'],['[data-bid="dur"]','clock'],['[data-bid^="gender"]','user'],['[data-bid^="age"]','user'],['[data-bid^="nada"]','mic'],['[data-bid="lokasiAset"]','pin'],['[data-bid="lokasi"]','pin'],['[data-bid="lighting"]','star'],['.pb-tp-sek[data-sek="5"] .pb-tp-bid','pen']];
+P.forEach(function(p){var s=p[0];
+  r(s,'margin-top:11px;padding:0 12px 12px;border:1px solid #ffffff17;border-radius:22px;background:#101014');
+  r(s+'>.pb-tp-lbl','display:flex;align-items:center;gap:11px;margin:0;padding:12px 2px;font-size:15px;font-weight:700;color:#F2F0EC;text-transform:none;letter-spacing:0');
+  r(s+'>.pb-tp-lbl::before','content:"";flex:none;width:32px;height:32px;background:#F0D9A0;'+mask(I[p[1]]));
+});
+r('.pb-tp-sek[data-sek="5"] .pb-tp-bid','padding-top:12px');
+r('.pb-tp-prow-w','margin:0 0 8px');
+/* ubin dua kolom */
+var U=['[data-set^="nada"]','[data-set="lokasiAset"]','[data-set="lokasi"]','[data-set="lighting"]'];
+var T=U.map(function(x){return '.pb-tp-pil'+x;}).concat(['.pcs-sc button[data-set^="age"]','.pb-tp-pil[data-set^="age"]']);
+function t(x){return T.map(function(s){return s+x;}).join(',');}
+r('[data-bid^="nada"] .pb-tp-grid,[data-bid="lokasiAset"] .pb-tp-grid,[data-bid="lokasi"] .pb-tp-grid,[data-bid="lighting"] .pb-tp-grid,[data-bid^="age"] .pb-tp-grid,.pb-tp-usia .pcs-sc','display:grid;grid-template-columns:1fr 1fr;gap:8px;height:auto;margin:0;padding:0');
+r('.pb-tp-usia .pcs-rd,.pb-tp-usia .pcs-n,.pb-tp-usia .pcs-sc u,.pb-tp-usia .pcs-sc s','display:none');
+r(t(''),'position:static;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:8px;width:auto;height:auto;min-height:108px;margin:0;padding:12px;border:1px solid #ffffff17;border-radius:16px;background:#0E0E12;box-shadow:none;transform:none;color:#F2F0EC;font-size:14px;font-weight:700;text-align:left;opacity:1');
+r(t(':last-child:nth-child(odd)')+','+t(':nth-last-of-type(1):nth-of-type(odd)'),'grid-column:1/-1;flex-direction:row;align-items:center;min-height:66px');
+r(t(' small'),'display:block;margin:0;font-size:12px;font-weight:400;color:#9C98A3');
+r(t('::after'),'display:none');
+r(t('[aria-pressed="true"]'),'border-color:#D9B876;background:#D9B87618;color:#F2F0EC');
+r(t('::before'),'content:"";position:static;flex:none;width:40px;height:40px;border:0;border-radius:13px;transform:none;background:#D9B87626;box-shadow:inset 0 0 0 40px #D9B87600');
+var IK={santai:I.smile,marah:I.flame,heboh:I.star,bisik:I.low,panik:I.bolt,ai:I.star,foto:I.cam,'__sendiri':I.pen};
+/* ikon di ubin: latar emas muda, ikon digambar sebagai latar */
+function ikon(d,w){return "url('data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="'+w+'" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="'+d+'"/></svg>')+"')";}
+function gambar(sel,d){r(sel+'::before','background:'+ikon(d,'#F0D9A0')+' center/22px no-repeat,#D9B87626');r(sel+'[aria-pressed="true"]::before','background:'+ikon(d,'#17130A')+' center/22px no-repeat,'+G);}
+gambar('.pb-tp-pil[data-set="lokasi"]',I.pin);gambar('.pb-tp-pil[data-set="lighting"]',I.star);
+Object.keys(IK).forEach(function(k){U.forEach(function(x){gambar('.pb-tp-pil'+x+'[data-v="'+k+'"]',IK[k]);});});
+/* usia: angka sebagai ikon */
+var A='.pcs-sc button[data-set^="age"],.pb-tp-pil[data-set^="age"]';
+function a(x){return A.split(',').map(function(s){return s+x;}).join(',');}
+r(a('::before'),'display:grid!important;place-items:center;color:#F0D9A0;font-size:12px;font-weight:700');
+r(a('[aria-pressed="true"]::before'),'background:'+G+';color:#17130A');
+[['child','5+'],['teenager','15+'],['young','20+'],['adult','30+'],['middle','45+']].forEach(function(u){r(a('[data-v^="'+u[0]+'"]::before'),'content:"'+u[1]+'"!important');});
+r('.pcs-sc button[data-set^="age"]:empty::after','content:attr(aria-label);display:block;position:static;background:none;border:0;width:auto;height:auto');
+/* jenis kelamin & durasi: tombol geser emas */
+var S2='[data-bid^="gender"] .pb-tp-bulat,[data-bid^="gender"] .pb-tp-grid,[data-bid="dur"] .pb-tp-grid';
+r(S2,'display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:0;margin:0;padding:5px;border-radius:21px;background:#0E0E12;border:1px solid #ffffff17');
+var B='.pb-tp-bulat button,.pb-tp-pil[data-set^="gender"],.pb-tp-pil[data-set="dur"]';
+function b(x){return B.split(',').map(function(s){return s+x;}).join(',');}
+r(b(''),'display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;width:auto;height:auto;min-height:48px;margin:0;padding:0 8px;border:0;border-radius:16px;background:none;box-shadow:none;color:#9C98A3;font-weight:700;transition:background .25s,color .25s');
+r(b('[aria-pressed="true"]'),'background:'+G+';color:#17130A');
+r(b('::after')+',.pb-tp-bulat button i','display:none');
+r('.pb-tp-pil[data-set="dur"]','flex-wrap:wrap;row-gap:0;padding-top:6px;padding-bottom:6px');
+r('.pb-tp-pil[data-set="dur"] small','flex-basis:100%;text-align:center;font-size:11px;font-weight:500;color:inherit');
+r(b('::before'),'content:"";position:static;flex:none;width:19px;height:19px;border:0;border-radius:0;background:currentColor');
+[['.pb-tp-bulat button[data-v="male"],.pb-tp-pil[data-v="male"]',I.male],['.pb-tp-bulat button[data-v="female"],.pb-tp-pil[data-v="female"]',I.female],['.pb-tp-pil[data-set="dur"]',I.clock]].forEach(function(x){
+  r(x[0].split(',').map(function(s){return s+'::before';}).join(','),'-webkit-mask:'+m(x[1])+' center/contain no-repeat;mask:'+m(x[1])+' center/contain no-repeat');});
+/* efek video */
+r('.pb-tp-efek','border:1px solid #ffffff17;border-radius:22px;background:#101014;overflow:hidden');
+r('.pb-tp-efek-judul::before','content:"";display:inline-block;width:32px;height:32px;margin-right:11px;vertical-align:middle;background:#F0D9A0;'+mask('M4 20L15 9M18 3v4M16 5h4M20 11v3'));
+r('.pb-tp-efek .pb-tp-efek-kepala','background:none;border:0;box-shadow:none');
+r('.pb-tp-prow input::placeholder,.pb-tp-sendiri::placeholder','font-size:13px');
+r('[data-bid="lokasiAset"] .pb-tp-pil-sendiri>span','white-space:nowrap');
+var c=document.createElement('style');c.textContent=css.join('\n');document.head.appendChild(c);})();
+
+/* 1 Jan 2027: gaya naskah percakapan 2 karakter */
+(function(){var c=document.createElement('style');c.textContent=[
+ '.nk-klip{border:1px solid #ffffff14;border-radius:18px;background:#18181C;padding:4px 14px 6px;margin-bottom:12px;text-align:left;text-transform:none;letter-spacing:normal;font-weight:400}',
+ '.nk-kepala{display:flex;justify-content:space-between;align-items:center;min-height:42px;font-size:12.5px;color:#918E99}.nk-kepala b{font:500 20px Newsreader,Georgia,serif;color:#F2F0EC}',
+ '.nk-row{--c:#8FB6EE;display:flex;gap:11px;padding:11px 0;border-top:1px solid #ffffff14}.nk-row:first-child{border-top:0}.nk-row.w1{--c:#D9B876}',
+ '.nk-klip button{font:inherit;background:none;border:0;cursor:pointer;color:#918E99}.nk-klip [hidden]{display:none}',
+ '.nk-klip .nk-av{width:38px;height:38px;flex:none;border-radius:50%;padding:2px;border:2px solid var(--c);color:var(--c);display:grid;place-items:center}.nk-av img{width:100%;height:100%;border-radius:50%;object-fit:cover}.nk-av svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2}',
+ '.nk-isi{flex:1;min-width:0}.nk-meta{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;color:var(--c)}.nk-meta time{color:#918E99;font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}',
+ '.nk-klip textarea.nk-ta{display:block;width:100%;box-sizing:border-box;resize:none;overflow:hidden;field-sizing:content;min-height:26px!important;margin:2px 0 0!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none;outline:0;font:inherit;font-size:15.5px;line-height:1.42;color:#F2F0EC}',
+ '.nk-klip textarea.nk-ta:focus{box-shadow:0 1px 0 #D9B876}',
+ '.nk-klip .nk-del{align-self:flex-end;width:24px;margin-right:-8px;font-size:20px;visibility:hidden}.nk-row:focus-within .nk-del{visibility:visible}',
+ '.nk-kaki{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #ffffff14;font-size:12.5px;color:#918E99}.nk-klip .nk-add{min-height:40px;padding:0;color:#F0D9A0;font-weight:700;font-size:14px}.nk-klip .lebih{color:#ff8080}',
+ '[data-tpl].pb-siap,.pb-tp-kartu.pb-siap{position:relative}.pb-siap::after{content:"\\2713  Prompt siap";position:absolute;left:8px;top:8px;z-index:3;padding:5px 10px;border-radius:99px;background:linear-gradient(180deg,#F4E0AA,#D2AD69);color:#17130A;font-size:12px;font-weight:800;pointer-events:none}'
+].join('');document.head.appendChild(c);})();
+/* tanda "Prompt siap" di galeri */
+function segarSiap(){
+  [].forEach.call(document.querySelectorAll('[data-tpl],[data-pakai]'),function(b){
+    var k=b.getAttribute('data-tpl')||b.getAttribute('data-pakai'),ada=false;
+    try{ada=SIMPAN[k]?!!SIMPAN[k].diHasil:!!localStorage.getItem('pb_tpl_hasil_'+k);}catch(e){}
+    (b.closest('.pb-tp-kartu')||b).classList.toggle('pb-siap',ada);
+  });
+}
+new MutationObserver(function(m){if(m.some(function(x){return x.addedNodes.length||x.removedNodes.length;}))requestAnimationFrame(segarSiap);}).observe(document.documentElement,{childList:true,subtree:true});
