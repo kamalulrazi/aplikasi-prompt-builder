@@ -2404,11 +2404,18 @@ function labelBawah(t){
   return h?'<span class="pb-tp-tile-labels">'+h+'</span>':'';
 }
 /* 2 Jan 2027 (permintaan user): Opsi B, kolom cari + ikon bintang + rak favorit di paling atas */
-var CARI_TPL='',FAV_KEY='pb_fav_video',FAV_TPL=[];
-try{var _f=JSON.parse(localStorage.getItem(FAV_KEY));if(Array.isArray(_f))FAV_TPL=_f;}catch(e){}
+var CARI_TPL='',FAV_TPL=[];
+// favorit disimpan per akun, supaya ganti akun di HP yang sama tidak tercampur
+function kunciFav(){return 'pb_fav_video'+(window.pbCloudUid?'_'+window.pbCloudUid:'');}
+function muatFav(){
+  try{var a=JSON.parse(localStorage.getItem(kunciFav())||'[]');FAV_TPL=Array.isArray(a)?a:[];}catch(e){}
+}
 function ubahFav(k){
-  FAV_TPL=FAV_TPL.indexOf(k)>-1?FAV_TPL.filter(function(x){return x!==k;}):[k].concat(FAV_TPL);
-  try{localStorage.setItem(FAV_KEY,JSON.stringify(FAV_TPL));}catch(e){}
+  muatFav();
+  var ada=FAV_TPL.indexOf(k)>-1;
+  FAV_TPL=ada?FAV_TPL.filter(function(x){return x!==k;}):[k].concat(FAV_TPL);
+  try{localStorage.setItem(kunciFav(),JSON.stringify(FAV_TPL));}catch(e){}
+  toast(ada?'Dihapus dari Favorit':'Masuk Favorit, disematkan di paling atas','success');
 }
 function tileVideo(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';}
 function tileFav(t,cari){
@@ -2419,6 +2426,7 @@ function tileFav(t,cari){
 }
 function judulFav(teks,n,emas){return '<h3 class="pb-tp-hd pb-fv-hd'+(emas?' emas':'')+'">'+teks+'<span>'+n+'</span></h3>';}
 function isiPilihan(){
+  muatFav();
   var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
   var q=CARI_TPL.trim().toLowerCase();
   // saat mencari: Asset dan Frame, semua jenis produk
@@ -4898,6 +4906,7 @@ function css(){
     '.pb-fv-asal{position:absolute;top:10px;left:10px;z-index:4;padding:3px 8px;border-radius:99px;background:rgba(9,9,11,.7);color:#fff;font-size:10px;pointer-events:none;}',
     '.pb-fv-rail{display:flex;gap:10px;overflow-x:auto;padding:10px;border-radius:18px;border:1px solid rgba(217,184,118,.25);background:linear-gradient(rgba(217,184,118,.12),rgba(217,184,118,.03));}',
     '.pb-fv-rail>.pb-fv-w{flex:0 0 112px;}.pb-fv-rail .pb-tp-tile-labels,.pb-fv-rail .pb-tp-tile-jml,.pb-fv-rail .pb-fv-asal{display:none;}',
+    '.pb-fv-rail .pb-siap::after{content:"✓"!important;white-space:nowrap;}',
     '.pb-fv-rail .pb-fv-b{top:34px;right:7px;width:32px;height:32px;}',
     '.pb-fv-kosong{padding:40px 10px;text-align:center;color:var(--muted);}.pb-fv-kosong button{margin-top:14px;padding:10px 18px;border:1px solid var(--accent,#D9B876);border-radius:99px;background:none;color:var(--accent,#D9B876);font:inherit;}',
     '#pb-tp-pop{position:fixed;inset:0;z-index:8900;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text);}',
