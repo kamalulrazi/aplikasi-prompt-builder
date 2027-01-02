@@ -2403,6 +2403,47 @@ function labelBawah(t){
   }).join('');
   return h?'<span class="pb-tp-tile-labels">'+h+'</span>':'';
 }
+/* 2 Jan 2027 (permintaan user): Opsi B, kolom cari + ikon bintang + rak favorit di paling atas */
+var CARI_TPL='',FAV_KEY='pb_fav_video',FAV_TPL=[];
+try{var _f=JSON.parse(localStorage.getItem(FAV_KEY));if(Array.isArray(_f))FAV_TPL=_f;}catch(e){}
+function ubahFav(k){
+  FAV_TPL=FAV_TPL.indexOf(k)>-1?FAV_TPL.filter(function(x){return x!==k;}):[k].concat(FAV_TPL);
+  try{localStorage.setItem(FAV_KEY,JSON.stringify(FAV_TPL));}catch(e){}
+}
+function tileVideo(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';}
+function tileFav(t,cari){
+  var on=FAV_TPL.indexOf(t.key)>-1;
+  return '<div class="pb-fv-w'+(on?' fav':'')+'">'+tileVideo(t)
+    +'<button type="button" class="pb-fv-b" data-fav="'+esc(t.key)+'" aria-pressed="'+on+'" aria-label="'+(on?'Hapus dari favorit ':'Jadikan favorit ')+esc(t.nama)+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.9-5.2-2.8-5.2 2.8 1-5.9-4.3-4.1 5.9-.9z"/></svg></button>'
+    +(cari?'<span class="pb-fv-asal">'+esc(t.bagian)+'</span>':'')+'</div>';
+}
+function judulFav(teks,n,emas){return '<h3 class="pb-tp-hd pb-fv-hd'+(emas?' emas':'')+'">'+teks+'<span>'+n+'</span></h3>';}
+function isiPilihan(){
+  var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
+  var q=CARI_TPL.trim().toLowerCase();
+  // saat mencari: Asset dan Frame, semua jenis produk
+  var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&(q?String(t.nama).toLowerCase().indexOf(q)>-1:t.bagian===g.nama);});
+  var fav=FAV_TPL.map(function(k){return daftar.filter(function(t){return t.key===k;})[0];}).filter(Boolean);
+  var lain=daftar.filter(function(t){return FAV_TPL.indexOf(t.key)<0&&(q||khususFashion(t)===(ASET_JENIS==='fashion'));});
+  var h='';
+  if(fav.length)h+=judulFav('Favorit',fav.length,true)+'<div class="pb-fv-rail">'+fav.map(function(t){return tileFav(t,q);}).join('')+'</div>';
+  if(lain.length)h+=judulFav(q?'Hasil pencarian':'Pilih template',lain.length)+'<div class="pb-tp-tiles">'+lain.map(function(t){return tileFav(t,q);}).join('')+'</div>';
+  if(q&&!daftar.length)h='<div class="pb-fv-kosong">Template tidak ditemukan.<br><button type="button" data-cari-hapus>Lihat semua template</button></div>';
+  return h;
+}
+function segarPilihan(){
+  var el=$page('.pb-fv-isi');if(!el)return;
+  var q=!!CARI_TPL.trim(),sm=$page('.pb-tp-sampul'),x=$page('.pb-fv-x'),rl=$page('.pb-fv-rail'),geser=rl?rl.scrollLeft:0;
+  if(sm)sm.hidden=q;if(x)x.hidden=!CARI_TPL;
+  el.innerHTML=isiPilihan();
+  rl=$page('.pb-fv-rail');if(rl)rl.scrollLeft=geser;
+  siapVideo();
+}
+function kolomCari(){
+  return '<div class="pb-fv-cari"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>'
+    +'<input type="text" class="pb-fv-q" enterkeyhint="search" autocomplete="off" placeholder="Cari nama template" aria-label="Cari nama template" value="'+esc(CARI_TPL)+'">'
+    +'<button type="button" class="pb-fv-x" data-cari-hapus aria-label="Hapus pencarian"'+(CARI_TPL?'':' hidden')+'>&times;</button></div>';
+}
 function tampilPilihan(){
   var g=GRUP_VIDEO.filter(function(x){return x.id===GRUP_KEY;})[0]||GRUP_VIDEO[0];
   var daftar=TEMPLATES.filter(function(t){return !!t.rumah&&t.bagian===g.nama;});
@@ -2411,11 +2452,7 @@ function tampilPilihan(){
   /* 1 Jan 2027 (permintaan user): Opsi 1, semua pilihan di satu panel atas yang ringkas */
   var h='<div class="pb-tp-galeri"><div class="pb-tp-panel"><h2 class="pb-tp-panel-judul">Prompt Video</h2><div class="pb-tp-grup" role="tablist">'
     +GRUP_VIDEO.map(function(x){var on=x.id===g.id;return '<button type="button" role="tab" class="pb-tp-grup-b'+(on?' on':'')+'" data-grup="'+x.id+'" aria-selected="'+on+'">'+esc(x.nama)+'</button>';}).join('')
-    +'</div>'+sampulAset(semua)+'</div><h3 class="pb-tp-hd">Pilih template</h3>'
-    +'<div class="pb-tp-tiles">'
-    +(function(){var item=daftar.map(function(t){var on=TPL_PILIH===t.key;return '<button type="button" class="pb-tp-tile'+(on?' on':'')+'" data-tpl="'+esc(t.key)+'" aria-pressed="'+on+'"><span class="pb-tp-tile-gambar">'+(on?'<span class="pb-tp-tile-pakai">Sedang dipakai</span>':'')+(t.video?'<video class="pb-tp-tile-vid" muted loop playsinline preload="none" data-src="'+esc(t.video)+'"></video>'+tirai(t.video):'<img src="'+esc(t.bahan[0].src)+'" alt="">')+hiasTile(t)+'</span>'+labelBawah(t)+'<span class="pb-tp-tile-kaki"><span class="pb-tp-tile-nama">'+esc(t.nama)+'</span><span class="pb-tp-tile-jml" title="Foto yang perlu disiapkan">'+IKON_JML+bahanWajib(t).length+'</span></span></button>';});
-      return item.join('');})()
-    +'</div>';
+    +'</div>'+kolomCari()+(CARI_TPL.trim()?sampulAset(semua).replace('class="pb-tp-sampul"','class="pb-tp-sampul" hidden'):sampulAset(semua))+'</div><div class="pb-fv-isi">'+isiPilihan()+'</div>';
   return h+tampilPintu()+'</div>';
 }
 // baris "Foto 1 + Foto 2 = Hasilnya" (jumlah fotonya mengikuti template)
@@ -4166,7 +4203,7 @@ function pasangEvent(pg){
     var b=t.closest('button');
     if(!b||!pg.contains(b)||SIBUK)return;
     if(b.hasAttribute('data-grup')){
-      var grup=b.getAttribute('data-grup'),pindah=grup!==GRUP_KEY;GRUP_KEY=grup;gambar();
+      var grup=b.getAttribute('data-grup'),pindah=grup!==GRUP_KEY;if(pindah)CARI_TPL='';GRUP_KEY=grup;gambar();
       var deretTile=pindah&&pg.querySelector('.pb-tp-tiles'); // Frame <-> Asset: kotaknya memudar masuk
       if(deretTile&&deretTile.animate&&!kurangiGerak())deretTile.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
@@ -4178,6 +4215,8 @@ function pasangEvent(pg){
       if(deretJenis&&deretJenis.animate&&!kurangiGerak())deretJenis.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
     }
+    if(b.hasAttribute('data-fav')){ubahFav(b.getAttribute('data-fav'));segarPilihan();return;}
+    if(b.hasAttribute('data-cari-hapus')){CARI_TPL='';var iq=$page('.pb-fv-q');if(iq)iq.value='';segarPilihan();return;}
     if(b.hasAttribute('data-tpl')){var kk=b.getAttribute('data-tpl');if(!isianUntuk(kk).diHasil){bukaPop(b);return;}S=isianUntuk(kk);if(T().rumah)bukaLembar();else tampilkanHasil(!!S.dariAI);return;}
     var aksi=b.getAttribute('data-aksi');
     if(b.classList.contains('pb-tp-kembali')){
@@ -4247,6 +4286,7 @@ function pasangEvent(pg){
     gambar();
   });
   pg.addEventListener('input',function(e){
+    if(e.target.classList.contains('pb-fv-q')){CARI_TPL=e.target.value;segarPilihan();return;}
     var el=e.target,wz=el.getAttribute&&el.getAttribute('data-wz');
     if(el.hasAttribute&&el.hasAttribute('data-hookdur')){ubahDurHook(el,false);return;}
     if(el.hasAttribute&&el.hasAttribute('data-outfit')){ubahOutfit(el.value);return;}
@@ -4844,6 +4884,22 @@ function css(){
     '.pb-tp-hd{display:flex;align-items:center;gap:12px;margin:12px 0 -2px;font-size:15px;font-weight:700;}',
     '.pb-tp-hd::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--accent-dim),transparent);}',
     '.pb-tp-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-items:stretch;}',
+    '.pb-fv-cari{display:flex;align-items:center;gap:10px;min-height:46px;padding:0 6px 0 15px;border:1px solid var(--border-hi);border-radius:999px;color:var(--muted);}',
+    '.pb-fv-cari:focus-within{border-color:var(--accent,#D9B876);color:var(--accent,#D9B876);}',
+    '.pb-fv-cari svg,.pb-fv-b svg{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round;}',
+    '.pb-fv-cari input.pb-fv-q{flex:1;min-width:0;margin:0;padding:0;border:0;outline:0;background:none;box-shadow:none;color:var(--text);font:inherit;font-size:16px;}',
+    '.pb-fv-x{width:36px;height:36px;border:0;background:none;color:inherit;font-size:20px;}.pb-fv-x[hidden],.pb-tp-sampul[hidden]{display:none!important;}',
+    '.pb-fv-isi{display:flex;flex-direction:column;gap:12px;}',
+    '.pb-fv-hd{display:flex;justify-content:space-between;}.pb-fv-hd span{color:var(--muted);font-weight:400;}.pb-fv-hd.emas{color:var(--accent-2,#E8CD94);}',
+    '.pb-fv-w{position:relative;display:flex;flex-direction:column;min-width:0;}.pb-fv-w>.pb-tp-tile{flex:1;}',
+    '.pb-fv-w.fav>.pb-tp-tile{border-color:var(--accent,#D9B876);}',
+    '.pb-fv-b{position:absolute;top:10px;right:10px;z-index:4;width:40px;height:40px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(9,9,11,.65);color:#fff;cursor:pointer;}',
+    '.pb-fv-w.fav .pb-fv-b{color:var(--accent,#D9B876);}.pb-fv-w.fav .pb-fv-b svg{fill:currentColor;}',
+    '.pb-fv-asal{position:absolute;top:10px;left:10px;z-index:4;padding:3px 8px;border-radius:99px;background:rgba(9,9,11,.7);color:#fff;font-size:10px;pointer-events:none;}',
+    '.pb-fv-rail{display:flex;gap:10px;overflow-x:auto;padding:10px;border-radius:18px;border:1px solid rgba(217,184,118,.25);background:linear-gradient(rgba(217,184,118,.12),rgba(217,184,118,.03));}',
+    '.pb-fv-rail>.pb-fv-w{flex:0 0 112px;}.pb-fv-rail .pb-tp-tile-labels,.pb-fv-rail .pb-tp-tile-jml,.pb-fv-rail .pb-fv-asal{display:none;}',
+    '.pb-fv-rail .pb-fv-b{top:7px;right:7px;width:32px;height:32px;}',
+    '.pb-fv-kosong{padding:40px 10px;text-align:center;color:var(--muted);}.pb-fv-kosong button{margin-top:14px;padding:10px 18px;border:1px solid var(--accent,#D9B876);border-radius:99px;background:none;color:var(--accent,#D9B876);font:inherit;}',
     '#pb-tp-pop{position:fixed;inset:0;z-index:8900;display:flex;align-items:center;justify-content:center;padding:16px;color:var(--text);}',
     '#pb-tp-pop .pb-tp-pop-gelap{position:absolute;inset:0;background:rgba(0,0,0,.72);touch-action:none;animation:pbTpPopGelap .2s ease both;}',
     '#pb-tp-pop .pb-tp-pop-kotak{position:relative;width:100%;max-width:380px;animation:pbTpPopMuncul .26s cubic-bezier(.2,.8,.2,1) both;outline:none;}',
