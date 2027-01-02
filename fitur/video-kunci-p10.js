@@ -3,7 +3,7 @@
 // 2) Asset p_15 (asset_p16) & p_16 (asset_p17), 30 Des 2026: sama, terbuka sendiri setelah BUKA_BARU (WIB).
 // 3) Asset Duet (asset_p19) & Eclipse (asset_p20), 31 Des 2026: sama, terbuka sendiri setelah BUKA_DUET (WIB).
 // 4) Eclipse (asset_p20) dikunci lagi (1 Jan 2027): terbuka sendiri setelah BUKA_ECLIPSE (WIB).
-// 5) Asset Reveal (asset_p21), 2 Jan 2027: terbuka sendiri setelah BUKA_REVEAL (WIB).
+// 5) Asset Reveal (asset_p21), Switch (asset_p22) & Bloom (asset_p23), 2 Jan 2027: terbuka sendiri setelah BUKA_REVEAL (WIB).
 (function(){
   var BUKA=new Date('2026-12-29T07:30:00+07:00').getTime();
   var BUKA_BARU=new Date('2026-12-31T07:30:00+07:00').getTime();
@@ -14,7 +14,7 @@
   var BARU='[data-pakai="asset_p16"],[data-pakai="asset_p17"]';
   var DUET='[data-pakai="asset_p19"]';
   var ECLIPSE='[data-pakai="asset_p20"]';
-  var REVEAL='[data-pakai="asset_p21"]';
+  var REVEAL='[data-pakai="asset_p21"],[data-pakai="asset_p22"],[data-pakai="asset_p23"]';
   var PILIH=SEMENTARA+','+BARU+','+DUET+','+ECLIPSE+','+REVEAL;
   function admin(){try{return typeof pbIsAdmin==='function'&&pbIsAdmin();}catch(e){return false;}}
   function waktu(b){return b.matches(REVEAL)?BUKA_REVEAL:b.matches(ECLIPSE)?BUKA_ECLIPSE:b.matches(DUET)?BUKA_DUET:b.matches(BARU)?BUKA_BARU:BUKA;}
