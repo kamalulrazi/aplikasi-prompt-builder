@@ -2404,9 +2404,14 @@ function labelBawah(t){
   return h?'<span class="pb-tp-tile-labels">'+h+'</span>':'';
 }
 /* 2 Jan 2027 (permintaan user): Opsi B, kolom cari + ikon bintang + rak favorit di paling atas */
-var CARI_TPL='',FAV_TPL=[];
+var CARI_TPL='',FAV_TPL=[],FAV_KETUK=0;
 // favorit disimpan per akun, supaya ganti akun di HP yang sama tidak tercampur
-function kunciFav(){return 'pb_fav_video'+(window.pbCloudUid?'_'+window.pbCloudUid:'');}
+function kunciFav(){
+  // sebelum login selesai dibaca, pakai akun terakhir di perangkat ini
+  var u=window.pbCloudUid;
+  if(!u){try{u=localStorage.getItem('pb_last_cloud_uid');}catch(e){}}
+  return 'pb_fav_video'+(u?'_'+u:'');
+}
 function muatFav(){
   try{var a=JSON.parse(localStorage.getItem(kunciFav())||'[]');FAV_TPL=Array.isArray(a)?a:[];}catch(e){}
 }
@@ -4223,7 +4228,7 @@ function pasangEvent(pg){
       if(deretJenis&&deretJenis.animate&&!kurangiGerak())deretJenis.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:HALUS_LAMA,easing:HALUS_KURVA});
       return;
     }
-    if(b.hasAttribute('data-fav')){ubahFav(b.getAttribute('data-fav'));segarPilihan();return;}
+    if(b.hasAttribute('data-fav')){if(Date.now()-FAV_KETUK<400)return;FAV_KETUK=Date.now();ubahFav(b.getAttribute('data-fav'));segarPilihan();return;}
     if(b.hasAttribute('data-cari-hapus')){CARI_TPL='';var iq=$page('.pb-fv-q');if(iq)iq.value='';segarPilihan();return;}
     if(b.hasAttribute('data-tpl')){var kk=b.getAttribute('data-tpl');if(!isianUntuk(kk).diHasil){bukaPop(b);return;}S=isianUntuk(kk);if(T().rumah)bukaLembar();else tampilkanHasil(!!S.dariAI);return;}
     var aksi=b.getAttribute('data-aksi');
