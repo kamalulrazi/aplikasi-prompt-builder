@@ -2171,6 +2171,9 @@ function labelDari(daftar,v){for(var i=0;i<daftar.length;i++)if(daftar[i][0]===v
 function tandaItem(it){return JSON.stringify([S.dur,it.produk.trim(),it.foto?it.fotoKe:0,T().rumah?S.accent:'',S.target.trim(),S.sapaan.trim(),it.keunggulan.trim(),it.topik.trim(),it.hookType,it.hookType==='custom'?it.hookCustom.trim():'']);}
 function itemAIAda(it){return !!(it.ai&&it.ai.tanda===tandaItem(it));}
 function adaSkripAI(){return S.items.every(itemAIAda);}
+/* 2 Jan 2027 (permintaan user): sesudah "Ubah isian", tombolnya "Kembali ke prompt". "Generate prompt" muncul lagi hanya kalau
+   isian yang berubah harus dikirim ke AI (penandanya sama dengan tandaItem). */
+function labelTombol(){return S.pernah&&!(skripAI()&&!adaSkripAI())?'Kembali ke prompt':'Generate prompt';}
 // rentang kata sama dengan kartu skrip di wizard (VB_FIXED_WORD_RANGE); isi dalam kurung tidak dihitung
 function rentang(){try{if(VB_FIXED_WORD_RANGE&&VB_FIXED_WORD_RANGE.min)return VB_FIXED_WORD_RANGE;}catch(e){}return {min:24,max:27};}
 function infoKata(t){
@@ -3520,7 +3523,7 @@ function segarIsian(){
   var s=pg.querySelector('.pb-tp-sisa'),sudahJadi=!sisa.length&&skripAI()&&adaSkripAI();
   s.querySelector('b').textContent=sisa.length?terisi+' dari '+wajib.length+' terisi':'Sudah lengkap';
   s.querySelector('small').textContent=sisa.length?'Berikutnya: '+namaWajib(sisa[0]):(!skripAI()?'Siap dibuat':(sudahJadi?'Dialognya sudah jadi':'Siap dibuat'));
-  if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=sudahJadi?'Lihat hasil':'Generate prompt';
+  if(!SIBUK)pg.querySelector('.pb-tp-buat').textContent=labelTombol();
   var rk2=pg.querySelector('[data-ringkas]');if(rk2)rk2.textContent=labelDari(GAYA,S.pitch)+', aksen '+labelDari(AKSEN,S.accent);
 }
 /* Lipat per produk (1 Jan 2027, permintaan user): kalau produknya lebih dari satu, prompt tiap produk dibungkus satu baris yang bisa dibuka-tutup. */
@@ -3638,7 +3641,7 @@ function segarPintu(){
 }
 function ke(v){
   var pg=$page();if(!pg)return;
-  if(v==='hasil'&&!T().selfie){S.diHasil=true;awet();}
+  if(v==='hasil'&&!T().selfie){S.diHasil=true;S.pernah=true;awet();}
   halusSiap(); // catat tampilan lama sebelum diganti (isian <-> hasil)
   /* 7 Des 2026 (permintaan user): selama lembar terbuka, isian DAN hasil sama-sama tampil di dalam lembar. Tidak ada lompat ke halaman lain;
      hanya data-view halaman yang berganti, lalu bar bawah dan judul lembar menyesuaikan (modeLembar). */
@@ -4573,6 +4576,7 @@ function segarCek(){
     });
     return;
   }
+  if(!SIBUK)LEMBAR.go.textContent=labelTombol();
   var ada=0,total=0,nxt=sekBelumLengkap();
   URUT_SEK.forEach(function(n){
     var sek=LEMBAR.pg.querySelector('[data-sek="'+n+'"]');if(!sek)return;
@@ -4684,7 +4688,7 @@ function bukaLembar(){
     el.setAttribute('data-selfie','1');
     if(t.outfit&&!String(S.outfit||'').trim())LEMBAR.buka=3; // p_8: Jenis outfit wajib, langkahnya langsung terbuka
     S.lihat=!!S.diHasil; // prompt baru tampil setelah "Bikin prompt", kecuali sudah pernah dibuat
-    var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent='Generate prompt';bk.classList.add('pb-gen');
+    var bk=el.querySelector('[data-lb="salin-semua"]');bk.setAttribute('data-lb','bikin');bk.textContent=labelTombol();bk.classList.add('pb-gen');
     if(S.lihat)el.setAttribute('data-lihat','1');
     try{tampilkanHasil(false);if(S.lihat)[].forEach.call(pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=false;});}
     catch(e){toast('Gagal membuat prompt: '+(e&&e.message?e.message:'coba lagi'),'error');}
@@ -4714,7 +4718,8 @@ function bikinPrompt(){
   },2000);
 }
 function tutupPrompt(){ // "Ubah isian" di layar tunggal: kembali ke step, lalu generate lagi
-  S.lihat=false;S.diHasil=false;awet();
+  S.lihat=false;S.diHasil=false;S.pernah=true;awet();
+  LEMBAR.el.querySelector('[data-lb="bikin"]').textContent=labelTombol();
   [].forEach.call(LEMBAR.pg.querySelectorAll('.pb-tp-sf-pr'),function(x){x.hidden=true;});
   LEMBAR.el.removeAttribute('data-lihat');
   segarCek();LEMBAR.el.querySelector('.pbi-badan').scrollTop=0;
